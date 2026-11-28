@@ -2,6 +2,12 @@
 
 The defaults, and why they are what they are.
 
+> **State of this page.** It describes the stage-one build. The game content
+> it names — the menu, the HUD, Lancer, the camera rig, the rooms and the
+> test maps — has been removed, and the project is a clean base. The page is
+> kept as the record of how it worked and what it taught. `START_HERE.md`
+> says where the project is now.
+
 ---
 
 ## The short version
@@ -60,6 +66,9 @@ the same hand is the whole point of the layout. If you need it, the input
 map is editable and `tools/setup_input_map.gd` is the file to edit.
 
 ## The mouse is locked in the middle
+
+This is what the game does. There is no view in the project yet, so it is a
+specification rather than a description: `docs/FPS_VIEW.md` is the plan.
 
 While a run is on, the mouse is captured. The pointer is gone, it cannot
 leave the window, and the middle of the screen is where the mouse always is.

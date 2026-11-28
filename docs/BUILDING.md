@@ -3,6 +3,12 @@
 You build the game. I keep the documents and the plumbing. This is how the
 split works, what you do, and what I do.
 
+> **State of this page.** It describes the stage-one build. The game content
+> it names — the menu, the HUD, Lancer, the camera rig, the rooms and the
+> test maps — has been removed, and the project is a clean base. The page is
+> kept as the record of how it worked and what it taught. `START_HERE.md`
+> says where the project is now.
+
 ## The split
 
 | You | I |

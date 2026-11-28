@@ -94,13 +94,13 @@ geometry is merged per cell into a small number of `MultiMeshInstance3D` /
 ### Movement space
 - Gameplay is simulated in full 3D on the **X/Z ground plane**, with Y for
   height. There is no fixed forward axis.
-- The camera is a third-person orbit rig on Lancer. Movement is
-  camera-relative: `W`/`S` walk along the camera's facing, `A`/`D` strafe
-  across it.
-- The view the game is played in is first person. The camera sits on the
-  eye at 1.7 m, the mouse is captured and locked to the middle of the screen
+- Movement is camera-relative: `W`/`S` walk along the camera's facing, `A`
+  and `D` strafe across it.
+- The view the game is played in is first person. The camera sits on the eye
+  at 1.7 m, the mouse is captured and locked to the middle of the screen
   while a run is on, and a dot in the middle of the frame is the crosshair.
-  `docs/FPS_VIEW.md` has the ground plan for building it.
+  There is no camera rig in the project: the view is built by hand.
+  `docs/FPS_VIEW.md` has the ground plan.
 - Architecture is authored at full depth: foreground occluders, walkable
   ground, mid-ground structures, the city shell and a skybox.
 - Entities use `PhysicsBody3D` in 3D. The player's `CharacterBody3D` keeps

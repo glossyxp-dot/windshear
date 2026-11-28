@@ -17,7 +17,7 @@ script are listed at the end, and they are a short list.
 | --- | --- |
 | The shape of a level | TrenchBroom, the modern Hammer |
 | The section, its checkpoints, its objective | the **Level Tools** dock in the editor |
-| The look of the interface | the `ui/kit` scenes, dragged into a CanvasLayer |
+| The look of the interface | a CanvasLayer and the theme, made by hand. The UI kit went out with the interface |
 | Pictures, models, sounds | Godot's own import dock |
 | Triggers, doors, buttons, relays | the **SourceKit** dock |
 | Source `.mdl` models and `.vtf` textures | drag them into the project |
@@ -57,15 +57,15 @@ scene, exports the section data, and checks the scenes against each other.
 The same three things run headless in CI, so a section that passes in the
 editor passes on the build machine.
 
-## 3. The interface: the UI kit
+## 3. The interface
 
-`ui/kit/` holds the pieces the interface is built from: `ws_panel.tscn`,
-`ws_button.tscn`, `ws_heading.tscn`, `ws_row.tscn`, `ws_divider.tscn`. Drag
-one into a CanvasLayer, set the text in the Inspector, and it picks up the
-theme. The theme lives in `ui/theme/windshear_theme.tres`, so changing the
-look is changing one file.
+There is no interface in the project. It is made by hand in the editor: a
+`CanvasLayer`, the controls you want inside it, and a theme resource that
+they all share, so changing the look is changing one file.
 
-`docs/AUTHORING.md` has the section on decorating the GUI by hand.
+`docs/AUTHORING.md` has the section on decorating the GUI by hand, written
+when there was a kit to decorate with. The theme and the kit are gone; the
+way of working is not.
 
 ## 4. Ordinary assets: Godot's own import dock
 

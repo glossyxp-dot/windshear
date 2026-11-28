@@ -28,7 +28,7 @@
 extends "res://tests/ws_test.gd"
 
 ## Gameplay code lives in these directories.
-const GAMEPLAY_DIRS := ["res://addons/windshear", "res://world", "res://ui"]
+const GAMEPLAY_DIRS := ["res://addons/windshear", "res://world"]
 ## The frame-loop rule is enforced only in shipped runtime code.
 const STRICT_DIRS := ["res://addons/windshear"]
 ## Vendored addons keep their own licence and their own notice.

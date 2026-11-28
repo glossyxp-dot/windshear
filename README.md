@@ -43,39 +43,25 @@ change the game you already downloaded.
 
 ## Where it's up to
 
-Dev Stage 1. The project boots, the menu works, Lancer moves.
+**A clean base.** The game content was taken out on purpose: the menus, the
+HUD, Lancer, the camera rig, the rooms and the test maps are gone, and the
+project is the documents and the tooling again. What is left is what a new
+build starts from:
 
-There are 932 headless checks and they all pass. The movement is frame exact
-at 60 Hz and the HUD reads your speed in metres per second. The PSX slider
-goes from 0 to 100, so the amount of PSX is the player's call and not mine.
-The world grid exists as data: 25 chapters, 12 sections each, 300 sections in
-total, gate schedules and all. Five of those chapters are a prequel, played as
-Ilsa Renn twenty years before the first present-day chapter.
+- The documents. The design, the spec, the canon data, the controls, the
+  first-person view plan and the visual workflow.
+- The tooling. The TrenchBroom converter, the Level Tools dock, the PSX
+  shader and the tuning table.
+- The canon data. The cast, the arsenal, the enemy roster, the 300-section
+  index and the story layer, all in `data/` and all checked by the suite.
 
-The game is playable now: **NEW RUN** in the menu loads a section, drops the
-player at its start checkpoint, shows the objective, and moves on to the next
-section the designer has written when the player reaches the end. The gates
-open and close on the schedule, and the section clock runs in the corner. The
-sections are made by hand, and the game loads exactly what was laid out.
+There are 307 headless checks and they all pass. The numbers in
+`TECH_SPEC.md` §3 are still the contract, the canon data still holds itself
+to the design document, and the section builder still builds a section that
+the game can load.
 
-The base of a section is drawn in **TrenchBroom**, the modern Hammer: a 2D
-grid and a 3D view side by side, and a text `.map` file. The converter in
-`tools/trenchbroom/` reads that file and writes the section the game runs.
-The game folder carries 793 generic CC0 placeholder pictures so the material
-can be picked out of a browser while the map is drawn. The game's own
-textures, the menus and the GUI stay in Godot.
-
-The canon is data too, and the tests hold it to itself. The cast, the
-arsenal, the enemy roster and the player's numbers live in `data/`, and
-`tests/test_canon.gd` checks them against each other and against the design
-document. If the roster and the design doc disagree, the build fails. I
-would rather it failed than have the two drift apart quietly, which is
-exactly what they did twice before I wrote the test.
-
-None of it is a finished game yet. The greybox is a measuring rig, one room
-with a floor and a wall on every side to kiss. One section is built. There's
-no art. The story layer is JSON that nothing in the engine reads yet.
-`docs/dev_stage_1.md` §7 has the honest version of that list.
+There is no main scene and nothing to play yet. Open the editor, build what
+you want and press F6.
 
 ## The short version of the design
 
@@ -85,7 +71,7 @@ no art. The story layer is JSON that nothing in the engine reads yet.
 | The pacing | Movement, combat, puzzles and stealth, all sharing the same route |
 | The arsenal | Seven real weapons, and a route for everything that a bullet won't do |
 | The antagonist | Human made, systemic, and right about the danger |
-| Camera | Never leaves Lancer, Cutscenes happen in real time|
+| Camera | First person, on the eye. The mouse is locked in the middle and a dot is the crosshair |
 | Look | PSX era low poly 3D at 480×270, layered depth, nearest neighbour upscale |
 | Fractures | 12 deliberate, stable, nameable bugs. Mastery content |
 | Structure | 25 chapters × 12 sections in seven acts. The first act is a prequel |

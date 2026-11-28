@@ -4,7 +4,7 @@ These are the maps you draw in TrenchBroom, and the ones the converter reads.
 
 | File | What it is |
 | --- | --- |
-| `P1_02.map` | The starter map for section `P1.02`, made by the template writer |
+| `P1_02.map` | The starter map for section `P1.02`. It was removed with the clean base; write it again in TrenchBroom, or make it with the template writer |
 
 A map is a text file, so it can be read in a diff, and it is the **base** of
 a section: the floor, the walls, the platforms, the slopes and the points. The

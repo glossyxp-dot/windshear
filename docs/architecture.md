@@ -2,6 +2,12 @@
 
 The codebase, and the reasons behind its shape.
 
+> **State of this page.** It describes the stage-one build. The game content
+> it names — the menu, the HUD, Lancer, the camera rig, the rooms and the
+> test maps — has been removed, and the project is a clean base. The page is
+> kept as the record of how it worked and what it taught. `START_HERE.md`
+> says where the project is now.
+
 The game code is a small addon with no dependencies outside `addons/windshear/`. Everything else is data, tooling or documentation, and a test keeps code from leaking into the data side.
 
 ---
@@ -15,21 +21,15 @@ windshear/
     core/
       ws_tuning.gd       # every movement number, in one file
       ws_game.gd         # the autoload: mode, run clock, settings
-    movement/
-      lancer_input.gd    # one frame of input
-      lancer_controller.gd # the movement simulation
-      camera_rig.gd      # the camera that never leaves Lancer
-      speed_meter.gd     # speed in metres per second, current and peak
+    movement/             # gone with the clean base: Lancer and the camera
     world/
       ws_section_manager.gd # loads the section that is running
     render/
       ws_psx.gd          # the PSX dial
       ws_psx.gdshader    # the PSX shader
   world/                 # shared world geometry — CC-BY-SA 4.0
-    greybox/             # the movement test rig
     kit/                 # the pieces a section is built from
-    playground/          # the room where a section is played by hand
-  ui/                    # the menu, the theme and the UI kit
+  ui/                    # gone with the clean base: the menu, the theme, the kit
   data/                  # the content that Editions may swap
     cast.json             # the cast, their pronouns and their acts
     arsenal.json          # weapons, usable items, map utilities

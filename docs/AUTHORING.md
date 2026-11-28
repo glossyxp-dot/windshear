@@ -2,6 +2,12 @@
 
 Everything in here is done in the Godot editor with the mouse. No code, no command line, no regeneration step. If a change needs a script, it belongs in a different document.
 
+> **State of this page.** It describes the stage-one build. The game content
+> it names — the menu, the HUD, Lancer, the camera rig, the rooms and the
+> test maps — has been removed, and the project is a clean base. The page is
+> kept as the record of how it worked and what it taught. `START_HERE.md`
+> says where the project is now.
+
 Read this one if the editor came up empty and you closed it.
 
 Nothing here is a generated asset. The icon, the theme and the menu are all
@@ -37,21 +43,23 @@ godot --path /path/to/windshear --editor   # the editor
 godot --path /path/to/windshear            # the game
 ```
 
-**F5** runs the project and starts at the main menu. **F6** runs whichever scene is open in the editor, which is the quick way into the movement room without going through the menu.
-
-The main scene is `ui/main_menu/main_menu.tscn`. It lives in *Project Settings → Application → Run → Main Scene* if you ever need to change it.
+**F6** runs whichever scene is open in the editor. There is no main scene
+any more — the clean base has nothing to boot into — so F6 is the way in.
+When you make a scene you want the game to start in, set it in *Project
+Settings → Application → Run → Main Scene*.
 
 ## What's where
 
 ```
-ui/main_menu/main_menu.tscn         the menu, the settings panel, the PSX slider
-ui/theme/windshear_theme.tres       every colour, border and font size the menu uses
-ui/kit/                             the pieces a screen is built from
-world/greybox/movement_greybox.tscn the movement test room
 world/kit/                          the pieces a section is built from
-world/playground/                   the room where you play your own section
 data/sections/                      the section scenes, one folder per chapter
 maps/                               the maps you draw in TrenchBroom
+tools/trenchbroom/                  the converter that turns a map into a section
+addons/level_tools/                 the dock that makes and checks a section
+addons/windshear/core/              the tuning numbers, the autoload, the PSX dial
+
+The menu, the theme, the UI kit, the movement room and the playground are
+gone. They are in `git log` if you want to see how they were put together.
 assets/materials/                   the four PSX materials the greybox uses
 assets/icon.svg, assets/icon.png   the project icon. Your art. Don't touch.
 addons/windshear/                   the game code
