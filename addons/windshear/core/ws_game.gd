@@ -61,7 +61,7 @@ var mouse_sensitivity := 0.0022
 ## Controller look sensitivity, radians per second.
 var controller_sensitivity := 3.0
 ## Vertical field of view in degrees.
-var fov := 72.0
+var fov := 110.0
 ## Invert the vertical look axis.
 var invert_y := false
 ## Assist preset: "off", "standard" or "relaxed".

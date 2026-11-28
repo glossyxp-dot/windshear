@@ -67,8 +67,8 @@ map is editable and `tools/setup_input_map.gd` is the file to edit.
 
 ## The mouse is locked in the middle
 
-This is what the game does. There is no view in the project yet, so it is a
-specification rather than a description: `docs/FPS_VIEW.md` is the plan.
+This is what the game does, and it is built: `world/fps/fps_view.tscn` is
+the main scene, and `docs/FPS_VIEW.md` says how it is put together.
 
 While a run is on, the mouse is captured. The pointer is gone, it cannot
 leave the window, and the middle of the screen is where the mouse always is.

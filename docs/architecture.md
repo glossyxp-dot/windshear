@@ -29,6 +29,7 @@ windshear/
       ws_psx.gdshader    # the PSX shader
   world/                 # shared world geometry — CC-BY-SA 4.0
     kit/                 # the pieces a section is built from
+    fps/                 # the first-person view: the camera, the head, the body
   ui/                    # gone with the clean base: the menu, the theme, the kit
   data/                  # the content that Editions may swap
     cast.json             # the cast, their pronouns and their acts

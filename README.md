@@ -43,25 +43,28 @@ change the game you already downloaded.
 
 ## Where it's up to
 
-**A clean base.** The game content was taken out on purpose: the menus, the
-HUD, Lancer, the camera rig, the rooms and the test maps are gone, and the
-project is the documents and the tooling again. What is left is what a new
-build starts from:
+**A clean base, with the first-person view built on top of it.** The game
+content was taken out on purpose: the menus, the HUD, Lancer, the camera rig,
+the rooms and the test maps are gone, and the project is the documents and
+the tooling again. What is left is what a new build starts from:
 
 - The documents. The design, the spec, the canon data, the controls, the
-  first-person view plan and the visual workflow.
+  first-person view and the visual workflow.
 - The tooling. The TrenchBroom converter, the Level Tools dock, the PSX
   shader and the tuning table.
 - The canon data. The cast, the arsenal, the enemy roster, the 300-section
   index and the story layer, all in `data/` and all checked by the suite.
+- **The first-person view.** `world/fps/fps_view.tscn` is the main scene:
+  the camera on the eye at 1.7 m, the mouse locked in the middle, a dot for
+  the crosshair and a 110° lens. `docs/FPS_VIEW.md` says how it is put
+  together and how to debug it.
 
-There are 307 headless checks and they all pass. The numbers in
+There are 342 headless checks and they all pass. The numbers in
 `TECH_SPEC.md` §3 are still the contract, the canon data still holds itself
 to the design document, and the section builder still builds a section that
 the game can load.
 
-There is no main scene and nothing to play yet. Open the editor, build what
-you want and press F6.
+Press **F5** and you are in the view. There is nothing else to play yet.
 
 ## The short version of the design
 

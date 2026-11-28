@@ -99,13 +99,19 @@ const FILAMENT_CONE_DEGREES := 18.0
 # --- Camera ----------------------------------------------------------------
 ## Radians of camera rotation per pixel of mouse movement.
 const CAMERA_MOUSE_SENSITIVITY := 0.0022
+## Radians of camera rotation per second of right-stick travel.
+const CAMERA_CONTROLLER_SENSITIVITY := 3.0
+## How far the head may look up or down, in degrees. The view never flips
+## over the top.
+const CAMERA_PITCH_LIMIT_DEG := 80.0
 ## Camera distance at a standstill, in metres.
 const CAMERA_BASE_DISTANCE := 7.0
 ## Camera distance at top speed, in metres.
 const CAMERA_FAST_DISTANCE := 8.4
 ## Height of the camera above Lancer's feet, in metres.
 const CAMERA_EYE_HEIGHT := 1.7
-## Field of view at a standstill, in degrees.
-const CAMERA_BASE_FOV := 72.0
+## Field of view at a standstill, in degrees. The lens is wide: the game is
+## about speed, and a wide lens is what makes speed read.
+const CAMERA_BASE_FOV := 110.0
 ## Field of view at top speed, in degrees.
-const CAMERA_FAST_FOV := 82.0
+const CAMERA_FAST_FOV := 120.0

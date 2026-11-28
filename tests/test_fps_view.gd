@@ -1,0 +1,152 @@
+# WindShear — the first-person view holds together
+# Copyright (C) 2026 the WindShear contributors
+#
+# This program is free software; you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the
+# Free Software Foundation; either version 2 of the License, or (at your
+# option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General
+# Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program.  If not, see <https://www.gnu.org/licenses/>.
+##
+## The view is the first thing the player sees, and two of its rules are
+## easy to break by accident:
+##
+## [br]- the camera sits on the node that turns, so the view is first person
+##   and not an orbit;
+## [br]- the pitch stops at 80 degrees, so the world never turns over.
+##
+## The lens is 110 degrees. This suite holds it there, and it holds the
+## mouse capture, the crosshair and the eye height.
+extends "res://tests/ws_test.gd"
+
+## The tuning numbers.
+const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
+## The view itself.
+const ViewScene := preload("res://world/fps/fps_view.tscn")
+
+
+func suite_name() -> String:
+	return "the first-person view holds together"
+
+
+func run_with_scene(scene: Node) -> void:
+	heading("the tree")
+	var view := ViewScene.instantiate()
+	scene.add_child(view)
+
+	ok(view is Node3D, "the view is a node in the world")
+	ok(view.get_node_or_null("Player") is CharacterBody3D, "the view has a player body")
+	ok(view.get_node_or_null("HUD") is CanvasLayer, "the view has a HUD layer")
+
+	_test_body(view)
+	_test_head(view)
+	_test_crosshair(view)
+	_test_capture()
+	_test_look(view)
+	_test_practice_room(view)
+
+
+## The body, the capsule and the feet.
+func _test_body(view: Node) -> void:
+	heading("the body")
+	var player := view.get_node_or_null("Player") as CharacterBody3D
+	var collision := player.get_node_or_null("Collision") as CollisionShape3D
+	var capsule := collision.shape as CapsuleShape3D
+
+	ok(capsule != null, "the body has a capsule")
+	if capsule == null:
+		return
+	near(capsule.radius, 0.4, 0.0001, "the capsule is 0.4 m across")
+	near(capsule.height, 1.8, 0.0001, "the capsule is 1.8 m tall")
+	near(player.position.y - capsule.height * 0.5, 0.0, 0.0001,
+		"the feet are on the floor")
+
+
+## The head, the camera on it and the lens.
+func _test_head(view: Node) -> void:
+	heading("the head")
+	var player := view.get_node_or_null("Player") as CharacterBody3D
+	var head := player.get_node_or_null("Head") as Node3D
+	var camera := head.get_node_or_null("Camera3D") as Camera3D
+
+	ok(head != null, "the body has a head")
+	ok(camera != null, "the head has a camera")
+	if head == null or camera == null:
+		return
+
+	near(head.position.y, 0.8, 0.0001, "the head hangs 0.8 m under the body")
+	near(player.position.y + head.position.y, Tuning.CAMERA_EYE_HEIGHT, 0.0001,
+		"the eye is 1.7 m above the feet")
+	near(camera.position.length(), 0.0, 0.0001,
+		"the camera sits on the pivot and not beside it")
+	near(camera.fov, Tuning.CAMERA_BASE_FOV, 0.0001, "the lens is 110 degrees")
+	ok(camera.current, "the camera is the current one")
+
+
+## The dot in the middle of the frame.
+func _test_crosshair(view: Node) -> void:
+	heading("the crosshair")
+	var crosshair := view.get_node_or_null("HUD/Crosshair") as Control
+	ok(crosshair != null, "the HUD has a crosshair")
+	if crosshair == null:
+		return
+	near(crosshair.anchor_left, 0.5, 0.0001, "the crosshair is centred")
+	near(crosshair.anchor_top, 0.5, 0.0001, "the crosshair is centred")
+	near(crosshair.offset_right - crosshair.offset_left, 3.0, 0.01,
+		"the crosshair is three pixels across")
+	near(crosshair.offset_bottom - crosshair.offset_top, 3.0, 0.01,
+		"the crosshair is three pixels across")
+	same(crosshair.mouse_filter, Control.MOUSE_FILTER_IGNORE,
+		"the crosshair never eats a click")
+
+
+## The mouse is held in the middle of the screen.
+func _test_capture() -> void:
+	heading("the mouse")
+	var source := FileAccess.get_file_as_string("res://world/fps/fps_view.gd")
+	ok(source.contains("MOUSE_MODE_CAPTURED"), "the view captures the mouse")
+	ok(source.contains("MOUSE_MODE_VISIBLE"), "the view gives the mouse back")
+	if DisplayServer.get_name() == "headless":
+		# There is no mouse to capture in a headless run.
+		return
+	same(int(Input.mouse_mode), int(Input.MOUSE_MODE_CAPTURED),
+		"the mouse is captured while the view is up")
+
+
+## Looking around: the pitch stops, and right is right.
+func _test_look(view: Node) -> void:
+	heading("the look")
+	var head := view.get_node_or_null("Player/Head") as Node3D
+	if head == null:
+		return
+
+	head.look_by_mouse(Vector2(0.0, -100000.0))
+	near(head.rotation.x, deg_to_rad(Tuning.CAMERA_PITCH_LIMIT_DEG), 0.001,
+		"the pitch stops at 80 degrees up")
+	head.look_by_mouse(Vector2(0.0, 100000.0))
+	near(head.rotation.x, deg_to_rad(-Tuning.CAMERA_PITCH_LIMIT_DEG), 0.001,
+		"the pitch stops at 80 degrees down")
+
+	head.look_by_mouse(Vector2(1000.0, 0.0))
+	var forward := -head.global_transform.basis.z
+	ok(forward.x > 0.0, "the mouse to the right turns the view to the right")
+
+
+## The room the view is debugged in.
+func _test_practice_room(view: Node) -> void:
+	heading("the practice room")
+	var floor_body := view.get_node_or_null("Practice/Floor") as StaticBody3D
+	var sun := view.get_node_or_null("Sun") as DirectionalLight3D
+
+	ok(floor_body != null, "the practice room has a floor")
+	ok(sun != null, "the practice room has a light")
+	if floor_body != null:
+		near(floor_body.position.y, -0.5, 0.0001, "the floor top is at zero")
+	if sun != null:
+		ok(sun.global_transform.basis.z.y > 0.5, "the sun shines down")

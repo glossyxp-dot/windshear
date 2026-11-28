@@ -41,10 +41,11 @@ Don't rebuild any of this:
 | PSX | The shader and the global uniforms. The amount is the player's call |
 | Maps | Drawn in TrenchBroom, converted into a section by the tool in `tools/trenchbroom/` |
 | Sections | The Level Tools dock makes a section scene, exports it and checks the scenes against each other |
-| Tests | 307 checks in 7 suites, headless, about ten seconds |
+| Tests | 342 checks in 7 suites, headless, about ten seconds |
 | World data | 25 chapters × 12 sections, 600 gate schedules, 12 Fractures, 19 beats, 73 dialogue lines |
 | Canon data | 10 cast entries, 7 weapons, 5 items, 5 map utilities, 11 enemies |
 | Movement numbers | Walk, slide, jump and wall-jump are settled and pinned by `TECH_SPEC.md` §3 |
+| The first-person view | `world/fps/fps_view.tscn` is the main scene. The camera is on the eye, the mouse is locked in the middle, the lens is 110° |
 | Controls | The mouse is the camera and the triggers. The keyboard carries the rest |
 | CI | Pinned Godot, SHA-256 checked, import then tests then budget |
 
@@ -53,12 +54,17 @@ Don't rebuild any of this:
 Everything else. The code for the game itself is not written yet, and the
 point of the clean base is that you write it.
 
-1. **Build the first-person view.** `docs/FPS_VIEW.md` is the plan: the
-   camera on the eye, the mouse locked in the middle, a dot for the
-   crosshair. It is the first thing in the game that the player sees.
+1. **Debug the first-person view.** It is built and it is the main scene, so
+   **F5** goes straight into it. `docs/FPS_VIEW.md` says how it is put
+   together: the camera on the eye, the mouse locked in the middle, a dot
+   for the crosshair, a 110° lens. Check it, and change what you do not
+   like — the lens is a number in the Inspector, the pitch clamp is a number
+   on the head.
 2. **Build Lancer.** The movement numbers are settled and pinned by
    `TECH_SPEC.md` §3, and the research behind them is in
    `docs/MOVEMENT_RESEARCH.md`. The controller itself is yours to write.
+   `world/fps/fps_player.gd` already gives it the heading, so the walk can
+   be camera-relative.
 3. **Draw a map in TrenchBroom.** It is installed at
    `~/Applications/TrenchBroom.AppImage`, and the WindShear game is installed
    beside it, so **File → New Map** offers **WindShear**. Draw the base of a
