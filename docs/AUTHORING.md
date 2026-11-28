@@ -152,7 +152,9 @@ captured and locked to the middle of the screen, and a dot in the middle of
 the frame is the crosshair. The rig in the tree today orbits Lancer from
 behind, which is the third-person framing the movement was built against.
 
-`docs/FPS_VIEW.md` is the ground plan. It says where the rig, the camera,
+`docs/VISUAL_WORKFLOW.md` is the whole picture: where every piece of the game is made, and which parts still need a script.
+
+`docs/FPS_VIEW.md` is the ground plan for the view. It says where the rig, the camera,
 the HUD and the settings live, which numbers to move, and what to write
 down when the view is done.
 
