@@ -43,14 +43,17 @@ godot --path /path/to/windshear --editor   # the editor
 godot --path /path/to/windshear            # the game
 ```
 
-**F6** runs whichever scene is open in the editor. There is no main scene
-any more — the clean base has nothing to boot into — so F6 is the way in.
-When you make a scene you want the game to start in, set it in *Project
-Settings → Application → Run → Main Scene*.
+**F5** runs the project, and the main scene is `world/fps/fps_view.tscn` —
+the first-person view, with the mouse locked in the middle and the practice
+room to look at. **F6** runs whichever scene is open in the editor, which is
+the way into anything else you build. When you make a scene you want the
+game to start in, set it in *Project Settings → Application → Run → Main
+Scene*.
 
 ## What's where
 
 ```
+world/fps/                            the first-person view, the scripts and the room
 world/kit/                          the pieces a section is built from
 data/sections/                      the section scenes, one folder per chapter
 maps/                               the maps you draw in TrenchBroom

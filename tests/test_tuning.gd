@@ -73,3 +73,11 @@ func run() -> void:
 	heading("filament")
 	near(Tuning.FILAMENT_LOCK_TIME, 0.25, 0.0001, "filament lock-on time")
 	near(Tuning.FILAMENT_CONE_DEGREES, 18.0, 0.0001, "filament cone half-angle")
+
+	heading("camera")
+	near(Tuning.CAMERA_BASE_FOV, 110.0, 0.0001, "the lens is 110 degrees")
+	near(Tuning.CAMERA_FAST_FOV, 120.0, 0.0001, "the lens opens to 120 at top speed")
+	near(Tuning.CAMERA_EYE_HEIGHT, 1.7, 0.0001, "the eye is 1.7 m above the feet")
+	near(Tuning.CAMERA_MOUSE_SENSITIVITY, 0.0022, 0.000001, "mouse sensitivity")
+	near(Tuning.CAMERA_CONTROLLER_SENSITIVITY, 3.0, 0.0001, "controller sensitivity")
+	near(Tuning.CAMERA_PITCH_LIMIT_DEG, 80.0, 0.0001, "the pitch stops at 80 degrees")

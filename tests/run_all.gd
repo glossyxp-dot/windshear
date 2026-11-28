@@ -69,6 +69,7 @@ const SUITES := [
 const SCENE_SUITES := [
 	preload("res://tests/test_psx.gd"),
 	preload("res://tests/test_level_tools.gd"),
+	preload("res://tests/test_fps_view.gd"),
 ]
 
 

@@ -1,17 +1,13 @@
-# The first-person view, built by hand
+# The first-person view
 
-How to build the first-person view in the editor, and what it has to do when
-it is finished.
+What the view is, how it is put together, and how to debug it.
 
 The game is played in first person: the camera is on the eye, the mouse is
 locked in the middle of the screen, and a dot sits in the middle of the frame
 where the mouse is.
 
-There is no camera rig in the project any more. The old one orbited Lancer
-from behind, seven metres back, so you could see the character run, and it
-went out with the rest of the game content. You are building the view from
-scratch, and this page is the ground plan so that the building does not have
-to be archaeology.
+The view is built. It lives in `world/fps/fps_view.tscn` and it is the main
+scene, so **F5** goes straight into it.
 
 ---
 
@@ -23,7 +19,7 @@ to be archaeology.
 | Look | the mouse, and the right stick on a pad. Nothing on the keyboard turns the camera |
 | Mouse | captured while the game is on, so it cannot leave the window |
 | Crosshair | a dot in the middle of the frame |
-| Field of view | 72° standing still, 82° at top speed, so speed reads as a wider lens |
+| Field of view | 110° standing still, 120° at top speed, so speed reads as a wider lens |
 
 The numbers live in `addons/windshear/core/ws_tuning.gd` and are pinned by
 `TECH_SPEC.md` §3. Read them from there rather than writing them into a
@@ -33,21 +29,18 @@ script, so the spec stays true.
 
 ## The node tree
 
-Build this in the editor. It is a `Node3D` scene with five nodes, and the
-tree is the whole design.
-
 ```
 FPSView (Node3D)          the scene root
 ├── Player (CharacterBody3D)
 │   ├── Collision (CollisionShape3D)   a capsule, radius 0.4, height 1.8
 │   └── Head (Node3D)                  the pivot, at the eye
 │       └── Camera3D                   the camera, at the pivot
-└── HUD (CanvasLayer)
-    └── Crosshair (Control)            the dot in the middle
+├── HUD (CanvasLayer)
+│   └── Crosshair (ColorRect)          the dot in the middle
+├── Practice (Node3D)                  a room to look at while debugging
+│   ├── Floor, four walls, two blocks
+└── Sun (DirectionalLight3D)
 ```
-
-Save the scene somewhere you will find it again — `world/fps/fps_view.tscn`
-is a good home, and the folder does not exist yet.
 
 ### The body
 
@@ -55,9 +48,21 @@ is a good home, and the folder does not exist yet.
 the body is the middle of the capsule, so the feet are 0.9 m below it. A
 spawn point is a place for the feet, so the body is put 0.9 m above it.
 
+The body does not move on its own. Lancer's movement is the player's to
+write, and the numbers it has to hit are in `ws_tuning.gd` and
+`TECH_SPEC.md` §3. What the body does give the controller is the heading:
+
+```gdscript
+player.look_yaw()    # where the camera is looking, in radians
+player.look_basis()  # the horizontal direction, as a basis
+```
+
+The walk is camera-relative: `W` walks along that direction and `A` and `D`
+strafe across it.
+
 ### The head
 
-`Head` is the pivot. Put it at `(0, 0.8, 0)` under the body, which is 1.7 m
+`Head` is the pivot. It is at `(0, 0.8, 0)` under the body, which is 1.7 m
 above the feet: 1.7 − 0.9.
 
 `Camera3D` is a child of `Head` at `(0, 0, 0)`.
@@ -72,15 +77,21 @@ around the body, and that is the orbit this view must not have.
 `Crosshair` is a `ColorRect` three pixels across:
 
 - anchors 0.5 on both axes, `grow_horizontal = 2`, `grow_vertical = 2`
-- offsets from `-2` to `2`
+- offsets from `-1.5` to `1.5`, which is three pixels
 - `mouse_filter = 2`, so it never eats a click
-- a colour you like; the theme is gone, so there is nothing to match yet
+- white
+
+The internal resolution is 480×270, so the dot is six by six on the screen.
 
 ---
 
-## The two scripts
+## The three scripts
 
-There are two pieces of behaviour, and both are small.
+| File | What it does |
+| --- | --- |
+| `world/fps/fps_view.gd` | captures the mouse, owns the lens, gives the mouse back on Escape |
+| `world/fps/fps_head.gd` | the look: the mouse and the right stick, with the pitch clamped |
+| `world/fps/fps_player.gd` | the body: the capsule and the heading the walk reads |
 
 ### Looking around
 
@@ -96,27 +107,31 @@ There are two pieces of behaviour, and both are small.
 - A stick pushed down is a positive number, and pushing it down has to tilt
   the camera down, so the vertical axis is negated.
 
-Keep the yaw in a place the body can read it, so the walk can be
-camera-relative: `W` walks along the camera's facing and `A` and `D` strafe
-across it. `ws_tuning.gd` and `TECH_SPEC.md` §3 hold the movement numbers
-that depend on it.
+The sensitivity comes from `WsGame` (`addons/windshear/core/ws_game.gd`),
+which holds the player's own setting and saves it to the user config. The
+head asks the game for the number, and falls back to the tuning table when
+there is no game.
 
 ### Locking the mouse
 
 ```gdscript
-func _ready() -> void:
+func _capture_mouse() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-func _unlock() -> void:
+func _release_mouse() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 ```
 
-Capture it when the view comes up, and give the cursor back when the menu
-comes up. A captured mouse still sends relative movement, so the look code
-does not change.
+The view captures the mouse when it comes up, gives it back on **Escape**,
+and takes it again on a click. A captured mouse still sends relative
+movement, so the look code does not change.
 
 While a menu is open the look should be off, so the room does not spin
-behind the panel.
+behind the panel:
+
+```gdscript
+view.set_look_enabled(false)
+```
 
 ---
 
@@ -129,32 +144,39 @@ them to the user config:
 | --- | --- |
 | `mouse_sensitivity` | 0.0022 radians per pixel |
 | `controller_sensitivity` | 3.0 radians per second |
-| `fov` | 72 degrees |
+| `fov` | 110 degrees |
 | `invert_y` | false |
 
 The settings panel that used to edit them is gone with the interface. Read
-the numbers from `WsGame` when you build the view, and build a panel later
-if you want the player to change them.
+the numbers from `WsGame` when you build the panel, and build it later if
+you want the player to change them.
 
 ---
 
 ## What to check
 
-- `godot --path .` and run the scene with F6. The cursor should be gone and
-  the dot centred.
-- Press **Esc**. The cursor comes back.
-- `godot --headless --path . res://tests/run_all.tscn` for the suite.
+- **F5**. The cursor should be gone and the dot centred.
+- Move the mouse. The view turns, and the world does not swing around the
+  body.
+- Look up as far as you can. It stops at 80°, and the world does not turn
+  over.
+- Press **Escape**. The cursor comes back. Click and it is gone again.
+- The floor is under the feet, the room is lit, and the lens is wide.
 
-The suite has no camera suite any more — it went with the rig. Adding one
-back is worth doing: hold the pitch clamp, the sensitivity and the field of
-view against the numbers in `TECH_SPEC.md` §3, the way the tuning suite
-holds the movement.
+The suite holds the numbers: `tests/test_fps_view.gd` checks the tree, the
+capsule, the eye height, the lens, the crosshair, the pitch clamp and the
+direction the mouse turns. `tests/test_tuning.gd` pins the numbers against
+`TECH_SPEC.md` §3.
+
+```
+godot --headless --path . res://tests/run_all.tscn
+```
 
 ---
 
-## Writing it down when it is done
+## Writing it down when it changes
 
-- `TECH_SPEC.md` §3 — the camera bullet.
+- `TECH_SPEC.md` §3 — the camera table.
 - `docs/CONTROLS.md` — what the mouse does while it is captured.
 - `docs/VISUAL_WORKFLOW.md` — where the view sits in the pipeline.
 - This page.

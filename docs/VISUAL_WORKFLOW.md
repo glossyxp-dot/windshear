@@ -161,7 +161,7 @@ WindShear rather than Source:
 | --- | --- |
 | Lancer's movement | frame-exact speed platforming, coyote time, the wall-jump chain. The numbers live in `ws_tuning.gd` and are pinned by `TECH_SPEC.md` §3 |
 | The Fractures | each one is its own rule |
-| The first-person view | the camera framing, the locked mouse and the crosshair. `docs/FPS_VIEW.md` has the plan |
+| The first-person view | the camera framing, the locked mouse and the crosshair. It is built: `world/fps/fps_view.tscn`, and `docs/FPS_VIEW.md` says how |
 | The weapons and the enemies | they read the player's state and act on it |
 
 Those are the parts where the game is the game rather than the toolkit, and

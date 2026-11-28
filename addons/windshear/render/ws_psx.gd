@@ -138,11 +138,21 @@ static func _collect_materials(node: Node, found: Array[ShaderMaterial]) -> void
 
 ## Pushes the amount to the renderer.
 static func _push_amount() -> void:
-	if RenderingServer.global_shader_parameter_get_list().has(GLOBAL_AMOUNT):
+	if _has_global(GLOBAL_AMOUNT):
 		RenderingServer.global_shader_parameter_set(GLOBAL_AMOUNT, _amount)
 
 
 ## Pushes the affine toggle to the renderer.
 static func _push_affine() -> void:
-	if RenderingServer.global_shader_parameter_get_list().has(GLOBAL_AFFINE):
+	if _has_global(GLOBAL_AFFINE):
 		RenderingServer.global_shader_parameter_set(GLOBAL_AFFINE, 1.0 if _affine else 0.0)
+
+
+## Whether a global shader parameter is declared.
+##
+## The renderer cannot be asked for its list outside the editor: the call
+## logs an error and is slow, and the game is not the editor. The project's
+## own settings are the authority instead — `project.godot` declares the
+## globals, and the suite checks that it does.
+static func _has_global(name: String) -> bool:
+	return ProjectSettings.has_setting("shader_globals/" + name)

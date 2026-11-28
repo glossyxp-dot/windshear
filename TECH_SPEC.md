@@ -99,12 +99,29 @@ geometry is merged per cell into a small number of `MultiMeshInstance3D` /
 - The view the game is played in is first person. The camera sits on the eye
   at 1.7 m, the mouse is captured and locked to the middle of the screen
   while a run is on, and a dot in the middle of the frame is the crosshair.
-  There is no camera rig in the project: the view is built by hand.
-  `docs/FPS_VIEW.md` has the ground plan.
+  There is no camera rig in the project: the view is built by hand and lives
+  in `world/fps/fps_view.tscn`. `docs/FPS_VIEW.md` has the ground plan.
 - Architecture is authored at full depth: foreground occluders, walkable
   ground, mid-ground structures, the city shell and a skybox.
 - Entities use `PhysicsBody3D` in 3D. The player's `CharacterBody3D` keeps
   horizontal velocity in X/Z and vertical velocity in Y.
+
+### Camera
+The lens is wide, because the game is about speed and a wide lens is what
+makes speed read. The camera turns on a head pivot at the eye, so looking up
+tilts the view instead of swinging it around the body.
+
+| Feature | Value |
+| --- | --- |
+| Field of view | 110° standing still, 120° at top speed |
+| Eye height | 1.7 m above the feet |
+| Mouse sensitivity | 0.0022 rad/px |
+| Controller sensitivity | 3.0 rad/s |
+| Pitch clamp | ±80°, so the view never flips over the top |
+| Mouse | captured while the view is up, Escape gives it back |
+
+The numbers above are duplicated in `addons/windshear/core/ws_tuning.gd` and
+asserted by `tests/test_tuning.gd`, in the same way as the movement numbers.
 
 ### Player controller
 Custom `CharacterBody3D` (not `SourcePlayer`) — speed platforming needs
