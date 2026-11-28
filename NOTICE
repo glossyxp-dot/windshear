@@ -23,6 +23,15 @@ Godot Engine 4.7.2
   Engine build used for development and CI:
   godot 4.7.2.stable.arch_linux.ed1daf0bf  (Arch package `godot`)
 
+SourceKit (optional editor addon, `addons/sourcekit/`)
+  https://github.com/glossyxp-dot/sourcekit
+  Copyright (c) 2026 SourceKit contributors.
+  Licensed under the MIT License.
+
+  Source-style entities, triggers, brush mapping, VMF import and Source model
+  import. It is an editor convenience and is not part of the shipped game;
+  dropping it in does not change the licence of the game or of the content.
+
   The game code, artwork, level data, audio and story data in this repository
   are covered by the licenses stated in README.md; the Godot Engine itself is
   distributed separately under the MIT License and is not relicensed here.

@@ -31,6 +31,12 @@ extends "res://tests/ws_test.gd"
 const GAMEPLAY_DIRS := ["res://addons/windshear", "res://world", "res://ui"]
 ## The frame-loop rule is enforced only in shipped runtime code.
 const STRICT_DIRS := ["res://addons/windshear"]
+## Vendored addons keep their own licence and their own notice.
+##
+## A third-party folder dropped into `addons/` is not our code, so it is not
+## held to our licence header. It is listed in `NOTICE` instead, and the
+## folder is named here so the exemption cannot quietly grow.
+const VENDORED_DIRS := ["res://addons/sourcekit"]
 
 ## Global random functions do not belong in gameplay code.
 const RANDOM_FUNCTIONS := ["randf_range", "randi_range", "randfn", "randf", "randi", "randomize"]
@@ -137,12 +143,22 @@ func _test_licence_headers() -> void:
 	ok(files.size() >= 8, "the project has scripts to check (%d found)" % files.size())
 	var missing := PackedStringArray()
 	for path in files:
+		if _is_vendored(path):
+			continue
 		var source := FileAccess.get_file_as_string(path)
 		var header := source.substr(0, 1000)
 		if not header.contains("GNU General Public License") \
 				or not header.contains("Copyright (C) 2026"):
 			missing.append(path)
 	same(missing.size(), 0, "every script carries the GPL notice: " + ", ".join(missing))
+
+
+## Whether a script belongs to a vendored addon rather than to this project.
+func _is_vendored(path: String) -> bool:
+	for directory in VENDORED_DIRS:
+		if path.begins_with(directory + "/"):
+			return true
+	return false
 
 
 func _test_no_global_random() -> void:

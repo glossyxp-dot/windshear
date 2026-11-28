@@ -35,6 +35,7 @@ change the game you already downloaded.
 - [Movement research](docs/MOVEMENT_RESEARCH.md) — the sources behind the movement numbers
 - [Dev Stage 1](docs/dev_stage_1.md) — how far the movement base got, and the bug the discovery harness found
 - [Authoring by hand](docs/AUTHORING.md) — opening the project and decorating it without touching code
+- [The visual workflow](docs/VISUAL_WORKFLOW.md) — building the game without writing code: maps, sections, GUIs, assets, mechanics
 - [The map converter](tools/trenchbroom/README.md) — drawing the base of a section in TrenchBroom
 - [Architecture](docs/architecture.md) and [testing](docs/testing.md)
 - [Contributing](CONTRIBUTING.md)

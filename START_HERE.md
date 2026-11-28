@@ -158,6 +158,7 @@ Nothing that breaks the 4 GB ceiling or the Compatibility renderer.
 | `docs/FPS_VIEW.md` | Building the first-person view, the locked mouse and the crosshair |
 | `docs/BUILDING.md` | How the work is split, and the movement workbench |
 | `docs/AUTHORING.md` | Doing the visual work by hand in the editor, and drawing a map |
+| `docs/VISUAL_WORKFLOW.md` | The whole visual pipeline: maps, sections, GUIs, assets, mechanics |
 | `tools/trenchbroom/README.md` | The map converter: the names, the units, the commands |
 | `docs/MOVEMENT_RESEARCH.md` | Cited movement sources, evidence confidence, design synthesis |
 | `docs/dev_stage_1.md` | What the movement base is, and the bug the discovery harness found |
