@@ -1,8 +1,11 @@
 # Start here
 
 The design is settled (`GAME_DESIGN.md`, `TECH_SPEC.md`). This is the shortest
-path from "I've cloned the repo" to "I'm running round the movement room and I
-know what to do next".
+path from "I've cloned the repo" to "I know what to do next".
+
+**The project is a clean base.** The game content was taken out on purpose:
+the menus, the HUD, Lancer, the camera rig, the rooms and the test maps are
+gone. What is left is the documents, the tooling and the canon data.
 
 ## Get it running
 
@@ -18,8 +21,6 @@ godot --headless --editor --quit-after 20 --path .
 # the test suite
 godot --headless --path . res://tests/run_all.tscn
 
-# the game
-godot --path .
 ```
 
 Prefer not to use a terminal? Open the Godot project manager, click *Import*,
@@ -36,40 +37,29 @@ Don't rebuild any of this:
 | | |
 | --- | --- |
 | Project settings | 480×270 internal, 960×540 window, `canvas_items` and `keep`, nearest filter, Jolt, 60 Hz |
-| Movement | Walk, slide, jump, wall-jump. Camera-relative, frame exact, locked to `TECH_SPEC.md` §3 |
-| Camera | Mouse-look orbit rig parented to Lancer. It never leaves |
-| PSX | The shader plus a 0–100% slider. The player picks the amount |
-| Menu | Main menu, settings panel, PSX slider, affine toggle |
-| Greybox | One test room: floor, platforms, a ramp, a wall on every side to kiss, a help panel |
-| The loop | Menu → a section → the end checkpoint → the next section. Objective HUD, section clock, gates on the schedule |
+| Input map | Every action, written by `tools/setup_input_map.gd`. Re-run it rather than hand-editing |
+| PSX | The shader and the global uniforms. The amount is the player's call |
 | Maps | Drawn in TrenchBroom, converted into a section by the tool in `tools/trenchbroom/` |
-| Tests | 932 checks in 20 suites, headless, about ten seconds |
+| Sections | The Level Tools dock makes a section scene, exports it and checks the scenes against each other |
+| Tests | 307 checks in 7 suites, headless, about ten seconds |
 | World data | 25 chapters × 12 sections, 600 gate schedules, 12 Fractures, 19 beats, 73 dialogue lines |
 | Canon data | 10 cast entries, 7 weapons, 5 items, 5 map utilities, 11 enemies |
+| Movement numbers | Walk, slide, jump and wall-jump are settled and pinned by `TECH_SPEC.md` §3 |
 | Controls | The mouse is the camera and the triggers. The keyboard carries the rest |
-| Speed | Measured in metres per second, shown on the HUD as current and peak |
 | CI | Pinned Godot, SHA-256 checked, import then tests then budget |
 
 ## What's yours
 
-The visual work is by hand. The code for this stage is done.
+Everything else. The code for the game itself is not written yet, and the
+point of the clean base is that you write it.
 
-1. **Play the greybox.** Open `world/greybox/movement_greybox.tscn`, press F6,
-   press F1 for the mechanics reference. The HUD in the corner reads your speed
-   in m/s, current and peak. If the movement doesn't feel good yet, that's
-   the only thing that matters this week. `W` and `S` walk forward and back,
-   `A` and `D` strafe, `Ctrl` slides, `Space` jumps, and the mouse does the
-   camera and the two triggers.
-2. **Play the game.** Run the project and press **NEW RUN**. That is your
-   section, loaded by the game, with the objective on the screen and the
-   gates opening on the schedule. Walk to the end checkpoint and the next
-   section you have written starts.
-3. **Tune the movement in the workbench.** Open `tools/movement_workbench.tscn`
-   and press F6. Every movement number is a slider, and the room changes as
-   you drag it. `docs/BUILDING.md` explains the loop and how a tuned number
-   becomes canon.
-4. **Install the export templates** for 4.7.2. You can't export without them.
-5. **Draw a map in TrenchBroom.** It is installed at
+1. **Build the first-person view.** `docs/FPS_VIEW.md` is the plan: the
+   camera on the eye, the mouse locked in the middle, a dot for the
+   crosshair. It is the first thing in the game that the player sees.
+2. **Build Lancer.** The movement numbers are settled and pinned by
+   `TECH_SPEC.md` §3, and the research behind them is in
+   `docs/MOVEMENT_RESEARCH.md`. The controller itself is yours to write.
+3. **Draw a map in TrenchBroom.** It is installed at
    `~/Applications/TrenchBroom.AppImage`, and the WindShear game is installed
    beside it, so **File → New Map** offers **WindShear**. Draw the base of a
    section, save it in `maps/`, and tell me. The converter turns it into a
@@ -77,8 +67,11 @@ The visual work is by hand. The code for this stage is done.
    pictures in it, so the material can be picked with the mouse.
    `tools/trenchbroom/README.md` has the names and the
    commands, and `docs/AUTHORING.md` has the four steps.
-6. **Build Level 2.** The greybox is a rig. `2.01` is the first section that
-   has to be fun.
+4. **Make the interface.** There is no menu and no HUD yet. `ui/kit/` is
+   gone with the rest of the interface; `docs/AUTHORING.md` says how the
+   theme and the pieces worked.
+5. **Install the export templates** for 4.7.2. You can't export without them.
+6. **Build Level 2.** `2.01` is the first section that has to be fun.
 7. **Implement the filament.** Last of the core movement verbs, and the first
    one that touches something other than the ground.
 8. **Do the art**, by hand, in the editor. `docs/AUTHORING.md` covers the
@@ -86,12 +79,8 @@ The visual work is by hand. The code for this stage is done.
 9. **Get five external testers** on the movement. That's Milestone 0's gate
    and it's the only thing between you and Milestone 1.
 
-One design question is still open and it's worth knowing about before you
-build a route around it. The `wall_kiss_chain` Fracture used to be a duplicate
-of the core wall-jump verb, which was silly. It's not any more: the base
-chain is three wall-jumps and the Fracture takes it to five, which is where
-the old 18.0 m/s ceiling went. `docs/MOVEMENT_RESEARCH.md` §16.3 has the
-argument, and the third ending still needs all twelve Fractures.
+`docs/VISUAL_WORKFLOW.md` says which parts of the game are made by clicking
+rather than by writing code, and which parts still need a script.
 
 ## The numbers you'll be held to
 

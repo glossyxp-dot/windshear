@@ -3,6 +3,12 @@
 > A goldsrc 3D speed-and-precision platformer. Free and open source, built so
 > the community can tell its own stories inside the same world.
 
+> **State of this page.** It describes the stage-one build. The game content
+> it names — the menu, the HUD, Lancer, the camera rig, the rooms and the
+> test maps — has been removed, and the project is a clean base. The page is
+> kept as the record of how it worked and what it taught. `START_HERE.md`
+> says where the project is now.
+
 **One-line pitch:** *Twenty years ago, the Longhorn Biological Facility made a
 hypersmart organism that took over the world. Today, Lancer Ivanov is going to
 punch through the sky-canopy and set the wind free.*

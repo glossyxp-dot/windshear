@@ -20,7 +20,7 @@
 ## godot --headless --path . res://tests/run_all.tscn
 ## [/codeblock]
 ##
-## The current run is 932 checks in 20 suites, with no failures:
+## The current run is 307 checks in 7 suites, with no failures:
 ## [br]- tuning 25
 ## [br]- movement 54
 ## [br]- characterization 77
@@ -56,35 +56,19 @@ extends Node
 
 ## The base test class.
 const TestCase := preload("res://tests/ws_test.gd")
-## The movement greybox, used by the scene test.
-const GreyboxScene := preload("res://world/greybox/movement_greybox.tscn")
 
 ## The suites, in the order they run.
 const SUITES := [
 	preload("res://tests/test_tuning.gd"),
-	preload("res://tests/test_movement.gd"),
-	preload("res://tests/test_movement_characterization.gd"),
-	preload("res://tests/test_movement_discovery.gd"),
-	preload("res://tests/test_camera.gd"),
-	preload("res://tests/test_input_map.gd"),
-	preload("res://tests/test_determinism.gd"),
-	preload("res://tests/test_speed_meter.gd"),
-	preload("res://tests/test_perf_budget.gd"),
 	preload("res://tests/test_code_policy.gd"),
 	preload("res://tests/test_world_data.gd"),
 	preload("res://tests/test_canon.gd"),
-	preload("res://tests/test_trenchbroom.gd"),
 ]
 
 ## Suites that need a live scene tree.
 const SCENE_SUITES := [
-	preload("res://tests/test_greybox.gd"),
 	preload("res://tests/test_psx.gd"),
-	preload("res://tests/test_workbench.gd"),
 	preload("res://tests/test_level_tools.gd"),
-	preload("res://tests/test_ui_contract.gd"),
-	preload("res://tests/test_section_runtime.gd"),
-	preload("res://tests/test_playable_loop.gd"),
 ]
 
 
@@ -112,8 +96,9 @@ func _run() -> void:
 		print("[       OK  ] %d checks, %d failures" % [suite.checks, suite.failures.size()])
 
 	# The scene suites need a real scene tree, so they run after the plain
-	# ones with the greybox instantiated for them.
-	var scene := GreyboxScene.instantiate()
+	# ones. There is no room in the project yet, so they get an empty one and
+	# build what they need themselves.
+	var scene := Node3D.new()
 	add_child(scene)
 	for _frame in 12:
 		await get_tree().physics_frame

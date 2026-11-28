@@ -25,13 +25,9 @@ const Psx := preload("res://addons/windshear/render/ws_psx.gd")
 ## The PSX shader.
 const PsxShader := preload("res://addons/windshear/render/ws_psx.gdshader")
 ## The main menu, which carries the picker.
-const MenuScene := preload("res://ui/main_menu/main_menu.tscn")
 ## The path of the slider inside the menu.
-const SLIDER_PATH := "SettingsPanel/Margin/Column/PsxRow/Psx"
 ## The path of the amount label inside the menu.
-const LABEL_PATH := "SettingsPanel/Margin/Column/PsxRow/PsxValue"
 ## The path of the affine switch inside the menu.
-const TOGGLE_PATH := "SettingsPanel/Margin/Column/AffineRow/Affine"
 
 
 func suite_name() -> String:
@@ -43,7 +39,6 @@ func run_with_scene(_scene: Node) -> void:
 	_test_the_shader_compiles()
 	_test_the_amount_is_clamped()
 	_test_the_settings_round_trip()
-	_test_the_picker_is_wired()
 
 
 ## The two global uniforms have to exist before a shader may name them.
@@ -135,43 +130,3 @@ func _test_the_settings_round_trip() -> void:
 		"a missing key keeps the current affine switch")
 
 
-## The slider in the menu has to turn the dial.
-func _test_the_picker_is_wired() -> void:
-	heading("the picker")
-	var tree := Engine.get_main_loop() as SceneTree
-	var menu := MenuScene.instantiate()
-	tree.root.add_child(menu)
-
-	var slider := menu.get_node_or_null(SLIDER_PATH) as HSlider
-	var label := menu.get_node_or_null(LABEL_PATH) as Label
-	var toggle := menu.get_node_or_null(TOGGLE_PATH) as CheckButton
-
-	ok(slider != null, "the settings panel has a PSX slider")
-	ok(label != null, "the settings panel shows the amount")
-	ok(toggle != null, "the settings panel has an affine switch")
-
-	if slider != null:
-		same(int(slider.min_value), 0, "the slider starts at zero")
-		same(int(slider.max_value), 100, "the slider goes up to a hundred")
-		same(int(slider.step), 1, "the slider moves in whole percent")
-
-		slider.value = 37.0
-		near(WsGame.psx_amount, 0.37, 0.0001, "the slider sets the amount")
-		near(Psx.amount(), 0.37, 0.0001, "the slider reaches the shader")
-		if label != null:
-			text(label.text, "37%", "the label shows the amount")
-
-	if toggle != null:
-		toggle.button_pressed = true
-		ok(WsGame.psx_affine, "the switch sets the affine flag")
-		ok(Psx.affine(), "the switch reaches the shader")
-		toggle.button_pressed = false
-		ok(not Psx.affine(), "the switch turns the warping off again")
-
-	# Put the game back the way we found it.
-	WsGame.psx_amount = Psx.DEFAULT_AMOUNT
-	WsGame.psx_affine = Psx.DEFAULT_AFFINE
-	Psx.set_amount(Psx.DEFAULT_AMOUNT)
-	Psx.set_affine(Psx.DEFAULT_AFFINE)
-
-	menu.free()

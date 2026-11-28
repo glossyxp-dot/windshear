@@ -3,184 +3,158 @@
 How to build the first-person view in the editor, and what it has to do when
 it is finished.
 
-The movement is finished and the framing is not. The rig in the tree today
-orbits Lancer from behind, seven metres back, so you can see the character
-run. The game is played in first person: the camera is at the eye, the mouse
-is locked in the middle of the screen, and a dot sits in the middle of the
-frame where the mouse is.
+The game is played in first person: the camera is on the eye, the mouse is
+locked in the middle of the screen, and a dot sits in the middle of the frame
+where the mouse is.
 
-This page is the map of the ground. The building is somebody's job; this is
-here so the building does not have to be archaeology.
+There is no camera rig in the project any more. The old one orbited Lancer
+from behind, seven metres back, so you could see the character run, and it
+went out with the rest of the game content. You are building the view from
+scratch, and this page is the ground plan so that the building does not have
+to be archaeology.
 
 ---
 
-## What is in the tree today
+## What the view is
 
-| Thing | Where it is |
+| | |
 | --- | --- |
-| The camera rig | `addons/windshear/movement/camera_rig.gd`, class `CameraRig` |
-| The player body | `addons/windshear/movement/lancer_controller.gd` |
-| The run screen | `world/run/run_screen.tscn`, script `world/run/run_screen.gd` |
-| The greybox room | `world/greybox/movement_greybox.tscn` |
-| The designer's room | `world/playground/section_playground.tscn` |
-| The HUD | `ui/hud/section_hud.tscn`, script `ui/hud/section_hud.gd` |
-| The look theme | `ui/theme/windshear_theme.tres` |
-| The settings | `WsGame`, `addons/windshear/core/ws_game.gd` |
-| The live knobs | `WsTweak`, `addons/windshear/core/ws_tweak.gd` |
-| The documented numbers | `addons/windshear/core/ws_tuning.gd`, pinned by `TECH_SPEC.md` §3 |
+| Camera | on the eye, at 1.7 m above the feet |
+| Look | the mouse, and the right stick on a pad. Nothing on the keyboard turns the camera |
+| Mouse | captured while the game is on, so it cannot leave the window |
+| Crosshair | a dot in the middle of the frame |
+| Field of view | 72° standing still, 82° at top speed, so speed reads as a wider lens |
 
-The node tree in every playable scene is the same:
+The numbers live in `addons/windshear/core/ws_tuning.gd` and are pinned by
+`TECH_SPEC.md` §3. Read them from there rather than writing them into a
+script, so the spec stays true.
+
+---
+
+## The node tree
+
+Build this in the editor. It is a `Node3D` scene with five nodes, and the
+tree is the whole design.
 
 ```
-Player            CharacterBody3D, lancer_controller.gd
-└── CameraRig     Node3D, camera_rig.gd
-    └── Camera3D  the camera
+FPSView (Node3D)          the scene root
+├── Player (CharacterBody3D)
+│   ├── Collision (CollisionShape3D)   a capsule, radius 0.4, height 1.8
+│   └── Head (Node3D)                  the pivot, at the eye
+│       └── Camera3D                   the camera, at the pivot
+└── HUD (CanvasLayer)
+    └── Crosshair (Control)            the dot in the middle
 ```
 
-The rig owns yaw and pitch and nothing else. The camera is its child, and
-the rig writes the camera's position and field of view every frame. The
-controller reads `rig.yaw` back to work out which way "forward" is, so
-movement stays camera-relative no matter where the camera sits.
+Save the scene somewhere you will find it again — `world/fps/fps_view.tscn`
+is a good home, and the folder does not exist yet.
 
-### The knobs
+### The body
 
-The rig exports these, and the numbers are also in `ws_tuning.gd`:
+`Player` is a `CharacterBody3D` with a capsule collision shape. The origin of
+the body is the middle of the capsule, so the feet are 0.9 m below it. A
+spawn point is a place for the feet, so the body is put 0.9 m above it.
 
-| Export | Default | What it is |
-| --- | --- | --- |
-| `mouse_sensitivity` | 0.0022 rad/px | radians of turn per pixel of mouse |
-| `controller_sensitivity` | 3.0 rad/s | radians of turn per second at full stick |
-| `pitch_limit_deg` | 80° | how far the view can tilt either way |
-| `base_fov` | 72° | field of view standing still |
-| `fast_fov` | 82° | field of view at top speed |
-| `base_distance` | 7.0 m | how far back the camera sits |
-| `fast_distance` | 8.4 m | how far back it sits at top speed |
-| `eye_height` | 1.7 m | height of the camera above the feet |
+### The head
 
-Two of these matter for first person. `base_distance` and `fast_distance`
-are the third-person pull-back, and the eye height is the same in both
-views: 1.7 m is the documented camera height and the player's eye.
+`Head` is the pivot. Put it at `(0, 0.8, 0)` under the body, which is 1.7 m
+above the feet: 1.7 − 0.9.
 
-### What the rig already does for you
+`Camera3D` is a child of `Head` at `(0, 0, 0)`.
 
-- It reads **relative** mouse motion (`InputEventMouseMotion.relative`), so
-  it keeps working when the mouse is captured. A captured mouse still sends
-  relative motion, and that is all the rig looks at.
-- It has a `look_enabled` flag, which is the switch for "the menu is open,
-  the room should not spin".
-- It takes its live numbers from `WsTweak` when the workbench has moved
-  them, and from its own exports otherwise.
+This is the part that decides whether the view is first person or an orbit.
+**The thing that rotates is the head, and the camera sits on it.** If the
+camera is offset from the node that rotates, looking up swings the camera
+around the body, and that is the orbit this view must not have.
 
-### What is missing
+### The crosshair
 
-Nothing in the project touches `Input.mouse_mode`. The cursor is free
-today: it wanders off the window, and there is nothing in the middle of the
-frame but the world. Those are the two things this page is about.
+`Crosshair` is a `ColorRect` three pixels across:
+
+- anchors 0.5 on both axes, `grow_horizontal = 2`, `grow_vertical = 2`
+- offsets from `-2` to `2`
+- `mouse_filter = 2`, so it never eats a click
+- a colour you like; the theme is gone, so there is nothing to match yet
 
 ---
 
-## Building it
+## The two scripts
 
-### 1. The camera at the eye
+There are two pieces of behaviour, and both are small.
 
-Open `world/run/run_screen.tscn` and select `Player/CameraRig/Camera3D`.
+### Looking around
 
-The rig writes the camera's position every frame as
-`(0, eye_height, distance)`. For a first-person view the distance is zero,
-so the camera sits on the eye and the rig still owns the look.
+`Head` turns with the mouse and the right stick:
 
-Two ways to get there, both in the editor:
+- `InputEventMouseMotion.relative` gives the movement. Multiply by the mouse
+  sensitivity from `ws_tuning.gd` (0.0022 radians per pixel) and turn the
+  head.
+- The right stick is the same thing over time: `Input.get_axis("look_left",
+  "look_right")` and `look_up`/`look_down`, multiplied by the controller
+  sensitivity (3.0 radians per second).
+- The pitch is clamped to ±80°, so the view never flips over the top.
+- A stick pushed down is a positive number, and pushing it down has to tilt
+  the camera down, so the vertical axis is negated.
 
-- **Keep the rig, take the distance out.** Set `base_distance` and
-  `fast_distance` to `0` on the `CameraRig` node. The speed framing still
-  widens the lens from 72° to 82°, which reads as speed rather than as a
-  zoom, and the camera never leaves the eye.
-- **Build a first-person rig of your own.** A new `Node3D` under `Player`
-  with a `Camera3D` under it, at `(0, eye_height, 0)`. The rig it replaces
-  still has to publish a yaw, because the controller reads `rig.yaw` for
-  camera-relative movement.
+Keep the yaw in a place the body can read it, so the walk can be
+camera-relative: `W` walks along the camera's facing and `A` and `D` strafe
+across it. `ws_tuning.gd` and `TECH_SPEC.md` §3 hold the movement numbers
+that depend on it.
 
-If the camera moves out of the rig's reach, keep the name `CameraRig` on the
-node the controller reads. `lancer_controller.gd` looks it up by that name.
+### Locking the mouse
 
-### 2. The mouse locked in the middle
+```gdscript
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-The mouse is captured while a run is on, and given back when the menu comes
-back.
+func _unlock() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+```
 
-- `Input.mouse_mode = Input.MOUSE_MODE_CAPTURED` when the run starts.
-- `Input.mouse_mode = Input.MOUSE_MODE_VISIBLE` when the run ends.
+Capture it when the view comes up, and give the cursor back when the menu
+comes up. A captured mouse still sends relative movement, so the look code
+does not change.
 
-Where those two lines go:
-
-| Place | Why |
-| --- | --- |
-| `world/run/run_screen.gd`, `_ready()` | the run starts; capture here, next to `_apply_camera_settings()` |
-| `world/run/run_screen.gd`, `_leave_to_the_menu()` | the player pressed escape; give the cursor back before `change_scene_to_file` |
-| `world/run/run_screen.gd`, `_leave_after_the_campaign()` | the same, at the end of the campaign |
-| `ui/main_menu/main_menu.gd`, `_ready()` | belt and braces, so a restart never comes back with a hidden cursor |
-
-The rig needs no change for this. It reads relative motion, and that is
-what a captured mouse sends.
-
-While the menu is open the rig's `look_enabled` should be false, so the
-room does not spin behind the panel.
-
-### 3. The dot in the middle
-
-The crosshair is a small dot in the middle of the frame, where the mouse
-is locked.
-
-- Add a node under the `HUD` `CanvasLayer` in `world/run/run_screen.tscn`:
-  a `Panel` or a `ColorRect` three pixels across, or a small `Control` that
-  draws a circle in `_draw()`.
-- Centre it: anchors 0.5 on both axes, `grow_horizontal = 2`,
-  `grow_vertical = 2`, and offsets around zero (say `-2` to `2`).
-- `mouse_filter = 2`, so the dot never eats a click.
-- Take the colour from the theme, `ui/theme/windshear_theme.tres`, rather
-  than writing a colour into the scene. The rest of the HUD does it that
-  way and the dot should match.
-- If the dot belongs in every scene rather than only the campaign, put it
-  in `ui/hud/section_hud.tscn` instead of the run screen.
-
-### 4. The numbers you can move
-
-| Where | What it is for |
-| --- | --- |
-| `ui/main_menu/main_menu.gd` | the settings panel already has sliders for mouse speed and field of view; they write to `WsGame` and are saved to the user config |
-| `tools/movement_workbench.tscn`, press **F6** | the workbench. The "camera" group has live sliders for mouse speed, camera height, camera back, field of view and field of view at speed. Drag one and the rig uses it on the next frame |
-| `addons/windshear/core/ws_tuning.gd` | the documented numbers. The suite checks them against `TECH_SPEC.md` §3, so they are a contract, not a suggestion |
-
-The workbench's **write to repo** button writes `data/tuning_profile.json`.
-A tuned number is not canon until somebody writes it into the code and the
-spec, and the profile is the handoff for that.
+While a menu is open the look should be off, so the room does not spin
+behind the panel.
 
 ---
 
-## Checking it
+## The settings that already exist
 
-- `godot --path .` and walk. The cursor should be gone and the dot centred.
-- Press **Esc**. The menu comes back and the cursor comes back with it.
+`WsGame` (`addons/windshear/core/ws_game.gd`) holds three numbers and saves
+them to the user config:
+
+| | |
+| --- | --- |
+| `mouse_sensitivity` | 0.0022 radians per pixel |
+| `controller_sensitivity` | 3.0 radians per second |
+| `fov` | 72 degrees |
+| `invert_y` | false |
+
+The settings panel that used to edit them is gone with the interface. Read
+the numbers from `WsGame` when you build the view, and build a panel later
+if you want the player to change them.
+
+---
+
+## What to check
+
+- `godot --path .` and run the scene with F6. The cursor should be gone and
+  the dot centred.
+- Press **Esc**. The cursor comes back.
 - `godot --headless --path . res://tests/run_all.tscn` for the suite.
 
-The tests that watch this part of the tree:
-
-| Suite | What it holds |
-| --- | --- |
-| `tests/test_camera.gd` | the rig's pitch clamp, its framing and its yaw |
-| `tests/test_input_map.gd` | the rig reads the mouse and the stick, and the keyboard never turns the camera |
-| `tests/test_code_policy.gd` | nothing may allocate in a frame loop |
-| `tests/test_tuning.gd` | the numbers in `TECH_SPEC.md` §3 match the code |
-
-If an export on the rig is renamed, the knob table in `ws_tweak.gd` and
-`tests/test_camera.gd` move with it, in the same change.
+The suite has no camera suite any more — it went with the rig. Adding one
+back is worth doing: hold the pitch clamp, the sensitivity and the field of
+view against the numbers in `TECH_SPEC.md` §3, the way the tuning suite
+holds the movement.
 
 ---
 
 ## Writing it down when it is done
 
-- `TECH_SPEC.md` §3 — the camera bullet says the camera is a third-person
-  orbit rig. That sentence changes when the view does.
+- `TECH_SPEC.md` §3 — the camera bullet.
 - `docs/CONTROLS.md` — what the mouse does while it is captured.
-- `docs/AUTHORING.md` and this page.
-- `docs/movement_reference.md`, if the movement changed with the framing.
+- `docs/VISUAL_WORKFLOW.md` — where the view sits in the pipeline.
+- This page.

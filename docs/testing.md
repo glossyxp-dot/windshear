@@ -2,6 +2,12 @@
 
 How to run the suite, how to add to it, and what each suite is for.
 
+> **State of this page.** It describes the stage-one build. The game content
+> it names — the menu, the HUD, Lancer, the camera rig, the rooms and the
+> test maps — has been removed, and the project is a clean base. The page is
+> kept as the record of how it worked and what it taught. `START_HERE.md`
+> says where the project is now.
+
 There's no framework to install and no plugin to enable. The whole thing is one Godot scene and a few dozen assertions per file. It runs headless in about ten seconds.
 
 ---
@@ -21,7 +27,7 @@ godot --headless --path . --script res://tools/cell_budget_checker.gd
 
 A failed check gives the suite a non-zero exit status. CI is one line, and there's nothing to parse.
 
-The current state is **932 checks, 0 failures**, in twenty suites.
+The current state is **307 checks, 0 failures**, in seven suites.
 
 ---
 
@@ -44,20 +50,16 @@ I spent a long time convinced that a good test suite was about coverage. It isn'
 | Suite | Checks | Covers |
 | --- | --- | --- |
 | `test_tuning.gd` | 25 | Tuning constants match `TECH_SPEC.md` section 3 |
-| `test_movement.gd` | 54 | Movement is frame-exact |
-| `test_movement_characterization.gd` | 77 | Movement accidents stay characterized |
-| `test_movement_discovery.gd` | 26 | What the movement permits |
-| `test_camera.gd` | 17 | The camera rig behaves |
-| `test_input_map.gd` | 26 | The input map is the scheme we said |
-| `test_determinism.gd` | 8 | The simulation is deterministic |
-| `test_speed_meter.gd` | 11 | The speed is measured in metres per second |
-| `test_perf_budget.gd` | 10 | The performance budget holds |
 | `test_code_policy.gd` | 10 | The code policy holds |
 | `test_world_data.gd` | 41 | The world data holds together |
 | `test_canon.gd` | 115 | The canon holds |
-| `test_trenchbroom.gd` | 221 | The trenchbroom converter works |
-| `test_greybox.gd` | 36 | The greybox holds together |
-| `test_psx.gd` | 39 | The player picks how much PSX there is |
+| `test_psx.gd` | 27 | The player picks how much PSX there is |
+| `test_level_tools.gd` | 86 | The level tools make sections |
+
+The suites that went with the game content — the movement, the camera, the
+input scheme, the determinism, the speed meter, the performance budget, the
+greybox and the map converter — went with it. They are worth writing again
+when the code they tested is written again, and `git log` has them all.
 | `test_workbench.gd` | 13 | The workbench tunes the movement |
 | `test_level_tools.gd` | 86 | The level tools make sections |
 | `test_ui_contract.gd` | 45 | The theme holds the look |
