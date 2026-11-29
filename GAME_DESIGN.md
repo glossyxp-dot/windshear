@@ -597,8 +597,9 @@ wanted one of them. `W` and `S` walk forward and back, `A` and `D` strafe. The
 defaults are in `docs/CONTROLS.md`, and `tests/test_input_map.gd` fails the
 build if the scheme ever drifts.
 
-The lens opens with the speed, 110° standing still and 120° at the top. That
-pull-back is the single most important tool for making speed *feel* fast. The
+The lens is 110° across the picture and it stays there. A lens that opens with
+the speed pulls the room apart every time the player slows down, so the speed
+has to read through the movement and the camera, not through the frame. The
 pitch stops at 80°, so the world never turns over. The mouse is locked in the
 middle of the screen while a run is on, and a dot in the middle of the frame is
 the crosshair.

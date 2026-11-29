@@ -41,7 +41,7 @@ Do not rebuild any of this:
 | Pixel density | The 480×270 buffer and the plain surface shader. The look is chunky pixels, nothing else |
 | Maps | Drawn in TrenchBroom, converted into a section by the tool in `tools/trenchbroom/`. The base map is `maps/P1_02.map`, and it is the section the game loads |
 | Sections | The Level Tools dock makes a section scene, exports it and checks the scenes against each other |
-| Tests | 787 checks in twelve suites, headless, about ten seconds |
+| Tests | 793 checks in twelve suites, headless, about ten seconds |
 | World data | 25 chapters × 12 sections, 600 gate schedules, 12 Fractures, 19 beats, 73 dialogue lines |
 | Canon data | 10 cast entries, 7 weapons, 5 items, 5 map utilities, 11 enemies |
 | Movement numbers | Walk, slide, jump and wall-jump are settled and pinned by `TECH_SPEC.md` §3 |

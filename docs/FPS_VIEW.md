@@ -19,7 +19,7 @@ scene, so **F5** goes straight into it.
 | Look | the mouse, and the right stick on a pad. Nothing on the keyboard turns the camera |
 | Mouse | captured while the game is on, so it cannot leave the window |
 | Crosshair | a dot in the middle of the frame |
-| Field of view | 110° standing still, 120° at top speed, so speed reads as a wider lens |
+| Field of view | 110° across the picture, and it stays there |
 
 The numbers live in `addons/windshear/core/ws_tuning.gd` and are pinned by
 `TECH_SPEC.md` §3. Read them from there rather than writing them into a
@@ -182,11 +182,15 @@ the panel:
 view.set_look_enabled(false)
 ```
 
-### The lens at speed
+### The lens
 
-The view opens the lens with the speed. `lancer_controller.gd` exposes
-`speed_ratio`, the horizontal speed as a fraction of the run speed, and the
-view lerps the field of view from 110° to 120° with it.
+The lens is 110° and it does not move. The camera keeps the width of the
+picture, so 110° is 110° across, the way the old games counted it. Godot
+counts down the side by default, and a tall lens bends the walls in towards
+the edges of the frame.
+
+The lens is a number in the Inspector on the view, or in
+`addons/windshear/core/ws_tuning.gd`. The speed does not touch it.
 
 ---
 

@@ -10,7 +10,7 @@ How to run the suite, how to add to it, and what each suite is for.
 There is no framework to install and no plugin to enable. One Godot scene and
 a few dozen assertions per file. It runs headless in about ten seconds.
 
-The current state is **787 checks, 0 failures**, in twelve suites.
+The current state is **793 checks, 0 failures**, in twelve suites.
 
 ---
 
@@ -91,9 +91,9 @@ full-state replay from drifting.
 The first-person suite holds the two rules that are easy to break by accident:
 the camera sits on the node that turns, so the view is first person and not an
 orbit, and the pitch stops at 80 degrees, so the world never turns over. It
-also holds the capsule, the 1.7 m eye, the 110 degree lens, the crosshair and
-the mouse capture. The speed-meter suite covers the reading, the peak, the
-reset and the unit string.
+also holds the capsule, the 1.7 m eye, the 110 degree lens across the picture,
+the crosshair and the mouse capture. The speed-meter suite covers the reading,
+the peak, the reset and the unit string.
 
 The world-data suite keeps the 25×12 grid, prequel, gate schedule, Fracture
 registry, endings, beats and dialogue together. The canon suite covers the

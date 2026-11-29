@@ -18,10 +18,10 @@ extends Node3D
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
 const Controller := preload("res://addons/windshear/movement/lancer_controller.gd")
 
-## The lens in degrees.
+## The lens in degrees, counted across the picture the way the old games
+## counted it. The camera keeps the width, so the walls stand up straight.
+## The lens stays where it is put: the view does not open with the speed.
 @export var field_of_view := Tuning.CAMERA_BASE_FOV
-## The lens at top speed.
-@export var fast_field_of_view := Tuning.CAMERA_FAST_FOV
 ## The section to load.
 @export var section_id := "P1.02"
 
@@ -34,19 +34,6 @@ func _ready() -> void:
 	_camera.fov = field_of_view
 	_capture_mouse()
 	_start_the_section()
-
-
-func _process(_delta: float) -> void:
-	_open_the_lens()
-
-
-## Opens the lens with the speed.
-func _open_the_lens() -> void:
-	var player := _player as Controller
-	if player == null:
-		return
-	var ratio := clampf(player.speed_ratio, 0.0, 1.0)
-	_camera.fov = lerpf(field_of_view, fast_field_of_view, ratio)
 
 
 func _start_the_section() -> void:

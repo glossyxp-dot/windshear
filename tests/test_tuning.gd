@@ -76,7 +76,6 @@ func run() -> void:
 
 	heading("camera")
 	near(Tuning.CAMERA_BASE_FOV, 110.0, 0.0001, "the lens is 110 degrees")
-	near(Tuning.CAMERA_FAST_FOV, 120.0, 0.0001, "the lens opens to 120 at top speed")
 	near(Tuning.CAMERA_EYE_HEIGHT, 1.7, 0.0001, "the eye is 1.7 m above the feet")
 	near(Tuning.CAMERA_MOUSE_SENSITIVITY, 0.0022, 0.000001, "mouse sensitivity")
 	near(Tuning.CAMERA_CONTROLLER_SENSITIVITY, 3.0, 0.0001, "controller sensitivity")

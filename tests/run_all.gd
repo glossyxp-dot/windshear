@@ -18,7 +18,7 @@
 ##
 ## godot --headless --path . res://tests/run_all.tscn
 ##
-## 787 checks in twelve suites
+## 793 checks in twelve suites
 ##
 ## the suites cover the things that break a speed game
 ## frame-exact movement

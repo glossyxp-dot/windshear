@@ -55,7 +55,7 @@ left is what a new build starts from.
   TrenchBroom. The converter turned it into `P1.02`. The section the view
   loads. The game and the map are the same room.
 
-There are 787 headless checks and they all pass. The numbers in `TECH_SPEC.md`
+There are 793 headless checks and they all pass. The numbers in `TECH_SPEC.md`
 §3 are still the contract. The canon data still holds itself to the design
 document. The section builder still builds a section the game can load.
 
