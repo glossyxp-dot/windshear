@@ -27,7 +27,7 @@ godot --headless --path . --script res://tools/cell_budget_checker.gd
 
 A failed check gives the suite a non-zero exit status. CI is one line, and there's nothing to parse.
 
-The current state is **342 checks, 0 failures**, in seven suites.
+The current state is **581 checks, 0 failures**, in seven suites.
 
 ---
 
@@ -53,16 +53,17 @@ I spent a long time convinced that a good test suite was about coverage. It isn'
 | `test_code_policy.gd` | 13 | The code policy holds |
 | `test_world_data.gd` | 41 | The world data holds together |
 | `test_canon.gd` | 115 | The canon holds |
+| `test_trenchbroom.gd` | 239 | The trenchbroom converter works |
 | `test_psx.gd` | 27 | The player picks how much PSX there is |
 | `test_level_tools.gd` | 86 | The level tools make sections |
 | `test_fps_view.gd` | 29 | The first-person view holds together |
 
 The suites that went with the game content — the movement, the camera rig, the
-input scheme, the determinism, the speed meter, the performance budget, the
-greybox and the map converter — went with it. They are worth writing again
-when the code they tested is written again, and `git log` has them all. The
-first-person view got a suite of its own, because the view was built again
-from nothing.
+input scheme, the determinism, the speed meter, the performance budget and the
+greybox — went with it. They are worth writing again when the code they
+tested is written again, and `git log` has them all. Two suites came back
+with the content that needed them: the map converter, now that there is a map
+to convert, and the first-person view, now that there is a view.
 
 The tuning suite compares the documented constants in `ws_tuning.gd` with `TECH_SPEC.md` §3. The movement suite pins the top speed, acceleration rates, turnarounds, jump height, coyote time, jump buffer, air cap, slide, wall-jump and camera-relative direction. Characterization keeps the arming and chain boundaries, collision energy, repeated cycles, adversarial input and full-state replay from drifting.
 

@@ -39,9 +39,9 @@ Don't rebuild any of this:
 | Project settings | 480×270 internal, 960×540 window, `canvas_items` and `keep`, nearest filter, Jolt, 60 Hz |
 | Input map | Every action, written by `tools/setup_input_map.gd`. Re-run it rather than hand-editing |
 | PSX | The shader and the global uniforms. The amount is the player's call |
-| Maps | Drawn in TrenchBroom, converted into a section by the tool in `tools/trenchbroom/` |
+| Maps | Drawn in TrenchBroom, converted into a section by the tool in `tools/trenchbroom/`. The base map is `maps/P1_02.map` |
 | Sections | The Level Tools dock makes a section scene, exports it and checks the scenes against each other |
-| Tests | 342 checks in 7 suites, headless, about ten seconds |
+| Tests | 581 checks in 7 suites, headless, about ten seconds |
 | World data | 25 chapters × 12 sections, 600 gate schedules, 12 Fractures, 19 beats, 73 dialogue lines |
 | Canon data | 10 cast entries, 7 weapons, 5 items, 5 map utilities, 11 enemies |
 | Movement numbers | Walk, slide, jump and wall-jump are settled and pinned by `TECH_SPEC.md` §3 |

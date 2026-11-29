@@ -4,7 +4,7 @@ These are the maps you draw in TrenchBroom, and the ones the converter reads.
 
 | File | What it is |
 | --- | --- |
-| `P1_02.map` | The starter map for section `P1.02`. It was removed with the clean base; write it again in TrenchBroom, or make it with the template writer |
+| `P1_02.map` | The base map: a forty by twenty-four metre room with a floor and four walls, drawn in TrenchBroom. It is the same map as `initial_valve.map` in the game folder, so a new map starts from the same room |
 
 A map is a text file, so it can be read in a diff, and it is the **base** of
 a section: the floor, the walls, the platforms, the slopes and the points. The

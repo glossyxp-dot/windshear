@@ -63,6 +63,7 @@ const SUITES := [
 	preload("res://tests/test_code_policy.gd"),
 	preload("res://tests/test_world_data.gd"),
 	preload("res://tests/test_canon.gd"),
+	preload("res://tests/test_trenchbroom.gd"),
 ]
 
 ## Suites that need a live scene tree.

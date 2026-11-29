@@ -197,15 +197,20 @@ list is in `tools/trenchbroom/README.md`.
 
    ```bash
    godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
-       --template P1.02 --out maps/P1_02.map
+       --template P1.03 --out maps/P1_03.map
    ```
 
    It is a room, the points the section needs, and a comment at the top that
    says what every name means.
 
-2. **Draw.** Open `maps/P1_02.map` in TrenchBroom. Pull out the brushes for
-   the floor, the walls and the platforms. Move the points where they belong.
-   Save.
+   The base map is already here: `maps/P1_02.map` is a room with a floor and
+   four walls, drawn in TrenchBroom, and it is the same file as the
+   `initial_valve.map` inside the game folder. A new map in TrenchBroom
+   starts from that room.
+
+2. **Draw.** Open `maps/P1_02.map` in TrenchBroom, or start a new map from
+   the WindShear game. Pull out the brushes for the floor, the walls and the
+   platforms. Move the points where they belong. Save.
 
    The names the converter reads are in `tools/trenchbroom/README.md`. The
    short version:

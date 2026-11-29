@@ -59,7 +59,7 @@ the tooling again. What is left is what a new build starts from:
   the crosshair and a 110° lens. `docs/FPS_VIEW.md` says how it is put
   together and how to debug it.
 
-There are 342 headless checks and they all pass. The numbers in
+There are 581 headless checks and they all pass. The numbers in
 `TECH_SPEC.md` §3 are still the contract, the canon data still holds itself
 to the design document, and the section builder still builds a section that
 the game can load.
