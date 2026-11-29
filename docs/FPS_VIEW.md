@@ -203,11 +203,10 @@ you want the player to change them.
 - All four walls are there. A wall that has turned away from the sun is
   dimmer than the one in the sun, but it is not black, and it is not the
   same brightness as the sky.
-- The walls are straight. A wall that bends, or a sky that is suddenly grey
-  where it should be black, is the vertex stage of the PSX shader: see
-  "Warped walls" below.
-- The room does not shimmer while you look around. If the edges crawl or the
-  light breathes, see "The flicker" below.
+- The walls are straight and they do not shimmer while you look around. The
+  shader has no vertex stage at all, so there is nothing left to bend them
+  or make them crawl. See "Warped walls" and "The flicker" below for the
+  story of how it used to go wrong.
 
 The suite holds the numbers: `tests/test_fps_view.gd` checks the tree, the
 capsule, the eye height, the lens, the crosshair, the pitch clamp and the
@@ -225,9 +224,8 @@ godot --headless --path . res://tests/run_all.tscn
 **The symptom.** The room is bent. The walls lean, the corners are not
 square, and a grey triangle hangs over the sky.
 
-**The cause.** The PSX shader (`addons/windshear/render/ws_psx.gdshader`)
-snaps every vertex to the 480×270 grid. To do that it divides the clip-space
-position by `w`:
+**The cause.** The shader used to snap every vertex to the 480×270 grid. To
+do that it divided the clip-space position by `w`:
 
 ```glsl
 vec2 ndc = clip.xy / clip.w;
@@ -243,8 +241,8 @@ The old code guarded the division with `max(clip.w, 0.0001)`, which turns the
 negative `w` into a tiny positive one and makes it worse: the vertex is
 flung a long way away instead of being left alone.
 
-**The fix.** A vertex behind the camera is cut away by the rasteriser
-anyway, so it is left alone:
+**The fix, twice.** First the division was guarded, so only the vertices in
+front of the camera were snapped:
 
 ```glsl
 if (snap > 0.0 && clip.w > 0.0001) {
@@ -253,14 +251,19 @@ if (snap > 0.0 && clip.w > 0.0001) {
 }
 ```
 
-`tests/test_psx.gd` holds the shader to it, by reading the shader source: no
-clamped `w`, a check for a vertex in front of the camera, and a division by
-the real `w`.
+Then the whole thing was taken out. The snapping was the wobble of a 1990s
+console, and the game is not a 1990s console — it is a low pixel density,
+and the buffer does that on its own. The surface shader
+(`addons/windshear/render/ws_surface.gdshader`) has **no vertex stage at
+all**, so there is nothing left to bend the walls.
+
+`tests/test_surface.gd` holds the shader to it, by reading the shader source:
+no vertex stage, no snapping, no global uniform.
 
 **How it was found.** Not by reading the shader. The room was rendered to a
 picture and measured: the wall's top edge has to be a straight line, and the
 sky has to be black. A flat-coloured copy of the same room (no shader) gave
-the right picture, and the PSX copy did not. The difference was the vertex
+the right picture, and the shader copy did not. The difference was the vertex
 stage. The renderer is the only thing that can tell; the headless test
 runner uses the dummy renderer, so it can only hold the source to the rule.
 
@@ -294,7 +297,7 @@ material has a linear brightness near zero, so counting the steps there
 throws the dark end away.
 
 The framebuffer counted its steps the way the eye sees brightness, so the
-shader counts them the same way:
+shader was changed to count them the same way:
 
 ```glsl
 float levels = exp2(color_depth);
@@ -307,15 +310,17 @@ ALBEDO = clamp(pow(clamp(perceptual, vec3(0.0), vec3(1.0)), vec3(2.2)),
 **The fix.** Both halves: the `Environment` node with its fill light, and
 the perceptual quantisation with thirty-two steps.
 
+Then the quantisation went away altogether, along with the rest of the
+console emulation. The fill light stayed, because that one was never about
+the look — a room needs a light on the faces the sun cannot reach.
+
 The measured result, four directions around the room: the sky sits at 11–20,
-a wall in the fill light at 23–47, a wall in the sun at 61–101 and the floor
-at 34–67. Nothing is black, nothing is clipped.
+a wall in the fill light at 31–54, a wall in the sun at 79–115 and the floor
+at 52–78. Nothing is black, nothing is clipped.
 
 `tests/test_fps_view.gd` holds the light: the sun burns, the sun casts
 shadows, the environment exists, its fill light is a colour of its own, it
-burns, and it is not black. `tests/test_psx.gd` holds the colour depth: five
-bits are thirty-two steps, the steps are counted in the perceptual space,
-and the albedo is not counted in the linear one.
+burns, and it is not black.
 
 **How it was found.** By measuring, not by looking. The room was rendered
 and the pixels were counted: how much of the frame was black, how much was
@@ -346,11 +351,11 @@ slightly different view. With the shadows off, the wall band of the same
 quarter-degree turn stopped changing at all: 0.14 with the shadows, 0.00
 without.
 
-**The fix.** The mapmaking materials — the four the sections are made of,
-`psx_surface`, `psx_deep`, `psx_charcoal` and `psx_glow` — keep
-`vertex_snap = 0.0`. The geometry is steady, and the room reads as a place
-instead of a wobble. The knob is still in the shader, so a hand-made
-material can have the wobble if it wants it.
+**The fix.** First the mapmaking materials kept `vertex_snap = 0.0`, so the
+mapmaking side of the game was steady while the wobble was still available
+to hand-made materials. Then the snapping went out of the shader altogether,
+and with it the whole crawl: the surface shader has no vertex stage, so the
+geometry cannot move a pixel on its own.
 
 The shadows stay on, because a room without shadows has no depth. They are
 not what the flicker was: the wall band of the flicker measurement was
@@ -358,8 +363,8 @@ not what the flicker was: the wall band of the flicker measurement was
 against 0.09. Most of the shimmer was the geometry, and the geometry is
 what was fixed.
 
-`tests/test_psx.gd` holds the materials to it: all four keep
-`vertex_snap` at zero.
+`tests/test_surface.gd` holds the shader to it: no vertex stage, no snapping,
+no global uniform.
 
 ---
 

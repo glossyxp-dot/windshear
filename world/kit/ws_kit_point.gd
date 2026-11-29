@@ -44,7 +44,7 @@ enum Kind {
 }
 
 ## What the editor's copy of a gate wears.
-const PREVIEW_MATERIAL := preload("res://assets/materials/psx_glow.tres")
+const PREVIEW_MATERIAL := preload("res://assets/materials/glow.tres")
 
 ## What this point is. Changing it changes which properties the Inspector
 ## shows.

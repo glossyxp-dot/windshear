@@ -193,23 +193,15 @@ common/physics_jitter_fix=0.0
 
 [rendering]
 
+; the chunky pixels
+; the picture is drawn into a 480x270 buffer
+; and blown up with nearest neighbour filtering
+; that is the whole look
+; there are no global shader uniforms any more
+; the surface shader has nothing to switch
+; see addons/windshear/render/ws_pixel_density.gd
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0
 environment/defaults/default_clear_color=Color(0, 0, 0, 1)
-
-[shader_globals]
-
-; The PSX amount and the affine-texture toggle. These are global shader
-; uniforms: every material that uses ws_psx.gdshader reads them, so the
-; settings slider changes the whole game without touching a material.
-; See addons/windshear/render/ws_psx.gd.
-psx_amount={
-"type": "float",
-"value": 1.0
-}
-psx_affine={
-"type": "float",
-"value": 0.0
-}

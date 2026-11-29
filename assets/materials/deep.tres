@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://addons/windshear/render/ws_surface.gdshader" id="1_surface"]
+
+[resource]
+resource_name = "Deep"
+shader = ExtResource("1_surface")
+shader_parameter/albedo_color = Color(0.086, 0.094, 0.11, 1)
+shader_parameter/use_albedo_texture = false

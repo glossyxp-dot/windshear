@@ -50,7 +50,7 @@ the tooling again. What is left is what a new build starts from:
 
 - The documents. The design, the spec, the canon data, the controls, the
   first-person view and the visual workflow.
-- The tooling. The TrenchBroom converter, the Level Tools dock, the PSX
+- The tooling. The TrenchBroom converter, the Level Tools dock, the surface
   shader and the tuning table.
 - The canon data. The cast, the arsenal, the enemy roster, the 300-section
   index and the story layer, all in `data/` and all checked by the suite.
@@ -79,7 +79,7 @@ There is nothing else to play yet.
 | The arsenal | Seven real weapons, and a route for everything that a bullet won't do |
 | The antagonist | Human made, systemic, and right about the danger |
 | Camera | First person, on the eye. The mouse is locked in the middle and a dot is the crosshair |
-| Look | PSX era low poly 3D at 480×270, layered depth, nearest neighbour upscale |
+| Look | Low-poly 3D at 480×270, layered depth, nearest neighbour upscale |
 | Fractures | 12 deliberate, stable, nameable bugs. Mastery content |
 | Structure | 25 chapters × 12 sections in seven acts. The first act is a prequel |
 | Lancer | Lancer Ivanov. No pronouns anywhere, and Lancer never speaks |

@@ -40,8 +40,8 @@ signal run_finished()
 const SETTINGS_PATH := "user://settings.cfg"
 ## Where personal bests live.
 const SPLITS_PATH := "user://splits.json"
-## The PSX helper, which owns the shader globals.
-const Psx := preload("res://addons/windshear/render/ws_psx.gd")
+## the pixel density, which pins the low resolution buffer at boot
+const PixelDensity := preload("res://addons/windshear/render/ws_pixel_density.gd")
 
 ## Current mode of the game.
 var mode: Mode = Mode.BOOT
@@ -68,17 +68,13 @@ var invert_y := false
 var assist_preset := "standard"
 ## Master volume, 0.0 – 1.0.
 var master_volume := 0.8
-## How much PSX the picture gets, 0.0 – 1.0.
-##
-## 0.0 is a clean modern surface, 1.0 is the full 1995 look. The player
-## picks this in the settings panel; it drives a global shader uniform, so
-## it reaches every material in the game at once.
-var psx_amount := Psx.DEFAULT_AMOUNT
-## Whether the textures swim (affine mapping). Off by default.
-var psx_affine := Psx.DEFAULT_AFFINE
 
 
 func _ready() -> void:
+	# the chunky pixels are the look of the game
+	# so the game says what they are
+	# and does not trust a setting an editor may have rewritten
+	PixelDensity.apply(get_window())
 	load_settings()
 	mode = Mode.MENU
 	mode_changed.emit(mode)
@@ -145,7 +141,6 @@ func section_seed(section_id: String) -> int:
 func load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) != OK:
-		_apply_psx()
 		return
 	mouse_sensitivity = float(config.get_value("look", "mouse_sensitivity", mouse_sensitivity))
 	controller_sensitivity = float(config.get_value("look", "controller_sensitivity", controller_sensitivity))
@@ -153,10 +148,6 @@ func load_settings() -> void:
 	invert_y = bool(config.get_value("look", "invert_y", invert_y))
 	assist_preset = String(config.get_value("accessibility", "assist_preset", assist_preset))
 	master_volume = float(config.get_value("audio", "master_volume", master_volume))
-	var psx := Psx.read_config(config)
-	psx_amount = float(psx["amount"])
-	psx_affine = bool(psx["affine"])
-	_apply_psx()
 
 
 ## Writes the player's settings to disk.
@@ -168,14 +159,4 @@ func save_settings() -> void:
 	config.set_value("look", "invert_y", invert_y)
 	config.set_value("accessibility", "assist_preset", assist_preset)
 	config.set_value("audio", "master_volume", master_volume)
-	Psx.write_config(config, psx_amount, psx_affine)
 	config.save(SETTINGS_PATH)
-
-
-## Pushes the PSX settings to the renderer.
-##
-## The renderer cannot be read back in a headless run, so the numbers that
-## matter are kept here and mirrored into `WsPsx`, which owns the globals.
-func _apply_psx() -> void:
-	Psx.set_amount(psx_amount)
-	Psx.set_affine(psx_affine)

@@ -1,6 +1,6 @@
 # WINDSHEAR — Technical Specification
 
-Target: **Godot 4.7.2**, Compatibility renderer, PSX-style low-resolution 3D,
+Target: **Godot 4.7.2**, Compatibility renderer, low-resolution 3D,
 full 3D gameplay on the ground plane, hard RAM ceiling of **4 GB**.
 
 ---
@@ -9,52 +9,48 @@ full 3D gameplay on the ground plane, hard RAM ceiling of **4 GB**.
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Renderer | **Compatibility** (OpenGL) | Lowest VRAM/RAM of the three; PSX look doesn't need Forward+ |
-| Internal resolution | **480×270** (320×240 in retro chapters) | 40× fewer pixels than 1080p; authentic PSX |
-| Upscale | Nearest-neighbour, integer scale (×2 = 960×540, ×3 = 1440×810, ×4 = 1920×1080) | PSX look, zero cost, no uneven pixels |
-| Colour depth | 8-bit, dithered gradients | Palette consistency |
+| Renderer | **Compatibility** (OpenGL) | Lowest VRAM/RAM of the three; a low pixel density doesn't need Forward+ |
+| Internal resolution | **480×270** (320×240 in retro chapters) | 40× fewer pixels than 1080p; every pixel is a big block |
+| Upscale | Nearest-neighbour, integer scale (×2 = 960×540, ×3 = 1440×810, ×4 = 1920×1080) | Chunky pixels, zero cost, no uneven pixels |
+| Colour depth | 8-bit | Smooth gradients; there is no console emulation to band them |
 | Texture filtering | Nearest | Pixel look, avoids mip memory |
 | Lighting | Forward, baked vertex colours + few dynamic lights | Cheap; shadows only on key lights |
 | Fog | Aggressive, per-layer | Depth cueing and hides draw distance |
-| Vertex snapping | Custom shader (screen-space quantisation) | PSX jitter |
-| Affine texturing | Optional shader toggle | PSX warping authenticity; off by default for readability |
-| PSX amount | A global shader uniform, 0.0–1.0, chosen by the player | The look is the player's business |
+| Surface shader | A plain lit surface: colour, texture, glow | The look is the buffer, not the shader |
 
-**PSX shader notes:** the look is four separate artefacts of the 1990s that
-happen to sit together, and the shader (`addons/windshear/render/ws_psx.gdshader`)
-implements all four as separable knobs:
+**The look is a low pixel density.** The picture is drawn into a 480×270
+buffer and blown up with nearest-neighbour filtering, so every pixel of the
+game is a big square block. That is the whole effect.
+
+It is **not** an emulation of a 1990s console. There is no vertex snapping,
+no affine texture warping, no five-bit colour and no ordered dither. Those
+were tried and removed: the snapping bent the walls and crawled while you
+looked around, and the colour depth pushed the dark surfaces onto the first
+step, so the walls that faced away from the sun disappeared into the sky.
+The shader is a plain lit surface with no vertex stage at all, so neither
+can happen again. `docs/FPS_VIEW.md` has the story and the measurements.
+
+The numbers live in `addons/windshear/render/ws_pixel_density.gd`, and
+`tests/test_surface.gd` asserts the same values against the project's own
+display settings. The window is pinned to the buffer at boot, so an editor
+that rewrites the settings cannot change the look behind the suite's back:
+
+```gdscript
+window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+window.content_scale_size = Vector2i(480, 270)
+```
+
+The surface shader (`addons/windshear/render/ws_surface.gdshader`) is the
+other half: what a surface is made of.
 
 | Knob | What it does |
 | --- | --- |
-| `vertex_snap` | Quantises clip-space positions to the 480×270 grid — the geometry wobbles as it moves |
-| `affine_warp` | Interpolates UVs in screen space instead of in perspective — flat surfaces swim |
-| `color_depth` | 5 bits per channel, as the 15-bit framebuffer had — thirty-two steps, counted in the perceptual space |
-| `dither_strength` | A 4×4 Bayer ordered pattern, hiding the banding |
-
-The affine trick is a varying: the vertex stage passes `UV * clip.w`, the
-hardware interpolates it with perspective correction, and the fragment stage
-divides it by the interpolated `w` again. What is left is the straight
-screen-space interpolation the PlayStation did.
-
-The vertex snapping only touches the vertices **in front of the camera**. A
-vertex behind the camera has a negative `w`; dividing by it turns the
-position inside out and the triangle it belongs to is stretched across the
-screen, which bends the walls. The rasteriser cuts such a vertex away
-anyway, so it is left alone.
-
-The colour depth counts **bits**, not steps: five bits per channel is
-thirty-two steps of brightness, so the shader takes `exp2(color_depth)`. The
-steps are counted in the **perceptual** space — the albedo is taken to the
-power of `1/2.2`, quantised there, and taken back. Counting them in the
-linear space throws the dark end away, and a dark surface is pushed onto the
-first step and disappears.
-
-The **mapmaking materials** — the four the sections are made of,
-`psx_surface`, `psx_deep`, `psx_charcoal` and `psx_glow` — keep
-`vertex_snap = 0.0`. Snapping moves a whole triangle a whole pixel every
-time the view moves by a hair, so a large flat wall crawls along its edge:
-that is the flicker, not the look. The knob is still in the shader for
-hand-made materials that want the wobble.
+| `albedo_color` | the colour of the surface |
+| `albedo_texture` | an optional picture, sampled nearest |
+| `use_albedo_texture` | whether the picture is used at all |
+| `emission_color` | the colour of the glow |
+| `emission_energy` | how hard it glows |
 
 ### The light of a section
 
@@ -67,30 +63,6 @@ hand-made materials that want the wobble.
 The sun is the key light. The fill light is what keeps the faces that turn
 away from it from being pure black — a black wall against a dark sky is a
 wall that is not there.
-
-The master amount is a **global shader uniform**, registered in
-`project.godot` under `shader_globals/`:
-
-```ini
-[shader_globals]
-
-psx_amount={
-"type": "float",
-"value": 1.0
-}
-psx_affine={
-"type": "float",
-"value": 0.0
-}
-```
-
-Every material that uses the shader reads `psx_amount`, so the settings
-slider changes the whole game at once without touching a material resource,
-and without a per-frame shader parameter push. The authoritative value lives
-in GDScript (`WsPsx`) because the headless runner uses the dummy renderer,
-where the globals are registered but cannot be read back. The player picks
-the amount in the settings panel; the affine warping is a separate toggle and
-is off by default, because warped textures are hard to read.
 
 ## 2. Memory budget (hard limits)
 

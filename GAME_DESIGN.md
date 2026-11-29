@@ -29,7 +29,7 @@ punch through the sky-canopy and set the wind free.*
    containment, not from an invasion.
 4. **Cinematic third-person, with camera discipline.** The camera never leaves
    Lancer. Cutscenes happen in the world, not in a separate film.
-5. **Deep world, flat pixels.** PSX-era low-poly 3D at 480×270, staged like a
+5. **Deep world, flat pixels.** Low-poly 3D at 480×270, staged like a
    diorama: layered architecture, fog, layered light, big silhouettes.
 6. **Fractures are real.** The Concord is old and patched, and some of the
    cracks ship on purpose, so a hyper-competent player can go and find one,
@@ -344,9 +344,9 @@ find most of them by breaking the game, not by reading a list.
 ### Staging
 
 Gameplay is fully 3D on the ground plane, and the world is built at full depth
-around it. Rendering is low-poly PSX-style models at an internal **480×270**,
-upscaled with nearest-neighbour, with vertex snapping, flat-ish lighting and a
-lot of fog and silhouette. Depth comes from **layered architecture**:
+around it. Rendering is low-poly models at an internal **480×270**, upscaled
+with nearest-neighbour, with flat-ish lighting and a lot of fog and
+silhouette. Depth comes from **layered architecture**:
 foreground occluders, the walkable ground, mid-ground structures, the distant
 city shell and a skybox, each with its own fog density.
 
@@ -752,7 +752,7 @@ flagship community activity.
 
 ## 12. RAM and performance budget (hard target: under 4 GB)
 
-Godot 4.7.2, **Compatibility renderer**, PSX-style low-res internal buffer.
+Godot 4.7.2, **Compatibility renderer**, low-res internal buffer.
 
 ### Targets
 
@@ -782,11 +782,13 @@ cell exceeds budget.
 Reference hardware: 8 GB RAM, a GTX 950 or integrated Vega 8, 4-core CPU. It
 has to run on 4 GB machines without swap.
 
-### Low-poly PSX art direction
+### Low-poly art direction
 
 Vertex-coloured low-poly models, with no per-pixel textures where you can avoid
-them. Affine-textured triangles on large surfaces, 15-colour ramps, heavy fog,
-vertex-snapped geometry, dithered gradients.
+them. Flat lighting, heavy fog, hard silhouettes. The picture itself is drawn
+into a 480×270 buffer and blown up with nearest-neighbour filtering, so every
+pixel is a big square block — the look is the low pixel density, not a
+console emulation.
 
 ---
 

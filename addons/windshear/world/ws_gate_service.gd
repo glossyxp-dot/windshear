@@ -32,7 +32,7 @@ const KitPoint := preload("res://world/kit/ws_kit_point.gd")
 ## The schedule.
 const Schedule := preload("res://addons/windshear/world/ws_schedule.gd")
 ## What the barrier wears.
-const BARRIER_MATERIAL := preload("res://assets/materials/psx_glow.tres")
+const BARRIER_MATERIAL := preload("res://assets/materials/glow.tres")
 
 ## How thick the barrier is, in metres.
 const THICKNESS := 0.3

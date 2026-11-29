@@ -59,11 +59,12 @@ data/sections/                      the section scenes, one folder per chapter
 maps/                               the maps you draw in TrenchBroom
 tools/trenchbroom/                  the converter that turns a map into a section
 addons/level_tools/                 the dock that makes and checks a section
-addons/windshear/core/              the tuning numbers, the autoload, the PSX dial
+addons/windshear/core/              the tuning numbers, the autoload, the settings
+addons/windshear/render/            the surface shader and the pixel density
 
 The menu, the theme, the UI kit, the movement room and the playground are
 gone. They are in `git log` if you want to see how they were put together.
-assets/materials/                   the four PSX materials the greybox uses
+assets/materials/                   the four materials the sections are made of
 assets/icon.svg, assets/icon.png   the project icon. Your art. Don't touch.
 addons/windshear/                   the game code
 addons/level_tools/                 the editor dock that makes and exports sections
@@ -383,13 +384,15 @@ nothing may be wider or taller than that. The suite checks both.
 A pause menu is a canvas layer with **Process Mode** set to **Always**, and
 the HUD is **Pausable**. That is the whole trick to pausing.
 
-## The PSX amount
+## The pixel density
 
-Run the project (F5) and open *Settings*. The `PSX` slider runs from 0% to 100%. At 0% the game is clean. At 100% you get the full 1995 look: vertex wobble, 5-bit colour and dither, plus texture swim if you tick *AFFINE*.
+The look of the game is a **low pixel density**. The picture is drawn into a 480×270 buffer and blown up with nearest-neighbour filtering, so every pixel is a big square block.
 
-The slider writes a global shader uniform, so it changes every surface at once. You don't touch a single material to change how much PSX the game has.
+That is the whole effect, and it is not a console emulation. There is no vertex wobble, no swimming texture, no five-bit colour and no dither — those were tried and taken out again, because the wobble bent the walls and the colour depth made the dark walls disappear into the sky.
 
-The value is written to the player's config and read back at boot.
+You do not have to do anything to it. The numbers live in `addons/windshear/render/ws_pixel_density.gd`, the project settings say the same thing, and the game pins the window to the buffer when it boots — so an editor that rewrites the settings cannot change the look behind your back.
+
+The shader is the other half: what a surface is made of. A colour, an optional texture and an optional glow. See "Making a material by hand" below.
 
 ## Decorating the GUI by hand
 
@@ -401,7 +404,7 @@ For `Button`, edit *Normal*, *Hover* and *Pressed*. Those are `StyleBoxFlat` res
 
 Every control in the menu inherits from the theme, so a change there lands on all of them. When you want one control to differ, select it and use *Inspector → Theme Overrides*. The title and footer already get their own sizes that way.
 
-Layout lives in `ui/main_menu/main_menu.tscn`. Drag nodes or edit their offsets in the Inspector. The names are readable, which helps: `Title`, `Subtitle`, `Buttons/NewRun`, `SettingsPanel/Margin/Column/PsxRow/Psx`.
+Layout lives in `ui/main_menu/main_menu.tscn`. Drag nodes or edit their offsets in the Inspector. The names are readable, which helps: `Title`, `Subtitle`, `Buttons/NewRun`, `SettingsPanel/Margin/Column/PsxRow/Psx`. The PSX row is gone with the rest of the old interface — the look is now fixed at a low pixel density, so there is no dial in the menu for it.
 
 Fonts are another manual job. There are no font files in the repo yet, so the menu uses Godot's default. Drop a `.ttf` or `.otf` into `assets/fonts/` and Godot imports it on its own. Open `ui/theme/windshear_theme.tres`, add a *Font* entry in the theme editor, and set it as the theme's default font, or assign it to `Button` and `Label` separately. Set the sizes in the same panel. The sizes in use right now are 8, 9, 10, 11 and 30 px.
 
@@ -409,24 +412,22 @@ The icon, `assets/icon.svg` and `assets/icon.png`, is the project icon and the m
 
 ## Making a material by hand
 
-The greybox uses four materials, all in `assets/materials/`:
+The sections are made of four materials, all in `assets/materials/`:
 
 | File | Use |
 | --- | --- |
-| `psx_surface.tres` | the plain one. Start here for new surfaces |
-| `psx_charcoal.tres` | main walls and platforms |
-| `psx_deep.tres` | recesses and the floor |
-| `psx_glow.tres` | the blue wayfinding strips |
+| `surface.tres` | the plain one. Start here for new surfaces |
+| `charcoal.tres` | main walls and platforms |
+| `deep.tres` | recesses and the floor |
+| `glow.tres` | the blue wayfinding strips |
 
-They all use `addons/windshear/render/ws_psx.gdshader`, so they all follow the PSX slider without any extra work.
-
-All four keep **`Vertex Snap` at 0**. Snapping rounds every vertex to the 480×270 grid, which is the wobble of the 1990s — and it is also a flicker: the geometry moves a whole pixel every time you turn your head, so the walls crawl. The knob is still in the shader, so a new material can have the wobble if you want it, but leave it at 0 for anything that is part of a map.
+They all use `addons/windshear/render/ws_surface.gdshader`, which is a plain lit surface: a colour, an optional texture and an optional glow. Nothing more.
 
 To dress a surface, select a `MeshInstance3D` in the greybox scene and go to *Inspector → Geometry → Material Override → Quick Load*. Pick one of the `.tres` files in `assets/materials/`. For a texture, tick *Use Albedo Texture* on the material and drop the texture into *Albedo Texture*. Set *Albedo Color* to tint it.
 
-To make a new one, right-click `assets/materials/` in the FileSystem dock, choose *New Resource…* → *ShaderMaterial*, point its shader at `ws_psx.gdshader`, and save it in the same folder. It turns up in *Quick Load* like the others.
+To make a new one, right-click `assets/materials/` in the FileSystem dock, choose *New Resource…* → *ShaderMaterial*, point its shader at `ws_surface.gdshader`, and save it in the same folder. It turns up in *Quick Load* like the others.
 
-The important part is that a material is a **file**, not an inline block buried in the scene. A file can be reused, edited once and updated everywhere, and it survives a scene rewrite. The test suite checks that every surface in the greybox points at a file under `assets/` and uses the PSX shader, so a stray inline material fails CI.
+The important part is that a material is a **file**, not an inline block buried in the scene. A file can be reused, edited once and updated everywhere, and it survives a scene rewrite. The test suite checks that every surface in the greybox points at a file under `assets/` and uses the surface shader, so a stray inline material fails CI.
 
 ## The light of a section
 
@@ -448,12 +449,14 @@ In *Project Settings → Display → Window*:
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Viewport Width / Height | 480 / 270 | the internal buffer. Every pixel of the PSX look is one of these |
+| Viewport Width / Height | 480 / 270 | the internal buffer. Every pixel of the game is one of these |
 | Window Width / Height Override | 960 / 540 | exactly 2× the buffer |
 | Stretch Mode | `canvas_items` | scales the canvas, not the 3D buffer |
 | Stretch Aspect | `keep` | no stretching, letterboxed instead |
 
 960×540 is 2× 480×270, so every internal pixel lands on a clean 2×2 block. 1440×810 (3×) and 1920×1080 (4×) behave the same way. 1280×720 doesn't: it's 2.67×, so the last row and column get squeezed unevenly. If you want a bigger window, pick a multiple.
+
+The game pins these at boot anyway (`WsPixelDensity.apply()`), so a setting that gets rewritten by an editor does not change the look. If you want a different density on purpose, change `addons/windshear/render/ws_pixel_density.gd` **and** the settings above **and** `TECH_SPEC.md` §1 — the suite checks that all three agree.
 
 *Project Settings → Rendering → Textures → Canvas Textures → Default Texture Filter* has to stay on **Nearest**. Linear filtering blurs the pixel grid and undoes the whole look.
 
