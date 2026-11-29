@@ -58,13 +58,17 @@ the tooling again. What is left is what a new build starts from:
   the camera on the eye at 1.7 m, the mouse locked in the middle, a dot for
   the crosshair and a 110° lens. `docs/FPS_VIEW.md` says how it is put
   together and how to debug it.
+- **A section made from a map.** `maps/P1_02.map` is the room that was drawn
+  in TrenchBroom, and the converter turned it into `P1.02`, the section the
+  view loads. The game and the map are the same room.
 
 There are 581 headless checks and they all pass. The numbers in
 `TECH_SPEC.md` §3 are still the contract, the canon data still holds itself
 to the design document, and the section builder still builds a section that
 the game can load.
 
-Press **F5** and you are in the view. There is nothing else to play yet.
+Press **F5** and you are in the view, standing in the room from the map.
+There is nothing else to play yet.
 
 ## The short version of the design
 

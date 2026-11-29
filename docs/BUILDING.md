@@ -147,7 +147,7 @@ godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
 godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
     --map maps/P1_03.map --section P1.03
 
-# 4. open data/sections/cP1/sP1_03.tscn in Godot, or play it in the playground
+# 4. press F5: the first-person view loads the section and stands in it
 ```
 
 The base map is already drawn: `maps/P1_02.map` is a room with a floor and

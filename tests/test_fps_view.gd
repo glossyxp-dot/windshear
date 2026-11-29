@@ -29,6 +29,8 @@ extends "res://tests/ws_test.gd"
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
 ## The view itself.
 const ViewScene := preload("res://world/fps/fps_view.tscn")
+## The block of level geometry.
+const KitBlock := preload("res://world/kit/ws_kit_block.gd")
 
 
 func suite_name() -> String:
@@ -49,7 +51,7 @@ func run_with_scene(scene: Node) -> void:
 	_test_crosshair(view)
 	_test_capture()
 	_test_look(view)
-	_test_practice_room(view)
+	_test_the_section_is_the_room(view)
 
 
 ## The body, the capsule and the feet.
@@ -138,15 +140,50 @@ func _test_look(view: Node) -> void:
 	ok(forward.x > 0.0, "the mouse to the right turns the view to the right")
 
 
-## The room the view is debugged in.
-func _test_practice_room(view: Node) -> void:
-	heading("the practice room")
-	var floor_body := view.get_node_or_null("Practice/Floor") as StaticBody3D
-	var sun := view.get_node_or_null("Sun") as DirectionalLight3D
+## The room the player stands in is the section made from the map.
+func _test_the_section_is_the_room(view: Node) -> void:
+	heading("the section is the room")
+	var manager := view.get_tree().root.get_node_or_null("WsSections")
+	ok(manager != null, "the section manager is there")
+	if manager == null:
+		return
+	text(str(manager.get("current_section_id")), "P1.02",
+		"the view starts in the section made from the map")
 
-	ok(floor_body != null, "the practice room has a floor")
-	ok(sun != null, "the practice room has a light")
-	if floor_body != null:
-		near(floor_body.position.y, -0.5, 0.0001, "the floor top is at zero")
+	var section: Node = manager.get("current_section")
+	ok(section != null, "the section is loaded")
+	if section == null:
+		return
+
+	var blocks := _blocks(section)
+	same(blocks.size(), 5, "the room is a floor and four walls")
+	if blocks.size() == 5:
+		var floor: Node = blocks[0]
+		same(int(floor.get("shape")), KitBlock.Shape.FLOOR, "the floor is a floor")
+		var size: Vector3 = floor.get("size")
+		near(size.x, 40.0, 0.001, "the floor is as wide as the brush in the map")
+		near(size.z, 24.0, 0.001, "the floor is as deep as the brush in the map")
+		var place: Vector3 = floor.get("position")
+		near(place.y, -0.25, 0.001, "the top of the floor is at zero")
+
+	# The player starts at the section's start checkpoint.
+	var player := view.get_node_or_null("Player") as CharacterBody3D
+	var start: Vector3 = manager.call("checkpoint_position", "P1.02.start")
+	near(player.global_position.x, start.x, 0.001,
+		"the player is at the start checkpoint")
+	near(player.global_position.y, start.y + 0.9, 0.001,
+		"the feet of the player are on the floor")
+
+	var sun := view.get_node_or_null("Sun") as DirectionalLight3D
+	ok(sun != null, "the room has a light")
 	if sun != null:
 		ok(sun.global_transform.basis.z.y > 0.5, "the sun shines down")
+
+
+## The blocks of a section.
+func _blocks(root: Node) -> Array:
+	var result: Array = []
+	for child in root.get_children():
+		if child is KitBlock:
+			result.append(child)
+	return result

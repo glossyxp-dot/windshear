@@ -238,19 +238,20 @@ list is in `tools/trenchbroom/README.md`.
 
    ```bash
    godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
-       --map maps/P1_02.map --section P1.02
+       --map maps/P1_02.map --section P1.02 --overwrite
    ```
 
    It writes `data/sections/cP1/sP1_02.tscn` and the JSON beside it, and
    prints a report of what it did.
 
-   **A section that is already there is never written over.** The converter
-   stops and says so. That is the same rule the editor dock follows, and the
-   test suite checks both.
+   **A section that is already there is never written over** unless
+   `--overwrite` is typed. That is the same rule the editor dock follows,
+   and the test suite checks both.
 
-4. **Play it.** Open `world/playground/section_playground.tscn`, put `P1.02`
-   in the section id, and press **F6**. Or open the section scene itself and
-   look at it in the editor.
+4. **Play it.** Press **F5**. The first-person view loads the section and
+   puts the player at its start checkpoint, so you are standing in the room
+   you drew. Or open `data/sections/cP1/sP1_02.tscn` and look at it in the
+   editor.
 
 ### What a slope becomes
 
