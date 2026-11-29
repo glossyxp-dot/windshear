@@ -6,8 +6,7 @@ needed.
 The short version: maps come from TrenchBroom, sections and GUIs come from
 the editor, ordinary assets come from Godot's own import dock, and the
 Source-flavoured mechanics come from the **SourceKit** addon, which is a
-drop-in with no project settings to fill in. The things that still need a
-script are listed at the end, and they are a short list.
+drop-in with no project settings to fill in.
 
 ---
 
@@ -17,7 +16,7 @@ script are listed at the end, and they are a short list.
 | --- | --- |
 | The shape of a level | TrenchBroom, the modern Hammer |
 | The section, its checkpoints, its objective | the **Level Tools** dock in the editor |
-| The look of the interface | a CanvasLayer and the theme, made by hand. The UI kit went out with the interface |
+| The look of the interface | a CanvasLayer and the theme, made by hand |
 | Pictures, models, sounds | Godot's own import dock |
 | Triggers, doors, buttons, relays | the **SourceKit** dock |
 | Source `.mdl` models and `.vtf` textures | drag them into the project |
@@ -27,8 +26,8 @@ script are listed at the end, and they are a short list.
 
 ## 1. Maps: TrenchBroom
 
-The geometry of a level is drawn in TrenchBroom, not in Godot. It is a 2D
-grid and a 3D view side by side, and it writes a `.map` file.
+The geometry of a level is drawn in TrenchBroom, not in Godot. A 2D grid and a
+3D view side by side, and it writes a `.map` file.
 
 The game folder for it is `tools/trenchbroom/game/WindShear/`, and it is
 installed into TrenchBroom's own games folder:
@@ -38,12 +37,12 @@ mkdir -p ~/.TrenchBroom/games
 cp -r tools/trenchbroom/game/WindShear ~/.TrenchBroom/games/
 ```
 
-That folder holds the game configuration, the texture library (793 CC0
+That folder holds the game configuration, the texture library (789 CC0
 pictures) and the entity definitions. TrenchBroom then offers **WindShear**
 in its game list.
 
-`docs/AUTHORING.md` has the four steps of drawing a map and turning it into
-a section. The short version:
+`docs/AUTHORING.md` has the four steps of drawing a map and turning it into a
+section. The short version:
 
 ```bash
 godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
@@ -60,12 +59,11 @@ editor passes on the build machine.
 ## 3. The interface
 
 There is no interface in the project. It is made by hand in the editor: a
-`CanvasLayer`, the controls you want inside it, and a theme resource that
-they all share, so changing the look is changing one file.
+`CanvasLayer`, the controls you want inside it, and a theme resource that they
+all share, so changing the look is changing one file.
 
-`docs/AUTHORING.md` has the section on decorating the GUI by hand, written
-when there was a kit to decorate with. The theme and the kit are gone; the
-way of working is not.
+`docs/AUTHORING.md` has the section on decorating the GUI by hand. The theme
+and the kit are gone; the way of working is not.
 
 ## 4. Ordinary assets: Godot's own import dock
 
@@ -123,28 +121,26 @@ This is the part that answers "I do not want to write scripts".
 
 1. Pick a trigger in the dock and **Add entity at view**. Put it where the
    player walks through it.
-2. Select it. In the **Selected entity** panel, give it a `targetname`,
-   such as `door_switch`.
+2. Select it. In the **Selected entity** panel, give it a `targetname`, such
+   as `door_switch`.
 3. Press **Add output**. The output says which of the trigger's events fires
    (`OnStartTouch`, `OnPressed`, `OnTrigger`), which entity receives it
-   (`door1`), which input it receives (`Open`, `Toggle`, `Press`), how long
-   to wait first, and whether it only ever fires once.
+   (`door1`), which input it receives (`Open`, `Toggle`, `Press`), how long to
+   wait first, and whether it only ever fires once.
 4. Give the door a `targetname` too.
 5. Press play. It works.
 
-That is the whole Source-style logic model: entities find each other by
-name, and an output is a line from one to the other. Nothing about it needs
-a script.
+That is the whole Source-style logic model. Entities find each other by name,
+and an output is a line from one to the other. Nothing about it needs a
+script.
 
 ### The one seam
 
 SourceKit's entities talk to each other through their own bus. A WindShear
-entity that wants to receive one of those inputs needs three lines of
-script: a `targetname` export, an `accept_input` method, and a call to
-register with the bus. `addons/sourcekit/core/source_entity.gd` is the
-shortest example of what that looks like, and
-`docs/ENTITY_REFERENCE.md` in the SourceKit project lists the inputs every
-entity already understands.
+entity that wants to receive one of those inputs needs three lines of script:
+a `targetname` export, an `accept_input` method, and a call to register with
+the bus. `addons/sourcekit/core/source_entity.gd` is the shortest example of
+what that looks like.
 
 The other way round is easier: a WindShear entity that wants to *fire* an
 output calls the bus by name, and SourceKit's entities hear it.
@@ -161,7 +157,7 @@ WindShear rather than Source:
 | --- | --- |
 | Lancer's movement | frame-exact speed platforming, coyote time, the wall-jump chain. The numbers live in `ws_tuning.gd` and are pinned by `TECH_SPEC.md` §3 |
 | The Fractures | each one is its own rule |
-| The first-person view | the camera framing, the locked mouse and the crosshair. It is built: `world/fps/fps_view.tscn`, and `docs/FPS_VIEW.md` says how |
+| The first-person view | the camera framing, the locked mouse and the crosshair. It is built: `world/fps/fps_view.tscn` |
 | The weapons and the enemies | they read the player's state and act on it |
 
 Those are the parts where the game is the game rather than the toolkit, and
@@ -176,5 +172,5 @@ godot --headless --path . res://tests/run_all.tscn
 ```
 
 It checks the numbers against the spec, the sections against each other and
-the code against the house style. A vendored addon keeps its own licence
-and its own notice, and `NOTICE` says which one it is.
+the code against the house style. A vendored addon keeps its own licence and
+its own notice, and `NOTICE` says which one it is.

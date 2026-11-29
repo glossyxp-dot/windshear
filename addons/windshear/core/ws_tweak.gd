@@ -144,16 +144,6 @@ const TUNABLES := {
 		"min": 0.0005, "max": 0.01, "step": 0.0001, "integer": false,
 		"default": Tuning.CAMERA_MOUSE_SENSITIVITY, "const": "CAMERA_MOUSE_SENSITIVITY",
 	},
-	"camera_base_distance": {
-		"label": "camera back", "unit": "m", "group": "camera",
-		"min": 3.0, "max": 15.0, "step": 0.1, "integer": false,
-		"default": Tuning.CAMERA_BASE_DISTANCE, "const": "CAMERA_BASE_DISTANCE",
-	},
-	"camera_fast_distance": {
-		"label": "camera back at speed", "unit": "m", "group": "camera",
-		"min": 3.0, "max": 20.0, "step": 0.1, "integer": false,
-		"default": Tuning.CAMERA_FAST_DISTANCE, "const": "CAMERA_FAST_DISTANCE",
-	},
 	"camera_eye_height": {
 		"label": "camera height", "unit": "m", "group": "camera",
 		"min": 0.5, "max": 4.0, "step": 0.05, "integer": false,

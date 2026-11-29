@@ -11,7 +11,7 @@ turns up in a Fracture Year chapter. The short version is in
 
 ## What the roster is for
 
-Area denial, not a shooting gallery. The Concord doesn't fight Lancer. It
+Area denial, not a shooting gallery. The Concord does not fight Lancer. It
 denies the ground, one room at a time. The level closes, the route changes,
 and the run turns into a question of where you were going to be in two
 seconds.
@@ -22,8 +22,8 @@ you. The Concord's whole design assumption is that a threat arrives slowly
 enough to be avoided. The trick of the game is that you arrive faster.
 
 Eleven of them, and each one costs a room to build properly. A roster of
-twenty would have gone in the same time and taught the player less, since
-the point is that every silhouette means one thing and only one thing.
+twenty would have gone in the same time and taught the player less, since the
+point is that every silhouette means one thing and only one thing.
 
 ---
 
@@ -43,8 +43,8 @@ in numbers, and a pack is an aim check and a momentum check at the same time.
 
 A slow, four-legged chitin-armoured bio-construct branched from the original
 organism. It locks exclusively onto the player and is nearly invincible to
-bullets. Almost everything about it is a problem except the one thing that
-isn't: it's heavy, it commits to a line, and it can't turn quickly.
+bullets. Almost everything about it is a problem except the one thing that is
+not: it is heavy, it commits to a line, and it cannot turn quickly.
 
 Avoid it completely, lure it into pits or craters, collapse floors under it
 with an M-44 "Seam-Splitter" as Ilsa, or shatter it head-on at 100 m/s as
@@ -53,8 +53,8 @@ Lancer. It drops chitin shards or an overcharge spark, and shattering it at
 
 ### Concord Stifler — toxic / hazard
 
-A bloated containment construct grown out of a ruptured Grown Seam. It's slow
-and it's obvious, and the fight is not the problem.
+A bloated containment construct grown out of a ruptured Grown Seam. It is slow
+and it is obvious, and the fight is not the problem.
 
 The problem is what it leaves behind: a caustic coolant pool, 5 HP a second,
 on the floor and the walls. It kills slide friction, which means the section
@@ -73,13 +73,13 @@ Standard enforcement soldiers patrolling checkpoints and alleys in squads,
 with V-9 "Vigil" SMGs and timed fragmentation grenades.
 
 They drop 9mm magazines, fragmentation grenades, and the occasional Field
-Ration worth 15 HP. Expect them, flank them, and don't let a grenade pin the
+Ration worth 15 HP. Expect them, flank them, and do not let a grenade pin the
 route.
 
 ### Napalm Mortar — area denier
 
 Arcing incendiary artillery crews locking down high ground, rooftops and
-cover lanes with lingering fire. The mortar isn't the target; the crew is.
+cover lanes with lingering fire. The mortar is not the target; the crew is.
 
 A killed crew drops an incendiary fuel canister, which can be thrown or shot
 back as a fire-bomb.
@@ -88,7 +88,7 @@ back as a fire-bomb.
 
 A high-perch marksman with an M98 "Longhorn" Carbine and a visible cyan
 targeting laser. Forty-five HP a hit, which is most of a health bar, so the
-laser is the warning and the the laser is always visible.
+laser is the warning and it is always visible.
 
 It drops 7.62mm marksman clips and EMP / Signal Scrambler Flares.
 
@@ -117,8 +117,8 @@ A durable 200 HP post-Concord synth that relocates slowly, digs itself into
 the ground to anchor, charges a readable lock-on and fires hyper-fast
 projectiles. **Immune to bullets.**
 
-It takes explosives: the AT-7 "Goliath" or the L-01 "Arc-Lance". Or a route
-it isn't watching, which is cheaper.
+It takes explosives: the AT-7 "Goliath" or the L-01 "Arc-Lance". Or a route it
+is not watching, which is cheaper.
 
 It drops a high-energy core that fully restores 100 HP and 150 max overheal,
 and AT-7 rockets.
@@ -170,8 +170,8 @@ or by hitting it with the AT-7 "Goliath" or the L-01 "Arc-Lance".
 
 ## What is not an enemy
 
-The Concord's area denial isn't on this list, because it isn't a creature. It's
-a **scheduled gate**, a **Quarantine Bulkhead**, a **Purge and Sterilization
-Protocol** and an **Interdiction Node**. Those are in `GAME_DESIGN.md` §10 and
-in `docs/CONCORD.md`, and they're the actual antagonist. The creatures are the
-Concord's hands.
+The Concord's area denial is not on this list, because it is not a creature.
+It is a **scheduled gate**, a **Quarantine Bulkhead**, a **Purge and
+Sterilization Protocol** and an **Interdiction Node**. Those are in
+`GAME_DESIGN.md` §10 and in `docs/CONCORD.md`, and they are the actual
+antagonist. The creatures are the Concord's hands.
