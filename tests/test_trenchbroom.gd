@@ -668,10 +668,16 @@ func _test_the_base_map_is_read() -> void:
 	if blocks.size() == 5:
 		var made: Node = blocks[0]
 		same(int(made.get("shape")), KitBlock.Shape.FLOOR, "the floor is a floor")
+		same(int(made.get("palette")), KitBlock.Palette.DEEP,
+			"the floor wears the deep material")
 		var size: Vector3 = made.get("size")
 		near(size.x, 40.0, 0.001, "the floor is as wide as the brush")
 		near(size.y, 0.5, 0.001, "the floor is as thick as the brush")
 		near(size.z, 24.0, 0.001, "the floor is as deep as the brush")
+		var wall: Node = blocks[1]
+		same(int(wall.get("shape")), KitBlock.Shape.WALL, "a wall is a wall")
+		same(int(wall.get("palette")), KitBlock.Palette.CHARCOAL,
+			"a wall wears the charcoal material")
 	root.free()
 
 	# The map a new WindShear map starts from is the same map.

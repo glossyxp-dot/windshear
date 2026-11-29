@@ -301,6 +301,24 @@ The vertex stage divides the clip-space position by `w` to snap it to the 480×2
 
 `tests/test_psx.gd` reads the shader source and holds it to that rule. The headless runner uses the dummy renderer, so it cannot see the picture; the rule in the source is what stands between the shader and a warped room. `docs/FPS_VIEW.md` has the whole story, with the picture that gave it away.
 
+### The colour depth is counted in the perceptual space
+
+`color_depth` counts **bits per channel**, not steps: five bits is thirty-two steps of brightness, so the shader takes `exp2(color_depth)`. Taking the number as the steps itself leaves six, and a surface in shadow is pushed down onto the first step and goes black.
+
+The steps are counted the way the framebuffer counted them, in the **perceptual** space: the albedo is taken to the power of `1/2.2`, quantised there, and taken back. Counting them in the linear space throws the dark end away — a dark material has a linear brightness near zero, so it is pushed onto the first step and disappears. A wall that has vanished into the sky is a wall that is not there.
+
+### The room has two lights
+
+The view (`world/fps/fps_view.tscn`) owns the light of a section, so every section is lit the same way without the mapper having to think about it.
+
+The **sun** is a `DirectionalLight3D` — rotation `(-55, -30, 0)`, energy 3.5, shadows on, shadow distance 60 m. It is the key light, and the only one that makes a shape.
+
+The **fill light** is the ambient light of the `Environment` node, a colour of its own (`0.75, 0.8, 0.95`) at energy 1.5, in `assets/environments/section_light.tres`. The sun lights the faces that point at it and nothing else, so without a fill light every surface turned away from the sun is pure black — against a dark sky, that is a missing wall.
+
+### The mapmaking materials are steady
+
+The four materials the sections are made of — `psx_surface`, `psx_deep`, `psx_charcoal` and `psx_glow` — keep `vertex_snap = 0.0`. Snapping a vertex to the 480×270 grid moves a whole triangle a whole pixel every time the view moves by a hair, so a large flat wall crawls along its edge while the player turns. The knob is still in the shader for hand-made materials that want the wobble, but the mapmaking side of the game is steady. `docs/FPS_VIEW.md` has the measurements.
+
 ---
 
 ## 5. Determinism

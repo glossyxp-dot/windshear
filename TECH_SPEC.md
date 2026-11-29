@@ -28,7 +28,7 @@ implements all four as separable knobs:
 | --- | --- |
 | `vertex_snap` | Quantises clip-space positions to the 480×270 grid — the geometry wobbles as it moves |
 | `affine_warp` | Interpolates UVs in screen space instead of in perspective — flat surfaces swim |
-| `color_depth` | 5 bits per channel, as the 15-bit framebuffer had |
+| `color_depth` | 5 bits per channel, as the 15-bit framebuffer had — thirty-two steps, counted in the perceptual space |
 | `dither_strength` | A 4×4 Bayer ordered pattern, hiding the banding |
 
 The affine trick is a varying: the vertex stage passes `UV * clip.w`, the
@@ -41,6 +41,32 @@ vertex behind the camera has a negative `w`; dividing by it turns the
 position inside out and the triangle it belongs to is stretched across the
 screen, which bends the walls. The rasteriser cuts such a vertex away
 anyway, so it is left alone.
+
+The colour depth counts **bits**, not steps: five bits per channel is
+thirty-two steps of brightness, so the shader takes `exp2(color_depth)`. The
+steps are counted in the **perceptual** space — the albedo is taken to the
+power of `1/2.2`, quantised there, and taken back. Counting them in the
+linear space throws the dark end away, and a dark surface is pushed onto the
+first step and disappears.
+
+The **mapmaking materials** — the four the sections are made of,
+`psx_surface`, `psx_deep`, `psx_charcoal` and `psx_glow` — keep
+`vertex_snap = 0.0`. Snapping moves a whole triangle a whole pixel every
+time the view moves by a hair, so a large flat wall crawls along its edge:
+that is the flicker, not the look. The knob is still in the shader for
+hand-made materials that want the wobble.
+
+### The light of a section
+
+| | |
+| --- | --- |
+| Sun | `DirectionalLight3D`, rotation `(-55, -30, 0)`, energy 3.5, shadows on, shadow distance 60 m |
+| Fill light | ambient colour `(0.75, 0.8, 0.95)` at energy 1.5, in `assets/environments/section_light.tres` |
+| Sky | background colour `(0.043, 0.051, 0.078)` |
+
+The sun is the key light. The fill light is what keeps the faces that turn
+away from it from being pure black — a black wall against a dark sky is a
+wall that is not there.
 
 The master amount is a **global shader uniform**, registered in
 `project.godot` under `shader_globals/`:

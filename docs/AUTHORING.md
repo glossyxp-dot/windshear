@@ -420,11 +420,27 @@ The greybox uses four materials, all in `assets/materials/`:
 
 They all use `addons/windshear/render/ws_psx.gdshader`, so they all follow the PSX slider without any extra work.
 
+All four keep **`Vertex Snap` at 0**. Snapping rounds every vertex to the 480×270 grid, which is the wobble of the 1990s — and it is also a flicker: the geometry moves a whole pixel every time you turn your head, so the walls crawl. The knob is still in the shader, so a new material can have the wobble if you want it, but leave it at 0 for anything that is part of a map.
+
 To dress a surface, select a `MeshInstance3D` in the greybox scene and go to *Inspector → Geometry → Material Override → Quick Load*. Pick one of the `.tres` files in `assets/materials/`. For a texture, tick *Use Albedo Texture* on the material and drop the texture into *Albedo Texture*. Set *Albedo Color* to tint it.
 
 To make a new one, right-click `assets/materials/` in the FileSystem dock, choose *New Resource…* → *ShaderMaterial*, point its shader at `ws_psx.gdshader`, and save it in the same folder. It turns up in *Quick Load* like the others.
 
 The important part is that a material is a **file**, not an inline block buried in the scene. A file can be reused, edited once and updated everywhere, and it survives a scene rewrite. The test suite checks that every surface in the greybox points at a file under `assets/` and uses the PSX shader, so a stray inline material fails CI.
+
+## The light of a section
+
+You do not light a map. The first-person view lights it for you, the same way in every section.
+
+| | |
+| --- | --- |
+| The sun | a `DirectionalLight3D` in `world/fps/fps_view.tscn` — the key light, and the only one that makes a shape |
+| The fill light | the ambient colour of `assets/environments/section_light.tres` — what keeps a wall turned away from the sun from being black |
+| The sky | the background colour of the same file |
+
+If a surface you drew comes out black, it is not the material — it is a surface that turned away from the sun, and the fill light is what gives it its shape. Change the environment file and every section changes with it.
+
+A room made of one material has no depth in it, so the mapper's converter gives each shape a material of its own: the floor wears the deep material, the walls wear charcoal, and the things you stand on wear the bright surface. Say the material in the brush name when you want a different one — `floor_glow` is a floor that glows.
 
 ## Resolution and scaling
 

@@ -23,7 +23,7 @@
 // have a reason to move them.
 
 shader_type spatial;
-render_mode cull_back, diffuse_burley, specular_disabled;
+render_mode cull_back, diffuse_lambert, specular_disabled;
 
 // The master dial. 0.0 gives a clean modern surface; 1.0 gives the full look.
 // It is global, so one settings slider reaches every material in the game
@@ -130,11 +130,24 @@ void fragment() {
 
 	// The dither and the colour depth. The threshold is centred on zero, so
 	// dither_strength 0.0 changes nothing at all.
+	//
+	// `color_depth` counts bits, not steps: the PlayStation had five bits per
+	// channel, which is thirty-two steps of brightness. Taking the number as
+	// the steps itself leaves six, and a surface in shadow is pushed down to
+	// the first step and goes black.
+	//
+	// The steps are counted in the perceptual space, the way the framebuffer
+	// counted them. Counting them in the linear space throws the dark end
+	// away: a dark material has a linear brightness near zero, so it is
+	// pushed onto the first step and disappears. A wall that has vanished
+	// into the sky is a wall that is not there.
 	float dither = clamp(amount * dither_strength, 0.0, 1.0);
 	if (dither > 0.0) {
 		float threshold = (bayer4(mod(floor(FRAGCOORD.xy), 4.0)) - 0.5) * dither;
-		float levels = color_depth;
-		ALBEDO = clamp(floor((ALBEDO + threshold / levels) * levels) / levels,
+		float levels = exp2(color_depth);
+		vec3 perceptual = pow(max(ALBEDO, vec3(0.0)), vec3(1.0 / 2.2));
+		perceptual = floor(perceptual * levels + threshold) / levels;
+		ALBEDO = clamp(pow(clamp(perceptual, vec3(0.0), vec3(1.0)), vec3(2.2)),
 				vec3(0.0), vec3(1.0));
 		EMISSION = clamp(floor((EMISSION + threshold / levels) * levels) / levels,
 				vec3(0.0), vec3(64.0));
