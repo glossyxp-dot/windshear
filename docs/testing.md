@@ -54,7 +54,7 @@ I spent a long time convinced that a good test suite was about coverage. It isn'
 | `test_world_data.gd` | 41 | The world data holds together |
 | `test_canon.gd` | 115 | The canon holds |
 | `test_trenchbroom.gd` | 239 | The trenchbroom converter works |
-| `test_psx.gd` | 27 | The player picks how much PSX there is |
+| `test_surface.gd` | 40 | The surface shader and the pixel density hold |
 | `test_level_tools.gd` | 86 | The level tools make sections |
 | `test_fps_view.gd` | 29 | The first-person view holds together |
 
@@ -69,11 +69,13 @@ The tuning suite compares the documented constants in `ws_tuning.gd` with `TECH_
 
 The first-person suite holds the two rules that are easy to break by accident: the camera sits on the node that turns, so the view is first person and not an orbit, and the pitch stops at 80 degrees, so the world never turns over. It also holds the capsule, the 1.7 m eye, the 110 degree lens, the crosshair and the mouse capture. Determinism checks that identical inputs produce identical outputs and that the section seed stays stable. The speed-meter suite covers the reading, peak, reset and unit string.
 
-The world-data suite keeps the 25×12 grid, prequel, gate schedule, Fracture registry, endings, beats and dialogue together. The canon suite covers the cast, silence, arsenal, enemy roster, health and speed numbers, and the documents that have to agree with them. The TrenchBroom suite reads hand-written map fixtures in both the Valve and the Standard shape, works out the shape of the brushes, turns map units into metres, places the points with the ids the trigger and the schedule expect, lays a ramp along a slope, checks the converter never writes over a section that is already there, and checks the texture folder has a real picture for every name the converter reads, with the licences beside them. The greybox suite covers the scene, player, camera, floor, budget, materials, help panel and a 90-second route. The PSX suite checks the globals, shader, clamping, settings round trip and the slider in the menu.
+The world-data suite keeps the 25×12 grid, prequel, gate schedule, Fracture registry, endings, beats and dialogue together. The canon suite covers the cast, silence, arsenal, enemy roster, health and speed numbers, and the documents that have to agree with them. The TrenchBroom suite reads hand-written map fixtures in both the Valve and the Standard shape, works out the shape of the brushes, turns map units into metres, places the points with the ids the trigger and the schedule expect, lays a ramp along a slope, checks the converter never writes over a section that is already there, and checks the texture folder has a real picture for every name the converter reads, with the licences beside them. The greybox suite covers the scene, player, camera, floor, budget, materials, help panel and a 90-second route. The surface suite checks that the shader is a plain lit surface with none of the old console emulation left in it, that the four mapmaking materials use it, and that the pixel density still says what the technical specification says.
 
 Most of these are **plain** suites. They extend `WSTest`, implement `run()`, touch nothing but the simulation, and don't need a scene tree. They run first.
 
-`test_psx.gd`, `test_level_tools.gd` and `test_fps_view.gd` are the **scene suites**. They implement `run_with_scene(scene)` instead, and the runner gives them a live tree. The PSX suite needs a live tree because it puts the main menu into the tree and moves the real slider. The view suite puts the first-person view into the tree and reads the numbers off the real nodes.
+`test_surface.gd` is a **plain** suite now: the shader and the materials are resources, and the pixel density is read from the project settings, so none of it needs a scene tree.
+
+`test_level_tools.gd` and `test_fps_view.gd` are the **scene suites**. They implement `run_with_scene(scene)` instead, and the runner gives them a live tree. The view suite puts the first-person view into the tree and reads the numbers off the real nodes.
 
 ---
 
@@ -220,7 +222,7 @@ It's a gate, not a report. A cell over budget fails the check, and the check fai
 
 ## 10. What is not tested yet
 
-The headless runner uses the dummy renderer, so it can't tell whether the PSX shader actually *looks* right. It only checks that the shader compiles and that the dial reaches it. The visual work is done by hand and verified by hand.
+The headless runner uses the dummy renderer, so it can't tell whether the surface shader actually *looks* right. It only checks that the shader compiles, that the emulation stays out of it, and that the pixel density still says what the specification says. The visual work is done by hand and verified by hand.
 
 There are no levels yet. Most Fractures have no gameplay implementation; `wall_kiss_chain` is the exception, with its controller behaviour and stable registry entry in place. The rest of the speedrun stack is still ahead of us: the splits view can be opened with `Tab`, but there's no timer, ghost or leaderboard format yet.
 

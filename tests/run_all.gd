@@ -35,7 +35,7 @@
 ## [br]- canon 115
 ## [br]- trenchbroom 221
 ## [br]- greybox 36
-## [br]- PSX 39
+## [br]- surface and pixel density 40
 ## [br]- workbench 13
 ## [br]- level tools 86
 ## [br]- theme 45
@@ -64,11 +64,11 @@ const SUITES := [
 	preload("res://tests/test_world_data.gd"),
 	preload("res://tests/test_canon.gd"),
 	preload("res://tests/test_trenchbroom.gd"),
+	preload("res://tests/test_surface.gd"),
 ]
 
 ## Suites that need a live scene tree.
 const SCENE_SUITES := [
-	preload("res://tests/test_psx.gd"),
 	preload("res://tests/test_level_tools.gd"),
 	preload("res://tests/test_fps_view.gd"),
 ]

@@ -25,8 +25,9 @@ windshear/
     world/
       ws_section_manager.gd # loads the section that is running
     render/
-      ws_psx.gd          # the PSX dial
-      ws_psx.gdshader    # the PSX shader
+      ws_pixel_density.gd # the low-resolution buffer, in one file
+      ws_surface.gd       # the surface shader and the materials built on it
+      ws_surface.gdshader # what a surface is made of: colour, texture, glow
   world/                 # shared world geometry — CC-BY-SA 4.0
     kit/                 # the pieces a section is built from
     fps/                 # the first-person view: the camera, the head, the body
@@ -264,48 +265,36 @@ The official index refuses to list an Edition unless it declares an open licence
 
 ---
 
-## 4. The PSX system
+## 4. The pixel density
 
-The PSX look combines four separate pieces of 1990s rendering hardware.
+The look of WindShear is a **low pixel density**. The picture is drawn into a 480×270 buffer and blown up with nearest-neighbour filtering, so every pixel of the game is a big square block.
 
-The rasteriser rounded every vertex to the nearest pixel of a 480×270 buffer, which made geometry wobble while it moved. Affine texturing interpolated a triangle's UVs in screen space rather than in perspective, so flat surfaces swam. The colour buffer held 15 bits, five per channel, which made gradients band. A 4×4 Bayer dither pattern hid some of those bands.
+That is the whole effect. It is not an emulation of a 1990s console. There is no vertex wobble, no swimming texture, no five-bit colour and no dither. The shader is a plain lit surface, and the chunkiness comes from the buffer.
 
-`addons/windshear/render/ws_psx.gdshader` implements all four, and the player decides how much of the effect to use.
+### Where the density lives
 
-### The global uniform trick
+`addons/windshear/render/ws_pixel_density.gd` (`WsPixelDensity`) holds the numbers: 480 by 270, blown up twice into a 960 by 540 window. `TECH_SPEC.md` §1 locks them, and `tests/test_surface.gd` asserts the same values against the project's own display settings.
 
-The amount is a **global shader uniform**, registered in `project.godot`:
+The class also pins the window at boot, in `WsGame._ready()`:
 
-```ini
-[shader_globals]
-
-psx_amount={
-"type": "float",
-"value": 1.0
-}
-psx_affine={
-"type": "float",
-"value": 0.0
-}
+```gdscript
+window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+window.content_scale_size = Vector2i(480, 270)
 ```
 
-Every material using the shader reads `psx_amount`, so moving the slider changes the game in one step. No material resource has to change, and there's no per-frame shader parameter push. That keeps the memory budget and frame cost down. A hand-made material only needs its colour and texture.
+A project setting can be rewritten by an editor that does not know what it means — this project has lost `stretch/aspect = keep` that way before. The density is a fact of the game, so the game says it itself.
 
-The authoritative copy of the value lives in GDScript (`WsPsx`), not in the renderer. The headless test runner uses the dummy renderer, where `RenderingServer.global_shader_parameter_get()` returns `null`. The globals can be registered but can't be read back, so the tests assert against the GDScript value. We only ever write to the renderer.
+### The surface shader
 
-Affine warping is off by default. Warped textures are hard to read, and readability wins until the player asks otherwise.
+`addons/windshear/render/ws_surface.gdshader` says what a surface is made of: a colour, an optional texture, an optional glow, and a plain diffuse response to the light in the room. It has **no vertex stage at all** and reads no global uniform.
 
-### The vertices behind the camera
+The shader used to emulate a PlayStation as well. That is gone, and the reasons are worth keeping:
 
-The vertex stage divides the clip-space position by `w` to snap it to the 480×270 grid. A vertex behind the camera has a negative `w`, and dividing by it turns the position inside out: the triangle that vertex belongs to is stretched across the screen, the walls bend and the sky is covered. Such a vertex is cut away by the rasteriser anyway, so the shader leaves it alone and only snaps the vertices in front of the camera.
+- **The vertex snapping bent the walls.** Snapping a vertex to the 480×270 grid means dividing the clip-space position by `w`. A vertex behind the camera has a negative `w`, and dividing by it turns the position inside out, so the triangle it belongs to is stretched across the screen. The walls leaned and the sky was covered. Such a vertex is cut away by the rasteriser anyway, so the shader used to leave it alone — but the snapping itself was a flicker, because a whole triangle moved a whole pixel every time the view moved by a hair.
+- **The colour depth threw the dark away.** Five bits per channel is thirty-two steps, counted in the perceptual space. Counting them in the linear space pushed a dark material onto the first step, and a wall that faced away from the sun vanished into the sky.
 
-`tests/test_psx.gd` reads the shader source and holds it to that rule. The headless runner uses the dummy renderer, so it cannot see the picture; the rule in the source is what stands between the shader and a warped room. `docs/FPS_VIEW.md` has the whole story, with the picture that gave it away.
-
-### The colour depth is counted in the perceptual space
-
-`color_depth` counts **bits per channel**, not steps: five bits is thirty-two steps of brightness, so the shader takes `exp2(color_depth)`. Taking the number as the steps itself leaves six, and a surface in shadow is pushed down onto the first step and goes black.
-
-The steps are counted the way the framebuffer counted them, in the **perceptual** space: the albedo is taken to the power of `1/2.2`, quantised there, and taken back. Counting them in the linear space throws the dark end away — a dark material has a linear brightness near zero, so it is pushed onto the first step and disappears. A wall that has vanished into the sky is a wall that is not there.
+Both were the fault of the emulation, not of the low resolution. With the emulation gone, neither can happen: there is nothing left to snap the vertices and nothing left to count the steps. `docs/FPS_VIEW.md` has the whole story, with the measurements that gave it away.
 
 ### The room has two lights
 
@@ -315,9 +304,9 @@ The **sun** is a `DirectionalLight3D` — rotation `(-55, -30, 0)`, energy 3.5, 
 
 The **fill light** is the ambient light of the `Environment` node, a colour of its own (`0.75, 0.8, 0.95`) at energy 1.5, in `assets/environments/section_light.tres`. The sun lights the faces that point at it and nothing else, so without a fill light every surface turned away from the sun is pure black — against a dark sky, that is a missing wall.
 
-### The mapmaking materials are steady
+### The mapmaking materials
 
-The four materials the sections are made of — `psx_surface`, `psx_deep`, `psx_charcoal` and `psx_glow` — keep `vertex_snap = 0.0`. Snapping a vertex to the 480×270 grid moves a whole triangle a whole pixel every time the view moves by a hair, so a large flat wall crawls along its edge while the player turns. The knob is still in the shader for hand-made materials that want the wobble, but the mapmaking side of the game is steady. `docs/FPS_VIEW.md` has the measurements.
+The four materials the sections are made of — `surface`, `deep`, `charcoal` and `glow` — are `ShaderMaterial` files in `assets/materials/`, loaded through `material_override` so the Inspector can find them. They use the surface shader and nothing else.
 
 ---
 
@@ -372,4 +361,4 @@ Scripts `preload` their dependencies instead of using global class names. The gl
 
 The controller's `simulate()` is called explicitly. The physics callback doesn't call it because the tests call it directly, and both paths need to be the same path.
 
-The greybox materials are files in `assets/materials/`. They're `ShaderMaterial` resources using the PSX shader, loaded through `material_override` so the Inspector can find them. A material buried inline in a scene can't be edited once and reused, so the test suite rejects one.
+The greybox materials are files in `assets/materials/`. They're `ShaderMaterial` resources using the surface shader, loaded through `material_override` so the Inspector can find them. A material buried inline in a scene can't be edited once and reused, so the test suite rejects one.

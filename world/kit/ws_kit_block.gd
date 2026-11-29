@@ -37,7 +37,7 @@ enum Shape {
 	RAMP,
 }
 
-## Which of the four PSX materials this piece wears.
+## which of the four materials this piece wears
 enum Palette {
 	SURFACE,
 	DEEP,
@@ -47,10 +47,10 @@ enum Palette {
 
 ## The materials a piece can wear.
 const MATERIALS := {
-	Palette.SURFACE: preload("res://assets/materials/psx_surface.tres"),
-	Palette.DEEP: preload("res://assets/materials/psx_deep.tres"),
-	Palette.CHARCOAL: preload("res://assets/materials/psx_charcoal.tres"),
-	Palette.GLOW: preload("res://assets/materials/psx_glow.tres"),
+	Palette.SURFACE: preload("res://assets/materials/surface.tres"),
+	Palette.DEEP: preload("res://assets/materials/deep.tres"),
+	Palette.CHARCOAL: preload("res://assets/materials/charcoal.tres"),
+	Palette.GLOW: preload("res://assets/materials/glow.tres"),
 }
 
 ## The smallest size a piece can have. Anything thinner than this and the

@@ -137,7 +137,7 @@ There were 932 checks in twenty suites. They aren't "does the node exist" tests.
 | canon | 115 | The canon holds |
 | trenchbroom | 221 | The trenchbroom converter works |
 | greybox | 36 | The greybox holds together |
-| PSX | 39 | The player picks how much PSX there is |
+| surface and pixel density | 40 | The surface shader and the pixel density hold |
 | workbench | 13 | The workbench tunes the movement |
 | level tools | 86 | The level tools make sections |
 | theme | 45 | The theme holds the look |
@@ -148,7 +148,7 @@ The movement suite pins the top speed, acceleration rates, coyote time, jump buf
 
 The determinism suite checks that the same inputs give the same outputs and that the section-seeded generator is stable. The speed-meter suite covers the current reading, peak, reset and units. Performance checks the project settings and the cost of a frame.
 
-The world-data suite keeps the 25×12 grid, prequel, gate schedule, Fracture registry, endings and beats together. The canon suite covers the cast, silence, arsenal, enemy roster, numbers and the documents that have to agree with them. The TrenchBroom suite reads hand-written map fixtures, works out the shape of the brushes, turns map units into metres, places the points with the ids the trigger and the schedule expect, lays a ramp along a slope and checks the converter never writes over a section that is already there. The greybox suite covers the scene, player, camera, floor, budget, materials, help panel and a 90-second route. The PSX suite checks the globals, shader, clamping, settings round trip and the slider in the menu.
+The world-data suite keeps the 25×12 grid, prequel, gate schedule, Fracture registry, endings and beats together. The canon suite covers the cast, silence, arsenal, enemy roster, numbers and the documents that have to agree with them. The TrenchBroom suite reads hand-written map fixtures, works out the shape of the brushes, turns map units into metres, places the points with the ids the trigger and the schedule expect, lays a ramp along a slope and checks the converter never writes over a section that is already there. The greybox suite covers the scene, player, camera, floor, budget, materials, help panel and a 90-second route. The surface suite checks that the shader is a plain lit surface with none of the old console emulation left in it, that the four mapmaking materials use it, and that the pixel density still says what the technical specification says.
 
 The camera, movement and determinism suites matter most to the game. A one-frame error in the coyote window is invisible in a screenshot and ruins every recorded route, so it's asserted to the frame.
 
