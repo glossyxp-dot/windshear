@@ -51,7 +51,36 @@ func run_with_scene(scene: Node) -> void:
 	_test_crosshair(view)
 	_test_capture()
 	_test_look(view)
+	_test_the_light(view)
 	_test_the_section_is_the_room(view)
+
+
+## The room has to be lit, and every wall has to be there.
+##
+## A wall turned away from the sun gets nothing but the fill light. Without
+## the fill light it is black, and a black wall against a dark sky is a wall
+## that is not there.
+func _test_the_light(view: Node) -> void:
+	heading("the light")
+	var sun := view.get_node_or_null("Sun") as DirectionalLight3D
+	ok(sun != null, "the room has a sun")
+	if sun != null:
+		ok(sun.light_energy > 0.0, "the sun burns")
+		ok(sun.shadow_enabled, "the sun casts shadows")
+
+	var world := view.get_node_or_null("Environment") as WorldEnvironment
+	ok(world != null, "the room has an environment")
+	if world == null:
+		return
+	var environment := world.environment
+	ok(environment != null, "the environment is there")
+	if environment == null:
+		return
+	ok(environment.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR,
+		"the fill light is a colour of its own")
+	ok(environment.ambient_light_energy > 0.0, "the fill light burns")
+	ok(environment.ambient_light_color.get_luminance() > 0.0,
+		"the fill light is not black")
 
 
 ## The body, the capsule and the feet.

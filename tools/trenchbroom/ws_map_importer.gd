@@ -397,8 +397,9 @@ func _add_the_block(root: Node, brush: Dictionary, classname: String) -> void:
 
 	var block: Node = KitBlock.new()
 	block.name = _unique_name(root, "Block")
-	block.set("shape", _shape_for(brush, classname))
-	block.set("palette", _palette_for(brush))
+	var shape := _shape_for(brush, classname)
+	block.set("shape", shape)
+	block.set("palette", _palette_for(brush, shape))
 	root.add_child(block)
 	block.owner = root
 
@@ -492,12 +493,24 @@ func _shape_for(brush: Dictionary, classname: String) -> int:
 
 
 ## The material a brush wears, from the name on its faces.
-func _palette_for(brush: Dictionary) -> int:
+##
+## The name can say which material it is — `wall_charcoal` is a wall in
+## charcoal. When it says nothing, the shape decides: the floor is the deep
+## material, the walls are charcoal, and the things you stand on are the
+## bright surface. A room that is all one material has no depth in it, and
+## a sunlit floor in the bright material is white.
+func _palette_for(brush: Dictionary, shape: int) -> int:
 	var material := str(brush.get("material", "")).to_lower()
 	for name in MATERIAL_PALETTES.keys():
 		if material.contains(str(name)):
 			return int(MATERIAL_PALETTES[name])
-	return KitBlock.Palette.SURFACE
+	match shape:
+		KitBlock.Shape.FLOOR:
+			return KitBlock.Palette.DEEP
+		KitBlock.Shape.WALL:
+			return KitBlock.Palette.CHARCOAL
+		_:
+			return KitBlock.Palette.SURFACE
 
 
 ## Writes the section to its scene file.

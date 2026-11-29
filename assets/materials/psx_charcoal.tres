@@ -7,3 +7,4 @@ resource_name = "PSX Charcoal"
 shader = ExtResource("1_psx")
 shader_parameter/albedo_color = Color(0.145, 0.157, 0.184, 1)
 shader_parameter/use_albedo_texture = false
+shader_parameter/vertex_snap = 0.0

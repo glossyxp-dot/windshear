@@ -253,6 +253,12 @@ The material name is looked for inside the whole name, so `floor_surface` is a
 floor and `wall_charcoal` is a wall. The second word says which of the four
 materials the piece wears: `surface`, `deep`, `charcoal` or `glow`.
 
+When the name says nothing about the material, **the shape decides**: a floor
+wears the deep material, a wall wears charcoal, and a platform or a ramp
+wears the bright surface. A room that is all one material has no depth in
+it, and a sunlit floor in the bright material is white. Say the material in
+the name when you want a different one: `floor_glow` is a floor that glows.
+
 The material names are **tags**. The game does not read a picture off them; it
 reads the shape and the material and draws its own textures. But every one of
 the sixteen names has a generic CC0 picture in the game folder, so the

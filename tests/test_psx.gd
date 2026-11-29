@@ -38,6 +38,8 @@ func run_with_scene(_scene: Node) -> void:
 	_test_the_globals_are_registered()
 	_test_the_shader_compiles()
 	_test_the_vertices_behind_the_camera_are_left_alone()
+	_test_the_colour_depth_keeps_the_dark_surfaces()
+	_test_the_mapmaking_materials_are_steady()
 	_test_the_amount_is_clamped()
 	_test_the_settings_round_trip()
 
@@ -105,6 +107,39 @@ func _test_the_vertices_behind_the_camera_are_left_alone() -> void:
 		"the shader checks that the vertex is in front of the camera")
 	ok(code.contains("clip.xy / clip.w"),
 		"the shader divides by the real w of the vertex")
+
+
+## The colour depth counts bits, and the steps are counted in the perceptual
+## space. Both of them decide whether a dark surface is still there.
+func _test_the_colour_depth_keeps_the_dark_surfaces() -> void:
+	heading("the colour depth")
+	var code := PsxShader.code
+	ok(code.contains("exp2(color_depth)"),
+		"five bits are thirty-two steps of brightness")
+	ok(code.contains("pow(max(ALBEDO"),
+		"the steps are counted in the perceptual space")
+	ok(not code.contains("floor((ALBEDO + threshold / levels) * levels)"),
+		"the albedo is not counted in the linear space")
+
+
+## The mapmaking materials keep the vertex snapping off.
+##
+## The snapping is the wobble of the 1990s, and it is also a flicker: the
+## geometry moves a whole pixel every time the view moves. The materials the
+## sections are made of are steady, and the knob is still there for anyone
+## who wants the wobble.
+func _test_the_mapmaking_materials_are_steady() -> void:
+	heading("the mapmaking materials are steady")
+	for path in ["res://assets/materials/psx_surface.tres",
+			"res://assets/materials/psx_deep.tres",
+			"res://assets/materials/psx_charcoal.tres",
+			"res://assets/materials/psx_glow.tres"]:
+		var material := load(path) as ShaderMaterial
+		ok(material != null, "the material %s is there" % path.get_file())
+		if material == null:
+			continue
+		near(float(material.get_shader_parameter("vertex_snap")), 0.0, 0.0001,
+			"%s does not snap the vertices" % path.get_file())
 
 
 ## A broken settings file must not put the game in a state the shader was not

@@ -37,7 +37,8 @@ FPSView (Node3D)          the scene root
 │       └── Camera3D                   the camera, at the pivot
 ├── HUD (CanvasLayer)
 │   └── Crosshair (ColorRect)          the dot in the middle
-└── Sun (DirectionalLight3D)
+├── Sun (DirectionalLight3D)           the key light
+└── Environment (WorldEnvironment)     the fill light and the sky
 ```
 
 The room is not in this scene. The view loads a **section** — `P1.02`, the
@@ -97,6 +98,27 @@ around the body, and that is the orbit this view must not have.
 - white
 
 The internal resolution is 480×270, so the dot is six by six on the screen.
+
+### The light
+
+Two lights, and both of them are needed.
+
+| | |
+| --- | --- |
+| `Sun` | a `DirectionalLight3D`, rotation `(-55, -30, 0)`, energy 3.5, shadows on, shadow distance 60 m |
+| `Environment` | a `WorldEnvironment` on `assets/environments/section_light.tres` |
+
+The **sun** is the key light. It is the only light that makes a shape: the
+difference between the face of a wall that points at it and the face that
+turns away.
+
+The **fill light** is the ambient light of the environment, a colour of its
+own (`0.75, 0.8, 0.95`) at energy 1.5. Without it a face turned away from
+the sun is pure black, and a black wall against a dark sky is a wall that is
+not there. See "The walls that were not there" below.
+
+The sky is the background colour of the same environment, a dark cold
+`0.043, 0.051, 0.078`, so the walls read against it.
 
 ---
 
@@ -178,9 +200,14 @@ you want the player to change them.
 - Press **Escape**. The cursor comes back. Click and it is gone again.
 - The floor is under the feet, the room is lit, and the lens is wide. The
   room is `P1.02`: the floor and the four walls from `maps/P1_02.map`.
+- All four walls are there. A wall that has turned away from the sun is
+  dimmer than the one in the sun, but it is not black, and it is not the
+  same brightness as the sky.
 - The walls are straight. A wall that bends, or a sky that is suddenly grey
   where it should be black, is the vertex stage of the PSX shader: see
   "Warped walls" below.
+- The room does not shimmer while you look around. If the edges crawl or the
+  light breathes, see "The flicker" below.
 
 The suite holds the numbers: `tests/test_fps_view.gd` checks the tree, the
 capsule, the eye height, the lens, the crosshair, the pitch clamp and the
@@ -236,6 +263,103 @@ sky has to be black. A flat-coloured copy of the same room (no shader) gave
 the right picture, and the PSX copy did not. The difference was the vertex
 stage. The renderer is the only thing that can tell; the headless test
 runner uses the dummy renderer, so it can only hold the source to the rule.
+
+---
+
+## The walls that were not there
+
+**The symptom.** Two of the four walls were missing. The player looked at a
+room with a floor and no sides, and the sky came right down to the floor.
+
+**The cause.** Two things, and both of them had to be fixed.
+
+*The room had no fill light.* The sun is a `DirectionalLight3D`, and it only
+lights the faces that point at it. A face turned away from it got nothing at
+all, and there was no ambient light in the world to make up the difference.
+The result was a surface at pure black, against a background that is also
+nearly black. The wall was there; there was simply nothing to see.
+
+*The colour depth threw the dark away.* The shader counted the colour steps
+in the **linear** space:
+
+```glsl
+ALBEDO = clamp(floor((ALBEDO + threshold / levels) * levels) / levels, ...);
+```
+
+`color_depth` is five bits, and five is *bits* — thirty-two steps, so
+`levels = exp2(color_depth)`. The old code used the number as the steps
+itself, which left six, and a surface in shadow was pushed onto the first
+step and went black. And even with the right number of steps, a dark
+material has a linear brightness near zero, so counting the steps there
+throws the dark end away.
+
+The framebuffer counted its steps the way the eye sees brightness, so the
+shader counts them the same way:
+
+```glsl
+float levels = exp2(color_depth);
+vec3 perceptual = pow(max(ALBEDO, vec3(0.0)), vec3(1.0 / 2.2));
+perceptual = floor(perceptual * levels + threshold) / levels;
+ALBEDO = clamp(pow(clamp(perceptual, vec3(0.0), vec3(1.0)), vec3(2.2)),
+        vec3(0.0), vec3(1.0));
+```
+
+**The fix.** Both halves: the `Environment` node with its fill light, and
+the perceptual quantisation with thirty-two steps.
+
+The measured result, four directions around the room: the sky sits at 11–20,
+a wall in the fill light at 23–47, a wall in the sun at 61–101 and the floor
+at 34–67. Nothing is black, nothing is clipped.
+
+`tests/test_fps_view.gd` holds the light: the sun burns, the sun casts
+shadows, the environment exists, its fill light is a colour of its own, it
+burns, and it is not black. `tests/test_psx.gd` holds the colour depth: five
+bits are thirty-two steps, the steps are counted in the perceptual space,
+and the albedo is not counted in the linear one.
+
+**How it was found.** By measuring, not by looking. The room was rendered
+and the pixels were counted: how much of the frame was black, how much was
+clipped, and how bright the wall in the fill light was against the sky.
+A wall that is the same brightness as the sky is a wall that is not there.
+
+---
+
+## The flicker
+
+**The symptom.** Looking around, the geometry and the lighting shimmered.
+The walls crawled, and the light on them breathed.
+
+**The cause.** Two separate wobbles, one on the geometry and one on the
+light.
+
+*The geometry.* The vertex snapping is the wobble of the 1990s — and it is
+also a flicker. Snapping a vertex to the 480×270 grid means the whole
+triangle moves a whole pixel every time the view moves by a hair, so a
+large flat wall crawls along its edge while the player turns. Measured over
+a quarter of a degree: the wall's top edge moved 0.96 px on average with the
+snapping on, and 0.71 px with it off; the whole frame changed by 0.24
+against 0.14.
+
+*The light.* A directional light with shadows re-renders its shadow map
+every frame, and the shadow edge lands on a different set of pixels for each
+slightly different view. With the shadows off, the wall band of the same
+quarter-degree turn stopped changing at all: 0.14 with the shadows, 0.00
+without.
+
+**The fix.** The mapmaking materials — the four the sections are made of,
+`psx_surface`, `psx_deep`, `psx_charcoal` and `psx_glow` — keep
+`vertex_snap = 0.0`. The geometry is steady, and the room reads as a place
+instead of a wobble. The knob is still in the shader, so a hand-made
+material can have the wobble if it wants it.
+
+The shadows stay on, because a room without shadows has no depth. They are
+not what the flicker was: the wall band of the flicker measurement was
+0.08 with the shadows and 0.00 without, and the whole frame was 0.14
+against 0.09. Most of the shimmer was the geometry, and the geometry is
+what was fixed.
+
+`tests/test_psx.gd` holds the materials to it: all four keep
+`vertex_snap` at zero.
 
 ---
 
