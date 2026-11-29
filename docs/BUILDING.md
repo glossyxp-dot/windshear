@@ -139,16 +139,20 @@ The loop is four steps:
 ```bash
 # 1. make a starter map for the section
 godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
-    --template P1.02 --out maps/P1_02.map
+    --template P1.03 --out maps/P1_03.map
 
 # 2. draw the base in TrenchBroom and save
 
 # 3. convert it into a section
 godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
-    --map maps/P1_02.map --section P1.02
+    --map maps/P1_03.map --section P1.03
 
-# 4. open data/sections/cP1/sP1_02.tscn in Godot, or play it in the playground
+# 4. open data/sections/cP1/sP1_03.tscn in Godot, or play it in the playground
 ```
+
+The base map is already drawn: `maps/P1_02.map` is a room with a floor and
+four walls, and it is the same file as the `initial_valve.map` inside the
+game folder, so **File → New Map** in TrenchBroom starts from that room.
 
 The converter never writes over a section that is already there. It stops and
 says so, and `--overwrite` has to be typed to make it do it.

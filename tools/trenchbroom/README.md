@@ -72,7 +72,7 @@ That folder holds the game and its pictures:
 | --- | --- |
 | `GameConfig.cfg` | The game itself: the name, the map format, the entity list |
 | `WindShear.fgd` | The entities, so they can be picked out of a list instead of typed |
-| `initial_valve.map` | The map a new WindShear map starts from |
+| `initial_valve.map` | The map a new WindShear map starts from: the base room, a floor and four walls |
 | `textures/` | 793 generic CC0 pictures to pick a material from |
 | `licenses/` | The licence text of every pack the pictures came from |
 | `CREDITS.md` | Who made the pictures and what they are for |
@@ -351,6 +351,12 @@ godot --headless --path . res://tests/run_all.tscn
 units into metres, places the points with the ids the trigger and the schedule
 expect, lays a ramp along a slope, and checks the converter never writes over
 a section that is already there.
+
+It also reads the **base map** — `maps/P1_02.map`, the room drawn in
+TrenchBroom — and holds it to the same rules: it has to be read without a
+problem, it has to become a section with a floor and four walls, and the
+game folder's `initial_valve.map` has to be the same file, so a new map in
+TrenchBroom starts from the same room.
 
 ## What is not here
 
