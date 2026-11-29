@@ -6,7 +6,7 @@ movement gets its numbers.
 
 We have a Godot 4.7.2 project that boots into the first-person view. The
 movement controller is frame-exact, with every number tied to `TECH_SPEC.md`
-§3. The camera sits on the eye and never leaves. A test suite of **787
+§3. The camera sits on the eye and never leaves. A test suite of **793
 checks** runs headless in about ten seconds, and a discovery harness plays
 candidate movement techniques against the controller so we can see what it
 finds.
@@ -195,12 +195,12 @@ cannot drift back.
 
 ## 5. What the tests actually cover
 
-There are 787 checks in twelve suites. They are not "does the node exist"
+There are 793 checks in twelve suites. They are not "does the node exist"
 tests.
 
 | Suite | Checks | What it is for |
 | --- | --- | --- |
-| tuning | 31 | Tuning constants match `TECH_SPEC.md` section 3 |
+| tuning | 30 | Tuning constants match `TECH_SPEC.md` section 3 |
 | code policy | 13 | The code policy holds |
 | world data | 41 | The world data holds together |
 | canon | 115 | The canon holds |
@@ -211,7 +211,7 @@ tests.
 | discovery | 26 | What the movement permits |
 | speed meter | 12 | The speed is measured in metres per second |
 | level tools | 86 | The level tools make sections |
-| first-person view | 45 | The first-person view holds together |
+| first-person view | 52 | The first-person view holds together |
 
 The movement suite pins the top speed, acceleration rates, coyote time, jump
 buffer, air cap, slide, wall-jump and camera-relative direction.
@@ -236,8 +236,8 @@ that the pixel density still says what the technical specification says.
 The first-person suite holds the two rules that are easy to break by accident:
 the camera sits on the node that turns, so the view is first person and not an
 orbit, and the pitch stops at 80 degrees, so the world never turns over. It
-also holds the capsule, the 1.7 m eye, the 110 degree lens, the crosshair and
-the mouse capture.
+also holds the capsule, the 1.7 m eye, the 110 degree lens across the picture,
+the crosshair and the mouse capture.
 
 The movement suite matters most to the game. A one-frame error in the coyote
 window is invisible in a screenshot and ruins every recorded route, so it is

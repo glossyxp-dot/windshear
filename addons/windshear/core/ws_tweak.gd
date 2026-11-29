@@ -154,11 +154,6 @@ const TUNABLES := {
 		"min": 50.0, "max": 110.0, "step": 1.0, "integer": false,
 		"default": Tuning.CAMERA_BASE_FOV, "const": "CAMERA_BASE_FOV",
 	},
-	"camera_fast_fov": {
-		"label": "fov at speed", "unit": "deg", "group": "camera",
-		"min": 50.0, "max": 120.0, "step": 1.0, "integer": false,
-		"default": Tuning.CAMERA_FAST_FOV, "const": "CAMERA_FAST_FOV",
-	},
 }
 
 ## The groups, in the order the panel shows them.

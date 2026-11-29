@@ -111,11 +111,12 @@ geometry is merged per cell into a small number of `MultiMeshInstance3D` /
 ### Camera
 The lens is wide, because the game is about speed. The camera turns on a head
 pivot at the eye, so looking up tilts the view instead of swinging it around
-the body.
+the body. The camera keeps the width of the picture, so 110° is 110° across and
+the walls stand up straight. The lens does not move with the speed.
 
 | Feature | Value |
 | --- | --- |
-| Field of view | 110° standing still, 120° at top speed |
+| Field of view | 110° across the picture, fixed |
 | Eye height | 1.7 m above the feet |
 | Mouse sensitivity | 0.0022 rad/px |
 | Controller sensitivity | 3.0 rad/s |

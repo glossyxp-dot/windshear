@@ -106,8 +106,6 @@ const CAMERA_CONTROLLER_SENSITIVITY := 3.0
 const CAMERA_PITCH_LIMIT_DEG := 80.0
 ## Height of the camera above Lancer's feet, in metres.
 const CAMERA_EYE_HEIGHT := 1.7
-## Field of view at a standstill, in degrees. The lens is wide: the game is
-## about speed, and a wide lens is what makes speed read.
+## Field of view, in degrees. The lens is wide: the game is about speed,
+## and a wide lens is what makes speed read. It does not move.
 const CAMERA_BASE_FOV := 110.0
-## Field of view at top speed, in degrees.
-const CAMERA_FAST_FOV := 120.0

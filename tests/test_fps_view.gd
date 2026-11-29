@@ -21,8 +21,9 @@
 ##   and not an orbit;
 ## [br]- the pitch stops at 80 degrees, so the world never turns over.
 ##
-## The lens is 110 degrees. This suite holds it there, and it holds the
-## mouse capture, the crosshair and the eye height.
+## The lens is 110 degrees and it stays there. The view does not open with
+## the speed. This suite holds it there, and it holds the mouse capture, the
+## crosshair and the eye height.
 extends "res://tests/ws_test.gd"
 
 ## The tuning numbers.
@@ -48,6 +49,7 @@ func run_with_scene(scene: Node) -> void:
 
 	_test_body(view)
 	_test_head(view)
+	_test_the_lens_holds(view)
 	_test_crosshair(view)
 	_test_capture()
 	_test_look(view)
@@ -117,7 +119,38 @@ func _test_head(view: Node) -> void:
 	near(camera.position.length(), 0.0, 0.0001,
 		"the camera sits on the pivot and not beside it")
 	near(camera.fov, Tuning.CAMERA_BASE_FOV, 0.0001, "the lens is 110 degrees")
+	ok(camera.keep_aspect == Camera3D.KEEP_WIDTH,
+		"the lens counts the width of the picture")
 	ok(camera.current, "the camera is the current one")
+
+
+## The lens does not open with the speed.
+##
+## The lens is a number in the Inspector and it stays that number. A view
+## that widens as the player goes faster makes the world swim, and the
+## player never gets to know what the room looks like.
+func _test_the_lens_holds(view: Node) -> void:
+	heading("the lens")
+	var camera := view.get_node_or_null("Player/Head/Camera3D") as Camera3D
+	ok(camera != null, "the view has a camera")
+	if camera == null:
+		return
+	near(camera.fov, Tuning.CAMERA_BASE_FOV, 0.0001, "the lens is 110 degrees")
+
+	var names: Array[String] = []
+	for entry in view.get_property_list():
+		names.append(str(entry.get("name", "")))
+	ok(not names.has("fast_field_of_view"), "the lens has no second setting")
+
+	var source := FileAccess.get_file_as_string("res://world/fps/fps_view.gd")
+	ok(not source.contains("fast_field_of_view"), "the lens is not opened by speed")
+	ok(not source.contains("_open_the_lens"), "the lens is not opened by speed")
+
+	# The wide lens must not bend the walls. A tall lens makes the side
+	# walls rake in towards the edges of the picture.
+	var aspect := 16.0 / 9.0
+	var vfov := 2.0 * rad_to_deg(atan(tan(deg_to_rad(camera.fov) * 0.5) / aspect))
+	ok(vfov < 80.0, "the lens is wide across, not tall")
 
 
 ## The dot in the middle of the frame.

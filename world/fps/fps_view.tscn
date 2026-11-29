@@ -26,6 +26,7 @@ script = ExtResource("3_head")
 
 [node name="Camera3D" type="Camera3D" parent="Player/Head"]
 fov = 110.0
+keep_aspect = 0
 near = 0.05
 far = 500.0
 current = true
