@@ -37,6 +37,7 @@ func suite_name() -> String:
 func run_with_scene(_scene: Node) -> void:
 	_test_the_globals_are_registered()
 	_test_the_shader_compiles()
+	_test_the_vertices_behind_the_camera_are_left_alone()
 	_test_the_amount_is_clamped()
 	_test_the_settings_round_trip()
 
@@ -86,6 +87,24 @@ func _test_the_shader_compiles() -> void:
 	ok(made.shader == PsxShader, "a made material uses the PSX shader")
 	var colour: Color = made.get_shader_parameter("albedo_color")
 	near(colour.r, 0.5, 0.001, "the made material keeps its colour")
+
+
+## The vertex stage must not touch the vertices that are behind the camera.
+##
+## A vertex behind the camera has a negative w. Dividing the clip position by
+## that w turns it inside out, and the triangle the vertex belongs to is
+## stretched across the whole screen: the walls bend and the sky is covered.
+## Such a vertex is cut away by the rasteriser anyway, so the shader has to
+## leave it alone.
+func _test_the_vertices_behind_the_camera_are_left_alone() -> void:
+	heading("the vertices behind the camera")
+	var code := PsxShader.code
+	ok(not code.contains("max(clip.w"),
+		"the shader never divides by a clamped clip w")
+	ok(code.contains("clip.w > 0.0001"),
+		"the shader checks that the vertex is in front of the camera")
+	ok(code.contains("clip.xy / clip.w"),
+		"the shader divides by the real w of the vertex")
 
 
 ## A broken settings file must not put the game in a state the shader was not

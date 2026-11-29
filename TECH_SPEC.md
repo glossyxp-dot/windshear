@@ -35,6 +35,13 @@ The affine trick is a varying: the vertex stage passes `UV * clip.w`, the
 hardware interpolates it with perspective correction, and the fragment stage
 divides it by the interpolated `w` again. What is left is the straight
 screen-space interpolation the PlayStation did.
+
+The vertex snapping only touches the vertices **in front of the camera**. A
+vertex behind the camera has a negative `w`; dividing by it turns the
+position inside out and the triangle it belongs to is stretched across the
+screen, which bends the walls. The rasteriser cuts such a vertex away
+anyway, so it is left alone.
+
 The master amount is a **global shader uniform**, registered in
 `project.godot` under `shader_globals/`:
 

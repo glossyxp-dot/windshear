@@ -178,6 +178,9 @@ you want the player to change them.
 - Press **Escape**. The cursor comes back. Click and it is gone again.
 - The floor is under the feet, the room is lit, and the lens is wide. The
   room is `P1.02`: the floor and the four walls from `maps/P1_02.map`.
+- The walls are straight. A wall that bends, or a sky that is suddenly grey
+  where it should be black, is the vertex stage of the PSX shader: see
+  "Warped walls" below.
 
 The suite holds the numbers: `tests/test_fps_view.gd` checks the tree, the
 capsule, the eye height, the lens, the crosshair, the pitch clamp and the
@@ -187,6 +190,52 @@ direction the mouse turns. `tests/test_tuning.gd` pins the numbers against
 ```
 godot --headless --path . res://tests/run_all.tscn
 ```
+
+---
+
+## Warped walls
+
+**The symptom.** The room is bent. The walls lean, the corners are not
+square, and a grey triangle hangs over the sky.
+
+**The cause.** The PSX shader (`addons/windshear/render/ws_psx.gdshader`)
+snaps every vertex to the 480×270 grid. To do that it divides the clip-space
+position by `w`:
+
+```glsl
+vec2 ndc = clip.xy / clip.w;
+```
+
+A vertex **behind the camera** has a negative `w`. Dividing by it turns the
+position inside out, and the triangle that vertex belongs to is stretched
+across the whole screen. A room is mostly made of vertices behind you — the
+floor stretches back under your feet, for one — so the stretched triangle
+covers the sky and cuts across the walls. That is the warp.
+
+The old code guarded the division with `max(clip.w, 0.0001)`, which turns the
+negative `w` into a tiny positive one and makes it worse: the vertex is
+flung a long way away instead of being left alone.
+
+**The fix.** A vertex behind the camera is cut away by the rasteriser
+anyway, so it is left alone:
+
+```glsl
+if (snap > 0.0 && clip.w > 0.0001) {
+    vec2 ndc = clip.xy / clip.w;
+    ...
+}
+```
+
+`tests/test_psx.gd` holds the shader to it, by reading the shader source: no
+clamped `w`, a check for a vertex in front of the camera, and a division by
+the real `w`.
+
+**How it was found.** Not by reading the shader. The room was rendered to a
+picture and measured: the wall's top edge has to be a straight line, and the
+sky has to be black. A flat-coloured copy of the same room (no shader) gave
+the right picture, and the PSX copy did not. The difference was the vertex
+stage. The renderer is the only thing that can tell; the headless test
+runner uses the dummy renderer, so it can only hold the source to the rule.
 
 ---
 

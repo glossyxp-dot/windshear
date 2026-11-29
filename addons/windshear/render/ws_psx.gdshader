@@ -86,11 +86,19 @@ void vertex() {
 	// Vertex snapping rounds the clip-space position to the nearest pixel of
 	// the internal buffer. The wobble is the whole reason the era looks the
 	// way it does.
+	//
+	// The snap only works in front of the camera. A vertex behind the camera
+	// has a negative w, and dividing by it turns the position inside out; the
+	// triangle that vertex belongs to is then stretched across the whole
+	// screen and the walls bend. Such a vertex is cut away by the rasteriser
+	// anyway, so it is left alone.
 	float snap = clamp(psx_amount * vertex_snap, 0.0, 1.0);
-	vec2 ndc = clip.xy / max(clip.w, 0.0001);
-	vec2 pixel = (ndc * 0.5 + 0.5) * psx_grid;
-	vec2 snapped = (floor(pixel + 0.5) / psx_grid) * 2.0 - 1.0;
-	clip.xy = mix(ndc, snapped, snap) * clip.w;
+	if (snap > 0.0 && clip.w > 0.0001) {
+		vec2 ndc = clip.xy / clip.w;
+		vec2 pixel = (ndc * 0.5 + 0.5) * psx_grid;
+		vec2 snapped = (floor(pixel + 0.5) / psx_grid) * 2.0 - 1.0;
+		clip.xy = mix(ndc, snapped, snap) * clip.w;
+	}
 
 	POSITION = clip;
 }
