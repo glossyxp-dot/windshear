@@ -39,6 +39,8 @@ const SCHEDULE_PATH := "res://data/schedule.json"
 
 ## The designer-authored point this exporter reads.
 const KitPoint := preload("res://world/kit/ws_kit_point.gd")
+## The sandbox registry. The rooms that are not in the campaign.
+const SandboxIndex := preload("res://addons/windshear/world/ws_sandbox_index.gd")
 
 ## The schema the exported file carries, so a reader knows what it is.
 const SCHEMA := "windshear.section.v1"
@@ -47,6 +49,9 @@ const SCHEMA := "windshear.section.v1"
 ##
 ## An empty list means the scene and the schedule agree.
 var problems: PackedStringArray = []
+
+## The sandbox registry. The rooms that are not in the campaign.
+var sandbox_index := SandboxIndex.new()
 
 
 ## The path the data for a section goes to.
@@ -59,7 +64,8 @@ static func output_path(scene_path: String) -> String:
 ## Every section scene that exists.
 ##
 ## The index has three hundred sections and most of them are not written
-## yet, so only the ones with a scene on disk are listed.
+## yet, so only the ones with a scene on disk are listed. The sandbox
+## registry is read as well, because a sandbox is a room the game loads.
 func authored_scenes() -> PackedStringArray:
 	var paths := PackedStringArray()
 	for section in _index().get("sections", []):
@@ -68,6 +74,13 @@ func authored_scenes() -> PackedStringArray:
 			continue
 		if ResourceLoader.exists(scene_path):
 			paths.append(scene_path)
+	sandbox_index.read()
+	for sandbox_id in sandbox_index.ids():
+		var sandbox_path := sandbox_index.scene_path(sandbox_id)
+		if sandbox_path.is_empty():
+			continue
+		if ResourceLoader.exists(sandbox_path):
+			paths.append(sandbox_path)
 	return paths
 
 
@@ -280,6 +293,9 @@ func _read_metadata(scene: Node, section_id: String, section: Dictionary) -> Dic
 ## byte alone, because the index is three hundred sections long and a
 ## reshuffled file is a file nobody reviews.
 ##
+## A sandbox is written into the sandbox registry instead. The rule is the
+## same: the scene is the source, so the scene wins.
+##
 ## Returns false when there is no such section in the index, or when the
 ## scene could not be read.
 func update_index(scene_path: String, section_id: String = "") -> bool:
@@ -288,7 +304,8 @@ func update_index(scene_path: String, section_id: String = "") -> bool:
 		section_id = _section_id_for(scene_path)
 	var section := _index_entry(section_id)
 	if section.is_empty():
-		problems.append("the campaign index has no section called %s" % section_id)
+		problems.append("%s has no section called %s" % [
+			_index_label(section_id), section_id])
 		return false
 
 	var packed: PackedScene = load(scene_path)
@@ -315,6 +332,22 @@ func update_index(scene_path: String, section_id: String = "") -> bool:
 	if par <= 0:
 		par = int(section.get("par_time_frames", 0))
 
+	# A sandbox goes into its own registry. The registry is small, so it is
+	# written whole and the numbers keep the shape they were read in.
+	#
+	# The metadata check complains that the scene and the index disagree.
+	# That disagreement is the thing this call came to fix, so the list is
+	# cleared and the dock says it worked.
+	if SandboxIndex.is_allowed_id(section_id):
+		if not sandbox_index.update(section_id, name, difficulty, par):
+			problems.append("the sandbox registry could not be rewritten")
+			return false
+		problems = PackedStringArray()
+		return true
+
+	# A campaign section goes into the campaign index, one entry at a time.
+	# The index is three hundred sections long and a reshuffled file is a
+	# file nobody reviews.
 	var text := _read_text(INDEX_PATH)
 	if text.is_empty():
 		problems.append("the campaign index could not be read")
@@ -331,10 +364,6 @@ func update_index(scene_path: String, section_id: String = "") -> bool:
 		return false
 	file.store_string(updated)
 	file.close()
-
-	# The metadata check complains that the scene and the index disagree.
-	# That disagreement is the thing this call came to fix, so the list is
-	# cleared and the dock says it worked.
 	problems = PackedStringArray()
 	return true
 
@@ -558,15 +587,27 @@ func _section_id_for(scene_path: String) -> String:
 	for section in _index().get("sections", []):
 		if str(section.get("scene_path", "")) == scene_path:
 			return str(section.get("id", ""))
+	sandbox_index.read()
+	for sandbox_id in sandbox_index.ids():
+		if sandbox_index.scene_path(sandbox_id) == scene_path:
+			return sandbox_id
 	return ""
 
 
-## One entry of the campaign index.
+## One entry of the campaign index, or one entry of the sandbox registry.
 func _index_entry(section_id: String) -> Dictionary:
 	for section in _index().get("sections", []):
 		if str(section.get("id", "")) == section_id:
 			return section
-	return {}
+	sandbox_index.read()
+	return sandbox_index.entry(section_id)
+
+
+## What the file that holds a section's entry is called.
+func _index_label(section_id: String) -> String:
+	if SandboxIndex.is_allowed_id(section_id):
+		return "the sandbox registry"
+	return "the campaign index"
 
 
 ## The campaign index.

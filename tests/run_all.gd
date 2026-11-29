@@ -18,7 +18,7 @@
 ##
 ## godot --headless --path . res://tests/run_all.tscn
 ##
-## 793 checks in twelve suites
+## 842 checks in thirteen suites
 ##
 ## the suites cover the things that break a speed game
 ## frame-exact movement
@@ -56,6 +56,7 @@ const SUITES := [
 const SCENE_SUITES := [
 	preload("res://tests/test_level_tools.gd"),
 	preload("res://tests/test_fps_view.gd"),
+	preload("res://tests/test_sandbox.gd"),
 ]
 
 

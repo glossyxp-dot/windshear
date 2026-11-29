@@ -1,0 +1,13 @@
+{
+	"_meta": {
+		"description": "The sandbox rooms: test rigs outside the campaign grid.",
+		"license": "CC-BY-SA-4.0",
+		"schema": "windshear.sandbox-index.v1",
+		"section_id_format": "PREFIX.number, outside the campaign grid",
+		"spdx": "CC-BY-SA-4.0",
+		"spdx_file_copyright_text": "2026 the WINDSHEAR contributors",
+		"status": "active"
+	},
+	"sandboxes": [],
+	"version": 1
+}

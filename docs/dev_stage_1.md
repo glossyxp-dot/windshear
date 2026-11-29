@@ -6,7 +6,7 @@ movement gets its numbers.
 
 We have a Godot 4.7.2 project that boots into the first-person view. The
 movement controller is frame-exact, with every number tied to `TECH_SPEC.md`
-§3. The camera sits on the eye and never leaves. A test suite of **793
+§3. The camera sits on the eye and never leaves. A test suite of **842
 checks** runs headless in about ten seconds, and a discovery harness plays
 candidate movement techniques against the controller so we can see what it
 finds.
@@ -195,7 +195,7 @@ cannot drift back.
 
 ## 5. What the tests actually cover
 
-There are 793 checks in twelve suites. They are not "does the node exist"
+There are 842 checks in thirteen suites. They are not "does the node exist"
 tests.
 
 | Suite | Checks | What it is for |

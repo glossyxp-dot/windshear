@@ -168,8 +168,9 @@ The start checkpoint is where the player's feet go. The manager hands its
 world position to whoever asked for the section, and the player is put half
 its height above it, because the origin of a capsule is its middle.
 
-`world/playground/section_playground.tscn` is the room where a section is
-played by hand: open it, press F6, and you are in the section you built.
+`world/fps/fps_view.tscn` is the room where a section is played by hand:
+open it, put the section id in the view's `section_id`, press F6, and you are
+in the section you built.
 
 `RegulationGate` names its `gate_id`, for example `13.03.gate_01`.
 `BeatDirector` names the same `section_id` as the trigger, which is how the

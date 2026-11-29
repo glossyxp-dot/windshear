@@ -16,10 +16,11 @@
 ##
 ## The level tools, in the editor.
 ##
-## Three buttons and a box to type in. A section scene is made from the
-## campaign index, so it starts out with the right ids and the right gates.
-## The export writes the data the game loads, and the check says whether the
-## data still matches the scenes.
+## Buttons and a box to type in. A section scene is made from the campaign
+## index, so it starts out with the right ids and the right gates. A
+## sandbox scene is made from the sandbox registry, so it starts out with
+## its own id and no gates. The export writes the data the game loads, and
+## the check says whether the data still matches the scenes.
 ##
 ## Everything here does the same thing as the headless run does, so a
 ## section that passes in the editor passes in CI.
@@ -30,6 +31,8 @@ extends EditorPlugin
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## The builder that makes a new section scene.
 const Builder := preload("res://addons/level_tools/ws_section_builder.gd")
+## The sandbox registry. The rooms that are not in the campaign.
+const SandboxIndex := preload("res://addons/windshear/world/ws_sandbox_index.gd")
 
 ## The dock the tools live in.
 var _dock: VBoxContainer
@@ -70,6 +73,12 @@ func _build_the_dock() -> void:
 	create.pressed.connect(_on_create)
 	_dock.add_child(create)
 
+	var sandbox := Button.new()
+	sandbox.text = "create sandbox scene"
+	sandbox.tooltip_text = "Make a test room with its own id, outside the campaign grid."
+	sandbox.pressed.connect(_on_create_sandbox)
+	_dock.add_child(sandbox)
+
 	var export_button := Button.new()
 	export_button.text = "export sections"
 	export_button.pressed.connect(_on_export)
@@ -77,7 +86,7 @@ func _build_the_dock() -> void:
 
 	var index_button := Button.new()
 	index_button.text = "update the index"
-	index_button.tooltip_text = "Write the name, the difficulty and the par time of the section into the campaign index, so a rename in the Inspector does not need a text editor."
+	index_button.tooltip_text = "Write the name, the difficulty and the par time of the section into the campaign index, or into the sandbox registry, so a rename in the Inspector does not need a text editor."
 	index_button.pressed.connect(_on_update_index)
 	_dock.add_child(index_button)
 
@@ -139,6 +148,43 @@ func _write_a_starter_scene(section_id: String, scene_path: String,
 	return true
 
 
+## Makes a sandbox scene, or opens it when it is already there.
+##
+## A sandbox is a test room with its own id. It is not part of the
+## campaign, so it goes into the sandbox registry and its own folder.
+func _on_create_sandbox() -> void:
+	var sandbox_id := _section_input.text.strip_edges()
+	if sandbox_id.is_empty():
+		_set_status("type a sandbox id first, like SB.01")
+		return
+	if not SandboxIndex.is_allowed_id(sandbox_id):
+		_set_status("%s is not a sandbox id, use something like SB.01" % sandbox_id)
+		return
+
+	var registry := SandboxIndex.new()
+	registry.read()
+
+	var wanted := registry.scene_path(sandbox_id)
+	if wanted.is_empty():
+		if not registry.add(sandbox_id, "Sandbox %s" % sandbox_id):
+			_set_status("the sandbox registry could not be written")
+			return
+		registry.read()
+		wanted = registry.scene_path(sandbox_id)
+
+	if ResourceLoader.exists(wanted):
+		EditorInterface.open_scene_from_path(wanted)
+		_set_status("opened %s" % wanted)
+		return
+
+	if not _write_a_starter_scene(sandbox_id, wanted, registry.entry(sandbox_id)):
+		return
+
+	EditorInterface.get_resource_filesystem().scan()
+	EditorInterface.open_scene_from_path(wanted)
+	_set_status("made %s" % wanted)
+
+
 ## The gates the schedule has for a section.
 func _scheduled_gate_ids(section_id: String) -> PackedStringArray:
 	var builder := Builder.new()
@@ -156,7 +202,7 @@ func _on_export() -> void:
 
 
 ## Writes the name, the difficulty and the par time of a section into the
-## campaign index.
+## campaign index, or into the sandbox registry.
 ##
 ## The index is a JSON file and the designer should never have to open a
 ## text editor to rename a section. The scene is the source, so the scene
@@ -167,15 +213,23 @@ func _on_update_index() -> void:
 		_set_status("type a section id first, like 2.01")
 		return
 
-	var index := _read_json(Exporter.INDEX_PATH)
 	var wanted := ""
-	for section in index.get("sections", []):
-		if str(section.get("id", "")) == section_id:
-			wanted = str(section.get("scene_path", ""))
-			break
-	if wanted.is_empty():
-		_set_status("the campaign index has no section called %s" % section_id)
-		return
+	if SandboxIndex.is_allowed_id(section_id):
+		var registry := SandboxIndex.new()
+		registry.read()
+		wanted = registry.scene_path(section_id)
+		if wanted.is_empty():
+			_set_status("the sandbox registry has no sandbox called %s" % section_id)
+			return
+	else:
+		var index := _read_json(Exporter.INDEX_PATH)
+		for section in index.get("sections", []):
+			if str(section.get("id", "")) == section_id:
+				wanted = str(section.get("scene_path", ""))
+				break
+		if wanted.is_empty():
+			_set_status("the campaign index has no section called %s" % section_id)
+			return
 	if not ResourceLoader.exists(wanted):
 		_set_status("there is no scene for %s yet" % section_id)
 		return
