@@ -295,6 +295,12 @@ The authoritative copy of the value lives in GDScript (`WsPsx`), not in the rend
 
 Affine warping is off by default. Warped textures are hard to read, and readability wins until the player asks otherwise.
 
+### The vertices behind the camera
+
+The vertex stage divides the clip-space position by `w` to snap it to the 480×270 grid. A vertex behind the camera has a negative `w`, and dividing by it turns the position inside out: the triangle that vertex belongs to is stretched across the screen, the walls bend and the sky is covered. Such a vertex is cut away by the rasteriser anyway, so the shader leaves it alone and only snaps the vertices in front of the camera.
+
+`tests/test_psx.gd` reads the shader source and holds it to that rule. The headless runner uses the dummy renderer, so it cannot see the picture; the rule in the source is what stands between the shader and a warped room. `docs/FPS_VIEW.md` has the whole story, with the picture that gave it away.
+
 ---
 
 ## 5. Determinism
