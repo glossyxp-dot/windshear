@@ -37,10 +37,25 @@ FPSView (Node3D)          the scene root
 │       └── Camera3D                   the camera, at the pivot
 ├── HUD (CanvasLayer)
 │   └── Crosshair (ColorRect)          the dot in the middle
-├── Practice (Node3D)                  a room to look at while debugging
-│   ├── Floor, four walls, two blocks
 └── Sun (DirectionalLight3D)
 ```
+
+The room is not in this scene. The view loads a **section** — `P1.02`, the
+room the mapper drew in TrenchBroom — through the section manager, and puts
+the player at that section's start checkpoint. The section is the room, so
+the map and the game are the same thing.
+
+### The section
+
+The view loads its section in `_ready()`:
+
+```gdscript
+manager.call("load_section", section_id)
+```
+
+and then puts the player at the section's start checkpoint, half a capsule
+above it, so the feet are on the floor. The section id is a property on the
+view, so a different section is one number in the Inspector.
 
 ### The body
 
@@ -161,7 +176,8 @@ you want the player to change them.
 - Look up as far as you can. It stops at 80°, and the world does not turn
   over.
 - Press **Escape**. The cursor comes back. Click and it is gone again.
-- The floor is under the feet, the room is lit, and the lens is wide.
+- The floor is under the feet, the room is lit, and the lens is wide. The
+  room is `P1.02`: the floor and the four walls from `maps/P1_02.map`.
 
 The suite holds the numbers: `tests/test_fps_view.gd` checks the tree, the
 capsule, the eye height, the lens, the crosshair, the pitch clamp and the

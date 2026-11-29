@@ -22,11 +22,11 @@
 				"state": "open",
 				"transform": {
 					"position": [
-						-8.0,
+						0.0,
 						0.0,
 						0.0
 					],
-					"rotation_y_degrees": -90.0,
+					"rotation_y_degrees": 0.0,
 					"scale": [
 						1.0,
 						1.0,
@@ -64,7 +64,7 @@
 						0.0,
 						0.0
 					],
-					"rotation_y_degrees": -90.0,
+					"rotation_y_degrees": 0.0,
 					"scale": [
 						1.0,
 						1.0,
@@ -84,11 +84,11 @@
 				"section_id": "P1.02",
 				"transform": {
 					"position": [
-						-8.0,
+						0.0,
 						0.0,
 						0.0
 					],
-					"rotation_y_degrees": -90.0,
+					"rotation_y_degrees": 0.0,
 					"scale": [
 						1.0,
 						1.0,
@@ -129,7 +129,7 @@
 						0.0,
 						0.0
 					],
-					"rotation_y_degrees": -90.0,
+					"rotation_y_degrees": 0.0,
 					"scale": [
 						1.0,
 						1.0,
@@ -148,7 +148,7 @@
 						0.0,
 						0.0
 					],
-					"rotation_y_degrees": -90.0,
+					"rotation_y_degrees": 0.0,
 					"scale": [
 						1.0,
 						1.0,
