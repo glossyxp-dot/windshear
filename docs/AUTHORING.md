@@ -247,7 +247,7 @@ Godot, and a yaw is ninety degrees different.
 
 ## Making a section
 
-The **Level Tools** dock is on the right of the editor. It has four buttons
+The **Level Tools** dock is on the right of the editor. It has five buttons
 and a box to type in.
 
 There are two ways to make a section. **Draw the base in TrenchBroom** and let
@@ -288,11 +288,29 @@ for byte alone.
 The pieces in `world/kit/` are yours. Change `floor.tscn` and every floor in
 the game changes with it.
 
+## Making a sandbox
+
+A sandbox is a test rig: a room you build to try the movement out. It is not
+part of the campaign, so it has its own id, its own folder and its own
+registry. `data/sandboxes/README.md` has the naming and the rules.
+
+1. Type the sandbox id, `SB.01` for example. The prefix is capital letters
+   and it may not be a campaign chapter.
+2. Press **create sandbox scene**. The registry gets the entry, the scene
+   appears in `data/sandboxes/` with a room, a section trigger, the two
+   checkpoints and the split marker, and it opens in front of you.
+3. Lay the room out with the pieces in `world/kit/`, exactly as you would a
+   campaign section.
+4. Press **export sections** in the dock.
+
+**update the index** copies the name out of the scene root and into the
+sandbox registry when the id is a sandbox id.
+
 ## Playing your section
 
-Open `data/sections/cP1/sP1_02.tscn` and press **F6**. The section id is a
-number in the Inspector: change it, press **F6** again, and you are in another
-section.
+Open `world/fps/fps_view.tscn` and press **F6**. The section id is a string
+in the Inspector: change it, press **F6** again, and you are in another
+section. A sandbox id works there too.
 
 | | |
 | --- | --- |
@@ -300,14 +318,13 @@ section.
 | `Ctrl` | slide |
 | `Space` | jump |
 | mouse | camera |
-| `R` | back to the start checkpoint |
-| `F1` or `H` | the controls, on screen |
+| `Esc` | give the mouse back |
 
 You start at the **start checkpoint**, so that checkpoint is where the feet go.
 Put it where you want the player to begin.
 
-The line at the top says the section, the speed in m/s, the peak speed and
-where you are.
+The HUD is a dot in the middle of the screen. The line at the top with the
+section, the speed and the peak is not built yet.
 
 ## The UI kit
 

@@ -10,7 +10,7 @@ How to run the suite, how to add to it, and what each suite is for.
 There is no framework to install and no plugin to enable. One Godot scene and
 a few dozen assertions per file. It runs headless in about ten seconds.
 
-The current state is **793 checks, 0 failures**, in twelve suites.
+The current state is **842 checks, 0 failures**, in thirteen suites.
 
 ---
 
@@ -68,7 +68,7 @@ are checking a number against a number, and that is deliberate.
 
 | Suite | Checks | Covers |
 | --- | --- | --- |
-| `test_tuning.gd` | 31 | Tuning constants match `TECH_SPEC.md` section 3 |
+| `test_tuning.gd` | 30 | Tuning constants match `TECH_SPEC.md` section 3 |
 | `test_code_policy.gd` | 13 | The code policy holds |
 | `test_world_data.gd` | 41 | The world data holds together |
 | `test_canon.gd` | 115 | The canon holds |
@@ -79,7 +79,8 @@ are checking a number against a number, and that is deliberate.
 | `test_movement_discovery.gd` | 26 | What the movement permits |
 | `test_speed_meter.gd` | 12 | The speed is measured in metres per second |
 | `test_level_tools.gd` | 86 | The level tools make sections |
-| `test_fps_view.gd` | 45 | The first-person view holds together |
+| `test_fps_view.gd` | 52 | The first-person view holds together |
+| `test_sandbox.gd` | 49 | The sandboxes stand outside the campaign |
 
 The tuning suite compares the documented constants in `ws_tuning.gd` with
 `TECH_SPEC.md` §3. The movement suite pins the top speed, acceleration rates,
@@ -113,10 +114,12 @@ Most of these are **plain** suites. They extend `WSTest`, implement `run()`,
 touch nothing but the simulation, and do not need a scene tree. They run
 first.
 
-`test_level_tools.gd` and `test_fps_view.gd` are the **scene suites**. They
-implement `run_with_scene(scene)` instead, and the runner gives them a live
-tree. The view suite puts the first-person view into the tree and reads the
-numbers off the real nodes.
+`test_level_tools.gd`, `test_fps_view.gd` and `test_sandbox.gd` are the **scene
+suites**. They implement `run_with_scene(scene)` instead, and the runner gives
+them a live tree. The view suite puts the first-person view into the tree and
+reads the numbers off the real nodes. The sandbox suite points the section
+manager at a registry in `user://` and proves a sandbox is made, exported and
+found without the campaign grid growing one.
 
 ---
 

@@ -29,6 +29,7 @@ windshear/
       speed_meter.gd      # the horizontal speed in m/s
     world/
       ws_section_manager.gd # loads the section that is running
+      ws_sandbox_index.gd   # the rooms that are not in the campaign
     render/
       ws_pixel_density.gd # the low-resolution buffer, in one file
       ws_surface.gd       # the surface shader and the materials built on it
@@ -44,6 +45,7 @@ windshear/
     fractures.json
     schedule.json
     sections/
+    sandboxes/             # the test rigs, outside the campaign grid
     story/
   editions/              # the format community Editions use
   maps/                  # the maps drawn in TrenchBroom
@@ -302,6 +304,10 @@ every section lives, and it holds the section that is running together with
 the three marker ids the trigger handed over: where the player starts, where
 the player ends and where the speedrun split goes.
 
+It reads the sandbox registry as well, so a test room is loaded the same way a
+section is. A sandbox is not in the campaign order and never sits between two
+sections of it.
+
 The handshake is one line. `world/kit/ws_kit_point.gd` registers itself with
 the manager when it enters the tree, but only if it is the section trigger.
 The manager then checks that the id is in the index and that the three markers
@@ -359,6 +365,7 @@ I keep tabular data in tables.
 | `data/fractures.json` | The twelve Fractures, with stable ids and their legality flags |
 | `data/schedule.json` | The Concord gate and regulation schedules, per section |
 | `data/sections/index.json` | The 25 × 12 section index, with difficulty and par times |
+| `data/sandboxes/index.json` | The sandbox rooms, with their own ids outside the campaign grid |
 | `data/story/dialogue/en.json` | The dialogue |
 | `data/story/beats/*.beat.json` | The story beats, AMBIENT and MAJOR |
 | `data/story/endings.json` | The endings table |

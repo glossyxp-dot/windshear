@@ -299,8 +299,8 @@ The player starts at the **start checkpoint** of the section. That checkpoint
 is where the feet go, so put it where you want the player to begin. If it is in
 the wrong place, you see it immediately.
 
-The line at the top says the section, the speed in m/s, the peak speed, and
-where the player is. It refreshes ten times a second, not every frame.
+The HUD is a dot in the middle of the screen. The line at the top with the
+section, the speed and the peak is not built yet.
 
 ### How the section gets there
 
@@ -317,8 +317,8 @@ finished never reaches the screen.
 
 The hazards are volumes, the filament throws, and the story beats play. The
 sections are made and loaded and the player stands in them, the gates open and
-close on the schedule, and the HUD shows the objective. The rest is the next
-phase.
+close on the schedule. The run clock does not start yet and the HUD is a dot,
+so the objective is not on screen. The rest is the next phase.
 
 ## Phase five: playing the game
 
@@ -326,8 +326,9 @@ This is the part where the thing you made becomes a game.
 
 There is no menu yet. **F5** goes into the first-person view, it loads the
 section named in the view's `section_id`, it drops the player at that section's
-start checkpoint, and it waits. Walk to the end checkpoint and the section
-clears.
+start checkpoint, and it waits. The end checkpoint is a marker for now: there
+is nothing that notices the player reaching it, and the run clock never starts.
+Those two are the next pieces of work.
 
 | | |
 | --- | --- |
@@ -341,8 +342,8 @@ clears.
 ### The objective
 
 The section root has an **objective** box in the Inspector. Whatever you write
-there is what the HUD shows, in capitals, under the section name. Leave it
-empty and the HUD says **REACH THE EXIT**.
+there is what the HUD will show, in capitals, under the section name, when the
+HUD is built. Leave it empty and it says **REACH THE EXIT**.
 
 It is your own words. The objective is not in the campaign index and nobody
 edits it but you.

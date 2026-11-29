@@ -34,6 +34,8 @@ const KitPoint := preload("res://world/kit/ws_kit_point.gd")
 const Schedule := preload("res://addons/windshear/world/ws_schedule.gd")
 ## The gates of the running section.
 const GateService := preload("res://addons/windshear/world/ws_gate_service.gd")
+## The sandbox registry. The rooms that are not in the campaign.
+const SandboxIndex := preload("res://addons/windshear/world/ws_sandbox_index.gd")
 
 ## The section that is running.
 var current_section: Node = null
@@ -61,6 +63,9 @@ var _order: PackedStringArray = PackedStringArray()
 ## What the campaign index says about every section.
 var _entries: Dictionary = {}
 
+## The sandbox registry. The rooms that are not in the campaign.
+var sandbox_index := SandboxIndex.new()
+
 ## The gate schedule.
 var _schedule: Dictionary = {}
 
@@ -85,15 +90,27 @@ func gates() -> WsGateService:
 
 
 ## Every section id, in campaign order.
+##
+## The sandboxes are not in this list. A sandbox is not part of the
+## campaign, so it never sits between two sections of it.
 func section_ids() -> PackedStringArray:
 	if _order.is_empty():
 		_read_the_index()
 	return _order
 
 
+## Every sandbox id, in registry order.
+func sandbox_ids() -> PackedStringArray:
+	if _order.is_empty():
+		_read_the_index()
+	return sandbox_index.ids()
+
+
 ## What the campaign index says about a section.
 ##
-## An empty dictionary means the index has no section with that id.
+## An empty dictionary means the index has no section with that id. A
+## sandbox is in the sandbox registry, and its entry comes back from here
+## too, so one call answers for both.
 func section_entry(section_id: String) -> Dictionary:
 	if _entries.is_empty():
 		_read_the_index()
@@ -145,7 +162,8 @@ func gate_state(gate_id: String, global_frame: int) -> String:
 
 ## Where the scene of a section lives.
 ##
-## An empty string means the campaign index has no section with that id.
+## An empty string means there is no section with that id. A sandbox has a
+## scene too, and it is found the same way.
 func scene_path_for(section_id: String) -> String:
 	if _paths.is_empty():
 		_read_the_index()
@@ -241,7 +259,7 @@ func register_section(trigger: Node) -> bool:
 		_warn("a section trigger has no section id")
 		return false
 	if scene_path_for(section_id).is_empty():
-		_warn("a section trigger says %s and the campaign index does not" % [
+		_warn("a section trigger says %s and there is no such section" % [
 			section_id])
 		return false
 
@@ -323,10 +341,25 @@ func _warn(message: String) -> void:
 
 
 ## Reads the scene path of every section out of the campaign index.
+##
+## The sandbox registry is read as well. A sandbox is a room the game can
+## load, so it has to be found the same way a section is found.
 func _read_the_index() -> void:
 	_paths.clear()
 	_order = PackedStringArray()
 	_entries.clear()
+	_read_the_campaign_index()
+	sandbox_index.read()
+	for sandbox_id in sandbox_index.ids():
+		var path := sandbox_index.scene_path(sandbox_id)
+		if path.is_empty():
+			continue
+		_paths[sandbox_id] = path
+		_entries[sandbox_id] = sandbox_index.entry(sandbox_id)
+
+
+## Reads the scene path of every campaign section out of the campaign index.
+func _read_the_campaign_index() -> void:
 	if not FileAccess.file_exists(INDEX_PATH):
 		return
 	var file := FileAccess.open(INDEX_PATH, FileAccess.READ)
@@ -343,3 +376,11 @@ func _read_the_index() -> void:
 		_paths[section_id] = path
 		_order.append(section_id)
 		_entries[section_id] = section
+
+
+## Reads the campaign index and the sandbox registry again.
+##
+## The editor calls this after the registry changes, so a sandbox made in
+## the dock can be loaded straight away.
+func reload() -> void:
+	_read_the_index()
