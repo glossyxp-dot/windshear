@@ -13,36 +13,20 @@
 #
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
-##
-## The view the game is played in. The camera sits on the eye, the mouse is
-## captured and locked to the middle of the screen, and a dot in the middle
-## of the frame is the crosshair.
-##
-## The mouse is captured while the view is up, so it cannot leave the window.
-## Escape gives it back and a click takes it again.
-##
-## The lens is 110 degrees. It is wide, because the game is about speed and
-## the wide lens is what makes speed read.
 extends Node3D
 
-## The tuning numbers.
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
+const Controller := preload("res://addons/windshear/movement/lancer_controller.gd")
 
-## The field of view, in degrees. 110 is the game's lens.
+## The lens in degrees.
 @export var field_of_view := Tuning.CAMERA_BASE_FOV
-
-## The section the view starts in.
-##
-## The section is loaded from the campaign index, and the player is put at
-## its start checkpoint. The room the mapper drew in TrenchBroom is the
-## room the player stands in.
+## The lens at top speed.
+@export var fast_field_of_view := Tuning.CAMERA_FAST_FOV
+## The section to load.
 @export var section_id := "P1.02"
 
-## The camera on the eye.
 @onready var _camera: Camera3D = $Player/Head/Camera3D
-## The head pivot, which turns.
 @onready var _head: Node3D = $Player/Head
-## The body.
 @onready var _player: CharacterBody3D = $Player
 
 
@@ -52,7 +36,19 @@ func _ready() -> void:
 	_start_the_section()
 
 
-## Loads the section and puts the player where the section says to start.
+func _process(_delta: float) -> void:
+	_open_the_lens()
+
+
+## Opens the lens with the speed.
+func _open_the_lens() -> void:
+	var player := _player as Controller
+	if player == null:
+		return
+	var ratio := clampf(player.speed_ratio, 0.0, 1.0)
+	_camera.fov = lerpf(field_of_view, fast_field_of_view, ratio)
+
+
 func _start_the_section() -> void:
 	var manager := get_node_or_null("/root/WsSections")
 	if manager == null:
@@ -62,10 +58,14 @@ func _start_the_section() -> void:
 	if start_id.is_empty():
 		return
 	var place: Vector3 = manager.call("checkpoint_position", start_id)
+	var player := _player as Controller
+	if player != null:
+		player.respawn(place + Vector3(0.0, _feet_to_origin(), 0.0))
+		return
 	_player.global_position = place + Vector3(0.0, _feet_to_origin(), 0.0)
 
 
-## How far the origin of the body is above the feet: half the capsule.
+## Half the capsule.
 func _feet_to_origin() -> float:
 	var collision := _player.get_node_or_null("Collision") as CollisionShape3D
 	var capsule := collision.shape as CapsuleShape3D
@@ -89,22 +89,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_capture_mouse()
 
 
-## Takes the mouse and holds it in the middle of the screen.
 func _capture_mouse() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## Gives the mouse back to the player.
 func _release_mouse() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-## Whether the view is looking around.
 func look_enabled() -> bool:
 	return _head.look_enabled
 
 
-## Turns the look off or on. A menu uses this so the room does not spin
-## behind the panel.
 func set_look_enabled(enabled: bool) -> void:
 	_head.look_enabled = enabled

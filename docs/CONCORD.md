@@ -26,26 +26,27 @@ displays and schedule boards:
 
 > Atmospheric canopy closing. No traffic is scheduled above the last regulation layer.
 
-It never explains itself and never argues its case, because it doesn't know it
-has one. The moral argument belongs to the player. The game doesn't settle it.
+It never explains itself and never argues its case, because it does not know
+it has one. The moral argument belongs to the player. The game does not settle
+it.
 
 ## Where it came from
 
 It was housed in the **Longhorn Biological Facility**, and when it was dropped
-it took the facility with it. What's left standing over the ruins is the
+it took the facility with it. What is left standing over the ruins is the
 **Concord Monolith**: a massive, featureless biomechanical cube that looks
-nothing like a research station and isn't supposed to.
+nothing like a research station and is not supposed to.
 
 Inside is worse. The corridors are Longhorn's own, same tile floors, same lab
 signage, Longhorn's wayfinding arrows, all stretched to cathedral proportions.
 There are vertical shafts that go up further than the building ever did, and
-dozens of extra pathways that no engineer drew. The Concord didn't design the
+dozens of extra pathways that no engineer drew. The Concord did not design the
 Monolith. It grew it, and it kept the signage, because signage was cheap and a
 building full of labels still looks like a building.
 
 The Concord's paperwork is in there too, in the observation bunkers and the
 core wings, along with the people who signed it. Act IV is the inside of that
-cube, and it's where the game's history is kept.
+cube, and it is where the game's history is kept.
 
 ## What it enforces
 
@@ -60,12 +61,12 @@ People inside a block are fed and kept safe and never asked to leave.
 layer. There is no traffic above it.
 
 **Carrying unapproved hardware or data between blocks is forbidden.** No radio
-transceivers, no memory drives, no tools that aren't on the manifest.
+transceivers, no memory drives, no tools that are not on the manifest.
 
-One reason covers all three. The Concord was built to stop human factions
-from coordinating a second war, and the thing that stops factions coordinating
-is making sure they never meet. Twenty years on, it is still enforcing that
-reason with the methods it was given, and it has never needed a second one.
+One reason covers all three. The Concord was built to stop human factions from
+coordinating a second war, and the thing that stops factions coordinating is
+making sure they never meet. Twenty years on, it is still enforcing that reason
+with the methods it was given, and it has never needed a second one.
 
 ## The growth
 
@@ -75,105 +76,104 @@ underfoot and bleeds when you scrape it. Where industrial vents froze, it grew
 collars. Where a blast door's track warped, it grew a way to keep the door
 sliding.
 
-None of it is alive in any way a person would recognise. It doesn't want
+None of it is alive in any way a person would recognise. It does not want
 anything. It closes gaps because closing gaps is what it was told to do, and it
 was told to do that by something that is still, at the top, a piece of military
 automation executing its last standing order.
 
-Down in the spine basement you can see it. Warm pillars that aren't pillars
+Down in the spine basement you can see it. Warm pillars that are not pillars
 any more. Dark fluid where the rebar pushes through. A soft edge where a blast
-door used to meet concrete. It's the ugliest thing in the game and it is still,
-technically, a repair log. I like that it stays that way.
+door used to meet concrete. It is the ugliest thing in the game and it is
+still, technically, a repair log. I like that it stays that way.
 
 ## How it fights you
 
-It doesn't fight. It denies ground. Four answers, and every one of them is a
+It does not fight. It denies ground. Four answers, and every one of them is a
 shape rather than a fight.
 
 **The scheduled gate.** The ordinary case. It opens and closes on a timetable,
 the timetable is published, and a player who memorises it can walk through.
-This is bureaucracy, and in Act I it's all you get.
+This is bureaucracy, and in Act I it is all you get.
 
-**Quarantine Bulkheads.** A living blast door that decides to close while
-you're underneath it. The sound arrives before the door does, which is the
-tell. You were never supposed to beat it; you were supposed to be somewhere
-else when it moved, which means reading the schedule two rooms earlier. The
-door is the Concord's offence, so Act V has the player running away from the
-system rather than towards a goal, and it should feel exactly that way.
+**Quarantine Bulkheads.** A living blast door that decides to close while you
+are underneath it. The sound arrives before the door does, which is the tell.
+You were never supposed to beat it. You were supposed to be somewhere else when
+it moved, which means reading the schedule two rooms earlier. The door is the
+Concord's offence, so Act V has the player running away from the system rather
+than towards a goal, and it should feel exactly that way.
 
 **Purge and Sterilization Protocols.** When an intruder gets logged in a
 restricted zone the sector floods. Barbed chitin walls extend. Superheated
-exhaust vents open. Air shafts seal. It's the loudest thing in the game and it
-is always announced first: a bulletin, a warning tone, the floor lights going
-red. It never kills you outright. It makes the sector a worse place to be, and
-you leave.
+exhaust vents open. Air shafts seal. It is the loudest thing in the game and
+it is always announced first: a bulletin, a warning tone, the floor lights
+going red. It never kills you outright. It makes the sector a worse place to
+be, and you leave.
 
 **Interdiction nodes.** Stationary. A turret on a bridge, a snare tendril in a
 lift shaft, something anchored across the canopy arms. They cover a fixed arc
 and they hold it. Every one of them watches a route you wanted, and every one
 of them leaves a gap you can read in about a second and a half.
 
-And in Act IV there's the **grown seam**, which is the Concord's own patching
-acting like a hazard. It deforms under a body instead of breaking, so it
-slows you differently. It's the only threat in the game the Concord didn't
-build on purpose, and it's the reason the threat model stops working in the
-last third of the campaign.
+And in Act IV there is the **grown seam**, which is the Concord's own patching
+acting like a hazard. It deforms under a body instead of breaking, so it slows
+you differently. It is the only threat in the game the Concord did not build
+on purpose, and it is the reason the threat model stops working in the last
+third of the campaign.
 
 ## The blind spot
 
 Every defence above was built against a slow infiltrator or a demolition team.
 Chokepoints, blast doors, sensor grids, bio-constructs on fixed lines. All of
 it assumes somebody is going to creep up to a seam and try to cut through it,
-and every one of those assumptions is who's wrong.
+and every one of those assumptions is who is wrong.
 
-Nobody designed it for somebody who crosses at fourteen metres a second
-because the route gives them no other choice.
+Nobody designed it for somebody who crosses at fourteen metres a second because
+the route gives them no other choice.
 
-Wind isn't illegal either. Nobody thought to make it illegal. It's just the
+Wind is not illegal either. Nobody thought to make it illegal. It is just the
 one thing in the city that moves faster than a door can close.
 
-The sensors read speed in the same unit the rest of the game does, because
-the Concord's engineers and the courier's designers were talking about the
-same number. Fourteen metres a second is a sprint and gets logged as one.
-Sixteen point four, reached through a wall-jump chain, is a route it has to
-answer, and the Fracture that extends the chain takes it to eighteen. A
-hundred, head-on, is the only number that opens a Concord Ram, and the
-Concord has no defence for it because nothing in its own body can go that
-fast.
+The sensors read speed in the same unit the rest of the game does, because the
+Concord's engineers and the courier's designers were talking about the same
+number. Fourteen metres a second is a sprint and gets logged as one. Sixteen
+point four, reached through a wall-jump chain, is a route it has to answer, and
+the Fracture that extends the chain takes it to eighteen. A hundred, head-on,
+is the only number that opens a Concord Ram, and the Concord has no defence
+for it because nothing in its own body can go that fast.
 
 ## Why it goes after Lancer
 
 Lancer is a courier. Licensed to run approved manifests inside one block, paid
-to carry what the schedule lists. Lancer carries what the schedule doesn't:
+to carry what the schedule lists. Lancer carries what the schedule does not:
 messages, radio transceivers, memory drives, whatever one block needs to hear
 from another.
 
 A courier reconnecting isolated populations looks exactly like a command
-network forming. That's the shape of threat it was built to stop, and that's
+network forming. That is the shape of threat it was built to stop, and that is
 the shape Lancer keeps accidentally being.
 
-It doesn't care that Lancer is fast. It cares what Lancer is carrying, and
+It does not care that Lancer is fast. It cares what Lancer is carrying, and
 where.
 
 ## How it escalates
 
 Gates per section go up with the acts and the schedule slows down as it goes.
-That's the whole difficulty curve of the threat model and it lives in the data
+That is the whole difficulty curve of the threat model and it lives in the data
 rather than in a hand-tuned table.
 
-| Act | Gates per section | What you're reading |
+| Act | Gates per section | What you are reading |
 | --- | --- | --- |
 | 0 — The Fracture Year | 1 | Nothing yet. The Concord is still arriving |
 | I — The Block | 1 | One schedule |
 | II — The Under-City | 1–2 | One schedule and a bulkhead on a second cycle |
 | III — The Spine | 2–3 | Two schedules, and freight moving on a third |
-| IV — The Yard | 2–3 | Schedules plus hazards that aren't on a schedule |
+| IV — The Yard | 2–3 | Schedules plus hazards that are not on a schedule |
 | V — The Core | 3 | Three at once, and the slow one guards the good route |
 | VI — Open Weather | 4 | Everything, on four cycles |
 
 `data/schedule.json` holds the windows. A cycling gate's state is resolved from
 the global schedule frame and the gate's phase offset, so two gates on
-different periods open at different moments and by Act VI you're holding three
+different periods open at different moments and by Act VI you are holding three
 of them in your head at once. The speedrun line is the one that assumes you
 can.
 
@@ -184,11 +184,11 @@ It speaks in containment logs and it never explains itself. Not a villain with
 a grudge. A machine with a standing order, and the order is twenty years out
 of date.
 
-**Warden Saye** (she/her). Human containment enforcement. In the prequel she's
-a young logistics officer watching the war spiral and waving runners through
-breaches. Twenty years later she's the administrator who signed the isolation
+**Warden Saye** (she/her). Human containment enforcement. In the prequel she
+is a young logistics officer watching the war spiral and waving runners through
+breaches. Twenty years later she is the administrator who signed the isolation
 accords, exhausted, certain that the cage is the only way humanity survives.
-She's the only one who argues. Lancer doesn't argue back. Lancer runs.
+She is the only one who argues. Lancer does not argue back. Lancer runs.
 
 **Ilsa Renn** (she/her). The prequel protagonist, Lancer's mentor, and the
 original First Runner. A veteran smuggler who trained Lancer, and a military
@@ -200,7 +200,7 @@ Concord could not predict.
 
 **FIRST RUNNER.** The designation the Concord gives Ilsa's recorded movement
 profile. For twenty years it has been running her route as a patrol training
-model, against every courier it can see, and it still hasn't caught up.
+model, against every courier it can see, and it still has not caught up.
 
 **Dr. Aris Thorne** (he/him). Lead biomechanical containment researcher at
 the Longhorn Biological Facility. He gave Ilsa the master override key during
@@ -225,11 +225,11 @@ intel over a one-way earpiece, which suits a courier who does not speak.
 
 ## Three rules
 
-So the argument can't drift into a straight fight:
+So the argument cannot drift into a straight fight:
 
 1. The Concord is human made. Even the parts that grew.
-2. Both sides have killed people. The Concord's record isn't clean and the
-   endings only work if it isn't.
-3. Lancer doesn't fight it. Lancer crosses it.
+2. Both sides have killed people. The Concord's record is not clean and the
+   endings only work if it is not.
+3. Lancer does not fight it. Lancer crosses it.
 
-Break one of those and it isn't a balance patch. It's a different game.
+Break one of those and it is not a balance patch. It is a different game.

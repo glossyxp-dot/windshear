@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/fps/fps_view.gd" id="1_view"]
-[ext_resource type="Script" path="res://world/fps/fps_player.gd" id="2_player"]
+[ext_resource type="Script" path="res://addons/windshear/movement/lancer_controller.gd" id="2_player"]
 [ext_resource type="Script" path="res://world/fps/fps_head.gd" id="3_head"]
 [ext_resource type="Environment" path="res://assets/environments/section_light.tres" id="4_environment"]
 
@@ -15,6 +15,7 @@ script = ExtResource("1_view")
 [node name="Player" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 script = ExtResource("2_player")
+camera_yaw_node = NodePath("Head")
 
 [node name="Collision" type="CollisionShape3D" parent="Player"]
 shape = SubResource("CapsuleShape3D_body")
