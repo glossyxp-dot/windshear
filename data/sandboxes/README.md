@@ -39,16 +39,23 @@ beside it as `sSB_01.json`.
 
 `index.json` in this folder is the sandbox registry. It holds the id, the
 display name and the scene path of every sandbox, and it is written by the
-Level Tools dock, never by hand.
+Level Tools panel, never by hand.
 
 ## Making one
 
-1. Type the id, `SB.01` for example, in the **Level Tools** dock.
+1. Type the id, `SB.01` for example, in the **Level Tools** panel.
 2. Press **create sandbox scene**. The registry gets the entry, the scene
    appears in `data/sandboxes/`, and it opens in front of you.
 3. Lay the room out with the pieces in `world/kit/`. Drag one in, type its
    size in the Inspector, move it.
 4. Press **export sections** in the dock.
+
+The same thing runs from a terminal, which is handy when the editor is not
+open:
+
+```bash
+godot --headless --path . --script res://tools/create_sandbox.gd -- SB.01
+```
 
 **update the index** copies the name out of the scene root and into the
 registry, the same way it does for a campaign section.

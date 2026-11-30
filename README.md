@@ -45,7 +45,7 @@ out on purpose. The menus. The HUD. Lancer. The rooms. The test maps. What is
 left is what a new build starts from.
 
 - The documents. Design. spec. canon data. controls. the visual workflow.
-- The tooling. TrenchBroom converter. Level Tools dock. surface shader. tuning table.
+- The tooling. TrenchBroom converter. Level Tools panel. surface shader. tuning table.
 - The canon data. cast. arsenal. enemies. the 300-section index. the story layer.
   All in `data/`. All checked by the suite.
 - **The first-person view.** `world/fps/fps_view.tscn` is the main scene. The

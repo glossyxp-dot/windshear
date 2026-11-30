@@ -49,12 +49,15 @@ godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
     --map maps/yourmap.map --section P1.02 --overwrite
 ```
 
-## 2. Sections: the Level Tools dock
+## 2. Sections: the Level Tools panel
 
-**Project → Tools → Level Tools** (or the dock on the left) makes a section
-scene, exports the section data, and checks the scenes against each other.
-The same three things run headless in CI, so a section that passes in the
-editor passes on the build machine.
+The **Level Tools** panel at the bottom of the editor makes a section scene,
+exports the section data, and checks the scenes against each other. The same
+three things run headless in CI, so a section that passes in the editor passes
+on the build machine.
+
+A sandbox room is made the same way, with **create sandbox scene** and its own
+id. `data/sandboxes/README.md` has the flow.
 
 ## 3. The interface
 

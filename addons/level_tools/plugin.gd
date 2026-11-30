@@ -22,6 +22,9 @@
 ## its own id and no gates. The export writes the data the game loads, and
 ## the check says whether the data still matches the scenes.
 ##
+## The panel lives at the bottom of the editor, next to Output and
+## Debugger, where it has the whole width of the window to itself.
+##
 ## Everything here does the same thing as the headless run does, so a
 ## section that passes in the editor passes in CI.
 @tool
@@ -49,7 +52,7 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	if _dock == null:
 		return
-	remove_control_from_docks(_dock)
+	remove_control_from_bottom_panel(_dock)
 	_dock.queue_free()
 	_dock = null
 
@@ -100,7 +103,19 @@ func _build_the_dock() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dock.add_child(_status)
 
-	add_control_to_dock(DOCK_SLOT_RIGHT_UL, _dock)
+	add_control_to_bottom_panel(_dock, "Level Tools")
+	_show_the_panel.call_deferred()
+
+
+## Opens the panel with the tools in it.
+##
+## The panel is a tab next to Output and Debugger, and a narrow window
+## hides that tab behind an overflow arrow. Opening the panel means the
+## tools are the first thing on the screen and nobody has to hunt for them.
+func _show_the_panel() -> void:
+	if _dock == null:
+		return
+	make_bottom_panel_item_visible(_dock)
 
 
 ## Makes the section scene, or opens it when it is already there.
