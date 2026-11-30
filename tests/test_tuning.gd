@@ -39,16 +39,19 @@ func run() -> void:
 	near(Tuning.GROUND_DECEL, 60.0, 0.0001, "ground deceleration")
 
 	heading("air movement")
-	near(Tuning.AIR_ACCEL, 32.0, 0.0001, "air acceleration")
-	near(Tuning.AIR_ACCEL_MAX_CONTRIB, 2.2, 0.0001, "air acceleration contribution cap")
+	near(Tuning.AIR_ACCEL, 40.0, 0.0001, "air acceleration")
+	near(Tuning.AIR_ACCEL_MAX_CONTRIB, 3.2, 0.0001, "air acceleration contribution cap")
 
 	heading("jump")
-	near(Tuning.JUMP_VELOCITY, 15.5, 0.0001, "jump velocity")
+	near(Tuning.GRAVITY, 45.0, 0.0001, "gravity")
+	near(Tuning.JUMP_VELOCITY, 18.0, 0.0001, "jump velocity")
 	same(Tuning.COYOTE_FRAMES, 8, "coyote time in frames")
 	same(Tuning.JUMP_BUFFER_FRAMES, 10, "jump buffer in frames")
 	ok(Tuning.JUMP_CUT > 0.0 and Tuning.JUMP_CUT < 1.0, "the jump cut makes jump height variable")
-	near(Tuning.JUMP_VELOCITY * Tuning.JUMP_VELOCITY / (2.0 * Tuning.GRAVITY), 2.0, 0.01,
-		"the jump apex is about 2 m")
+	near(Tuning.JUMP_VELOCITY * Tuning.JUMP_VELOCITY / (2.0 * Tuning.GRAVITY), 3.6, 0.01,
+		"the jump apex is about 3.6 m")
+	near(2.0 * Tuning.JUMP_VELOCITY / Tuning.GRAVITY, 0.8, 0.01,
+		"a full-hold jump hangs in the air for about 0.8 s")
 
 	heading("slide")
 	near(Tuning.SLIDE_DURATION, 0.45, 0.0001, "slide duration")

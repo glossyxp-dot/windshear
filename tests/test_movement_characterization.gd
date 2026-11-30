@@ -316,7 +316,7 @@ func _test_air_budget_direction_audit() -> void:
 	near(controller.air_bonus, Tuning.AIR_ACCEL_MAX_CONTRIB, 0.0001,
 		"opposite-direction steering cannot exceed the air budget")
 	near(controller.velocity.x, Tuning.MAX_RUN_SPEED - Tuning.AIR_ACCEL_MAX_CONTRIB, 0.0001,
-		"the full opposite-direction budget removes at most 2.2 m/s")
+		"the full opposite-direction budget removes at most 3.2 m/s")
 	controller.free()
 
 	var same_pair := _at_top_speed()
