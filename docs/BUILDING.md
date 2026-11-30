@@ -60,6 +60,18 @@ them.
 | slide | slide time, slide friction, slide needs |
 | wall-jump | wall window, wall boost, wall chain, wall chain life, speed ceiling |
 
+### What the jump feels like
+
+The jump hangs for 0.8 s and reaches about 3.45 m. At the run speed it clears
+about 11.2 m of ground, and holding a direction in the air moves the line about
+2.5 m across.
+
+To see those numbers again after a change:
+
+```bash
+godot --headless --path . --script res://tools/measure_jump.gd
+```
+
 ### Two of them talk to each other
 
 The **speed ceiling** is the top of the wall-jump chain: the run speed plus the

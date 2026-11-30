@@ -96,7 +96,7 @@ works. There is no separate "strafe-jump code."
 | Doom (2016) | A rune explicitly adds meaningful air control; base air control is described as insignificant | Make strong air control an explicit upgrade or resource, not an invisible default |
 | GRACE | Sprint-gated, count-limited wall kicks; extensive speedrun techniques found around slides and corners | Borrow the move budget; leave momentum conversion and clipping emergent |
 | ULTRAKILL | Stamina budget, friction-based slide, wall-jump count, short timing windows, temporary Wind State | Borrow legible budgets and frame windows; avoid copying hidden speed tech |
-| WindShear | 14 m/s run; 32 m/s² air acceleration with a 2.2 m/s lifetime budget; explicit slide and wall-jump | A deliberately bounded platformer movement model |
+| WindShear | 14 m/s run; 40 m/s² air acceleration with a 3.2 m/s lifetime budget; explicit slide and wall-jump | A deliberately bounded platformer movement model |
 
 ### 2.1 Constant snapshot
 
@@ -673,7 +673,7 @@ suffer a `sqrt(2)` penalty
 
 Doom 3 provides weak, readable air steering and explicit collision
 projection. WindShear adopts the readability, but strengthens the player's
-ability to correct a line while retaining a hard **total** 2.2 m/s airborne
+ability to correct a line while retaining a hard **total** 3.2 m/s airborne
 contribution budget.
 
 ---
@@ -922,11 +922,11 @@ The authoritative values are in
 | Max run | `14.0 m/s` |
 | Ground acceleration | `90 m/s²` |
 | Ground deceleration | `60 m/s²` |
-| Air acceleration | `32 m/s²` |
-| Total air contribution per airborne stretch | `2.2 m/s` |
-| Gravity | `60 m/s²` |
-| Jump | `15.5 m/s`, variable height |
-| Full-hold jump apex | `15.5² / (2 × 60) ≈ 2.002 m` |
+| Air acceleration | `40 m/s²` |
+| Total air contribution per airborne stretch | `3.2 m/s` |
+| Gravity | `45 m/s²` |
+| Jump | `18 m/s`, variable height |
+| Full-hold jump apex | `18² / (2 × 45) ≈ 3.6 m` |
 | Coyote time | `8 frames` (`133.33 ms`) |
 | Jump buffer | `10 frames` (`166.67 ms`) |
 | Slide | `27 frames` (`0.45 s`) |
@@ -946,8 +946,8 @@ the air it:
 
 1. turns the input into a world direction using the camera yaw
 2. computes the current signed velocity along that direction
-3. adds at most `32 × dt` in that direction
-4. limits the total added amount across the airborne stretch to `2.2 m/s`
+3. adds at most `40 × dt` in that direction
+4. limits the total added amount across the airborne stretch to `3.2 m/s`
 5. resets the budget on landing
 
 It does not add air contribution while already moving at or above the 14 m/s
@@ -994,7 +994,7 @@ must not be implemented a second time by a Fracture module.
 | --- | --- | --- |
 | Input-relative steering | Quake, Source, Doom 3 | Air input changes direction without becoming a free speed source |
 | No ordinary air friction | Quake, Source, Doom 3 | Airborne momentum persists unless explicitly bounded |
-| Explicit air budget | Design synthesis | `2.2 m/s` total per airborne stretch, reset on landing |
+| Explicit air budget | Design synthesis | `3.2 m/s` total per airborne stretch, reset on landing |
 | Strong but bounded wall move | GRACE, ULTRAKILL | Two-frame arming window, counted chain |
 | Explicit slide state | ULTRAKILL | Fixed 27-frame slide with fixed linear friction |
 | Forgiveness windows | Platformer practice, not a classic-engine constant | Eight-frame coyote time and ten-frame jump buffer |
@@ -1049,7 +1049,7 @@ A movement accident needs two kinds of protection:
 
 | Test | Assertion | Why |
 | --- | --- | --- |
-| Airborne contribution | `air_bonus <= 2.2 m/s` during one airborne stretch | No unlimited air accumulation |
+| Airborne contribution | `air_bonus <= 3.2 m/s` during one airborne stretch | No unlimited air accumulation |
 | Landing reset | `air_bonus == 0` on landing | One budget per jump, not one per frame |
 | Plane | the horizontal vector is X/Z only | The ground plane is the gameplay plane |
 | Chain count | A chain never exceeds 3, or 5 with the Fracture | Explicit move budget |
@@ -1136,7 +1136,7 @@ player speed.
 
 WindShear should preserve the current model:
 
-1. **Bounded air steering.** A player can correct a line by up to 2.2 m/s of
+1. **Bounded air steering.** A player can correct a line by up to 3.2 m/s of
    total airborne contribution. The amount is finite, visible in the tuning,
    and reset on landing.
 2. **Explicit slide.** A fixed 27-frame state with fixed friction is easier to

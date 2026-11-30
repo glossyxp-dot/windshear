@@ -39,17 +39,17 @@ const GROUND_DECEL := 60.0
 
 # --- Air movement --------------------------------------------------------
 ## Air acceleration, in m/s².
-const AIR_ACCEL := 32.0
+const AIR_ACCEL := 40.0
 ## Total speed the air acceleration may contribute over one airborne stretch,
 ## in m/s. This is the "air-strafe mini-accel": strong, but bounded.
-const AIR_ACCEL_MAX_CONTRIB := 2.2
+const AIR_ACCEL_MAX_CONTRIB := 3.2
 
 # --- Jump ----------------------------------------------------------------
 ## Downward acceleration, in m/s². Chosen during Milestone 0 so that the
-## locked jump velocity produces an apex of about 2 m (15.5² / (2 × 60)).
-const GRAVITY := 60.0
+## locked jump velocity produces an apex of about 3.6 m (18² / (2 × 45)).
+const GRAVITY := 45.0
 ## Upward velocity applied by a jump, in m/s.
-const JUMP_VELOCITY := 15.5
+const JUMP_VELOCITY := 18.0
 ## Multiplier applied to the vertical velocity when jump is released early.
 ## Below 1.0 means variable jump height.
 const JUMP_CUT := 0.5

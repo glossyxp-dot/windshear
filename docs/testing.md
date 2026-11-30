@@ -10,7 +10,7 @@ How to run the suite, how to add to it, and what each suite is for.
 There is no framework to install and no plugin to enable. One Godot scene and
 a few dozen assertions per file. It runs headless in about ten seconds.
 
-The current state is **842 checks, 0 failures**, in thirteen suites.
+The current state is **851 checks, 0 failures**, in thirteen suites.
 
 ---
 
@@ -68,13 +68,13 @@ are checking a number against a number, and that is deliberate.
 
 | Suite | Checks | Covers |
 | --- | --- | --- |
-| `test_tuning.gd` | 30 | Tuning constants match `TECH_SPEC.md` section 3 |
+| `test_tuning.gd` | 32 | Tuning constants match `TECH_SPEC.md` section 3 |
 | `test_code_policy.gd` | 13 | The code policy holds |
 | `test_world_data.gd` | 41 | The world data holds together |
 | `test_canon.gd` | 115 | The canon holds |
 | `test_trenchbroom.gd` | 242 | The trenchbroom converter works |
 | `test_surface.gd` | 40 | The surface shader and the pixel density |
-| `test_movement.gd` | 54 | Movement is frame-exact |
+| `test_movement.gd` | 61 | Movement is frame-exact |
 | `test_movement_characterization.gd` | 82 | Movement accidents stay characterized |
 | `test_movement_discovery.gd` | 26 | What the movement permits |
 | `test_speed_meter.gd` | 12 | The speed is measured in metres per second |

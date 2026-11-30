@@ -29,6 +29,7 @@ func run() -> void:
 	_test_acceleration_rates()
 	_test_turnaround_keeps_acceleration()
 	_test_jump_velocity()
+	_test_jump_shape()
 	_test_variable_jump_height()
 	_test_coyote_time()
 	_test_jump_buffer()
@@ -99,9 +100,80 @@ func _test_jump_velocity() -> void:
 	input.on_floor = true
 	input.jump_pressed = true
 	controller.simulate(DT, input)
-	near(controller.velocity.y, Tuning.JUMP_VELOCITY, 0.0001, "the jump velocity is 15.5 m/s")
+	near(controller.velocity.y, Tuning.JUMP_VELOCITY, 0.0001, "the jump velocity is 18 m/s")
 	same(controller.jump_buffer_frames, 0, "the jump buffer is consumed by the jump")
 	controller.free()
+
+## Flies one jump and reports how it felt: the airtime, the apex and how far
+## the ground it covered.
+##
+## [param start_speed] is the forward speed going into the jump.
+## [param move] is the stick direction held through the whole flight.
+func _fly_one_jump(start_speed: float, move: Vector2) -> Dictionary:
+	var controller := Controller.new()
+	var input := InputState.new()
+	input.on_floor = true
+	input.move = move
+	controller.velocity = Vector3(0.0, 0.0, -start_speed)
+
+	input.jump_pressed = true
+	input.jump_held = true
+	controller.simulate(DT, input)
+	input.jump_pressed = false
+
+	var frames := 0
+	var apex := 0.0
+	var height := 0.0
+	var ahead := 0.0
+	var across := 0.0
+	for _frame in range(240):
+		input.on_floor = false
+		controller.simulate(DT, input)
+		frames += 1
+		height += controller.velocity.y * DT
+		apex = maxf(apex, height)
+		ahead -= controller.velocity.z * DT
+		across += controller.velocity.x * DT
+		# back down to where it started
+		if frames > 1 and height <= 0.0 and controller.velocity.y <= 0.0:
+			break
+	controller.free()
+	return {
+		"frames": frames,
+		"apex": apex,
+		"ahead": ahead,
+		"across": across,
+	}
+
+
+## The shape of the jump, measured by flying it.
+##
+## These are the numbers a level is built against: how long the jump hangs,
+## how high it goes and how much ground it covers.
+func _test_jump_shape() -> void:
+	heading("the shape of the jump")
+	var from_standstill := _fly_one_jump(0.0, Vector2(0.0, 1.0))
+	same(int(from_standstill["frames"]), 48,
+		"a full-hold jump hangs in the air for 48 frames")
+	near(float(from_standstill["apex"]), 3.45, 0.01,
+		"a full-hold jump reaches an apex of about 3.45 m")
+	near(float(from_standstill["ahead"]), 2.46, 0.02,
+		"a jump from a dead stop carries about 2.5 m")
+
+	var from_run_speed := _fly_one_jump(Tuning.MAX_RUN_SPEED, Vector2(0.0, 1.0))
+	same(int(from_run_speed["frames"]), 48,
+		"a jump at the run speed hangs for the same 48 frames")
+	near(float(from_run_speed["ahead"]), 11.2, 0.05,
+		"a jump at the run speed clears about 11.2 m of ground")
+
+	# the air budget is what lets the line move
+	var steered := _fly_one_jump(Tuning.MAX_RUN_SPEED, Vector2(1.0, 0.0))
+	ok(float(steered["across"]) > 2.0,
+		"holding right in the air moves the line about 2.5 m across (%.2f m)" % [
+			float(steered["across"])])
+	ok(float(steered["ahead"]) > 10.0,
+		"steering in the air does not throw away the speed (%.2f m)" % [
+			float(steered["ahead"])])
 
 func _test_variable_jump_height() -> void:
 	heading("variable jump height")
@@ -190,7 +262,7 @@ func _test_air_acceleration_cap() -> void:
 	for _frame in 300:
 		controller.simulate(DT, input)
 	near(controller.velocity.x, Tuning.AIR_ACCEL_MAX_CONTRIB, 0.001,
-		"air acceleration contributes at most 2.2 m/s")
+		"air acceleration contributes at most 3.2 m/s")
 	near(controller.air_bonus, Tuning.AIR_ACCEL_MAX_CONTRIB, 0.001,
 		"the air contribution counter stops at the cap")
 	controller.free()

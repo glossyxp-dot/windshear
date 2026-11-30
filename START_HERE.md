@@ -41,8 +41,8 @@ Do not rebuild any of this:
 | Pixel density | The 480×270 buffer and the plain surface shader. The look is chunky pixels, nothing else |
 | Maps | Drawn in TrenchBroom, converted into a section by the tool in `tools/trenchbroom/`. The base map is `maps/P1_02.map`, and it is the section the game loads |
 | Sections | The Level Tools panel makes a section scene, exports it and checks the scenes against each other |
-| Sandboxes | The dock makes a test room with its own id, outside the campaign grid, and the game loads it the same way |
-| Tests | 842 checks in thirteen suites, headless, about ten seconds |
+| Sandboxes | The panel makes a test room with its own id, outside the campaign grid, and the game loads it the same way |
+| Tests | 851 checks in thirteen suites, headless, about ten seconds |
 | World data | 25 chapters × 12 sections, 600 gate schedules, 12 Fractures, 19 beats, 73 dialogue lines |
 | Canon data | 10 cast entries, 7 weapons, 5 items, 5 map utilities, 11 enemies |
 | Movement numbers | Walk, slide, jump and wall-jump are settled and pinned by `TECH_SPEC.md` §3 |
@@ -96,9 +96,9 @@ rather than by writing code, and which parts still need a script.
 | --- | --- |
 | Max run speed | 14.0 m/s |
 | Ground accel / decel | 90 / 60 m/s² |
-| Air accel | 32 m/s², capped contribution 2.2 m/s |
-| Gravity | 60 m/s² (jump apex ≈ 2.0 m) |
-| Jump velocity | 15.5 m/s, variable height, 8-frame coyote, 10-frame buffer |
+| Air accel | 40 m/s², capped contribution 3.2 m/s |
+| Gravity | 45 m/s² (jump apex ≈ 3.6 m) |
+| Jump velocity | 18 m/s, variable height, 8-frame coyote, 10-frame buffer |
 | Slide | 0.45 s, friction 6, cancels into a jump |
 | Wall-jump | 2-frame window, +0.8 m/s, chain of 3, hard ceiling 16.4 m/s |
 | Wall-jump, with the Fracture | chain of 5, ceiling 18.0 m/s |
