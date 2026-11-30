@@ -247,8 +247,8 @@ Godot, and a yaw is ninety degrees different.
 
 ## Making a section
 
-The **Level Tools** dock is on the right of the editor. It has five buttons
-and a box to type in.
+The **Level Tools** panel is at the bottom of the editor, next to Output and
+Debugger. It has five buttons and a box to type in.
 
 There are two ways to make a section. **Draw the base in TrenchBroom** and let
 the converter turn it into a section, which is the way a whole room is made. Or

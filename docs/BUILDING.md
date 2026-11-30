@@ -172,7 +172,7 @@ goes.
 
 ### Making a section
 
-1. Open the editor. The **Level Tools** dock is on the right.
+1. Open the editor. The **Level Tools** panel is at the bottom, next to Output.
 2. Type the section id, `2.01` for example.
 3. Press **create section scene**. The scene is made in the right folder with
    the right ids, a room, a trigger, the checkpoints, the split marker and the

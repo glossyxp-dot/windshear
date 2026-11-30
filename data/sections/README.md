@@ -130,7 +130,7 @@ the designer may have hours of work in it and there is no undo for a file.
 
 **The index is updated by a button, not by hand.** The name, the difficulty
 and the par time of a section live in the scene root and in `index.json`, and
-the two have to agree. **update the index** in the Level Tools dock copies
+the two have to agree. **update the index** in the Level Tools panel copies
 what the scene says into the one entry of `index.json` that belongs to it,
 and leaves the rest of the file byte for byte alone. The designer never
 opens the JSON in a text editor.
