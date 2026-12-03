@@ -14,20 +14,20 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## A room: a floor, four walls and optionally a ceiling.
+## a room: a floor, four walls and optionally a ceiling.
 ##
-## The room is one node with four numbers on it. The designer types the size
+## the room is one node with four numbers on it. the designer types the size
 ## into the Inspector and the shell follows, in the editor and in the game.
-## The pieces it is made of are ordinary `WSKitBlock` nodes, so a wall can
+## the pieces it is made of are ordinary `WSKitBlock` nodes, so a wall can
 ## be taken out and put back by hand when a section needs a doorway.
 @tool
 extends Node3D
 class_name WSKitRoom
 
-## The block the shell is made of.
+## the block the shell is made of.
 const KitBlock := preload("res://world/kit/ws_kit_block.gd")
 
-## The size of the room inside, in metres. The floor is at zero and the
+## the size of the room inside, in metres. the floor is at zero and the
 ## walls go up from there.
 @export var room_size := Vector3(40.0, 12.0, 24.0):
 	set(value):
@@ -37,49 +37,49 @@ const KitBlock := preload("res://world/kit/ws_kit_block.gd")
 			maxf(value.z, 1.0))
 		_refresh()
 
-## How thick the walls are.
+## how thick the walls are.
 @export var wall_thickness := 0.4:
 	set(value):
 		wall_thickness = maxf(value, 0.05)
 		_refresh()
 
-## How thick the floor is.
+## how thick the floor is.
 @export var floor_thickness := 1.0:
 	set(value):
 		floor_thickness = maxf(value, 0.05)
 		_refresh()
 
-## Which material the room wears.
+## which material the room wears.
 @export var palette: KitBlock.Palette = KitBlock.Palette.DEEP:
 	set(value):
 		palette = value
 		_refresh()
 
-## Whether the wall on the negative Z side is there.
+## whether the wall on the negative z side is there.
 @export var wall_north := true:
 	set(value):
 		wall_north = value
 		_refresh()
 
-## Whether the wall on the positive Z side is there.
+## whether the wall on the positive z side is there.
 @export var wall_south := true:
 	set(value):
 		wall_south = value
 		_refresh()
 
-## Whether the wall on the negative X side is there.
+## whether the wall on the negative X side is there.
 @export var wall_west := true:
 	set(value):
 		wall_west = value
 		_refresh()
 
-## Whether the wall on the positive X side is there.
+## whether the wall on the positive X side is there.
 @export var wall_east := true:
 	set(value):
 		wall_east = value
 		_refresh()
 
-## Whether there is a ceiling.
+## whether there is a ceiling.
 @export var ceiling := false:
 	set(value):
 		ceiling = value
@@ -90,7 +90,7 @@ func _ready() -> void:
 	_refresh()
 
 
-## Rebuilds the shell from the current numbers.
+## rebuilds the shell from the current numbers.
 func _refresh() -> void:
 	if not is_inside_tree():
 		return
@@ -104,7 +104,7 @@ func _refresh() -> void:
 	var depth := room_size.z
 	var thickness := wall_thickness
 
-	# The floor sits under zero, so the walkable surface is at zero.
+	# the floor sits under zero, so the walkable surface is at zero.
 	_add_piece("Floor",
 		Vector3(0.0, -floor_thickness * 0.5, 0.0),
 		Vector3(width, floor_thickness, depth),
@@ -137,7 +137,7 @@ func _refresh() -> void:
 			KitBlock.Shape.FLOOR)
 
 
-## Adds one piece of the shell.
+## adds one piece of the shell.
 func _add_piece(piece_name: String, offset: Vector3, piece_size: Vector3,
 		shape: KitBlock.Shape) -> void:
 	var piece := KitBlock.new()

@@ -14,38 +14,38 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The canonical movement numbers live in `ws_tuning.gd` and the test suite
-## pins them against `TECH_SPEC.md`. This autoload sits on top of them.
+## the canonical movement numbers live in `ws_tuning.gd` and the test suite
+## pins them against `TECH_SPEC.md`. this autoload sits on top of them.
 ##
-## The Movement Workbench writes overrides here, the controller and the camera
+## the movement workbench writes overrides here, the controller and the camera
 ## rig read them, and the numbers go live while you are standing in the room.
-## That is the whole point: you tune the movement by feel, not by editing code
+## that is the whole point: you tune the movement by feel, not by editing code
 ## and re-running the suite.
 ##
-## Overrides are never loaded automatically. Only the workbench loads them, so
+## overrides are never loaded automatically. only the workbench loads them, so
 ## the headless suite always runs on the documented numbers even if somebody
-## left a saved profile behind. The profile lives outside the repository, in
+## left a saved profile behind. the profile lives outside the repository, in
 ## the user data folder, because a tuned number is not canon until somebody
 ## writes it into the code and the documents.
 extends Node
 
-## The canonical tuning constants.
+## the canonical tuning constants.
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
 
-## Where the saved profile lives. It is outside the repository on purpose.
+## where the saved profile lives. it is outside the repository on purpose.
 const PROFILE_PATH := "user://movement_workbench.json"
 
-## The file the profile is read from and written to.
+## the file the profile is read from and written to.
 ##
-## It is a property rather than a constant so the test suite can point it
-## somewhere harmless. A test must never overwrite the real profile.
+## it is a property rather than a constant so the test suite can point it
+## somewhere harmless. a test must never overwrite the real profile.
 var profile_file := PROFILE_PATH
 
-## Every number the workbench can move.
+## every number the workbench can move.
 ##
-## Each entry carries the label, the unit, the range, the step, the default and
-## the name of the constant the default came from. The panel builds itself out
-## of this table, so adding a knob is one entry and no scene editing. The
+## each entry carries the label, the unit, the range, the step, the default and
+## the name of the constant the default came from. the panel builds itself out
+## of this table, so adding a knob is one entry and no scene editing. the
 ## tuning suite checks every default against the constant it claims to come
 ## from, so the panel cannot quietly start lying.
 const TUNABLES := {
@@ -156,57 +156,57 @@ const TUNABLES := {
 	},
 }
 
-## The groups, in the order the panel shows them.
+## the groups, in the order the panel shows them.
 const GROUPS := ["ground", "air", "jump", "slide", "wall-jump", "camera"]
 
-## The live values, by tunable name. Empty means "use the documented number".
+## the live values, by tunable name. empty means "use the documented number".
 ##
-## The controller and the camera rig hold a reference to this same dictionary,
+## the controller and the camera rig hold a reference to this same dictionary,
 ## so a slider that moves writes straight into the live simulation.
 var overrides := {}
 
-## The player's notes about this profile. They save with it.
+## the player's notes about this profile. they save with it.
 var notes := ""
 
 
-## The live value of one tunable.
+## the live value of one tunable.
 func value(key: String) -> float:
 	if overrides.has(key):
 		return float(overrides[key])
 	return float(TUNABLES[key]["default"])
 
 
-## The live value of one tunable, rounded to whole frames or whole jumps.
+## the live value of one tunable, rounded to whole frames or whole jumps.
 func int_value(key: String) -> int:
 	return int(round(value(key)))
 
 
-## True when this tunable has been moved off its documented value.
+## true when this tunable has been moved off its documented value.
 func is_overridden(key: String) -> bool:
 	return overrides.has(key)
 
 
-## Moves one tunable.
+## moves one tunable.
 func set_override(key: String, new_value: float) -> void:
 	overrides[key] = new_value
 
 
-## Puts one tunable back to its documented value.
+## puts one tunable back to its documented value.
 func clear_override(key: String) -> void:
 	overrides.erase(key)
 
 
-## Puts every tunable back to its documented value.
+## puts every tunable back to its documented value.
 func clear_all() -> void:
 	overrides.clear()
 
 
-## The absolute path of the profile file.
+## the absolute path of the profile file.
 func profile_path() -> String:
 	return ProjectSettings.globalize_path(profile_file)
 
 
-## Loads the saved profile. Returns false when there isn't one.
+## loads the saved profile. returns false when there isnt one.
 func load_profile() -> bool:
 	if not FileAccess.file_exists(profile_file):
 		return false
@@ -225,7 +225,7 @@ func load_profile() -> bool:
 	return true
 
 
-## Saves the profile. Returns false when the file could not be written.
+## saves the profile. returns false when the file could not be written.
 func save_profile() -> bool:
 	var file := FileAccess.open(profile_file, FileAccess.WRITE)
 	if file == null:
@@ -237,7 +237,7 @@ func save_profile() -> bool:
 	return true
 
 
-## The profile as a block of text, for pasting into a message.
+## the profile as a block of text, for pasting into a message.
 func profile_text() -> String:
 	return JSON.stringify({
 		"overrides": overrides,

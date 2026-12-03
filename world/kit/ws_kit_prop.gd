@@ -14,45 +14,45 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## A model in the room: something the designer imported.
+## a model in the room: something the designer imported.
 ##
-## The kit blocks are boxes the engine builds from four numbers. This is the
-## other kind of piece: a mesh that came from a file. The file is copied
+## the kit blocks are boxes the engine builds from four numbers. this is the
+## other kind of piece: a mesh that came from a file. the file is copied
 ## into `assets/models/` and the scene keeps a note of where it is, so the
 ## model follows the section everywhere it goes.
 ##
-## The model itself is loaded when the piece loads, in the editor and in the
+## the model itself is loaded when the piece loads, in the editor and in the
 ## game, and it is an internal child, so the scene file stays a handful of
 ## numbers that can be read at a glance.
 @tool
 extends Node3D
 class_name WSKitProp
 
-## The model file, relative to the project.
+## the model file, relative to the project.
 ##
-## A `.glb` or `.gltf` is a scene and is instantiated. An `.obj` is a mesh
-## and is put in a mesh instance. Either way the designer does not have to
+## a `.glb` or `.gltf` is a scene and is instantiated. an `.obj` is a mesh
+## and is put in a mesh instance. either way the designer does not have to
 ## know which one they picked.
 @export_file("*.glb", "*.gltf", "*.obj") var model_path := "":
 	set(value):
 		model_path = value
 		_refresh()
 
-## How big the model is, as a multiple of what the file says.
+## how big the model is, as a multiple of what the file says.
 @export var model_scale := Vector3.ONE:
 	set(value):
 		model_scale = value
 		_refresh()
 
-## Whether the player can walk into this.
+## whether the player can walk into this.
 @export var solid := false:
 	set(value):
 		solid = value
 		_refresh()
 
-## The box the player bumps into, in metres.
+## the box the player bumps into, in metres.
 ##
-## This is a plain box and not the shape of the model. A collision shape
+## this is a plain box and not the shape of the model. a collision shape
 ## that follows every triangle of an imported mesh is slow and almost never
 ## what a level designer means.
 @export var collision_size := Vector3(1.0, 1.0, 1.0):
@@ -63,7 +63,7 @@ class_name WSKitProp
 			maxf(value.z, 0.05))
 		_refresh()
 
-## Whether the model is drawn.
+## whether the model is drawn.
 @export var visible_model := true:
 	set(value):
 		visible_model = value
@@ -74,7 +74,7 @@ func _ready() -> void:
 	_refresh()
 
 
-## Rebuilds the model and the body from the current numbers.
+## rebuilds the model and the body from the current numbers.
 func _refresh() -> void:
 	if not is_inside_tree():
 		return
@@ -123,9 +123,9 @@ func _refresh() -> void:
 	collision.set_meta("ws_kit_generated", true)
 
 
-## Removes the generated children.
+## removes the generated children.
 ##
-## The flag matters. The model and the body are internal children, and the
+## the flag matters. the model and the body are internal children, and the
 ## plain list does not show them.
 func _clear() -> void:
 	for child in get_children(true):

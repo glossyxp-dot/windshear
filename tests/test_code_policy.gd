@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## These are the rules from `CONTRIBUTING.md` that a reviewer cannot check by
+## these are the rules from `CONTRIBUTING.md` that a reviewer cannot check by
 ## reading a diff:
 ##
 ## [br]- every script carries the GPL notice, because the copyleft depends on it;
@@ -22,26 +22,26 @@
 ## [br]- frame loops do not allocate, because GC stutter ruins a run;
 ## [br]- frame loops do not `await`, because a coroutine frame loop is a bug.
 ##
-## Allocation is checked in the shipped runtime code under `addons/windshear/`.
-## Developer tools and the greybox HUD are exempt. A label that refreshes ten
+## allocation is checked in the shipped runtime code under `addons/windshear/`.
+## developer tools and the greybox HUD are exempt. a label that refreshes ten
 ## times a second is not a frame loop problem.
 extends "res://tests/ws_test.gd"
 
-## Gameplay code lives in these directories.
+## gameplay code lives in these directories.
 const GAMEPLAY_DIRS := ["res://addons/windshear", "res://world"]
-## The frame-loop rule is enforced only in shipped runtime code.
+## the frame-loop rule is enforced only in shipped runtime code.
 const STRICT_DIRS := ["res://addons/windshear"]
-## Vendored addons keep their own licence and their own notice.
+## vendored addons keep their own licence and their own notice.
 ##
-## A third-party folder dropped into `addons/` is not our code, so it is not
-## held to our licence header. It is listed in `NOTICE` instead, and the
+## a third-party folder dropped into `addons/` is not our code, so it is not
+## held to our licence header. it is listed in `NOTICE` instead, and the
 ## folder is named here so the exemption cannot quietly grow.
 const VENDORED_DIRS := ["res://addons/sourcekit"]
 
-## Global random functions do not belong in gameplay code.
+## global random functions do not belong in gameplay code.
 const RANDOM_FUNCTIONS := ["randf_range", "randi_range", "randfn", "randf", "randi", "randomize"]
 
-## Text that means something was allocated inside a frame loop.
+## text that means something was allocated inside a frame loop.
 const ALLOCATION_PATTERNS := [
 	".new(", ".instantiate(", ".duplicate(", ".append(", ".filter(", ".map(",
 	"= []", "= {}", "await ",
@@ -59,7 +59,7 @@ func run() -> void:
 	_test_documentation()
 
 
-## Collects every GDScript file below [param path].
+## collects every gdscript file below [param path].
 func _gd_files(path: String, out: PackedStringArray) -> void:
 	var dir := DirAccess.open(path)
 	if dir == null:
@@ -76,7 +76,7 @@ func _gd_files(path: String, out: PackedStringArray) -> void:
 	dir.list_dir_end()
 
 
-## Removes comments so a rule is not triggered by a sentence in a docstring.
+## removes comments so a rule is not triggered by a sentence in a docstring.
 func _without_comments(source: String) -> String:
 	var lines := source.split("\n")
 	var kept := PackedStringArray()
@@ -88,7 +88,7 @@ func _without_comments(source: String) -> String:
 	return "\n".join(kept)
 
 
-## Returns the name of the global random function found in [param source].
+## returns the name of the global random function found in [param source].
 func _find_global_random(source: String) -> String:
 	for entry in RANDOM_FUNCTIONS:
 		var function_name := String(entry)
@@ -117,7 +117,7 @@ func _is_word_character(character: String) -> bool:
 	return (code >= 97 and code <= 122) or (code >= 65 and code <= 90) or (code >= 48 and code <= 57)
 
 
-## Returns the bodies of every `_process` and `_physics_process` in a file.
+## returns the bodies of every `_process` and `_physics_process` in a file.
 func _frame_loop_bodies(source: String) -> PackedStringArray:
 	var bodies := PackedStringArray()
 	var lines := source.split("\n")
@@ -153,7 +153,7 @@ func _test_licence_headers() -> void:
 	same(missing.size(), 0, "every script carries the GPL notice: " + ", ".join(missing))
 
 
-## Whether a script belongs to a vendored addon rather than to this project.
+## whether a script belongs to a vendored addon rather than to this project.
 func _is_vendored(path: String) -> bool:
 	for directory in VENDORED_DIRS:
 		if path.begins_with(directory + "/"):

@@ -14,24 +14,24 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Reads a map made in TrenchBroom and writes the section it describes.
+## reads a map made in TrenchBroom and writes the section it describes.
 ##
 ## [codeblock]
 ## godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- --map maps/P1_02.map --section P1.02
 ## godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- --template P1.02 --out maps/P1_02.map
 ## [/codeblock]
 ##
-## The map is the base of the section. The textures are not in the map and
+## the map is the base of the section. the textures are not in the map and
 ## are not the job of this converter; they are made in Godot.
 ##
-## The section is only written when there is no scene there yet. The
+## the section is only written when there is no scene there yet. the
 ## `--overwrite` flag says to write it anyway, and the designer has to ask
 ## for it.
 extends SceneTree
 
-## The importer.
+## the importer.
 const Importer := preload("res://tools/trenchbroom/ws_map_importer.gd")
-## The starter map.
+## the starter map.
 const Template := preload("res://tools/trenchbroom/ws_map_template.gd")
 
 
@@ -79,7 +79,7 @@ func _run() -> void:
 	_quit_with(worked)
 
 
-## Writes the starter map of a section.
+## writes the starter map of a section.
 func _write_the_template(section_id: String, out_path: String, units: float) -> bool:
 	if out_path.is_empty():
 		out_path = "res://maps/%s.map" % section_id.replace(".", "_")
@@ -91,7 +91,7 @@ func _write_the_template(section_id: String, out_path: String, units: float) -> 
 	return true
 
 
-## The value that follows a flag, or an empty string.
+## the value that follows a flag, or an empty string.
 func _value_of(arguments: PackedStringArray, flag: String) -> String:
 	for index in arguments.size():
 		if arguments[index] != flag:
@@ -101,6 +101,6 @@ func _value_of(arguments: PackedStringArray, flag: String) -> String:
 	return ""
 
 
-## Ends the run with the right status.
+## ends the run with the right status.
 func _quit_with(worked: bool) -> void:
 	quit(0 if worked else 1)

@@ -14,19 +14,19 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Writes the section data from the section scenes.
+## writes the section data from the section scenes.
 ##
 ## [codeblock]
 ## godot --headless --path . --script res://tools/export_sections.gd -- --export
 ## godot --headless --path . --script res://tools/export_sections.gd -- --check
 ## [/codeblock]
 ##
-## The check is what CI runs. It fails when the committed data no longer
+## the check is what CI runs. it fails when the committed data no longer
 ## matches the scenes, so a forgotten export is a failed build instead of a
 ## surprise in the game.
 extends SceneTree
 
-## The exporter.
+## the exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 
 

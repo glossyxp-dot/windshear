@@ -14,13 +14,13 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The numbers in `TECH_SPEC.md` §3 are a contract. If somebody tunes the
+## the numbers in `TECH_SPEC.md` §3 are a contract. if somebody tunes the
 ## controller and forgets the document, or updates the document and forgets
-## the controller, the speedrun community finds out the hard way. This suite
+## the controller, the speedrun community finds out the hard way. this suite
 ## is the alarm.
 extends "res://tests/ws_test.gd"
 
-## Movement tuning constants.
+## movement tuning constants.
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
 
 
@@ -59,8 +59,8 @@ func run() -> void:
 	near(Tuning.SLIDE_FRICTION, 6.0, 0.0001, "slide friction")
 	near(Tuning.SLIDE_MIN_SPEED, 5.0, 0.0001, "the slide needs 5 m/s to start")
 
-	# The base chain stops at three: 14.0 m/s plus three boosts of 0.8 m/s
-	# gives the hard 16.4 m/s ceiling. The shipped wall_kiss_chain Fracture
+	# the base chain stops at three: 14.0 m/s plus three boosts of 0.8 m/s
+	# gives the hard 16.4 m/s ceiling. the shipped wall_kiss_chain Fracture
 	# takes the chain to five and the ceiling to 18.0 m/s.
 	heading("wall-jump")
 	same(Tuning.WALL_KISS_WINDOW_FRAMES, 2, "the wall-jump window is two frames")

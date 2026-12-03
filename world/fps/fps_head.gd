@@ -14,39 +14,39 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The head is the pivot the camera turns on. It hangs under the body at the
+## the head is the pivot the camera turns on. it hangs under the body at the
 ## eye, and the camera is a child of it at zero offset: if the camera were
 ## offset from the node that turns, looking up would swing it round the body
 ## and the view would become an orbit.
 ##
-## The mouse turns the head while it is captured. The right stick turns it
-## when it is pushed. Nothing else does — the keyboard leaves the camera
+## the mouse turns the head while it is captured. the right stick turns it
+## when it is pushed. nothing else does — the keyboard leaves the camera
 ## alone, so the player can never lose their heading.
 extends Node3D
 
-## The tuning numbers.
+## the tuning numbers.
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
 
-## How far the head may look up or down, in degrees.
+## how far the head may look up or down, in degrees.
 @export var pitch_limit_degrees := Tuning.CAMERA_PITCH_LIMIT_DEG
 
-## Whether the head turns. The view turns this off while a menu is up, so
+## whether the head turns. the view turns this off while a menu is up, so
 ## the room does not spin behind the panel.
 @export var look_enabled := true
 
-## A mouse sensitivity in radians per pixel. Zero means "ask the game",
+## a mouse sensitivity in radians per pixel. zero means "ask the game",
 ## which is where the player's own setting lives.
 @export var mouse_sensitivity_override := 0.0
 
-## A controller sensitivity in radians per second. Zero means "ask the game".
+## a controller sensitivity in radians per second. zero means "ask the game".
 @export var controller_sensitivity_override := 0.0
 
-## The heading, in radians. The body reads it so the walk is camera-relative.
+## the heading, in radians. the body reads it so the walk is camera-relative.
 var yaw := 0.0
-## The pitch, in radians. Positive is looking up.
+## the pitch, in radians. positive is looking up.
 var pitch := 0.0
 
-## The game autoload, which holds the player's settings. Null when the view
+## the game autoload, which holds the player's settings. null when the view
 ## runs without it.
 var _game = null
 
@@ -70,48 +70,48 @@ func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion == null:
 		return
-	# A mouse that is not captured has no business turning the view.
+	# a mouse that is not captured has no business turning the view.
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	look_by_mouse(motion.relative)
 
 
-## Turns the head by a mouse movement, in pixels.
+## turns the head by a mouse movement, in pixels.
 ##
-## Moving the mouse right turns the head right and moving it up looks up.
+## moving the mouse right turns the head right and moving it up looks up.
 func look_by_mouse(relative: Vector2) -> void:
 	if not look_enabled:
 		return
 	turn(Vector2(relative.x, -relative.y) * mouse_sensitivity())
 
 
-## Turns the head by an amount in radians.
+## turns the head by an amount in radians.
 ##
 ## X is the yaw, and a positive yaw turns right. Y is the pitch, and a
-## positive pitch looks up. The pitch is clamped, so the view never flips
+## positive pitch looks up. the pitch is clamped, so the view never flips
 ## over the top.
 func turn(delta_radians: Vector2) -> void:
 	rotation.y -= delta_radians.x
-	# The heading is wrapped so it cannot drift over a long session.
+	# the heading is wrapped so it cannot drift over a long session.
 	rotation.y = wrapf(rotation.y, -PI, PI)
 	rotation.x += delta_radians.y * _vertical_sign()
 	_clamp_pitch()
 	_refresh_angles()
 
 
-## The heading the camera is looking along, in radians.
+## the heading the camera is looking along, in radians.
 func look_yaw() -> float:
 	return yaw
 
 
-## The horizontal direction the camera is looking along, as a basis.
+## the horizontal direction the camera is looking along, as a basis.
 ##
-## The walk uses this: forward is wherever the camera is looking.
+## the walk uses this: forward is wherever the camera is looking.
 func look_basis() -> Basis:
 	return Basis(Vector3.UP, yaw)
 
 
-## The mouse sensitivity in radians per pixel.
+## the mouse sensitivity in radians per pixel.
 func mouse_sensitivity() -> float:
 	if mouse_sensitivity_override > 0.0:
 		return mouse_sensitivity_override
@@ -120,7 +120,7 @@ func mouse_sensitivity() -> float:
 	return Tuning.CAMERA_MOUSE_SENSITIVITY
 
 
-## The controller sensitivity in radians per second.
+## the controller sensitivity in radians per second.
 func controller_sensitivity() -> float:
 	if controller_sensitivity_override > 0.0:
 		return controller_sensitivity_override
@@ -129,25 +129,25 @@ func controller_sensitivity() -> float:
 	return Tuning.CAMERA_CONTROLLER_SENSITIVITY
 
 
-## Whether the vertical axis is inverted.
+## whether the vertical axis is inverted.
 func _inverted() -> bool:
 	if _game != null:
 		return bool(_game.get("invert_y"))
 	return false
 
 
-## The sign the vertical axis gets: a stick pushed down looks down.
+## the sign the vertical axis gets: a stick pushed down looks down.
 func _vertical_sign() -> float:
 	return -1.0 if _inverted() else 1.0
 
 
-## Stops the head from going over the top.
+## stops the head from going over the top.
 func _clamp_pitch() -> void:
 	var limit := deg_to_rad(pitch_limit_degrees)
 	rotation.x = clampf(rotation.x, -limit, limit)
 
 
-## Keeps the cached angles in step with the node.
+## keeps the cached angles in step with the node.
 func _refresh_angles() -> void:
 	pitch = rotation.x
 	if is_inside_tree():

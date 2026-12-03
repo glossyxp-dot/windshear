@@ -14,16 +14,16 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The converter reads a material name off a brush face and says what shape
-## the piece is and which of the four materials it wears. The names it reads
+## the converter reads a material name off a brush face and says what shape
+## the piece is and which of the four materials it wears. the names it reads
 ## are `floor_surface`, `wall_charcoal` and so on: four shapes times four
 ## materials.
 ##
-## Those names have to be real pictures, or the mapper picks a material in
-## TrenchBroom and sees nothing. So this makes one picture for each of the
+## those names have to be real pictures, or the mapper picks a material in
+## TrenchBroom and sees nothing. so this makes one picture for each of the
 ## sixteen, out of the CC0 patterns in the same folder.
 ##
-## The plain shape names get a picture as well. The starter map says `floor`
+## the plain shape names get a picture as well. the starter map says `floor`
 ## and `wall` on its faces, and a face with a name nothing answers to is a
 ## face with no picture on it.
 ##
@@ -31,15 +31,15 @@
 ## godot --headless --path . --script res://tools/trenchbroom/make_tag_textures.gd
 ## [/codeblock]
 ##
-## Nothing here is art for the game. It is a grey placeholder that says
+## nothing here is art for the game. it is a grey placeholder that says
 ## "this piece is a wall and it is the dark one", so the map can be read at a
-## glance. The game's own textures are made by hand in Godot.
+## glance. the game's own textures are made by hand in Godot.
 extends SceneTree
 
-## Where the pictures live.
+## where the pictures live.
 const TEXTURE_FOLDER := "res://tools/trenchbroom/game/WindShear/textures"
 
-## The pattern each shape is cut from. They are picked so the four read as
+## the pattern each shape is cut from. they are picked so the four read as
 ## four different things: brick, a panel, a grid and a grain.
 const BASE_PATTERNS := {
 	"floor": "pattern19.png",
@@ -48,7 +48,7 @@ const BASE_PATTERNS := {
 	"ramp": "pattern83.png",
 }
 
-## The two ends of each material, from the dark end to the light one.
+## the two ends of each material, from the dark end to the light one.
 const PALETTES := {
 	"surface": [Color(0.22, 0.20, 0.17), Color(0.86, 0.82, 0.71)],
 	"deep": [Color(0.03, 0.07, 0.12), Color(0.16, 0.38, 0.47)],
@@ -73,7 +73,7 @@ func _run() -> void:
 	quit(0 if made == BASE_PATTERNS.size() * (PALETTES.size() + 1) else 1)
 
 
-## Makes one tag texture and says whether it worked.
+## makes one tag texture and says whether it worked.
 func _make_one(shape: String, palette: String, file_name: String) -> bool:
 	var source_path := "%s/%s" % [TEXTURE_FOLDER, str(BASE_PATTERNS[shape])]
 	var target_path := "%s/%s" % [TEXTURE_FOLDER, file_name]

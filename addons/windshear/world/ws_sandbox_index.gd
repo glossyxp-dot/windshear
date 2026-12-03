@@ -14,45 +14,45 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The sandbox rooms: the test rigs outside the campaign.
+## the sandbox rooms: the test rigs outside the campaign.
 ##
-## The campaign is a fixed grid of twenty-five chapters of twelve sections,
-## and that grid is canon. A sandbox is not part of it. A sandbox is a room
+## the campaign is a fixed grid of twenty-five chapters of twelve sections,
+## and that grid is canon. a sandbox is not part of it. a sandbox is a room
 ## the designer builds to try the movement out, so it lives in its own
 ## registry, with its own ids and its own folder.
 ##
-## A sandbox id is `PREFIX.NN`, where the prefix is capital letters and the
-## number is two digits. The prefix may not be a campaign chapter, because a
+## a sandbox id is `PREFIX.NN`, where the prefix is capital letters and the
+## number is two digits. the prefix may not be a campaign chapter, because a
 ## sandbox and a campaign section must never share an id. `SB.01` is a
 ## sandbox. `P1.01` is not.
 extends RefCounted
 class_name WSSandboxIndex
 
-## Where the registry lives.
+## where the registry lives.
 const INDEX_PATH := "res://data/sandboxes/index.json"
 
-## Where the sandbox scenes live.
+## where the sandbox scenes live.
 const SCENE_FOLDER := "res://data/sandboxes/"
 
-## The schema the registry carries, so a reader knows what it is.
+## the schema the registry carries, so a reader knows what it is.
 const SCHEMA := "windshear.sandbox-index.v1"
 
-## Where the registry is read from. A test points this somewhere else.
+## where the registry is read from. a test points this somewhere else.
 var index_path := INDEX_PATH
 
-## The parsed registry.
+## the parsed registry.
 var _registry: Dictionary = {}
 
-## Every sandbox id, in registry order.
+## every sandbox id, in registry order.
 var _order: PackedStringArray = PackedStringArray()
 
-## The registry entries, by id.
+## the registry entries, by id.
 var _entries: Dictionary = {}
 
 
-## Reads the registry from disk.
+## reads the registry from disk.
 ##
-## A registry that is not there is not a failure. There are no sandboxes
+## a registry that is not there is not a failure. there are no sandboxes
 ## until the designer makes one.
 func read(path: String = "") -> void:
 	if not path.is_empty():
@@ -75,7 +75,7 @@ func read(path: String = "") -> void:
 	_registry = parsed
 	if not _registry.has("sandboxes"):
 		_registry["sandboxes"] = []
-	# JSON gives every number back as a float. A frame is a frame and a
+	# JSON gives every number back as a float. a frame is a frame and a
 	# difficulty is a whole number, so they are put back the way they were
 	# written and the file keeps the same bytes every time.
 	_registry["version"] = int(_registry.get("version", 1))
@@ -89,34 +89,34 @@ func read(path: String = "") -> void:
 		_entries[sandbox_id] = entry
 
 
-## Every sandbox id, in registry order.
+## every sandbox id, in registry order.
 func ids() -> PackedStringArray:
 	return _order
 
 
-## Whether the registry has a sandbox with that id.
+## whether the registry has a sandbox with that id.
 func has(sandbox_id: String) -> bool:
 	return _entries.has(sandbox_id)
 
 
-## What the registry says about a sandbox.
+## what the registry says about a sandbox.
 ##
-## An empty dictionary means the registry has no sandbox with that id.
+## an empty dictionary means the registry has no sandbox with that id.
 func entry(sandbox_id: String) -> Dictionary:
 	return _entries.get(sandbox_id, {})
 
 
-## Where the scene of a sandbox lives.
+## where the scene of a sandbox lives.
 func scene_path(sandbox_id: String) -> String:
 	return str(entry(sandbox_id).get("scene_path", ""))
 
 
-## Puts a sandbox in the registry and writes it.
+## puts a sandbox in the registry and writes it.
 ##
-## A sandbox that is already there is left alone, so a button in a dock
+## a sandbox that is already there is left alone, so a button in a dock
 ## cannot throw a room away.
 ##
-## Returns false when the id is not a sandbox id, when the sandbox is
+## returns false when the id is not a sandbox id, when the sandbox is
 ## already there, or when the file could not be written.
 func add(sandbox_id: String, display_name: String) -> bool:
 	if not is_allowed_id(sandbox_id):
@@ -139,12 +139,12 @@ func add(sandbox_id: String, display_name: String) -> bool:
 	return write()
 
 
-## Writes what the scene says back into the registry.
+## writes what the scene says back into the registry.
 ##
-## The scene is the source of truth for the name, so the registry is brought
+## the scene is the source of truth for the name, so the registry is brought
 ## into line with it.
 ##
-## Returns false when the registry has no such sandbox or when the file
+## returns false when the registry has no such sandbox or when the file
 ## could not be written.
 func update(sandbox_id: String, display_name: String, difficulty: int,
 		par_time_frames: int) -> bool:
@@ -162,9 +162,9 @@ func update(sandbox_id: String, display_name: String, difficulty: int,
 	return write()
 
 
-## Writes the registry to disk.
+## writes the registry to disk.
 ##
-## The keys are sorted, so the same registry always gives the same bytes.
+## the keys are sorted, so the same registry always gives the same bytes.
 func write() -> bool:
 	var file := FileAccess.open(index_path, FileAccess.WRITE)
 	if file == null:
@@ -174,7 +174,7 @@ func write() -> bool:
 	return true
 
 
-## A registry with nothing in it.
+## a registry with nothing in it.
 static func blank_registry() -> Dictionary:
 	return {
 		"_meta": {
@@ -191,9 +191,9 @@ static func blank_registry() -> Dictionary:
 	}
 
 
-## Whether an id may be a sandbox id.
+## whether an id may be a sandbox id.
 ##
-## The shape is `PREFIX.NN`: capital letters and two digits. The prefix may
+## the shape is `PREFIX.NN`: capital letters and two digits. the prefix may
 ## not be a campaign chapter, because a sandbox and a campaign section must
 ## never share an id.
 static func is_allowed_id(section_id: String) -> bool:
@@ -216,9 +216,9 @@ static func is_allowed_id(section_id: String) -> bool:
 	return not is_campaign_prefix(prefix)
 
 
-## Whether a prefix is one of the campaign chapters.
+## whether a prefix is one of the campaign chapters.
 ##
-## The prequel chapters are P1 to P5 and the present day is 1 to 20. A
+## the prequel chapters are P1 to P5 and the present day is 1 to 20. a
 ## prefix that looks like one of them is refused, so a sandbox can never be
 ## mistaken for a section of the campaign.
 static func is_campaign_prefix(prefix: String) -> bool:
@@ -231,7 +231,7 @@ static func is_campaign_prefix(prefix: String) -> bool:
 	return false
 
 
-## The name a sandbox scene has, for example "sSB_01".
+## the name a sandbox scene has, for example "ssb_01".
 static func scene_name_for_id(section_id: String) -> String:
 	var parts := section_id.split(".")
 	if parts.size() != 2:
@@ -239,6 +239,6 @@ static func scene_name_for_id(section_id: String) -> String:
 	return "s%s_%s" % [parts[0], parts[1]]
 
 
-## Where the scene of a sandbox lives.
+## where the scene of a sandbox lives.
 static func scene_path_for_id(section_id: String) -> String:
 	return SCENE_FOLDER + scene_name_for_id(section_id) + ".tscn"

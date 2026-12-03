@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Runs every suite and exits with a non-zero status if anything failed.
+## runs every suite and exits with a non-zero status if anything failed.
 ##
 ## godot --headless --path . res://tests/run_all.tscn
 ##
@@ -35,10 +35,10 @@
 ## the scene loads the game the way the game loads
 extends Node
 
-## The base test class.
+## the base test class.
 const TestCase := preload("res://tests/ws_test.gd")
 
-## The suites, in the order they run.
+## the suites, in the order they run.
 const SUITES := [
 	preload("res://tests/test_tuning.gd"),
 	preload("res://tests/test_code_policy.gd"),
@@ -52,7 +52,7 @@ const SUITES := [
 	preload("res://tests/test_speed_meter.gd"),
 ]
 
-## Suites that need a live scene tree.
+## suites that need a live scene tree.
 const SCENE_SUITES := [
 	preload("res://tests/test_level_tools.gd"),
 	preload("res://tests/test_fps_view.gd"),
@@ -83,8 +83,8 @@ func _run() -> void:
 				print("[   FAIL   ] " + failure)
 		print("[       OK  ] %d checks, %d failures" % [suite.checks, suite.failures.size()])
 
-	# The scene suites need a real scene tree, so they run after the plain
-	# ones. There is no room in the project yet, so they get an empty one and
+	# the scene suites need a real scene tree, so they run after the plain
+	# ones. there is no room in the project yet, so they get an empty one and
 	# build what they need themselves.
 	var scene := Node3D.new()
 	add_child(scene)

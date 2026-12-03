@@ -104,7 +104,7 @@ func _test_jump_velocity() -> void:
 	same(controller.jump_buffer_frames, 0, "the jump buffer is consumed by the jump")
 	controller.free()
 
-## Flies one jump and reports how it felt: the airtime, the apex and how far
+## flies one jump and reports how it felt: the airtime, the apex and how far
 ## the ground it covered.
 ##
 ## [param start_speed] is the forward speed going into the jump.
@@ -146,9 +146,9 @@ func _fly_one_jump(start_speed: float, move: Vector2) -> Dictionary:
 	}
 
 
-## The shape of the jump, measured by flying it.
+## the shape of the jump, measured by flying it.
 ##
-## These are the numbers a level is built against: how long the jump hangs,
+## these are the numbers a level is built against: how long the jump hangs,
 ## how high it goes and how much ground it covers.
 func _test_jump_shape() -> void:
 	heading("the shape of the jump")

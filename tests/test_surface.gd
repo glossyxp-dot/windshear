@@ -14,15 +14,15 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The look of WindShear is a low pixel density
+## the look of WindShear is a low pixel density
 ## the picture is drawn into a 480 by 270 buffer
 ## and blown up with nearest neighbour filtering
 ## so every pixel of the game is a big square block
 ##
-## That is the whole effect
+## that is the whole effect
 ## it is not an emulation of a 1990s console
 ##
-## This suite holds that line
+## this suite holds that line
 ## the surface shader is a plain lit surface with none of the old emulation
 ## the four mapmaking materials use it
 ## and the pixel density still says what the technical specification says

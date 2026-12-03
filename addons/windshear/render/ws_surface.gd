@@ -14,12 +14,12 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The surface shader is what a surface is made of
+## the surface shader is what a surface is made of
 ## a colour, an optional texture and an optional glow
 ## the low pixel density is not in here
-## it is the buffer and WsPixelDensity owns it
+## it is the buffer and wspixeldensity owns it
 ##
-## The art in this project is made by hand
+## the art in this project is made by hand
 ## so this helper keeps a material easy to write
 ## give it a colour, tweak the result in the inspector
 ## and it behaves like any other material

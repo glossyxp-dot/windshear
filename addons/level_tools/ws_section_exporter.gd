@@ -14,57 +14,57 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Reads a section scene and writes the section data beside it.
+## reads a section scene and writes the section data beside it.
 ##
-## The campaign index says which sections exist and where their scenes live.
-## The schedule says when the gates open. The scene says what is in it. This
+## the campaign index says which sections exist and where their scenes live.
+## the schedule says when the gates open. the scene says what is in it. this
 ## reads all three and writes one JSON file per section, which the tests and
 ## the outside tools read.
 ##
-## The game does not read that file. The game loads the scene, because the
+## the game does not read that file. the game loads the scene, because the
 ## scene is the thing the designer laid out and the thing the game runs.
-## The JSON is the mirror CI compares against, so a scene that was not
+## the JSON is the mirror CI compares against, so a scene that was not
 ## exported fails the build instead of shipping data nobody looked at.
 ##
-## It is the same code behind the editor button and behind the headless run,
+## it is the same code behind the editor button and behind the headless run,
 ## so what the designer exports by hand and what CI checks are the same
 ## thing.
 extends RefCounted
 class_name WSSectionExporter
 
-## The campaign index. It says which sections exist.
+## the campaign index. it says which sections exist.
 const INDEX_PATH := "res://data/sections/index.json"
-## The gate schedule. It says when the gates open.
+## the gate schedule. it says when the gates open.
 const SCHEDULE_PATH := "res://data/schedule.json"
 
-## The designer-authored point this exporter reads.
+## the designer-authored point this exporter reads.
 const KitPoint := preload("res://world/kit/ws_kit_point.gd")
-## The sandbox registry. The rooms that are not in the campaign.
+## the sandbox registry. the rooms that are not in the campaign.
 const SandboxIndex := preload("res://addons/windshear/world/ws_sandbox_index.gd")
 
-## The schema the exported file carries, so a reader knows what it is.
+## the schema the exported file carries, so a reader knows what it is.
 const SCHEMA := "windshear.section.v1"
 
-## What went wrong, one line per problem.
+## what went wrong, one line per problem.
 ##
-## An empty list means the scene and the schedule agree.
+## an empty list means the scene and the schedule agree.
 var problems: PackedStringArray = []
 
-## The sandbox registry. The rooms that are not in the campaign.
+## the sandbox registry. the rooms that are not in the campaign.
 var sandbox_index := SandboxIndex.new()
 
 
-## The path the data for a section goes to.
+## the path the data for a section goes to.
 ##
-## It sits next to the scene, with the same name and a different ending.
+## it sits next to the scene, with the same name and a different ending.
 static func output_path(scene_path: String) -> String:
 	return scene_path.get_basename() + ".json"
 
 
-## Every section scene that exists.
+## every section scene that exists.
 ##
-## The index has three hundred sections and most of them are not written
-## yet, so only the ones with a scene on disk are listed. The sandbox
+## the index has three hundred sections and most of them are not written
+## yet, so only the ones with a scene on disk are listed. the sandbox
 ## registry is read as well, because a sandbox is a room the game loads.
 func authored_scenes() -> PackedStringArray:
 	var paths := PackedStringArray()
@@ -84,13 +84,13 @@ func authored_scenes() -> PackedStringArray:
 	return paths
 
 
-## Builds the data for one section.
+## builds the data for one section.
 ##
-## Returns the dictionary the exporter would write. The problems are in
+## returns the dictionary the exporter would write. the problems are in
 ## [member problems] either way.
 ##
-## The section id is looked up in the campaign index when it is not given.
-## A test can give it, so a fixture that is not in the index can still be
+## the section id is looked up in the campaign index when it is not given.
+## a test can give it, so a fixture that is not in the index can still be
 ## read.
 func build(scene_path: String, section_id: String = "") -> Dictionary:
 	problems = PackedStringArray()
@@ -144,9 +144,9 @@ func build(scene_path: String, section_id: String = "") -> Dictionary:
 	}
 
 
-## Writes the data for one section.
+## writes the data for one section.
 ##
-## Returns false when there are problems, because a file that says the
+## returns false when there are problems, because a file that says the
 ## scene is wrong is not worth writing.
 func write(scene_path: String, section_id: String = "") -> bool:
 	var data := build(scene_path, section_id)
@@ -160,10 +160,10 @@ func write(scene_path: String, section_id: String = "") -> bool:
 	return true
 
 
-## Checks the data for one section against its scene.
+## checks the data for one section against its scene.
 ##
-## Returns false when the file on disk is out of date or when the scene and
-## the schedule disagree. Nothing is written.
+## returns false when the file on disk is out of date or when the scene and
+## the schedule disagree. nothing is written.
 func check(scene_path: String, section_id: String = "") -> bool:
 	var data := build(scene_path, section_id)
 	if not problems.is_empty():
@@ -182,7 +182,7 @@ func check(scene_path: String, section_id: String = "") -> bool:
 	return true
 
 
-## Writes the data for every section that has a scene.
+## writes the data for every section that has a scene.
 func write_all() -> bool:
 	var passed := true
 	for scene_path in authored_scenes():
@@ -191,7 +191,7 @@ func write_all() -> bool:
 	return passed
 
 
-## Checks the data for every section that has a scene.
+## checks the data for every section that has a scene.
 func check_all() -> bool:
 	var passed := true
 	for scene_path in authored_scenes():
@@ -200,7 +200,7 @@ func check_all() -> bool:
 	return passed
 
 
-## The text of the exported file.
+## the text of the exported file.
 ##
 ## Godot sorts the keys, so the same scene always gives the same bytes and
 ## a check never fails over the order of two lines.
@@ -208,9 +208,9 @@ func to_text(data: Dictionary) -> String:
 	return JSON.stringify(data, "\t") + "\n"
 
 
-## Reads every point in a scene, sorted by where it sits in the scene.
+## reads every point in a scene, sorted by where it sits in the scene.
 ##
-## The sort is what makes the exported file stable. The order the points
+## the sort is what makes the exported file stable. the order the points
 ## come out of the scene tree is not a promise, and a file that reshuffles
 ## itself every export is a file nobody reviews.
 func _read_points(scene: Node) -> Array:
@@ -224,7 +224,7 @@ func _read_points(scene: Node) -> Array:
 	return data
 
 
-## Collects every designer-authored point in a scene.
+## collects every designer-authored point in a scene.
 func _collect_points(node: Node, points: Array) -> void:
 	for child in node.get_children():
 		if child is KitPoint:
@@ -232,9 +232,9 @@ func _collect_points(node: Node, points: Array) -> void:
 		_collect_points(child, points)
 
 
-## Reads the metadata the section root carries and checks it.
+## reads the metadata the section root carries and checks it.
 ##
-## The root may repeat what the campaign index already says. When it does,
+## the root may repeat what the campaign index already says. when it does,
 ## the two have to agree, because a section that says it is the third
 ## section of a chapter and the index says it is the fourth is one of those
 ## mistakes that only shows up in the game.
@@ -273,7 +273,7 @@ func _read_metadata(scene: Node, section_id: String, section: Dictionary) -> Dic
 		problems.append("the scene says its par time is %d frames and the index says %d" % [
 			par, int(section.get("par_time_frames", 0))])
 
-	# The objective is only in the scene. It is the designer's own words,
+	# the objective is only in the scene. it is the designer's own words,
 	# and the index does not carry it, so there is nothing to disagree with.
 	if "objective" in scene:
 		metadata["objective"] = str(scene.get("objective"))
@@ -281,22 +281,22 @@ func _read_metadata(scene: Node, section_id: String, section: Dictionary) -> Dic
 	return metadata
 
 
-## Writes the name, the difficulty and the par time of a section scene into
+## writes the name, the difficulty and the par time of a section scene into
 ## the campaign index.
 ##
-## The root of a scene may repeat what the index says. When the designer
+## the root of a scene may repeat what the index says. when the designer
 ## changes one of those numbers in the Inspector, the index has to hear
 ## about it, and the index is a JSON file the designer should not have to
-## edit by hand. So the dock does it for them.
+## edit by hand. so the dock does it for them.
 ##
-## Only the one entry is rewritten. The rest of the file is left byte for
+## only the one entry is rewritten. the rest of the file is left byte for
 ## byte alone, because the index is three hundred sections long and a
 ## reshuffled file is a file nobody reviews.
 ##
-## A sandbox is written into the sandbox registry instead. The rule is the
+## a sandbox is written into the sandbox registry instead. the rule is the
 ## same: the scene is the source, so the scene wins.
 ##
-## Returns false when there is no such section in the index, or when the
+## returns false when there is no such section in the index, or when the
 ## scene could not be read.
 func update_index(scene_path: String, section_id: String = "") -> bool:
 	problems = PackedStringArray()
@@ -320,8 +320,8 @@ func update_index(scene_path: String, section_id: String = "") -> bool:
 	var metadata := _read_metadata(scene, section_id, section)
 	scene.free()
 
-	# The scene is allowed to leave a number out, and then the index keeps
-	# saying it. Only what the scene states is written.
+	# the scene is allowed to leave a number out, and then the index keeps
+	# saying it. only what the scene states is written.
 	var name := str(metadata.get("display_name", ""))
 	if name.is_empty():
 		name = str(section.get("display_name", ""))
@@ -332,11 +332,11 @@ func update_index(scene_path: String, section_id: String = "") -> bool:
 	if par <= 0:
 		par = int(section.get("par_time_frames", 0))
 
-	# A sandbox goes into its own registry. The registry is small, so it is
+	# a sandbox goes into its own registry. the registry is small, so it is
 	# written whole and the numbers keep the shape they were read in.
 	#
-	# The metadata check complains that the scene and the index disagree.
-	# That disagreement is the thing this call came to fix, so the list is
+	# the metadata check complains that the scene and the index disagree.
+	# that disagreement is the thing this call came to fix, so the list is
 	# cleared and the dock says it worked.
 	if SandboxIndex.is_allowed_id(section_id):
 		if not sandbox_index.update(section_id, name, difficulty, par):
@@ -345,8 +345,8 @@ func update_index(scene_path: String, section_id: String = "") -> bool:
 		problems = PackedStringArray()
 		return true
 
-	# A campaign section goes into the campaign index, one entry at a time.
-	# The index is three hundred sections long and a reshuffled file is a
+	# a campaign section goes into the campaign index, one entry at a time.
+	# the index is three hundred sections long and a reshuffled file is a
 	# file nobody reviews.
 	var text := _read_text(INDEX_PATH)
 	if text.is_empty():
@@ -368,10 +368,10 @@ func update_index(scene_path: String, section_id: String = "") -> bool:
 	return true
 
 
-## Rewrites the three fields of one section entry in the index text.
+## rewrites the three fields of one section entry in the index text.
 ##
-## The entry is found by its id, and the fields are replaced inside that
-## entry alone. Everything else in the file is left as it was.
+## the entry is found by its id, and the fields are replaced inside that
+## entry alone. everything else in the file is left as it was.
 func _replace_in_index_entry(text: String, section_id: String, name: String,
 		difficulty: int, par: int) -> String:
 	var marker := "\"id\": \"%s\"" % section_id
@@ -394,9 +394,9 @@ func _replace_in_index_entry(text: String, section_id: String, name: String,
 	return text.substr(0, start) + replaced + text.substr(finish + 1)
 
 
-## Replaces one field of a JSON object text.
+## replaces one field of a JSON object text.
 ##
-## Only the value is replaced. The comma and the spacing around it are
+## only the value is replaced. the comma and the spacing around it are
 ## left alone, so the rewritten entry looks like the rest of the file.
 func _replace_field(entry: String, field: String, value: String) -> String:
 	var marker := "\"%s\":" % field
@@ -425,7 +425,7 @@ func _replace_field(entry: String, field: String, value: String) -> String:
 	return entry.substr(0, value_start) + value + entry.substr(value_end)
 
 
-## Reads a text file into a string.
+## reads a text file into a string.
 func _read_text(path: String) -> String:
 	if not FileAccess.file_exists(path):
 		return ""
@@ -435,11 +435,11 @@ func _read_text(path: String) -> String:
 	return file.get_as_text()
 
 
-## Checks the points of one section and returns them as plain data.
+## checks the points of one section and returns them as plain data.
 ##
-## A point with no id, a repeated id, a point that says it belongs to
+## a point with no id, a repeated id, a point that says it belongs to
 ## another section, a section without exactly one trigger, and markers that
-## do not resolve are all problems. The points still come back, so the
+## do not resolve are all problems. the points still come back, so the
 ## designer can see what the exporter read.
 func _check_points(points: Array, section_id: String) -> Array:
 	var data: Array = []
@@ -480,10 +480,10 @@ func _check_points(points: Array, section_id: String) -> Array:
 	return data
 
 
-## Checks that the three markers of the trigger point at something.
+## checks that the three markers of the trigger point at something.
 ##
-## A section that loads but cannot be finished is the failure this catches.
-## The start and the end have to be checkpoints and the split has to be a
+## a section that loads but cannot be finished is the failure this catches.
+## the start and the end have to be checkpoints and the split has to be a
 ## split marker, all inside the same section.
 func _check_markers(trigger: Dictionary, points: Array, section_id: String) -> void:
 	_check_marker(trigger, "start_checkpoint_id", "checkpoint", points, section_id)
@@ -491,7 +491,7 @@ func _check_markers(trigger: Dictionary, points: Array, section_id: String) -> v
 	_check_marker(trigger, "split_marker_id", "split_marker", points, section_id)
 
 
-## Checks one marker of the trigger.
+## checks one marker of the trigger.
 func _check_marker(trigger: Dictionary, field: String, kind: String,
 		points: Array, section_id: String) -> void:
 	var marker_id := str(trigger.get(field, ""))
@@ -509,10 +509,10 @@ func _check_marker(trigger: Dictionary, field: String, kind: String,
 		section_id, field, marker_id])
 
 
-## Puts the schedule timing on the gates the scene holds.
+## puts the schedule timing on the gates the scene holds.
 ##
-## The scene says a gate is there and where it is. The schedule says when it
-## opens. A gate in one and not the other is a problem, because the game
+## the scene says a gate is there and where it is. the schedule says when it
+## opens. a gate in one and not the other is a problem, because the game
 ## would have a gate it cannot time or a timing with no gate to apply it to.
 func _merge_gates(points: Array, schedule_gates: Array, section_id: String) -> Array:
 	var gates: Array = []
@@ -546,7 +546,7 @@ func _merge_gates(points: Array, schedule_gates: Array, section_id: String) -> A
 	return gates
 
 
-## Finds one gate in the schedule.
+## finds one gate in the schedule.
 func _find_gate(schedule_gates: Array, gate_id: String) -> Dictionary:
 	for timing in schedule_gates:
 		if str(timing.get("gate_id", "")) == gate_id:
@@ -554,9 +554,9 @@ func _find_gate(schedule_gates: Array, gate_id: String) -> Dictionary:
 	return {}
 
 
-## The windows of a gate, with the frame numbers as whole numbers.
+## the windows of a gate, with the frame numbers as whole numbers.
 ##
-## JSON gives every number back as a float. A frame is a frame, so the
+## JSON gives every number back as a float. a frame is a frame, so the
 ## window is written with whole numbers and the file reads like the
 ## schedule it came from.
 func _windows(windows: Variant) -> Array:
@@ -573,7 +573,7 @@ func _windows(windows: Variant) -> Array:
 	return result
 
 
-## The gates of one section.
+## the gates of one section.
 func _gates_for(section_id: String) -> Array:
 	for chapter in _schedule().get("chapters", []):
 		for section in chapter.get("sections", []):
@@ -582,7 +582,7 @@ func _gates_for(section_id: String) -> Array:
 	return []
 
 
-## The id of the section a scene belongs to.
+## the id of the section a scene belongs to.
 func _section_id_for(scene_path: String) -> String:
 	for section in _index().get("sections", []):
 		if str(section.get("scene_path", "")) == scene_path:
@@ -594,7 +594,7 @@ func _section_id_for(scene_path: String) -> String:
 	return ""
 
 
-## One entry of the campaign index, or one entry of the sandbox registry.
+## one entry of the campaign index, or one entry of the sandbox registry.
 func _index_entry(section_id: String) -> Dictionary:
 	for section in _index().get("sections", []):
 		if str(section.get("id", "")) == section_id:
@@ -603,24 +603,24 @@ func _index_entry(section_id: String) -> Dictionary:
 	return sandbox_index.entry(section_id)
 
 
-## What the file that holds a section's entry is called.
+## what the file that holds a section's entry is called.
 func _index_label(section_id: String) -> String:
 	if SandboxIndex.is_allowed_id(section_id):
 		return "the sandbox registry"
 	return "the campaign index"
 
 
-## The campaign index.
+## the campaign index.
 func _index() -> Dictionary:
 	return _read_json(INDEX_PATH)
 
 
-## The gate schedule.
+## the gate schedule.
 func _schedule() -> Dictionary:
 	return _read_json(SCHEDULE_PATH)
 
 
-## Reads a JSON file into a dictionary.
+## reads a JSON file into a dictionary.
 func _read_json(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}

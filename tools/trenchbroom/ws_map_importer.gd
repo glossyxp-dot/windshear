@@ -14,57 +14,57 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Reads a map made in TrenchBroom and writes the section it describes.
+## reads a map made in TrenchBroom and writes the section it describes.
 ##
-## The map is the base of the section: the floor, the walls, the platforms
-## and the points the game reads. The textures are not here and they are not
+## the map is the base of the section: the floor, the walls, the platforms
+## and the points the game reads. the textures are not here and they are not
 ## the job of this converter; they are made in Godot.
 ##
-## The naming scheme is in [member POINT_CLASSES] and [member SHAPE_CLASSES].
-## The same names are in `tools/trenchbroom/game/WindShear/WindShear.fgd`, so
+## the naming scheme is in [member POINT_CLASSES] and [member SHAPE_CLASSES].
+## the same names are in `tools/trenchbroom/game/WindShear/WindShear.fgd`, so
 ## the designer picks them out of a list in TrenchBroom instead of typing
 ## them.
 ##
-## The map is in map units and the game is in metres. Quake's world is
-## thirty-two units to the metre, and that is the default here. A map made
+## the map is in map units and the game is in metres. Quake's world is
+## thirty-two units to the metre, and that is the default here. a map made
 ## for another scale can say so with `--units-per-metre`.
 class_name WSMapImporter
 extends RefCounted
 
-## The parser that reads the map.
+## the parser that reads the map.
 const Parser := preload("res://tools/trenchbroom/ws_map_parser.gd")
-## The shape of the brushes.
+## the shape of the brushes.
 const Geometry := preload("res://tools/trenchbroom/ws_map_geometry.gd")
-## The builder, which knows the ids a section needs.
+## the builder, which knows the ids a section needs.
 const Builder := preload("res://addons/level_tools/ws_section_builder.gd")
-## The exporter, which writes the data beside the scene.
+## the exporter, which writes the data beside the scene.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
-## The designer-authored block.
+## the designer-authored block.
 const KitBlock := preload("res://world/kit/ws_kit_block.gd")
-## The designer-authored point.
+## the designer-authored point.
 const KitPoint := preload("res://world/kit/ws_kit_point.gd")
-## The model the designer imported.
+## the model the designer imported.
 const KitProp := preload("res://world/kit/ws_kit_prop.gd")
 
-## The campaign index. It says which sections exist and where they live.
+## the campaign index. it says which sections exist and where they live.
 const INDEX_PATH := "res://data/sections/index.json"
 
-## How many map units are in a metre.
+## how many map units are in a metre.
 ##
 ## Quake's world is thirty-two units to the metre, which puts the player at
 ## fifty-six units tall, the same as in the game.
 const DEFAULT_UNITS_PER_METRE := 32.0
 
-## How thick a ramp made out of a slanted brush is, in metres.
+## how thick a ramp made out of a slanted brush is, in metres.
 ##
-## A slanted brush is a wedge and the kit's ramp is a plank. A thin plank
+## a slanted brush is a wedge and the kit's ramp is a plank. a thin plank
 ## lies along the slope of the wedge, so the surface the player walks on is
 ## the surface the mapper drew.
 const RAMP_THICKNESS := 0.1
 
-## The point entities a map can hold.
+## the point entities a map can hold.
 ##
-## The key is the classname the designer puts in TrenchBroom. "id" is the
+## the key is the classname the designer puts in TrenchBroom. "id" is the
 ## part of the point's id that is the same for every section: the start
 ## checkpoint is always `<section>.start`, because the trigger points at it.
 const POINT_CLASSES := {
@@ -90,7 +90,7 @@ const POINT_CLASSES := {
 		"kind": KitPoint.Kind.SPAWN, "id": "spawn", "name": "Spawn"},
 }
 
-## The brush entities that say what shape the brush is.
+## the brush entities that say what shape the brush is.
 const SHAPE_CLASSES := {
 	"func_floor": KitBlock.Shape.FLOOR,
 	"func_wall": KitBlock.Shape.WALL,
@@ -98,9 +98,9 @@ const SHAPE_CLASSES := {
 	"func_ramp": KitBlock.Shape.RAMP,
 }
 
-## The material names that say what shape the brush is.
+## the material names that say what shape the brush is.
 ##
-## The name is looked for inside the material name, so `wall_stone` is a
+## the name is looked for inside the material name, so `wall_stone` is a
 ## wall.
 const MATERIAL_SHAPES := {
 	"floor": KitBlock.Shape.FLOOR,
@@ -109,7 +109,7 @@ const MATERIAL_SHAPES := {
 	"ramp": KitBlock.Shape.RAMP,
 }
 
-## The material names that say which of the four materials the brush wears.
+## the material names that say which of the four materials the brush wears.
 const MATERIAL_PALETTES := {
 	"surface": KitBlock.Palette.SURFACE,
 	"deep": KitBlock.Palette.DEEP,
@@ -117,23 +117,23 @@ const MATERIAL_PALETTES := {
 	"glow": KitBlock.Palette.GLOW,
 }
 
-## How many map units are in a metre.
+## how many map units are in a metre.
 var units_per_metre := DEFAULT_UNITS_PER_METRE
 
-## Where the map was read from, so a model next to it can be found.
+## where the map was read from, so a model next to it can be found.
 var map_directory := ""
 
-## What the import did, one line per thing.
+## what the import did, one line per thing.
 var report: PackedStringArray = []
 
-## What stopped the import.
+## what stopped the import.
 var problems: PackedStringArray = []
 
 
-## Reads a map and writes the section it describes.
+## reads a map and writes the section it describes.
 ##
-## The section is only written when there is no scene there yet, unless the
-## caller says otherwise. The designer's work is never thrown away by a
+## the section is only written when there is no scene there yet, unless the
+## caller says otherwise. the designer's work is never thrown away by a
 ## button.
 func import_map(map_path: String, section_id: String, overwrite := false) -> bool:
 	report = PackedStringArray()
@@ -158,7 +158,7 @@ func import_map(map_path: String, section_id: String, overwrite := false) -> boo
 		return false
 
 	var scene_path := write_section(root, section_id, overwrite)
-	# The section is packed into the scene file, so the node it was made
+	# the section is packed into the scene file, so the node it was made
 	# from is not needed any more.
 	root.free()
 	if scene_path.is_empty():
@@ -173,13 +173,13 @@ func import_map(map_path: String, section_id: String, overwrite := false) -> boo
 	return true
 
 
-## Builds the section in memory, without writing anything.
+## builds the section in memory, without writing anything.
 ##
-## This is what the tests use, and what the importer writes when it is
-## called. The caller owns the node and frees it.
+## this is what the tests use, and what the importer writes when it is
+## called. the caller owns the node and frees it.
 ##
-## The map directory is where the map came from, so a model next to it can
-## be found. It is empty when the map has no models in it.
+## the map directory is where the map came from, so a model next to it can
+## be found. it is empty when the map has no models in it.
 func build_section(entities: Array, section_id: String, from_directory := "") -> Node:
 	if not from_directory.is_empty():
 		map_directory = from_directory
@@ -188,7 +188,7 @@ func build_section(entities: Array, section_id: String, from_directory := "") ->
 	var entry := section_entry(section_id)
 	var root: Node = builder.make(section_id, entry)
 
-	# The map is the room. The shell the builder makes is not used, because
+	# the map is the room. the shell the builder makes is not used, because
 	# the map has its own floor and its own walls.
 	var room := root.get_node_or_null("Room")
 	if room != null:
@@ -223,10 +223,10 @@ func build_section(entities: Array, section_id: String, from_directory := "") ->
 	return root
 
 
-## Adds a model to the section.
+## adds a model to the section.
 ##
-## The model file is copied into the project, so the section keeps working
-## on another machine. A model that cannot be found is left out and the
+## the model file is copied into the project, so the section keeps working
+## on another machine. a model that cannot be found is left out and the
 ## report says so.
 func _add_the_model(root: Node, entity: Dictionary) -> void:
 	var properties: Dictionary = entity.get("properties", {})
@@ -254,7 +254,7 @@ func _add_the_model(root: Node, entity: Dictionary) -> void:
 	report.append("put the model %s into the section" % wanted)
 
 
-## Copies a model into the project and returns its new path.
+## copies a model into the project and returns its new path.
 func _copy_the_model(source: String) -> String:
 	var directory := "res://assets/models/"
 	if not DirAccess.dir_exists_absolute(directory):
@@ -271,11 +271,11 @@ func _copy_the_model(source: String) -> String:
 	return target
 
 
-## Adds one point to the section.
+## adds one point to the section.
 ##
-## The start, the end and the split are already in the section, because the
-## trigger points at them. The map says where they are, so they are moved
-## and not made again. The gates are the same: the schedule says which
+## the start, the end and the split are already in the section, because the
+## trigger points at them. the map says where they are, so they are moved
+## and not made again. the gates are the same: the schedule says which
 ## gates a section has, and the map says where they stand.
 func _add_the_point(root: Node, entity: Dictionary, classname: String,
 		section_id: String, gate_number: int, counters: Dictionary) -> void:
@@ -311,10 +311,10 @@ func _add_the_point(root: Node, entity: Dictionary, classname: String,
 	_read_the_properties(entity, node)
 
 
-## The id a point of this kind gets.
+## the id a point of this kind gets.
 ##
-## The start, the end and the split have fixed ids, because the trigger
-## points at them. The rest are numbered in the order they appear.
+## the start, the end and the split have fixed ids, because the trigger
+## points at them. the rest are numbered in the order they appear.
 func _point_id_for(root: Node, section_id: String, tool_id: String,
 		counters: Dictionary) -> String:
 	var number := int(counters.get(tool_id, 0)) + 1
@@ -322,7 +322,7 @@ func _point_id_for(root: Node, section_id: String, tool_id: String,
 	return "%s.%s_%02d" % [section_id, tool_id, number]
 
 
-## Makes a point and gives it to the section.
+## makes a point and gives it to the section.
 func _make_a_point(root: Node, kind: int, point_id: String, section_id: String,
 		node_name: String) -> Node:
 	var point: Node = KitPoint.new()
@@ -335,9 +335,9 @@ func _make_a_point(root: Node, kind: int, point_id: String, section_id: String,
 	return point
 
 
-## Reads the properties the designer set on the entity.
+## reads the properties the designer set on the entity.
 ##
-## Every property the importer does not know about is left alone, so a
+## every property the importer does not know about is left alone, so a
 ## property the designer added for their own reasons does not stop the
 ## import.
 func _read_the_properties(entity: Dictionary, node: Node) -> void:
@@ -376,10 +376,10 @@ func _read_the_properties(entity: Dictionary, node: Node) -> void:
 		node.set("anchor_type", anchor_type)
 
 
-## Adds one brush to the section, as a block.
+## adds one brush to the section, as a block.
 ##
-## A brush that is a plain box becomes a block of exactly that size. A
-## brush with a slope becomes a ramp along that slope. Anything else
+## a brush that is a plain box becomes a block of exactly that size. a
+## brush with a slope becomes a ramp along that slope. anything else
 ## becomes the box around it, and the report says so.
 func _add_the_block(root: Node, brush: Dictionary, classname: String) -> void:
 	var planes := Geometry.planes(brush)
@@ -388,7 +388,7 @@ func _add_the_block(root: Node, brush: Dictionary, classname: String) -> void:
 		return
 
 	var box := Geometry.bounds(brush, planes)
-	# The map has the floor in Z and the sky in Y. Godot has them the other
+	# the map has the floor in z and the sky in Y. Godot has them the other
 	# way round, so the size is turned as well as the place.
 	var size := Vector3(box.size.x, box.size.z, box.size.y) / units_per_metre
 	if size.x < 0.001 or size.y < 0.001 or size.z < 0.001:
@@ -419,13 +419,13 @@ func _add_the_block(root: Node, brush: Dictionary, classname: String) -> void:
 	report.append("a brush that is not a box became the box around it")
 
 
-## Puts a ramp along a slope.
+## puts a ramp along a slope.
 ##
-## The ramp's surface lies along the slope, so the surface the player walks
-## on is the surface the mapper drew. The ramp is a plank and the brush was
+## the ramp's surface lies along the slope, so the surface the player walks
+## on is the surface the mapper drew. the ramp is a plank and the brush was
 ## a wedge, so the plank is thinner than the wedge at the low end.
 ##
-## The slope is in map units, where Z is up. The ramp is a Godot node, so
+## the slope is in map units, where z is up. the ramp is a Godot node, so
 ## the corner is turned on the way out.
 func _place_a_ramp(block: Node, box: AABB, slope: Dictionary) -> void:
 	var run := float(slope["run"]) / units_per_metre
@@ -455,13 +455,13 @@ func _place_a_ramp(block: Node, box: AABB, slope: Dictionary) -> void:
 	var cosine := 1.0 if slope_length <= 0.0 else run / slope_length
 	var sine := 0.0 if slope_length <= 0.0 else rise / slope_length
 
-	# The plank's own origin is the underside of its low end. The surface
+	# the plank's own origin is the underside of its low end. the surface
 	# has to lie on the slope, so the plank sits a little lower and a
-	# little further up the slope than the corner of the brush. The
+	# little further up the slope than the corner of the brush. the
 	# corner is in map units, so the offset is too.
 	#
-	# The top of the slope is not always at the bottom of the brush: a
-	# wedge can have a wall at its low end. The height of the slope above
+	# the top of the slope is not always at the bottom of the brush: a
+	# wedge can have a wall at its low end. the height of the slope above
 	# the bottom of the brush is the part that has to be added.
 	var top_above_bottom := float(slope["low"]) - box.position.z
 	var thickness_map := thickness * units_per_metre
@@ -470,8 +470,8 @@ func _place_a_ramp(block: Node, box: AABB, slope: Dictionary) -> void:
 		+ uphill_map * (thickness_map * sine) \
 		+ Vector3(0.0, 0.0, -thickness_map * cosine)
 
-	# The ramp climbs towards its own Z, so the node turns to face the way
-	# the slope climbs. North in the map is the other way round in Godot.
+	# the ramp climbs towards its own z, so the node turns to face the way
+	# the slope climbs. north in the map is the other way round in Godot.
 	var uphill_godot := Vector3(uphill_map.x, 0.0, -uphill_map.y)
 
 	block.set("shape", KitBlock.Shape.RAMP)
@@ -481,7 +481,7 @@ func _place_a_ramp(block: Node, box: AABB, slope: Dictionary) -> void:
 	block.set("rotation", Vector3(0.0, atan2(uphill_godot.x, uphill_godot.z), 0.0))
 
 
-## The shape a brush is, from the entity it is in or the material on it.
+## the shape a brush is, from the entity it is in or the material on it.
 func _shape_for(brush: Dictionary, classname: String) -> int:
 	if classname in SHAPE_CLASSES:
 		return int(SHAPE_CLASSES[classname])
@@ -492,12 +492,12 @@ func _shape_for(brush: Dictionary, classname: String) -> int:
 	return KitBlock.Shape.FLOOR
 
 
-## The material a brush wears, from the name on its faces.
+## the material a brush wears, from the name on its faces.
 ##
-## The name can say which material it is — `wall_charcoal` is a wall in
-## charcoal. When it says nothing, the shape decides: the floor is the deep
+## the name can say which material it is — `wall_charcoal` is a wall in
+## charcoal. when it says nothing, the shape decides: the floor is the deep
 ## material, the walls are charcoal, and the things you stand on are the
-## bright surface. A room that is all one material has no depth in it, and
+## bright surface. a room that is all one material has no depth in it, and
 ## a sunlit floor in the bright material is white.
 func _palette_for(brush: Dictionary, shape: int) -> int:
 	var material := str(brush.get("material", "")).to_lower()
@@ -513,9 +513,9 @@ func _palette_for(brush: Dictionary, shape: int) -> int:
 			return KitBlock.Palette.SURFACE
 
 
-## Writes the section to its scene file.
+## writes the section to its scene file.
 ##
-## Returns the path it wrote, or an empty string when it did not.
+## returns the path it wrote, or an empty string when it did not.
 func write_section(root: Node, section_id: String, overwrite := false) -> String:
 	var scene_path := scene_path_for(section_id)
 	if scene_path.is_empty():
@@ -538,10 +538,10 @@ func write_section(root: Node, section_id: String, overwrite := false) -> String
 	return scene_path
 
 
-## A place in the map, in metres, the way Godot has it.
+## a place in the map, in metres, the way Godot has it.
 ##
-## Quake has the floor in Z and the sky in Y. Godot has the floor in Y and
-## the sky in Z, and north is the other way round.
+## Quake has the floor in z and the sky in Y. Godot has the floor in Y and
+## the sky in z, and north is the other way round.
 func to_godot(point: Vector3) -> Vector3:
 	return Vector3(
 		point.x / units_per_metre,
@@ -549,13 +549,13 @@ func to_godot(point: Vector3) -> Vector3:
 		-point.y / units_per_metre)
 
 
-## The path the scene of a section lives at.
+## the path the scene of a section lives at.
 func scene_path_for(section_id: String) -> String:
 	var entry := section_entry(section_id)
 	return str(entry.get("scene_path", ""))
 
 
-## The entry of a section in the campaign index.
+## the entry of a section in the campaign index.
 func section_entry(section_id: String) -> Dictionary:
 	for section in _index().get("sections", []):
 		if str(section.get("id", "")) == section_id:
@@ -563,14 +563,14 @@ func section_entry(section_id: String) -> Dictionary:
 	return {}
 
 
-## The gates the schedule has for a section.
+## the gates the schedule has for a section.
 func _scheduled_gate_ids(section_id: String) -> PackedStringArray:
 	var ids := PackedStringArray()
 	var builder := Builder.new()
 	return builder.scheduled_gate_ids(section_id)
 
 
-## The point in a section with that id.
+## the point in a section with that id.
 func _find_point_by_id(root: Node, point_id: String) -> Node:
 	for child in root.get_children():
 		if child is KitPoint and str(child.get("point_id")) == point_id:
@@ -578,7 +578,7 @@ func _find_point_by_id(root: Node, point_id: String) -> Node:
 	return null
 
 
-## A name nothing else in the section is using.
+## a name nothing else in the section is using.
 func _unique_name(root: Node, name: String) -> String:
 	var candidate := name
 	var number := 1
@@ -588,7 +588,7 @@ func _unique_name(root: Node, name: String) -> String:
 	return candidate
 
 
-## The campaign index.
+## the campaign index.
 func _index() -> Dictionary:
 	if not FileAccess.file_exists(INDEX_PATH):
 		return {}
