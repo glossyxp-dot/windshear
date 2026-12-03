@@ -15,18 +15,18 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-# Every texture this script installs is CC0. They are placeholders, so the
+# every texture this script installs is CC0. they are placeholders, so the
 # mapper can pick a material while drawing and see something on the brush.
-# The game's own art is made by hand in Godot and none of this ships with it.
+# the game's own art is made by hand in Godot and none of this ships with it.
 #
-# The script downloads five packs, flattens their names into something a
+# the script downloads five packs, flattens their names into something a
 # texture browser can show, and leaves the licences next to the pictures:
 #
 #   tools/trenchbroom/game/WindShear/textures/   the pictures
 #   tools/trenchbroom/game/WindShear/licenses/   the licences
 #   tools/trenchbroom/game/WindShear/CREDITS.md  who made them
 #
-# Run it again whenever a pack is added. It only writes the texture folder and
+# run it again whenever a pack is added. it only writes the texture folder and
 # the licence folder, and it never touches anything else.
 set -euo pipefail
 
@@ -35,12 +35,12 @@ GAME="$HERE/game/WindShear"
 TEXTURES="$GAME/textures"
 LICENCES="$GAME/licenses"
 CACHE="${WINDSHEAR_TEXTURE_CACHE:-$HERE/.texture-cache}"
-# Where TrenchBroom keeps the user's own games on Linux. It is the same
+# where TrenchBroom keeps the user's own games on Linux. it is the same
 # folder the editor writes a game into when you add one from its own
 # preferences, so the game is always in the list.
 OPEN_GAME="${WINDSHEAR_TRENCHBROOM_GAMES:-$HOME/.TrenchBroom/games}"
 
-# The packs. Every one of them is CC0.
+# the packs. every one of them is CC0.
 PACKS=(
   "kenney_patternpack.zip|https://opengameart.org/sites/default/files/kenney_patternpack.zip"
   "kenney_pattern-pack-pixel.zip|https://opengameart.org/sites/default/files/kenney_pattern-pack-pixel.zip"
@@ -82,7 +82,7 @@ unpack() {
   say "$folder"
 }
 
-# Turns a name into something a texture browser can show: lower case, no
+# turns a name into something a texture browser can show: lower case, no
 # spaces, no brackets, no dots.
 tidy() {
   printf '%s' "$1" \
@@ -189,7 +189,7 @@ TEXT
 
   say "windshear: writing the credits"
   cat > "$GAME/CREDITS.md" << 'TEXT'
-# The textures in the WindShear game folder
+# the textures in the WindShear game folder
 
 Every picture in `textures/` is **CC0**. It is public domain: use it,
 change it, sell it, do not mention us. Attribution is not needed.

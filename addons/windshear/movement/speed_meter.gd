@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The unit is m/s throughout the project
+## the unit is m/s throughout the project
 ## tuning constants, the mechanics reference, the discovery report
 ## and the HUD readout all use it
 ## engine pixels do not have a stable scale outside the renderer
@@ -25,17 +25,17 @@
 ## [br]- `peak`, the fastest horizontal speed since the last reset
 ##
 ## horizontal only
-## the game moves on the X/Z ground plane
+## the game moves on the X/z ground plane
 ## and a vertical number would be noise
 extends RefCounted
 
-## The current horizontal speed, in m/s.
+## the current horizontal speed, in m/s.
 var current := 0.0
-## The fastest horizontal speed since the last reset, in m/s.
+## the fastest horizontal speed since the last reset, in m/s.
 var peak := 0.0
 
 
-## Takes a reading from a velocity vector
+## takes a reading from a velocity vector
 ##
 ## the reading is the length of the horizontal part
 ## so it is the same number in every direction of travel
@@ -46,7 +46,7 @@ func sample(velocity: Vector3) -> void:
 		peak = current
 
 
-## Clears both numbers
+## clears both numbers
 ##
 ## the game calls this on a respawn
 ## so the peak belongs to the current attempt
@@ -56,7 +56,7 @@ func reset() -> void:
 	peak = 0.0
 
 
-## The current speed as a short string, for the HUD
+## the current speed as a short string, for the HUD
 ##
 ## one decimal place
 ## because two is more precision than a 60 Hz readout can honestly claim
@@ -65,6 +65,6 @@ func current_text() -> String:
 	return "%.1f m/s" % current
 
 
-## The peak speed as a short string, for the HUD.
+## the peak speed as a short string, for the HUD.
 func peak_text() -> String:
 	return "%.1f m/s" % peak

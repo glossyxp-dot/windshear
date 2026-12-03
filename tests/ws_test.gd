@@ -14,51 +14,51 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## A small test harness with no dependency and no plugin. The whole suite runs
+## a small test harness with no dependency and no plugin. the whole suite runs
 ## in a headless Godot instance and exits with a non-zero status when something
 ## fails. CI needs nothing else.
 ##
-## A suite names itself and does its work in [method run]. I wrote the failure
+## a suite names itself and does its work in [method run]. I wrote the failure
 ## messages as full sentences because a failing test should read like a
 ## sentence.
 extends RefCounted
 class_name WSTest
 
-## Failure messages collected during the run.
+## failure messages collected during the run.
 var failures: PackedStringArray = []
-## Assertions checked so far.
+## assertions checked so far.
 var checks := 0
 
 
-## Name shown in the suite output.
+## name shown in the suite output.
 func suite_name() -> String:
 	return "unnamed suite"
 
 
-## Runs the suite. Override this.
+## runs the suite. override this.
 func run() -> void:
 	pass
 
 
-## Runs the suite against a live scene. Override this when the suite needs
-## the scene tree. The default does nothing.
+## runs the suite against a live scene. override this when the suite needs
+## the scene tree. the default does nothing.
 func run_with_scene(_scene: Node) -> void:
 	pass
 
 
-## Prints a heading inside the suite output.
+## prints a heading inside the suite output.
 func heading(text: String) -> void:
 	print("    - " + text)
 
 
-## Records one assertion.
+## records one assertion.
 func ok(condition: bool, message: String) -> void:
 	checks += 1
 	if not condition:
 		failures.append(message)
 
 
-## Records a floating-point assertion within a tolerance.
+## records a floating-point assertion within a tolerance.
 func near(actual: float, expected: float, tolerance: float, message: String) -> void:
 	checks += 1
 	if absf(actual - expected) > tolerance:
@@ -67,14 +67,14 @@ func near(actual: float, expected: float, tolerance: float, message: String) -> 
 		])
 
 
-## Records an integer assertion.
+## records an integer assertion.
 func same(actual: int, expected: int, message: String) -> void:
 	checks += 1
 	if actual != expected:
 		failures.append("%s (expected %d, got %d)" % [message, expected, actual])
 
 
-## Records a string assertion.
+## records a string assertion.
 func text(actual: String, expected: String, message: String) -> void:
 	checks += 1
 	if actual != expected:

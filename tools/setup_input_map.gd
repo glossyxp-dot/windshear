@@ -14,46 +14,46 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Writes the [code][input][/code] section of `project.godot`.
+## writes the [code][input][/code] section of `project.godot`.
 ##
-## The bindings live here instead of in `project.godot` because a hand-written
-## input section is a wall of [code]Object(InputEventKey, ...)[/code] lines.
-## Nobody reviews that wall. This file is one screen long and you can see
-## what changed in a diff. Run it after you touch a binding:
+## the bindings live here instead of in `project.godot` because a hand-written
+## input section is a wall of [code]object(inputeventkey, ...)[/code] lines.
+## nobody reviews that wall. this file is one screen long and you can see
+## what changed in a diff. run it after you touch a binding:
 ##
 ## [codeblock]
 ## godot --headless --path . --script res://tools/setup_input_map.gd
 ## [/codeblock]
 ##
-## Only the [code][input][/code] section is touched. `ProjectSettings.save()`
+## only the [code][input][/code] section is touched. `ProjectSettings.save()`
 ## rewrites the whole file and drops every setting that happens to equal the
 ## engine default — the stretch aspect and the physics tick rate both
 ## disappear that way — so the new section is generated through Godot and
 ## then spliced back into the original text.
 extends SceneTree
 
-## A keyboard binding.
+## a keyboard binding.
 func _key(physical_keycode: Key) -> InputEventKey:
 	var event := InputEventKey.new()
 	event.physical_keycode = physical_keycode
 	return event
 
 
-## A mouse button binding.
+## a mouse button binding.
 func _mouse(button: MouseButton) -> InputEventMouseButton:
 	var event := InputEventMouseButton.new()
 	event.button_index = button
 	return event
 
 
-## A gamepad button binding.
+## a gamepad button binding.
 func _joy_button(button: JoyButton) -> InputEventJoypadButton:
 	var event := InputEventJoypadButton.new()
 	event.button_index = button
 	return event
 
 
-## A gamepad axis binding.
+## a gamepad axis binding.
 func _joy_axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
 	var event := InputEventJoypadMotion.new()
 	event.axis = axis
@@ -61,30 +61,30 @@ func _joy_axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
 	return event
 
 
-## The bindings: action name -> list of InputEvent objects.
+## the bindings: action name -> list of inputevent objects.
 ##
-## The scheme, so you don't have to read the table:
+## the scheme, so you dont have to read the table:
 ##
 ## [codeblock]
-## W / S    walk forward, walk back
-## A / D    strafe left, strafe right
-## Ctrl     slide
-## Space    jump
-## Q        ledge grab
-## E        interact
-## F        filament
+## w / s    walk forward, walk back
+## a / D    strafe left, strafe right
+## ctrl     slide
+## space    jump
+## q        ledge grab
+## e        interact
+## f        filament
 ## mouse    camera
 ## LMB      primary fire
 ## RMB      alt fire
 ## [/codeblock]
 ##
-## The mouse has the camera and the two triggers, because the mouse is
-## already in the hand that is doing the camera. Everything else sits on the
+## the mouse has the camera and the two triggers, because the mouse is
+## already in the hand that is doing the camera. everything else sits on the
 ## keyboard, and the keyboard never touches the camera.
 ##
-## The game walks on the ground plane in three dimensions. WASD is the usual
-## walk-around cluster: W and S walk along the camera's facing, A and D strafe
-## across it. Turning the mouse turns the camera, and the walk follows the
+## the game walks on the ground plane in three dimensions. WASD is the usual
+## walk-around cluster: w and s walk along the camera's facing, a and D strafe
+## across it. turning the mouse turns the camera, and the walk follows the
 ## camera, so the controls stay relative to what the player can see.
 func _bindings() -> Dictionary:
 	return {
@@ -135,7 +135,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 
-	# Godot has just rewritten the whole file. Take the [input] section it
+	# Godot has just rewritten the whole file. take the [input] section it
 	# produced and put it back into the text we started with, so every other
 	# setting, comment and section order survives untouched.
 	var generated := _read_file("res://project.godot")
@@ -156,11 +156,11 @@ func _initialize() -> void:
 	quit(0)
 
 
-## Deletes any action that is no longer in the table.
+## deletes any action that is no longer in the table.
 ##
-## The project is already loaded when this runs, so the old `[input]` section
-## is sitting in ProjectSettings and a renamed action would keep living in
-## `project.godot` forever. Setting a setting to null is how you get rid of
+## the project is already loaded when this runs, so the old `[input]` section
+## is sitting in projectsettings and a renamed action would keep living in
+## `project.godot` forever. setting a setting to null is how you get rid of
 ## one.
 func _drop_retired_actions(bindings: Dictionary) -> void:
 	for property in ProjectSettings.get_property_list():
@@ -172,7 +172,7 @@ func _drop_retired_actions(bindings: Dictionary) -> void:
 		ProjectSettings.set_setting(setting_name, null)
 
 
-## Reads a whole file.
+## reads a whole file.
 func _read_file(path: String) -> String:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
@@ -180,7 +180,7 @@ func _read_file(path: String) -> String:
 	return file.get_as_text()
 
 
-## Writes a whole file.
+## writes a whole file.
 func _write_file(path: String, text: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
@@ -188,10 +188,10 @@ func _write_file(path: String, text: String) -> void:
 	file.store_string(text)
 
 
-## Returns the text of one section, header included.
+## returns the text of one section, header included.
 ##
-## A section runs from its [code][name][/code] header to the next header or
-## to the end of the file. Only a line that is exactly the header counts:
+## a section runs from its [code][name][/code] header to the next header or
+## to the end of the file. only a line that is exactly the header counts:
 ## the comment at the top of `project.godot` mentions `[input]` in passing.
 func _extract_section(text: String, name: String) -> String:
 	var lines := text.split("\n")

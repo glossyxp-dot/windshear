@@ -14,32 +14,32 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Checks every section cell against the per-cell budgets in `TECH_SPEC.md`
+## checks every section cell against the per-cell budgets in `TECH_SPEC.md`
 ## §2 and §12:
 ##
 ## [codeblock]
 ## textures <= 45 MB   meshes <= 20 MB   audio <= 12 MB
 ## [/codeblock]
 ##
-## Run it in CI after every content change:
+## run it in CI after every content change:
 ##
 ## [codeblock]
 ## godot --headless --path . --script res://tools/cell_budget_checker.gd
 ## [/codeblock]
 ##
-## These budgets are a hard requirement, not a suggestion. The game has to run
+## these budgets are a hard requirement, not a suggestion. the game has to run
 ## on a 4 GB machine without swapping.
 extends SceneTree
 
-## The directory that holds the section cells.
+## the directory that holds the section cells.
 const SECTIONS_PATH := "res://data/sections"
 
-## The per-cell budgets in bytes.
+## the per-cell budgets in bytes.
 const TEXTURE_BUDGET := 45 * 1024 * 1024
 const MESH_BUDGET := 20 * 1024 * 1024
 const AUDIO_BUDGET := 12 * 1024 * 1024
 
-## Which budget a file extension falls into.
+## which budget a file extension falls into.
 const EXTENSION_GROUPS := {
 	"png": "textures", "jpg": "textures", "jpeg": "textures", "webp": "textures",
 	"svg": "textures", "ktx": "textures", "dds": "textures", "exr": "textures",
@@ -86,7 +86,7 @@ func _initialize() -> void:
 	quit(1)
 
 
-## Lists the cell directories below [param path].
+## lists the cell directories below [param path].
 func _find_cells(path: String) -> PackedStringArray:
 	var cells := PackedStringArray()
 	var dir := DirAccess.open(path)
@@ -102,7 +102,7 @@ func _find_cells(path: String) -> PackedStringArray:
 	return cells
 
 
-## Adds up the file sizes of one cell.
+## adds up the file sizes of one cell.
 func _measure(path: String, sizes: Dictionary) -> void:
 	var dir := DirAccess.open(path)
 	if dir == null:
@@ -121,7 +121,7 @@ func _measure(path: String, sizes: Dictionary) -> void:
 	dir.list_dir_end()
 
 
-## The size of a file in bytes.
+## the size of a file in bytes.
 func _file_size(path: String) -> int:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:

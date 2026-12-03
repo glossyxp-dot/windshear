@@ -14,58 +14,58 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Reads a `.map` file, the kind TrenchBroom writes.
+## reads a `.map` file, the kind TrenchBroom writes.
 ##
-## A map file is text. It is a list of entities, and an entity is a list of
-## properties and brushes. A brush is a list of faces, and a face is three
+## a map file is text. it is a list of entities, and an entity is a list of
+## properties and brushes. a brush is a list of faces, and a face is three
 ## points that say where a plane is, the name of the material on it and a
 ## few numbers about the texture.
 ##
-## Two shapes of face are read:
+## two shapes of face are read:
 ##
 ## [codeblock]
-## Standard: ( x y z ) ( x y z ) ( x y z ) MATERIAL xoff yoff rot xscale yscale
+## standard: ( x y z ) ( x y z ) ( x y z ) MATERIAL xoff yoff rot xscale yscale
 ## Valve:   ( x y z ) ( x y z ) ( x y z ) MATERIAL [ ux uy uz uoff ] [ vx vy vz voff ] rot xscale yscale
 ## [/codeblock]
 ##
-## The parser does not decide what a map means. It reads it into plain
+## the parser does not decide what a map means. it reads it into plain
 ## dictionaries and arrays, so the importer can decide what a floor is and
 ## the tests can check what was read without a scene tree.
 ##
-## Everything here is in map units. The importer is the one that turns map
+## everything here is in map units. the importer is the one that turns map
 ## units into metres.
 class_name WSMapParser
 extends RefCounted
 
-## What the parser read.
+## what the parser read.
 ##
 ## "entities" is a list of entity dictionaries. "problems" is a list of
 ## lines saying what could not be read.
 const RESULT_KEY_ENTITIES := "entities"
 const RESULT_KEY_PROBLEMS := "problems"
 
-## The kinds of token the scanner hands back.
+## the kinds of token the scanner hands back.
 const TOKEN_STRING := "string"
 const TOKEN_NUMBER := "number"
 const TOKEN_PUNCT := "punct"
 const TOKEN_END := "end"
 
-## The text being read.
+## the text being read.
 var _text := ""
 
-## Where the scanner is in the text.
+## where the scanner is in the text.
 var _at := 0
 
-## The line the scanner is on, for the messages.
+## the line the scanner is on, for the messages.
 var _line := 1
 
-## What could not be read.
+## what could not be read.
 var problems: PackedStringArray = []
 
 
-## Reads a map file from disk.
+## reads a map file from disk.
 ##
-## The path may be anywhere on the disk. A map file does not have to live
+## the path may be anywhere on the disk. a map file does not have to live
 ## inside the project.
 func parse_file(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -82,9 +82,9 @@ func parse_file(path: String) -> Dictionary:
 	return parse_text(file.get_as_text())
 
 
-## Reads a map out of a string.
+## reads a map out of a string.
 ##
-## Returns a dictionary with "entities" and "problems" in it.
+## returns a dictionary with "entities" and "problems" in it.
 func parse_text(text: String) -> Dictionary:
 	_text = text
 	_at = 0
@@ -107,7 +107,7 @@ func parse_text(text: String) -> Dictionary:
 	}
 
 
-## Reads one entity, the braces are already eaten.
+## reads one entity, the braces are already eaten.
 func _read_entity() -> Dictionary:
 	var entity := {
 		"classname": "",
@@ -133,13 +133,13 @@ func _read_entity() -> Dictionary:
 			_complain("unexpected %s in an entity" % mark, int(token["line"]))
 			continue
 
-		# A property: a name and a value.
+		# a property: a name and a value.
 		var key := str(token["value"])
 		var value_token := _next_token()
 		var value := ""
 		if str(value_token["type"]) == TOKEN_NUMBER:
 			value = str(value_token["value"])
-			# An unquoted value may be several numbers, like `origin 0 0 24`.
+			# an unquoted value may be several numbers, like `origin 0 0 24`.
 			while true:
 				var ahead := _peek_token()
 				if str(ahead["type"]) != TOKEN_NUMBER:
@@ -157,7 +157,7 @@ func _read_entity() -> Dictionary:
 	return entity
 
 
-## Reads one brush, the opening brace is already eaten.
+## reads one brush, the opening brace is already eaten.
 func _read_brush() -> Dictionary:
 	var brush := {
 		"faces": [],
@@ -185,14 +185,14 @@ func _read_brush() -> Dictionary:
 		_next_token()
 		_complain("unexpected text in a brush", int(ahead["line"]))
 
-	# The material of the first face is the material of the brush, and it
+	# the material of the first face is the material of the brush, and it
 	# is what the designer named the piece with.
 	if not brush["faces"].is_empty():
 		brush["material"] = str(brush["faces"][0].get("material", ""))
 	return brush
 
 
-## Reads one face. A face is three points in brackets.
+## reads one face. a face is three points in brackets.
 func _read_face() -> Dictionary:
 	var face := {
 		"points": [],
@@ -215,9 +215,9 @@ func _read_face() -> Dictionary:
 	else:
 		_complain("the face has no material", int(material_token["line"]))
 
-	# The Valve shape puts the two texture axes in brackets and the offsets
-	# inside them. The Standard shape puts five plain numbers there and
-	# leaves the axes out. Some writers put the axes after the numbers and
+	# the Valve shape puts the two texture axes in brackets and the offsets
+	# inside them. the standard shape puts five plain numbers there and
+	# leaves the axes out. some writers put the axes after the numbers and
 	# some put them before, so both orders are read.
 	var ahead := _peek_token()
 	if str(ahead["type"]) == TOKEN_PUNCT and str(ahead["value"]) == "[":
@@ -235,7 +235,7 @@ func _read_face() -> Dictionary:
 		if str(extra["type"]) == TOKEN_PUNCT and str(extra["value"]) == "[":
 			face["axes"] = [_read_axis(), _read_axis()]
 
-	# Quake 2 writes three more numbers on the face. They are about the
+	# Quake 2 writes three more numbers on the face. they are about the
 	# surface and WindShear has no use for them, but they have to be eaten
 	# so the next face is read from the right place.
 	for index in 3:
@@ -247,9 +247,9 @@ func _read_face() -> Dictionary:
 	return face
 
 
-## Reads three numbers in brackets.
+## reads three numbers in brackets.
 ##
-## Returns the place, or nothing when the numbers are not there.
+## returns the place, or nothing when the numbers are not there.
 func _read_point() -> Variant:
 	var open := _next_token()
 	if not (str(open["type"]) == TOKEN_PUNCT and str(open["value"]) == "("):
@@ -270,7 +270,7 @@ func _read_point() -> Variant:
 	return Vector3(values[0], values[1], values[2])
 
 
-## Reads four numbers in brackets.
+## reads four numbers in brackets.
 func _read_axis() -> Array:
 	var open := _next_token()
 	if not (str(open["type"]) == TOKEN_PUNCT and str(open["value"]) == "["):
@@ -290,7 +290,7 @@ func _read_axis() -> Array:
 	return values
 
 
-## Reads one number, and says so when there is not one there.
+## reads one number, and says so when there is not one there.
 func _read_number() -> float:
 	var token := _next_token()
 	if str(token["type"]) != TOKEN_NUMBER:
@@ -299,7 +299,7 @@ func _read_number() -> float:
 	return float(str(token["value"]))
 
 
-## The place of an entity, from its origin property.
+## the place of an entity, from its origin property.
 func _read_origin(properties: Dictionary) -> Vector3:
 	var text := str(properties.get("origin", ""))
 	if text.is_empty():
@@ -310,9 +310,9 @@ func _read_origin(properties: Dictionary) -> Vector3:
 	return Vector3(float(parts[0]), float(parts[1]), float(parts[2]))
 
 
-## Which way an entity faces, in degrees.
+## which way an entity faces, in degrees.
 ##
-## An entity has either an angle or three angles. The three are pitch, yaw
+## an entity has either an angle or three angles. the three are pitch, yaw
 ## and roll, and only the yaw is a turn around the floor.
 func _read_angle(properties: Dictionary) -> float:
 	var angle := str(properties.get("angle", ""))
@@ -327,7 +327,7 @@ func _read_angle(properties: Dictionary) -> float:
 	return float(parts[1])
 
 
-## Takes the next token off the text.
+## takes the next token off the text.
 func _next_token() -> Dictionary:
 	_skip_the_gaps()
 	if _at >= _text.length():
@@ -368,7 +368,7 @@ func _next_token() -> Dictionary:
 	return {"type": TOKEN_STRING, "value": word, "line": _line}
 
 
-## Looks at the next token without eating it.
+## looks at the next token without eating it.
 func _peek_token() -> Dictionary:
 	var mark := _at
 	var line := _line
@@ -378,7 +378,7 @@ func _peek_token() -> Dictionary:
 	return token
 
 
-## Skips the spaces and the comments.
+## skips the spaces and the comments.
 func _skip_the_gaps() -> void:
 	while _at < _text.length():
 		var character := _text[_at]
@@ -389,12 +389,12 @@ func _skip_the_gaps() -> void:
 		if _is_space(character):
 			_at += 1
 			continue
-		# A comment runs to the end of the line.
+		# a comment runs to the end of the line.
 		if character == "/" and _at + 1 < _text.length() and _text[_at + 1] == "/":
 			while _at < _text.length() and _text[_at] != "\n":
 				_at += 1
 			continue
-		# Heretic 2 lets a semicolon start a comment.
+		# heretic 2 lets a semicolon start a comment.
 		if character == ";":
 			while _at < _text.length() and _text[_at] != "\n":
 				_at += 1
@@ -402,13 +402,13 @@ func _skip_the_gaps() -> void:
 		return
 
 
-## Whether a character is a space.
+## whether a character is a space.
 func _is_space(character: String) -> bool:
 	return character == " " or character == "\t" or character == "\r" \
 		or character == "\n" or character == "\v" or character == "\f"
 
 
-## Whether a word is a number.
+## whether a word is a number.
 func _is_a_number(word: String) -> bool:
 	if word.is_empty():
 		return false
@@ -436,6 +436,6 @@ func _is_a_number(word: String) -> bool:
 	return seen_digit
 
 
-## Says what went wrong.
+## says what went wrong.
 func _complain(text: String, line: int) -> void:
 	problems.append("line %d: %s" % [line, text])

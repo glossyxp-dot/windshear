@@ -14,31 +14,31 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## A sandbox is a test room outside the campaign. It has its own id, its
+## a sandbox is a test room outside the campaign. it has its own id, its
 ## own folder and its own registry, and the game loads it the same way it
 ## loads a section.
 ##
-## The campaign grid is canon and it must not grow a sandbox. These checks
+## the campaign grid is canon and it must not grow a sandbox. these checks
 ## hold the two apart and prove that a sandbox really is made, exported and
 ## found.
 extends "res://tests/ws_test.gd"
 
-## The sandbox registry.
+## the sandbox registry.
 const SandboxIndex := preload("res://addons/windshear/world/ws_sandbox_index.gd")
-## The designer-authored point.
+## the designer-authored point.
 const KitPoint := preload("res://world/kit/ws_kit_point.gd")
-## The exporter.
+## the exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
-## The builder that makes a new section scene.
+## the builder that makes a new section scene.
 const Builder := preload("res://addons/level_tools/ws_section_builder.gd")
 
-## The registry that ships with the project.
+## the registry that ships with the project.
 const REGISTRY_PATH := "res://data/sandboxes/index.json"
-## The campaign index.
+## the campaign index.
 const INDEX_PATH := "res://data/sections/index.json"
-## Where the fixture registry is written.
+## where the fixture registry is written.
 const FIXTURE_REGISTRY := "user://sandbox_fixture_index.json"
-## Where the fixture scene is written.
+## where the fixture scene is written.
 const FIXTURE_SCENE := "user://sandbox_fixture_scene.tscn"
 
 
@@ -57,7 +57,7 @@ func run_with_scene(scene: Node) -> void:
 	_test_the_registry_is_written_the_same_way_twice()
 
 
-## A sandbox id and a campaign id may never be the same id.
+## a sandbox id and a campaign id may never be the same id.
 func _test_the_ids_are_separate() -> void:
 	heading("the sandbox ids")
 	ok(SandboxIndex.is_allowed_id("SB.01"), "SB.01 is a sandbox id")
@@ -78,7 +78,7 @@ func _test_the_ids_are_separate() -> void:
 		"a sandbox scene is named after its id")
 
 
-## The registry that ships with the project holds no sandbox yet.
+## the registry that ships with the project holds no sandbox yet.
 func _test_the_registry_is_sound() -> void:
 	heading("the registry")
 	ok(FileAccess.file_exists(REGISTRY_PATH), "the sandbox registry is in the project")
@@ -109,7 +109,7 @@ func _test_the_registry_is_sound() -> void:
 	ok(bad_names.is_empty(),
 		"every sandbox has a name (%s)" % ", ".join(bad_names))
 
-	# A sandbox that has a scene has to have its data exported, or the
+	# a sandbox that has a scene has to have its data exported, or the
 	# build fails on a file nobody looked at.
 	var exporter := Exporter.new()
 	for sandbox_id in registry.ids():
@@ -121,7 +121,7 @@ func _test_the_registry_is_sound() -> void:
 			"the data for %s is up to date (%s)" % [sandbox_id, ", ".join(exporter.problems)])
 
 
-## The campaign grid is canon and a sandbox may not creep into it.
+## the campaign grid is canon and a sandbox may not creep into it.
 func _test_the_campaign_grid_is_untouched() -> void:
 	heading("the campaign grid")
 	var file := FileAccess.open(INDEX_PATH, FileAccess.READ)
@@ -146,7 +146,7 @@ func _test_the_campaign_grid_is_untouched() -> void:
 	same(strays.size(), 0, "no section in the grid is a sandbox id")
 
 
-## The builder makes a sandbox the same way it makes a section.
+## the builder makes a sandbox the same way it makes a section.
 func _test_the_builder_makes_a_sandbox() -> void:
 	heading("the builder")
 	var registry := _fixture_registry()
@@ -181,7 +181,7 @@ func _test_the_builder_makes_a_sandbox() -> void:
 	scene.free()
 
 
-## A sandbox exports and checks like a section does.
+## a sandbox exports and checks like a section does.
 func _test_the_export_round_trips_a_sandbox() -> void:
 	heading("the export")
 	var registry := _fixture_registry()
@@ -203,13 +203,13 @@ func _test_the_export_round_trips_a_sandbox() -> void:
 	text(str(section.get("id", "")), "SB.01", "the exported data names the sandbox")
 	same(section.get("gates", []).size(), 0, "a sandbox has no gates")
 
-	# The same bytes every time, so the file on disk can be compared.
+	# the same bytes every time, so the file on disk can be compared.
 	var first := exporter.to_text(exporter.build(FIXTURE_SCENE, "SB.01"))
 	var second := exporter.to_text(exporter.build(FIXTURE_SCENE, "SB.01"))
 	ok(first == second, "the export gives the same bytes every time")
 
 
-## The game finds a sandbox the same way it finds a section.
+## the game finds a sandbox the same way it finds a section.
 func _test_the_manager_finds_a_sandbox(scene: Node) -> void:
 	heading("the manager")
 	var manager := scene.get_tree().root.get_node_or_null("WsSections")
@@ -235,7 +235,7 @@ func _test_the_manager_finds_a_sandbox(scene: Node) -> void:
 	manager.call("reload")
 
 
-## The registry is written the same way every time.
+## the registry is written the same way every time.
 func _test_the_registry_is_written_the_same_way_twice() -> void:
 	heading("the registry writes")
 	var registry := _fixture_registry()
@@ -254,12 +254,12 @@ func _test_the_registry_is_written_the_same_way_twice() -> void:
 	ok(registry.has("SB.02"), "the fixture registry holds SB.02")
 
 
-## A rename in the Inspector can be pushed into the sandbox registry.
+## a rename in the Inspector can be pushed into the sandbox registry.
 func _test_the_registry_is_updated_from_the_scene() -> void:
 	heading("the registry is updated from the scene")
 	var registry := _fixture_registry()
 
-	# The scene is the source of truth, so the name starts there.
+	# the scene is the source of truth, so the name starts there.
 	var entry := registry.entry("SB.01")
 	entry["display_name"] = "The Movement Room"
 
@@ -282,9 +282,9 @@ func _test_the_registry_is_updated_from_the_scene() -> void:
 		"The Movement Room", "the registry now says what the scene says")
 
 
-## A registry with a sandbox in it, written to the fixture path.
+## a registry with a sandbox in it, written to the fixture path.
 ##
-## The fixture is taken away first, so a run starts from nothing and the
+## the fixture is taken away first, so a run starts from nothing and the
 ## checks do not depend on what the last run left behind.
 func _fixture_registry() -> SandboxIndex:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FIXTURE_REGISTRY))
@@ -295,12 +295,12 @@ func _fixture_registry() -> SandboxIndex:
 	return registry
 
 
-## Takes the fixture scene away, so a build starts from nothing.
+## takes the fixture scene away, so a build starts from nothing.
 func _clear_fixture_scene() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FIXTURE_SCENE))
 
 
-## Collects the designer-authored points in a scene.
+## collects the designer-authored points in a scene.
 func _collect_points(node: Node, points: Array) -> void:
 	for child in node.get_children():
 		if child is KitPoint:
@@ -308,7 +308,7 @@ func _collect_points(node: Node, points: Array) -> void:
 		_collect_points(child, points)
 
 
-## The point with that id.
+## the point with that id.
 func _point_by_id(root: Node, point_id: String) -> Node:
 	var points: Array = []
 	_collect_points(root, points)

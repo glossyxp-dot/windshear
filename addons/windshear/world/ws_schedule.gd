@@ -14,33 +14,33 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The gate schedule, read the way the game reads it.
+## the gate schedule, read the way the game reads it.
 ##
 ## `data/schedule.json` says when every regulation gate in the campaign is
-## open and when it is closed. The rules are written in the file itself: a
+## open and when it is closed. the rules are written in the file itself: a
 ## gate that cycles moves through its windows, and a gate that does not
 ## uses its one window as it is.
 ##
-## The functions here are pure. The same frame and the same schedule give
+## the functions here are pure. the same frame and the same schedule give
 ## the same state on every machine, which is what a replay needs.
 class_name WsSchedule
 extends RefCounted
 
-## Where the schedule lives.
+## where the schedule lives.
 const SCHEDULE_PATH := "res://data/schedule.json"
 
-## The state a gate is in when the schedule says nothing about the frame.
+## the state a gate is in when the schedule says nothing about the frame.
 const FALLBACK_STATE := "closed"
 
-## The state names the schedule uses.
+## the state names the schedule uses.
 const OPEN := "open"
 const CLOSED := "closed"
 const CYCLING := "cycling"
 
 
-## Reads the schedule from disk.
+## reads the schedule from disk.
 ##
-## An empty dictionary means the file is missing or is not a schedule.
+## an empty dictionary means the file is missing or is not a schedule.
 static func read() -> Dictionary:
 	if not FileAccess.file_exists(SCHEDULE_PATH):
 		return {}
@@ -53,9 +53,9 @@ static func read() -> Dictionary:
 	return parsed
 
 
-## Every gate in the schedule, by id.
+## every gate in the schedule, by id.
 ##
-## The lookup is made once, because the game asks about a gate sixty times
+## the lookup is made once, because the game asks about a gate sixty times
 ## a second and walking three hundred sections every time would be silly.
 static func index(schedule: Dictionary) -> Dictionary:
 	var entries: Dictionary = {}
@@ -69,21 +69,21 @@ static func index(schedule: Dictionary) -> Dictionary:
 	return entries
 
 
-## The entry of one gate, by its id.
+## the entry of one gate, by its id.
 ##
-## An empty dictionary means the schedule has no such gate.
+## an empty dictionary means the schedule has no such gate.
 static func gate_for(schedule: Dictionary, gate_id: String) -> Dictionary:
 	return index(schedule).get(gate_id, {})
 
 
-## The state of a gate on a frame of the global clock.
+## the state of a gate on a frame of the global clock.
 ##
-## A gate that cycles works out where it is in its cycle and looks that
-## frame up in its windows. A gate that does not cycle uses its windows as
+## a gate that cycles works out where it is in its cycle and looks that
+## frame up in its windows. a gate that does not cycle uses its windows as
 ## they are, against the global frame.
 ##
-## The state is "closed" when the schedule says nothing about the frame.
-## That is the same fallback the schedule file names.
+## the state is "closed" when the schedule says nothing about the frame.
+## that is the same fallback the schedule file names.
 static func state_at(gate: Dictionary, global_frame: int) -> String:
 	if gate.is_empty():
 		return FALLBACK_STATE
@@ -105,6 +105,6 @@ static func state_at(gate: Dictionary, global_frame: int) -> String:
 	return FALLBACK_STATE
 
 
-## Whether a gate is open on a frame of the global clock.
+## whether a gate is open on a frame of the global clock.
 static func is_open(gate: Dictionary, global_frame: int) -> bool:
 	return state_at(gate, global_frame) == OPEN

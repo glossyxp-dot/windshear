@@ -14,23 +14,23 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The view is the first thing the player sees, and two of its rules are
+## the view is the first thing the player sees, and two of its rules are
 ## easy to break by accident:
 ##
 ## [br]- the camera sits on the node that turns, so the view is first person
 ##   and not an orbit;
 ## [br]- the pitch stops at 80 degrees, so the world never turns over.
 ##
-## The lens is 110 degrees and it stays there. The view does not open with
-## the speed. This suite holds it there, and it holds the mouse capture, the
+## the lens is 110 degrees and it stays there. the view does not open with
+## the speed. this suite holds it there, and it holds the mouse capture, the
 ## crosshair and the eye height.
 extends "res://tests/ws_test.gd"
 
-## The tuning numbers.
+## the tuning numbers.
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
-## The view itself.
+## the view itself.
 const ViewScene := preload("res://world/fps/fps_view.tscn")
-## The block of level geometry.
+## the block of level geometry.
 const KitBlock := preload("res://world/kit/ws_kit_block.gd")
 
 
@@ -57,9 +57,9 @@ func run_with_scene(scene: Node) -> void:
 	_test_the_section_is_the_room(view)
 
 
-## The room has to be lit, and every wall has to be there.
+## the room has to be lit, and every wall has to be there.
 ##
-## A wall turned away from the sun gets nothing but the fill light. Without
+## a wall turned away from the sun gets nothing but the fill light. without
 ## the fill light it is black, and a black wall against a dark sky is a wall
 ## that is not there.
 func _test_the_light(view: Node) -> void:
@@ -85,7 +85,7 @@ func _test_the_light(view: Node) -> void:
 		"the fill light is not black")
 
 
-## The body, the capsule and the feet.
+## the body, the capsule and the feet.
 func _test_body(view: Node) -> void:
 	heading("the body")
 	var player := view.get_node_or_null("Player") as CharacterBody3D
@@ -101,7 +101,7 @@ func _test_body(view: Node) -> void:
 		"the feet are on the floor")
 
 
-## The head, the camera on it and the lens.
+## the head, the camera on it and the lens.
 func _test_head(view: Node) -> void:
 	heading("the head")
 	var player := view.get_node_or_null("Player") as CharacterBody3D
@@ -124,9 +124,9 @@ func _test_head(view: Node) -> void:
 	ok(camera.current, "the camera is the current one")
 
 
-## The lens does not open with the speed.
+## the lens does not open with the speed.
 ##
-## The lens is a number in the Inspector and it stays that number. A view
+## the lens is a number in the Inspector and it stays that number. a view
 ## that widens as the player goes faster makes the world swim, and the
 ## player never gets to know what the room looks like.
 func _test_the_lens_holds(view: Node) -> void:
@@ -146,14 +146,14 @@ func _test_the_lens_holds(view: Node) -> void:
 	ok(not source.contains("fast_field_of_view"), "the lens is not opened by speed")
 	ok(not source.contains("_open_the_lens"), "the lens is not opened by speed")
 
-	# The wide lens must not bend the walls. A tall lens makes the side
+	# the wide lens must not bend the walls. a tall lens makes the side
 	# walls rake in towards the edges of the picture.
 	var aspect := 16.0 / 9.0
 	var vfov := 2.0 * rad_to_deg(atan(tan(deg_to_rad(camera.fov) * 0.5) / aspect))
 	ok(vfov < 80.0, "the lens is wide across, not tall")
 
 
-## The dot in the middle of the frame.
+## the dot in the middle of the frame.
 func _test_crosshair(view: Node) -> void:
 	heading("the crosshair")
 	var crosshair := view.get_node_or_null("HUD/Crosshair") as Control
@@ -170,20 +170,20 @@ func _test_crosshair(view: Node) -> void:
 		"the crosshair never eats a click")
 
 
-## The mouse is held in the middle of the screen.
+## the mouse is held in the middle of the screen.
 func _test_capture() -> void:
 	heading("the mouse")
 	var source := FileAccess.get_file_as_string("res://world/fps/fps_view.gd")
 	ok(source.contains("MOUSE_MODE_CAPTURED"), "the view captures the mouse")
 	ok(source.contains("MOUSE_MODE_VISIBLE"), "the view gives the mouse back")
 	if DisplayServer.get_name() == "headless":
-		# There is no mouse to capture in a headless run.
+		# there is no mouse to capture in a headless run.
 		return
 	same(int(Input.mouse_mode), int(Input.MOUSE_MODE_CAPTURED),
 		"the mouse is captured while the view is up")
 
 
-## Looking around: the pitch stops, and right is right.
+## looking around: the pitch stops, and right is right.
 func _test_look(view: Node) -> void:
 	heading("the look")
 	var head := view.get_node_or_null("Player/Head") as Node3D
@@ -202,7 +202,7 @@ func _test_look(view: Node) -> void:
 	ok(forward.x > 0.0, "the mouse to the right turns the view to the right")
 
 
-## The room the player stands in is the section made from the map.
+## the room the player stands in is the section made from the map.
 func _test_the_section_is_the_room(view: Node) -> void:
 	heading("the section is the room")
 	var manager := view.get_tree().root.get_node_or_null("WsSections")
@@ -228,7 +228,7 @@ func _test_the_section_is_the_room(view: Node) -> void:
 		var place: Vector3 = floor.get("position")
 		near(place.y, -0.25, 0.001, "the top of the floor is at zero")
 
-	# The player starts at the section's start checkpoint.
+	# the player starts at the section's start checkpoint.
 	var player := view.get_node_or_null("Player") as CharacterBody3D
 	var start: Vector3 = manager.call("checkpoint_position", "P1.02.start")
 	near(player.global_position.x, start.x, 0.001,
@@ -242,7 +242,7 @@ func _test_the_section_is_the_room(view: Node) -> void:
 		ok(sun.global_transform.basis.z.y > 0.5, "the sun shines down")
 
 
-## The blocks of a section.
+## the blocks of a section.
 func _blocks(root: Node) -> Array:
 	var result: Array = []
 	for child in root.get_children():

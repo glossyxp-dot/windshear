@@ -14,18 +14,18 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The look of WindShear is a low pixel density
+## the look of WindShear is a low pixel density
 ## the picture is drawn into a 480 by 270 buffer
 ## and blown up with nearest neighbour filtering
 ## so every pixel of the game is a big square block
 ##
-## That is the whole effect
+## that is the whole effect
 ## it is not an emulation of a 1990s console
 ## no vertex wobble, no swimming texture, no five bit colour, no dither
 ## the shader (ws_surface.gdshader) is a plain lit surface
 ## and the chunkiness comes from the buffer
 ##
-## The numbers live here so there is one place to change them
+## the numbers live here so there is one place to change them
 ## TECH_SPEC.md section 1 locks them
 ## and the test suite asserts the same values against the display settings
 extends RefCounted

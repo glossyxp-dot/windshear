@@ -14,48 +14,48 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The gates in a section, and the schedule they obey.
+## the gates in a section, and the schedule they obey.
 ##
-## A gate is a point the designer put in the room. The point says where the
-## gate is and how wide it is; the schedule says when it opens. This service
+## a gate is a point the designer put in the room. the point says where the
+## gate is and how wide it is; the schedule says when it opens. this service
 ## joins the two: it gives every gate a body to stand in the way with, and
 ## it opens and closes that body as the clock runs.
 ##
-## The barrier is made when the section loads and it is an internal child of
+## the barrier is made when the section loads and it is an internal child of
 ## the gate point, so the saved scene stays a handful of numbers and the
 ## designer never sees a mesh to clean up.
 class_name WsGateService
 extends RefCounted
 
-## The designer-authored point.
+## the designer-authored point.
 const KitPoint := preload("res://world/kit/ws_kit_point.gd")
-## The schedule.
+## the schedule.
 const Schedule := preload("res://addons/windshear/world/ws_schedule.gd")
-## What the barrier wears.
+## what the barrier wears.
 const BARRIER_MATERIAL := preload("res://assets/materials/glow.tres")
 
-## How thick the barrier is, in metres.
+## how thick the barrier is, in metres.
 const THICKNESS := 0.3
 
-## The state every gate starts in before the schedule says otherwise.
+## the state every gate starts in before the schedule says otherwise.
 const UNSET := ""
 
-## The gates of the running section.
+## the gates of the running section.
 ##
-## Each one is a dictionary: the point, the body, the mesh, the id and the
+## each one is a dictionary: the point, the body, the mesh, the id and the
 ## state it is in now.
 var _gates: Array = []
 
-## The schedule, by gate id.
+## the schedule, by gate id.
 var _entries: Dictionary = {}
 
 
-## The number of gates the service is looking after.
+## the number of gates the service is looking after.
 func count() -> int:
 	return _gates.size()
 
 
-## The ids of the gates the service is looking after.
+## the ids of the gates the service is looking after.
 func gate_ids() -> PackedStringArray:
 	var ids := PackedStringArray()
 	for gate in _gates:
@@ -63,9 +63,9 @@ func gate_ids() -> PackedStringArray:
 	return ids
 
 
-## Sets the service to a section.
+## sets the service to a section.
 ##
-## The barriers of the old section are freed with it, because they are
+## the barriers of the old section are freed with it, because they are
 ## children of the points of that section.
 func configure(section: Node, schedule: Dictionary) -> void:
 	_entries = Schedule.index(schedule)
@@ -75,9 +75,9 @@ func configure(section: Node, schedule: Dictionary) -> void:
 	_collect(section)
 
 
-## Puts every gate in the state the schedule says for this frame.
+## puts every gate in the state the schedule says for this frame.
 ##
-## The frame is the global clock of the run, so a gate that cycles keeps
+## the frame is the global clock of the run, so a gate that cycles keeps
 ## its rhythm from one section to the next.
 func update(global_frame: int) -> void:
 	for gate in _gates:
@@ -90,18 +90,18 @@ func update(global_frame: int) -> void:
 		_apply(gate, state)
 
 
-## The state of one gate on a frame, without changing anything.
+## the state of one gate on a frame, without changing anything.
 func state_of(gate_id: String, global_frame: int) -> String:
 	var timing: Dictionary = _entries.get(gate_id, {})
 	return Schedule.state_at(timing, global_frame)
 
 
-## Whether a gate is open on a frame.
+## whether a gate is open on a frame.
 func is_open(gate_id: String, global_frame: int) -> bool:
 	return state_of(gate_id, global_frame) == Schedule.OPEN
 
 
-## Finds every gate point under a section and gives it a body.
+## finds every gate point under a section and gives it a body.
 func _collect(node: Node) -> void:
 	for child in node.get_children():
 		if child is KitPoint and int(child.get("kind")) == KitPoint.Kind.REGULATION_GATE:
@@ -109,9 +109,9 @@ func _collect(node: Node) -> void:
 		_collect(child)
 
 
-## Gives one gate point its barrier.
+## gives one gate point its barrier.
 ##
-## The barrier stands on the point: the point says where the gate meets the
+## the barrier stands on the point: the point says where the gate meets the
 ## floor, and the barrier grows upwards from there.
 func _build(point: Node3D) -> Dictionary:
 	var width := 4.0
@@ -156,9 +156,9 @@ func _build(point: Node3D) -> Dictionary:
 	}
 
 
-## Opens or closes one gate.
+## opens or closes one gate.
 ##
-## A closed gate stands in the way. An open gate is not there at all: the
+## a closed gate stands in the way. an open gate is not there at all: the
 ## barrier is hidden and the body stops colliding, so the player walks
 ## through where it was.
 func _apply(gate: Dictionary, state: String) -> void:

@@ -14,51 +14,51 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Makes the scene a new section starts from.
+## makes the scene a new section starts from.
 ##
-## A new section has to have the section trigger, the two checkpoints, the
+## a new section has to have the section trigger, the two checkpoints, the
 ## split marker and the gates the schedule asks for, with the right ids in
-## them. Writing those by hand every time is how a section ends up with a
+## them. writing those by hand every time is how a section ends up with a
 ## gate the schedule does not know about.
 ##
-## The builder does that part. The designer does the rest.
+## the builder does that part. the designer does the rest.
 extends RefCounted
 class_name WSSectionBuilder
 
-## The designer-authored point.
+## the designer-authored point.
 const KitPoint := preload("res://world/kit/ws_kit_point.gd")
-## The room shell.
+## the room shell.
 const KitRoom := preload("res://world/kit/ws_kit_room.gd")
-## The root of a section.
+## the root of a section.
 const KitSection := preload("res://world/kit/ws_section.gd")
-## The gate schedule.
+## the gate schedule.
 const SCHEDULE_PATH := "res://data/schedule.json"
 
-## Where the player starts in a new section, in metres.
+## where the player starts in a new section, in metres.
 ##
-## The room the builder makes is forty metres wide, so the start is at the
+## the room the builder makes is forty metres wide, so the start is at the
 ## west end of it and the exit is at the east end.
 const START_POSITION := Vector3(-12.0, 0.0, 0.0)
 
-## Where the player ends a new section, in metres.
+## where the player ends a new section, in metres.
 const END_POSITION := Vector3(12.0, 0.0, 0.0)
 
-## Where the gates of a new section stand, in metres.
+## where the gates of a new section stand, in metres.
 ##
-## The gate is in the middle of the room, on the way from the start to the
+## the gate is in the middle of the room, on the way from the start to the
 ## exit, so a new section has something to time from the first minute.
 const GATE_POSITION := Vector3(0.0, 0.0, 0.0)
 
-## Why the last build did not happen. Empty when it worked.
+## why the last build did not happen. empty when it worked.
 var last_problem := ""
 
 
-## Makes a section scene and writes it to disk.
+## makes a section scene and writes it to disk.
 ##
-## The entry is the section's entry in the campaign index. Returns false
+## the entry is the section's entry in the campaign index. returns false
 ## when the scene could not be written.
 ##
-## A scene that is already there is never written over. The designer may
+## a scene that is already there is never written over. the designer may
 ## have hours of work in that file, and a button in a dock should not be
 ## able to throw it away.
 func build(section_id: String, scene_path: String, entry: Dictionary) -> bool:
@@ -84,10 +84,10 @@ func build(section_id: String, scene_path: String, entry: Dictionary) -> bool:
 	return true
 
 
-## Makes a section in memory, without writing anything.
+## makes a section in memory, without writing anything.
 ##
-## This is the same section the builder writes to disk. The map converter
-## starts from one of these and puts the map's geometry into it. The caller
+## this is the same section the builder writes to disk. the map converter
+## starts from one of these and puts the map's geometry into it. the caller
 ## owns the node and is responsible for freeing it.
 func make(section_id: String, entry: Dictionary) -> Node:
 	var root := KitSection.new()
@@ -154,7 +154,7 @@ func make(section_id: String, entry: Dictionary) -> Node:
 	return root
 
 
-## The name a section scene has, for example "sP1_02".
+## the name a section scene has, for example "sp1_02".
 func _scene_name(section_id: String) -> String:
 	var parts := section_id.split(".")
 	if parts.size() != 2:
@@ -162,7 +162,7 @@ func _scene_name(section_id: String) -> String:
 	return "s%s_%s" % [parts[0], parts[1]]
 
 
-## The gates the schedule has for a section.
+## the gates the schedule has for a section.
 func scheduled_gate_ids(section_id: String) -> PackedStringArray:
 	var ids := PackedStringArray()
 	var schedule := _read_json(SCHEDULE_PATH)
@@ -175,12 +175,12 @@ func scheduled_gate_ids(section_id: String) -> PackedStringArray:
 	return ids
 
 
-## A node name Godot will take.
+## a node name Godot will take.
 static func safe_name(text: String) -> String:
 	return text.replace(".", "_").replace("/", "_")
 
 
-## Reads a JSON file into a dictionary.
+## reads a JSON file into a dictionary.
 func _read_json(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}

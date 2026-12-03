@@ -16,18 +16,18 @@
 extends CharacterBody3D
 class_name LancerController
 
-## Movement tuning constants.
+## movement tuning constants.
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
-## The per frame input record.
+## the per frame input record.
 const LancerInputState := preload("res://addons/windshear/movement/lancer_input.gd")
 
 signal wall_kiss_registered(count: int)
 signal jump_performed()
 
-## The suite pushes its own frames.
+## the suite pushes its own frames.
 var live_input := true
 
-# --- Public state ---------------------------------------------------------
+# --- public state ---------------------------------------------------------
 
 var facing := 1.0
 var coyote_frames := 0
@@ -45,15 +45,15 @@ var sliding := false
 var wall_kiss_cap := Tuning.WALL_KISS_CAP
 var wall_kiss_speed_ceiling := Tuning.WALL_KISS_SPEED_CEILING
 
-## Live overrides for the movement numbers.
+## live overrides for the movement numbers.
 var overrides := {}
 
 var wall_kiss_fracture_active := false
 
-## The node that carries the camera yaw.
+## the node that carries the camera yaw.
 @export var camera_yaw_node: NodePath
 
-# --- Private state --------------------------------------------------------
+# --- private state --------------------------------------------------------
 
 # no allocation
 var _input := LancerInputState.new()
@@ -66,7 +66,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
-## Reads the live input devices into the reusable input record.
+## reads the live input devices into the reusable input record.
 func _gather_input() -> void:
 	_input.reset()
 	if live_input:
@@ -85,7 +85,7 @@ func _gather_input() -> void:
 		_input.wall_normal = get_wall_normal()
 
 
-## The yaw of the camera in radians.
+## the yaw of the camera in radians.
 func _camera_yaw() -> float:
 	if camera_yaw_node.is_empty():
 		return 0.0
@@ -95,7 +95,7 @@ func _camera_yaw() -> float:
 	return 0.0
 
 
-## Advances the movement simulation by one frame.
+## advances the movement simulation by one frame.
 func simulate(delta: float, inp: LancerInputState) -> void:
 	var jumped := false
 	_refresh_wall_kiss_limits()
@@ -228,7 +228,7 @@ func _air_control(delta: float, inp: LancerInputState) -> void:
 	air_bonus += add
 
 
-## Turns the input into a world space direction on the ground plane.
+## turns the input into a world space direction on the ground plane.
 func _wish_direction(inp: LancerInputState) -> Vector3:
 	var move := inp.move
 	if move.length_squared() <= 0.0:
@@ -289,14 +289,14 @@ func _speed_limit() -> float:
 	return maxf(wall_kiss_speed_ceiling, run_speed + chain)
 
 
-## The live value of one movement number.
+## the live value of one movement number.
 func _live_value(key: String, fallback: float) -> float:
 	if overrides.has(key):
 		return float(overrides[key])
 	return fallback
 
 
-## The live value of one movement number in whole frames.
+## the live value of one movement number in whole frames.
 func _frames(key: String, fallback: int) -> int:
 	return int(round(_live_value(key, float(fallback))))
 
@@ -306,7 +306,7 @@ func _slide_frames() -> int:
 	return int(round(seconds * Tuning.PHYSICS_TICK))
 
 
-## Puts Lancer back at [param spawn_position] with no momentum.
+## puts Lancer back at [param spawn_position] with no momentum.
 func respawn(spawn_position: Vector3) -> void:
 	global_position = spawn_position
 	velocity = Vector3.ZERO

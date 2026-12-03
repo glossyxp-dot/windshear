@@ -14,34 +14,34 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The level tools, in the editor.
+## the level tools, in the editor.
 ##
-## Buttons and a box to type in. A section scene is made from the campaign
-## index, so it starts out with the right ids and the right gates. A
+## buttons and a box to type in. a section scene is made from the campaign
+## index, so it starts out with the right ids and the right gates. a
 ## sandbox scene is made from the sandbox registry, so it starts out with
-## its own id and no gates. The export writes the data the game loads, and
+## its own id and no gates. the export writes the data the game loads, and
 ## the check says whether the data still matches the scenes.
 ##
-## The panel lives at the bottom of the editor, next to Output and
-## Debugger, where it has the whole width of the window to itself.
+## the panel lives at the bottom of the editor, next to output and
+## debugger, where it has the whole width of the window to itself.
 ##
-## Everything here does the same thing as the headless run does, so a
+## everything here does the same thing as the headless run does, so a
 ## section that passes in the editor passes in CI.
 @tool
 extends EditorPlugin
 
-## The exporter.
+## the exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
-## The builder that makes a new section scene.
+## the builder that makes a new section scene.
 const Builder := preload("res://addons/level_tools/ws_section_builder.gd")
-## The sandbox registry. The rooms that are not in the campaign.
+## the sandbox registry. the rooms that are not in the campaign.
 const SandboxIndex := preload("res://addons/windshear/world/ws_sandbox_index.gd")
 
-## The dock the tools live in.
+## the dock the tools live in.
 var _dock: VBoxContainer
-## Where the section id is typed.
+## where the section id is typed.
 var _section_input: LineEdit
-## What the tools said last.
+## what the tools said last.
 var _status: Label
 
 
@@ -57,7 +57,7 @@ func _exit_tree() -> void:
 	_dock = null
 
 
-## Builds the dock and puts it in the editor.
+## builds the dock and puts it in the editor.
 func _build_the_dock() -> void:
 	_dock = VBoxContainer.new()
 	_dock.name = "LevelTools"
@@ -107,10 +107,10 @@ func _build_the_dock() -> void:
 	_show_the_panel.call_deferred()
 
 
-## Opens the panel with the tools in it.
+## opens the panel with the tools in it.
 ##
-## The panel is a tab next to Output and Debugger, and a narrow window
-## hides that tab behind an overflow arrow. Opening the panel means the
+## the panel is a tab next to output and debugger, and a narrow window
+## hides that tab behind an overflow arrow. opening the panel means the
 ## tools are the first thing on the screen and nobody has to hunt for them.
 func _show_the_panel() -> void:
 	if _dock == null:
@@ -118,7 +118,7 @@ func _show_the_panel() -> void:
 	make_bottom_panel_item_visible(_dock)
 
 
-## Makes the section scene, or opens it when it is already there.
+## makes the section scene, or opens it when it is already there.
 func _on_create() -> void:
 	var section_id := _section_input.text.strip_edges()
 	if section_id.is_empty():
@@ -150,7 +150,7 @@ func _on_create() -> void:
 	_set_status("made %s" % wanted)
 
 
-## Writes a section scene with the ids and the gates the data expects.
+## writes a section scene with the ids and the gates the data expects.
 func _write_a_starter_scene(section_id: String, scene_path: String,
 		entry: Dictionary) -> bool:
 	var builder := Builder.new()
@@ -163,9 +163,9 @@ func _write_a_starter_scene(section_id: String, scene_path: String,
 	return true
 
 
-## Makes a sandbox scene, or opens it when it is already there.
+## makes a sandbox scene, or opens it when it is already there.
 ##
-## A sandbox is a test room with its own id. It is not part of the
+## a sandbox is a test room with its own id. it is not part of the
 ## campaign, so it goes into the sandbox registry and its own folder.
 func _on_create_sandbox() -> void:
 	var sandbox_id := _section_input.text.strip_edges()
@@ -200,13 +200,13 @@ func _on_create_sandbox() -> void:
 	_set_status("made %s" % wanted)
 
 
-## The gates the schedule has for a section.
+## the gates the schedule has for a section.
 func _scheduled_gate_ids(section_id: String) -> PackedStringArray:
 	var builder := Builder.new()
 	return builder.scheduled_gate_ids(section_id)
 
 
-## Writes the section data.
+## writes the section data.
 func _on_export() -> void:
 	var exporter := Exporter.new()
 	if exporter.write_all():
@@ -216,11 +216,11 @@ func _on_export() -> void:
 	_set_status(_problem_text(exporter.problems))
 
 
-## Writes the name, the difficulty and the par time of a section into the
+## writes the name, the difficulty and the par time of a section into the
 ## campaign index, or into the sandbox registry.
 ##
-## The index is a JSON file and the designer should never have to open a
-## text editor to rename a section. The scene is the source, so the scene
+## the index is a JSON file and the designer should never have to open a
+## text editor to rename a section. the scene is the source, so the scene
 ## wins and the index is brought into line.
 func _on_update_index() -> void:
 	var section_id := _section_input.text.strip_edges()
@@ -257,7 +257,7 @@ func _on_update_index() -> void:
 	_set_status("the index now says what %s says" % section_id)
 
 
-## Checks the section data against the scenes.
+## checks the section data against the scenes.
 func _on_check() -> void:
 	var exporter := Exporter.new()
 	if exporter.check_all():
@@ -266,13 +266,13 @@ func _on_check() -> void:
 	_set_status(_problem_text(exporter.problems))
 
 
-## Says what happened in the dock.
+## says what happened in the dock.
 func _set_status(message: String) -> void:
 	_status.text = message
 	print("level tools: %s" % message)
 
 
-## The problems as one piece of text.
+## the problems as one piece of text.
 func _problem_text(problems: PackedStringArray) -> String:
 	if problems.is_empty():
 		return "something went wrong and nothing said why"
@@ -282,7 +282,7 @@ func _problem_text(problems: PackedStringArray) -> String:
 	return "\n".join(lines)
 
 
-## Reads a JSON file into a dictionary.
+## reads a JSON file into a dictionary.
 func _read_json(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}

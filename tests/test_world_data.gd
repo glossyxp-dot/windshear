@@ -14,69 +14,69 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The section grid, gate schedule and story layer are JSON that the game
-## reads at boot. A typo in an id does not crash anything. It quietly takes a
+## the section grid, gate schedule and story layer are JSON that the game
+## reads at boot. a typo in an id does not crash anything. it quietly takes a
 ## level out of the campaign, which is the kind of bug that survives to a
 ## release, so the grid gets checked here.
 ##
-## The campaign is 25 chapters of 12 sections in seven acts. Act 0 is the
+## the campaign is 25 chapters of 12 sections in seven acts. Act 0 is the
 ## Fracture Year prequel, P1 through P5.
 ##
-## The checks cover:
+## the checks cover:
 ## [br]- 25 chapters of 12 sections, numbered P1.01 through P5.12 and 1.01 through 20.12;
 ## [br]- every section has a gate in the schedule, and every gate has a window;
 ## [br]- every beat points at a section that exists;
 ## [br]- every ending points at a section and a Fracture that exist.
 ##
-## The loops collect everything that is wrong and report it in one failure
-## message. A suite that prints two hundred identical failures is a suite
+## the loops collect everything that is wrong and report it in one failure
+## message. a suite that prints two hundred identical failures is a suite
 ## nobody reads.
 extends "res://tests/ws_test.gd"
 
-## The campaign has twenty-five chapters.
+## the campaign has twenty-five chapters.
 const CHAPTER_COUNT := 25
-## The present day runs from chapter 1 to chapter 20.
+## the present day runs from chapter 1 to chapter 20.
 const PRESENT_CHAPTER_COUNT := 20
-## The campaign runs in seven acts: Act 0 is the prequel, Acts I to VI are
+## the campaign runs in seven acts: Act 0 is the prequel, acts I to VI are
 ## the present day.
 const ACT_COUNT := 7
 ## Act 0: the five Fracture Year prequel chapters, played as Ilsa Renn.
 ## Ilsa says nothing in any of them.
 const PREQUEL_CHAPTERS := ["P1", "P2", "P3", "P4", "P5"]
-## The number of sections in every chapter.
+## the number of sections in every chapter.
 const SECTIONS_PER_CHAPTER := 12
-## The number of Fractures a player has to know for the hidden ending.
+## the number of Fractures a player has to know for the hidden ending.
 const FRACTURE_COUNT := 12
 
-## The section index.
+## the section index.
 const INDEX_PATH := "res://data/sections/index.json"
-## The gate schedule.
+## the gate schedule.
 const SCHEDULE_PATH := "res://data/schedule.json"
-## The Fracture registry.
+## the Fracture registry.
 const FRACTURES_PATH := "res://data/fractures.json"
-## The ending table.
+## the ending table.
 const ENDINGS_PATH := "res://data/story/endings.json"
-## The English dialogue.
+## the english dialogue.
 const DIALOGUE_PATH := "res://data/story/dialogue/en.json"
 
-## The parsed section index.
+## the parsed section index.
 var _index: Dictionary = {}
-## The parsed gate schedule.
+## the parsed gate schedule.
 var _schedule: Dictionary = {}
-## The parsed Fracture registry.
+## the parsed Fracture registry.
 var _fractures: Dictionary = {}
-## The parsed ending table.
+## the parsed ending table.
 var _endings: Dictionary = {}
-## The parsed dialogue.
+## the parsed dialogue.
 var _dialogue: Dictionary = {}
 
-## Every section id in the index.
+## every section id in the index.
 var _section_ids: Dictionary = {}
-## Every Fracture id in the registry.
+## every Fracture id in the registry.
 var _fracture_ids: Dictionary = {}
-## Every dialogue id.
+## every dialogue id.
 var _dialogue_ids: Dictionary = {}
-## Every speaker id.
+## every speaker id.
 var _speaker_ids: Dictionary = {}
 
 
@@ -94,7 +94,7 @@ func run() -> void:
 	_test_the_beats()
 
 
-## Reads the five JSON files the world is built out of.
+## reads the five JSON files the world is built out of.
 func _read_the_data() -> void:
 	_index = _read_json(INDEX_PATH)
 	_schedule = _read_json(SCHEDULE_PATH)
@@ -112,7 +112,7 @@ func _read_the_data() -> void:
 		_speaker_ids[speaker.id] = speaker
 
 
-## Reads a JSON file and parses it.
+## reads a JSON file and parses it.
 func _read_json(path: String) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
@@ -126,7 +126,7 @@ func _read_json(path: String) -> Dictionary:
 	return parsed
 
 
-## An array out of a parsed JSON object.
+## an array out of a parsed JSON object.
 func _array(source: Dictionary, key: String) -> Array:
 	var value = source.get(key, [])
 	if typeof(value) != TYPE_ARRAY:
@@ -134,15 +134,15 @@ func _array(source: Dictionary, key: String) -> Array:
 	return value
 
 
-## The chapter key as a string. JSON numbers arrive as floats, so a number is
-## forced back to an int first. The prequel chapters are strings already.
+## the chapter key as a string. JSON numbers arrive as floats, so a number is
+## forced back to an int first. the prequel chapters are strings already.
 func _chapter_key(value) -> String:
 	if typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
 		return str(int(value))
 	return str(value)
 
 
-## Every chapter key the grid is allowed to use.
+## every chapter key the grid is allowed to use.
 func _known_chapter_keys() -> Dictionary:
 	var known := {}
 	for chapter in PREQUEL_CHAPTERS:
@@ -152,7 +152,7 @@ func _known_chapter_keys() -> Dictionary:
 	return known
 
 
-## Joins a list of problems into one readable sentence.
+## joins a list of problems into one readable sentence.
 func _list_problems(problems: Array) -> String:
 	if problems.is_empty():
 		return ""
@@ -161,7 +161,7 @@ func _list_problems(problems: Array) -> String:
 	return "%s and %d more" % [", ".join(problems.slice(0, 6)), problems.size() - 6]
 
 
-## The grid is twenty-five chapters of twelve, with no gaps.
+## the grid is twenty-five chapters of twelve, with no gaps.
 func _test_the_grid_shape() -> void:
 	heading("the shape of the grid")
 	var sections := _array(_index, "sections")
@@ -172,7 +172,7 @@ func _test_the_grid_shape() -> void:
 	same(int(_index.get("_meta", {}).get("chapter_count", 0)), CHAPTER_COUNT,
 		"the index metadata agrees")
 
-	# Seven acts, and the act numbers have to be the ones we ship: 0 for the
+	# seven acts, and the act numbers have to be the ones we ship: 0 for the
 	# Fracture Year prequel and 1 to 6 for the present day.
 	same(int(_index.get("_meta", {}).get("act_count", 0)), ACT_COUNT,
 		"the index metadata records seven acts")
@@ -188,7 +188,7 @@ func _test_the_grid_shape() -> void:
 	text(str(act_numbers), str(wanted_acts),
 		"the chapters cover acts 0 to 6 with none missing")
 
-	# The ids have to run P1.01 to P5.12 and 1.01 to 20.12 with nothing
+	# the ids have to run P1.01 to P5.12 and 1.01 to 20.12 with nothing
 	# skipped, and nothing outside that range.
 	var missing: Array = []
 	for chapter in PREQUEL_CHAPTERS:
@@ -220,7 +220,7 @@ func _test_the_grid_shape() -> void:
 	ok(unexpected.is_empty(),
 		"no section sits outside the grid (stray: %s)" % _list_problems(unexpected))
 
-	# Every chapter has to hold exactly twelve sections. The chapter key is a
+	# every chapter has to hold exactly twelve sections. the chapter key is a
 	# string, because the prequel chapters are named and the rest are numbered.
 	var counts := {}
 	for section in sections:
@@ -232,7 +232,7 @@ func _test_the_grid_shape() -> void:
 			uneven.append("%s has %d" % [key, int(counts.get(key, 0))])
 	ok(uneven.is_empty(), "every chapter holds twelve sections (%s)" % _list_problems(uneven))
 
-	# The prequel belongs to Act 0 and is played as Ilsa Renn. The present day
+	# the prequel belongs to Act 0 and is played as Ilsa Renn. the present day
 	# is played as Lancer.
 	var bad_players: Array = []
 	var bad_acts: Array = []
@@ -250,7 +250,7 @@ func _test_the_grid_shape() -> void:
 	ok(bad_acts.is_empty(), "every chapter sits in an act (%s)" % _list_problems(bad_acts))
 
 
-## The per-section fields have to be sane.
+## the per-section fields have to be sane.
 func _test_the_grid_numbers() -> void:
 	heading("the numbers on the sections")
 	var bad_numbers: Array = []
@@ -267,7 +267,7 @@ func _test_the_grid_numbers() -> void:
 		if String(section.display_name).strip_edges() == "":
 			bad_names.append(sid)
 
-		# The scene path has to agree with the chapter and the number.
+		# the scene path has to agree with the chapter and the number.
 		var key := _chapter_key(section.chapter)
 		var number := int(sid.split(".")[1])
 		var wanted := "res://data/sections/c%s/s%s_%02d.tscn" % [key, key, number]
@@ -287,7 +287,7 @@ func _test_the_grid_numbers() -> void:
 	ok(untitled.is_empty(), "every chapter has a title (%s)" % _list_problems(untitled))
 
 
-## The schedule has to cover the grid, and the windows have to make sense.
+## the schedule has to cover the grid, and the windows have to make sense.
 func _test_the_schedule() -> void:
 	heading("the gate schedule")
 	var chapters := _array(_schedule, "chapters")
@@ -330,7 +330,7 @@ func _test_the_schedule() -> void:
 	ok(bad_periods.is_empty(),
 		"every cycling gate has a period (%s)" % _list_problems(bad_periods))
 
-	# Every section in the grid is scheduled, and nothing else is.
+	# every section in the grid is scheduled, and nothing else is.
 	var unscheduled: Array = []
 	for section in _array(_index, "sections"):
 		if not scheduled.has(section.id):
@@ -346,7 +346,7 @@ func _test_the_schedule() -> void:
 		"nothing is scheduled that is not in the grid (%s)" % _list_problems(orphans))
 
 
-## The Fracture registry has to hold its own rules together.
+## the Fracture registry has to hold its own rules together.
 func _test_the_fractures() -> void:
 	heading("the Fractures")
 	var fractures := _array(_fractures, "fractures")
@@ -372,7 +372,7 @@ func _test_the_fractures() -> void:
 	ok(duplicated.is_empty(), "no Fracture id is used twice (%s)" % _list_problems(duplicated))
 
 
-## The ending table has to point at things that exist.
+## the ending table has to point at things that exist.
 func _test_the_endings() -> void:
 	heading("the endings")
 	var endings := _array(_endings, "endings")
@@ -418,7 +418,7 @@ func _test_the_endings() -> void:
 	ok(bad_sections.is_empty(), "every ending waits for a real section (%s)" % _list_problems(bad_sections))
 
 
-## Every beat has to point at a real section and real dialogue.
+## every beat has to point at a real section and real dialogue.
 func _test_the_beats() -> void:
 	heading("the beats")
 	var beat_files := _beat_files()
@@ -461,7 +461,7 @@ func _test_the_beats() -> void:
 	ok(bad_speakers.is_empty(),
 		"every actor in a beat has an id (%s)" % _list_problems(bad_speakers))
 
-	# And every line has a speaker who exists.
+	# and every line has a speaker who exists.
 	var orphan_lines: Array = []
 	for line in _array(_dialogue, "lines"):
 		if not _speaker_ids.has(line.speaker_id):
@@ -470,7 +470,7 @@ func _test_the_beats() -> void:
 		"every dialogue line has a real speaker (%s)" % _list_problems(orphan_lines))
 
 
-## Every beat file in the story tree.
+## every beat file in the story tree.
 func _beat_files() -> PackedStringArray:
 	var found := PackedStringArray()
 	var directory := DirAccess.open("res://data/story/beats")

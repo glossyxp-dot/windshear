@@ -14,14 +14,14 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The autoload singleton. A few values have to survive a scene change: the
+## the autoload singleton. a few values have to survive a scene change: the
 ## current mode, the run clock, and the player's settings.
 ##
-## There is no `class_name` on this file. The autoload singleton is registered
+## there is no `class_name` on this file. the autoload singleton is registered
 ## as `WsGame`; a global class with the same name would shadow it.
 extends Node
 
-## The modes the game can be in.
+## the modes the game can be in.
 enum Mode {
 	BOOT,    ## Starting up.
 	MENU,    ## Main menu.
@@ -29,44 +29,44 @@ enum Mode {
 	PAUSED,  ## A run is live but frozen.
 }
 
-## Emitted when [member mode] changes.
+## emitted when [member mode] changes.
 signal mode_changed(mode: Mode)
-## Emitted when a run starts.
+## emitted when a run starts.
 signal run_started(section_id: String)
-## Emitted when a run ends (finished or abandoned).
+## emitted when a run ends (finished or abandoned).
 signal run_finished()
 
-## Where the settings file lives.
+## where the settings file lives.
 const SETTINGS_PATH := "user://settings.cfg"
-## Where personal bests live.
+## where personal bests live.
 const SPLITS_PATH := "user://splits.json"
 ## the pixel density, which pins the low resolution buffer at boot
 const PixelDensity := preload("res://addons/windshear/render/ws_pixel_density.gd")
 
-## Current mode of the game.
+## current mode of the game.
 var mode: Mode = Mode.BOOT
-## Frames elapsed in the current run (60 per second).
+## frames elapsed in the current run (60 per second).
 var run_frames := 0
-## Section identifier for the current run, e.g. "P1.01".
+## section identifier for the current run, e.g. "P1.01".
 var current_section := ""
-## Seconds elapsed in the current run.
+## seconds elapsed in the current run.
 var run_seconds := 0.0
-## Whether the last run reached the end of the campaign.
+## whether the last run reached the end of the campaign.
 ##
-## The menu says so when the player comes back from a finished run.
+## the menu says so when the player comes back from a finished run.
 var run_complete := false
 
-## Mouse look sensitivity, radians per pixel.
+## mouse look sensitivity, radians per pixel.
 var mouse_sensitivity := 0.0022
-## Controller look sensitivity, radians per second.
+## controller look sensitivity, radians per second.
 var controller_sensitivity := 3.0
-## Vertical field of view in degrees.
+## vertical field of view in degrees.
 var fov := 110.0
-## Invert the vertical look axis.
+## invert the vertical look axis.
 var invert_y := false
-## Assist preset: "off", "standard" or "relaxed".
+## assist preset: "off", "standard" or "relaxed".
 var assist_preset := "standard"
-## Master volume, 0.0 – 1.0.
+## master volume, 0.0 – 1.0.
 var master_volume := 0.8
 
 
@@ -86,7 +86,7 @@ func _physics_process(delta: float) -> void:
 		run_seconds += delta
 
 
-## Puts the game into [param new_mode] and notifies listeners.
+## puts the game into [param new_mode] and notifies listeners.
 func set_mode(new_mode: Mode) -> void:
 	if mode == new_mode:
 		return
@@ -94,7 +94,7 @@ func set_mode(new_mode: Mode) -> void:
 	mode_changed.emit(mode)
 
 
-## Starts a fresh run in [param section_id].
+## starts a fresh run in [param section_id].
 func start_run(section_id: String) -> void:
 	run_frames = 0
 	run_seconds = 0.0
@@ -104,23 +104,23 @@ func start_run(section_id: String) -> void:
 	run_started.emit(section_id)
 
 
-## Ends the current run.
+## ends the current run.
 func finish_run() -> void:
 	set_mode(Mode.MENU)
 	run_finished.emit()
 
 
-## Ends the current run because the campaign was finished.
+## ends the current run because the campaign was finished.
 func finish_campaign() -> void:
 	run_complete = true
 	finish_run()
 
 
-## Returns a seeded generator for [param section_id].
+## returns a seeded generator for [param section_id].
 ##
-## The seed is an FNV-1a hash of the section id, so it does not depend on the
+## the seed is an FNV-1a hash of the section id, so it does not depend on the
 ## engine's string hashing and stays identical across builds and platforms.
-## Section-scoped randomness goes through this generator. The global random
+## section-scoped randomness goes through this generator. the global random
 ## number functions would break replay determinism.
 func rng_for_section(section_id: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
@@ -128,7 +128,7 @@ func rng_for_section(section_id: String) -> RandomNumberGenerator:
 	return rng
 
 
-## The deterministic seed used by [method rng_for_section].
+## the deterministic seed used by [method rng_for_section].
 func section_seed(section_id: String) -> int:
 	var hash_value := 2166136261
 	for i in section_id.length():
@@ -137,7 +137,7 @@ func section_seed(section_id: String) -> int:
 	return hash_value
 
 
-## Reads the player's settings from disk. Missing keys keep their defaults.
+## reads the player's settings from disk. missing keys keep their defaults.
 func load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) != OK:
@@ -150,7 +150,7 @@ func load_settings() -> void:
 	master_volume = float(config.get_value("audio", "master_volume", master_volume))
 
 
-## Writes the player's settings to disk.
+## writes the player's settings to disk.
 func save_settings() -> void:
 	var config := ConfigFile.new()
 	config.set_value("look", "mouse_sensitivity", mouse_sensitivity)

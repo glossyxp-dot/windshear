@@ -16,9 +16,9 @@
 extends RefCounted
 class_name LancerInput
 
-## Strafe on x and forward on y.
+## strafe on x and forward on y.
 var move := Vector2.ZERO
-## The camera yaw in radians.
+## the camera yaw in radians.
 var camera_yaw := 0.0
 var jump_pressed := false
 var jump_held := false
@@ -30,7 +30,7 @@ var wall_contact := false
 var wall_normal := Vector3.ZERO
 
 
-## Clears every field.
+## clears every field.
 func reset() -> void:
 	move = Vector2.ZERO
 	camera_yaw = 0.0

@@ -14,26 +14,26 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Flies the jump and says what it felt like.
+## flies the jump and says what it felt like.
 ##
 ## [codeblock]
 ## godot --headless --path . --script res://tools/measure_jump.gd
 ## [/codeblock]
 ##
-## The numbers a room is built against: how long the jump hangs, how high it
+## the numbers a room is built against: how long the jump hangs, how high it
 ## goes, how much ground it covers and how far the line can be moved in the
-## air. Change a constant in `ws_tuning.gd`, run this again, and the shape of
+## air. change a constant in `ws_tuning.gd`, run this again, and the shape of
 ## the movement moves in front of you.
 extends SceneTree
 
-## The movement simulation.
+## the movement simulation.
 const Controller := preload("res://addons/windshear/movement/lancer_controller.gd")
-## One frame of input.
+## one frame of input.
 const InputState := preload("res://addons/windshear/movement/lancer_input.gd")
-## The movement numbers.
+## the movement numbers.
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
 
-## One physics frame, in seconds.
+## one physics frame, in seconds.
 const DT := 1.0 / 60.0
 
 
@@ -50,7 +50,7 @@ func _init() -> void:
 	quit()
 
 
-## Prints one measured jump.
+## prints one measured jump.
 func _report(name: String, result: Dictionary) -> void:
 	print("%s" % name)
 	print("  %.3f s in the air (%d frames), apex %.2f m" % [
@@ -59,7 +59,7 @@ func _report(name: String, result: Dictionary) -> void:
 		float(result["ahead"]), float(result["across"])])
 
 
-## Flies one jump and says what happened.
+## flies one jump and says what happened.
 ##
 ## [param start_speed] is the forward speed going into the jump.
 ## [param move] is the stick direction held through the whole flight.

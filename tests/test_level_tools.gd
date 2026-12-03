@@ -14,36 +14,36 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The kit and the exporter are how a section gets made without editing
+## the kit and the exporter are how a section gets made without editing
 ## code, so they have to actually work.
 ##
-## The quiet failures are the dangerous ones. A point that writes the wrong
-## place puts a gate in the wrong spot. A block that ignores its size makes
-## a room the designer cannot lay out. An export that changes shape every
-## run makes a file nobody can review. This suite is the alarm for all of
+## the quiet failures are the dangerous ones. a point that writes the wrong
+## place puts a gate in the wrong spot. a block that ignores its size makes
+## a room the designer cannot lay out. an export that changes shape every
+## run makes a file nobody can review. this suite is the alarm for all of
 ## them.
 extends "res://tests/ws_test.gd"
 
-## The designer-authored point.
+## the designer-authored point.
 const KitPoint := preload("res://world/kit/ws_kit_point.gd")
-## The block of level geometry.
+## the block of level geometry.
 const KitBlock := preload("res://world/kit/ws_kit_block.gd")
-## The room shell.
+## the room shell.
 const KitRoom := preload("res://world/kit/ws_kit_room.gd")
-## The root of a section.
+## the root of a section.
 const KitSection := preload("res://world/kit/ws_section.gd")
-## The exporter.
+## the exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
-## The builder that makes a new section scene.
+## the builder that makes a new section scene.
 const Builder := preload("res://addons/level_tools/ws_section_builder.gd")
 
-## The section that is written out.
+## the section that is written out.
 const EXAMPLE_SCENE := "res://data/sections/cP1/sP1_01.tscn"
-## The data that goes with it.
+## the data that goes with it.
 const EXAMPLE_DATA := "res://data/sections/cP1/sP1_01.json"
-## Where the fixture scene is written.
+## where the fixture scene is written.
 const FIXTURE_SCENE := "user://level_tools_fixture.tscn"
-## Where a made section is written.
+## where a made section is written.
 const MADE_SCENE := "user://level_tools_made.tscn"
 
 
@@ -67,9 +67,9 @@ func run_with_scene(scene: Node) -> void:
 	_test_the_index_can_be_updated_from_the_scene()
 
 
-## The numbers of the kinds are a file format.
+## the numbers of the kinds are a file format.
 ##
-## Godot writes the kind as a number in the scene. A kind that moves is a
+## Godot writes the kind as a number in the scene. a kind that moves is a
 ## scene that silently becomes a different thing.
 func _test_the_kinds_are_pinned() -> void:
 	heading("the kinds keep their numbers")
@@ -84,7 +84,7 @@ func _test_the_kinds_are_pinned() -> void:
 	same(KitPoint.Kind.SPLIT_MARKER, 8, "the split marker is kind eight")
 
 
-## A point only shows the properties that mean something for it.
+## a point only shows the properties that mean something for it.
 func _test_the_point_hides_what_it_should() -> void:
 	heading("the point hides what it does not need")
 	var gate := KitPoint.new()
@@ -112,14 +112,14 @@ func _test_the_point_hides_what_it_should() -> void:
 	floor.free()
 
 
-## A point knows where it sits in the section, not in the world.
+## a point knows where it sits in the section, not in the world.
 ##
-## The section is placed in the world when it loads, so the data has to be
+## the section is placed in the world when it loads, so the data has to be
 ## relative to the section or the point ends up in the wrong place.
 func _test_the_point_knows_where_it_is(scene: Node) -> void:
 	heading("the point knows where it is")
 
-	# A section that is not in the tree, because that is how the exporter
+	# a section that is not in the tree, because that is how the exporter
 	# reads one.
 	var root := Node3D.new()
 	root.name = "Section"
@@ -158,7 +158,7 @@ func _test_the_point_knows_where_it_is(scene: Node) -> void:
 	root.free()
 
 
-## A block makes the geometry the numbers ask for.
+## a block makes the geometry the numbers ask for.
 func _test_the_block_makes_the_geometry(scene: Node) -> void:
 	heading("the block makes the geometry")
 	var block := KitBlock.new()
@@ -188,7 +188,7 @@ func _test_the_block_makes_the_geometry(scene: Node) -> void:
 				near(shape.size.x, 4.0, 0.001, "the collision is as wide as the mesh")
 				near(shape.size.z, 6.0, 0.001, "the collision is as deep as the mesh")
 
-	# A piece that is not solid has no body, because the player would
+	# a piece that is not solid has no body, because the player would
 	# otherwise stand on something that is only a picture.
 	block.solid = false
 	ok(_first_body(block) == null, "a piece with no solid has no body")
@@ -196,7 +196,7 @@ func _test_the_block_makes_the_geometry(scene: Node) -> void:
 	block.free()
 
 
-## A ramp climbs the height it was told to climb.
+## a ramp climbs the height it was told to climb.
 func _test_the_ramp_climbs(scene: Node) -> void:
 	heading("the ramp climbs")
 	var ramp := KitBlock.new()
@@ -221,7 +221,7 @@ func _test_the_ramp_climbs(scene: Node) -> void:
 	var thickness := mesh.size.y
 	var slope := mesh.size.z
 
-	# The underside of the low end sits on the floor and the top face
+	# the underside of the low end sits on the floor and the top face
 	# climbs by exactly the rise.
 	var low_bottom := place * Vector3(0.0, -thickness * 0.5, -slope * 0.5)
 	var low_top := place * Vector3(0.0, thickness * 0.5, -slope * 0.5)
@@ -233,7 +233,7 @@ func _test_the_ramp_climbs(scene: Node) -> void:
 	ramp.free()
 
 
-## A room is a floor, four walls and optionally a ceiling.
+## a room is a floor, four walls and optionally a ceiling.
 func _test_the_room_makes_the_shell(scene: Node) -> void:
 	heading("the room makes the shell")
 	var room := KitRoom.new()
@@ -251,7 +251,7 @@ func _test_the_room_makes_the_shell(scene: Node) -> void:
 	room.free()
 
 
-## The example section is where the campaign index says it is.
+## the example section is where the campaign index says it is.
 func _test_the_example_section_is_in_the_index() -> void:
 	heading("the example section is in the index")
 	ok(ResourceLoader.exists(EXAMPLE_SCENE), "the example section scene exists")
@@ -276,7 +276,7 @@ func _test_the_example_section_is_in_the_index() -> void:
 	ok(found, "the campaign index has a P1.01")
 
 
-## The data on disk is what the scene says.
+## the data on disk is what the scene says.
 func _test_the_export_matches_the_committed_data() -> void:
 	heading("the export matches the committed data")
 	var exporter := Exporter.new()
@@ -293,14 +293,14 @@ func _test_the_export_matches_the_committed_data() -> void:
 		text(str(gates[0].get("id", "")), "P1.01.gate_01",
 			"the gate keeps the id the schedule gives it")
 
-	# The same scene has to give the same bytes every time, or the file is
+	# the same scene has to give the same bytes every time, or the file is
 	# noise and nobody reviews it.
 	var first := exporter.to_text(exporter.build(EXAMPLE_SCENE))
 	var second := exporter.to_text(exporter.build(EXAMPLE_SCENE))
 	ok(first == second, "the export gives the same bytes every time")
 
 
-## A broken section has to say what is wrong with it.
+## a broken section has to say what is wrong with it.
 func _test_the_export_finds_the_mistakes() -> void:
 	heading("the export finds the mistakes")
 	var fixture := _make_a_broken_section()
@@ -326,7 +326,7 @@ func _test_the_export_finds_the_mistakes() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(fixture))
 
 
-## The editor plugin is there and it is an editor plugin.
+## the editor plugin is there and it is an editor plugin.
 func _test_the_plugin_is_there() -> void:
 	heading("the plugin is there")
 	ok(FileAccess.file_exists("res://addons/level_tools/plugin.cfg"),
@@ -351,9 +351,9 @@ func _test_the_plugin_is_there() -> void:
 			"the section root is a node in the world")
 
 
-## The kit scenes hold numbers and not geometry.
+## the kit scenes hold numbers and not geometry.
 ##
-## The mesh and the body are made when the piece loads, so they are not in
+## the mesh and the body are made when the piece loads, so they are not in
 ## the saved scene and the file stays readable.
 func _test_the_kit_scenes_stay_readable() -> void:
 	heading("the kit scenes stay readable")
@@ -370,9 +370,9 @@ func _test_the_kit_scenes_stay_readable() -> void:
 			"%s has no saved body" % path)
 
 
-## A section made by the builder has to pass the exporter.
+## a section made by the builder has to pass the exporter.
 ##
-## This is the button the designer presses first, so it has to make
+## this is the button the designer presses first, so it has to make
 ## something that is already right: the trigger, the two checkpoints, the
 ## split marker and the gates the schedule asks for.
 func _test_the_builder_makes_a_section_that_works() -> void:
@@ -409,9 +409,9 @@ func _test_the_builder_makes_a_section_that_works() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(MADE_SCENE))
 
 
-## The builder never writes over a scene that is already there.
+## the builder never writes over a scene that is already there.
 ##
-## The designer may have hours of work in that file. A button in a dock
+## the designer may have hours of work in that file. a button in a dock
 ## must not be able to throw it away.
 func _test_the_builder_never_writes_over_your_work() -> void:
 	heading("the builder never writes over your work")
@@ -421,7 +421,7 @@ func _test_the_builder_never_writes_over_your_work() -> void:
 		ok(false, "the campaign index has a 2.01")
 		return
 
-	# Put something of the designer's in the file first.
+	# put something of the designer's in the file first.
 	var file := FileAccess.open(MADE_SCENE, FileAccess.WRITE)
 	if file == null:
 		ok(false, "the fixture could be written")
@@ -439,9 +439,9 @@ func _test_the_builder_never_writes_over_your_work() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(MADE_SCENE))
 
 
-## A rename in the Inspector can be pushed into the campaign index.
+## a rename in the Inspector can be pushed into the campaign index.
 ##
-## The index is a JSON file and the designer should never have to open a
+## the index is a JSON file and the designer should never have to open a
 ## text editor to rename a section.
 func _test_the_index_can_be_updated_from_the_scene() -> void:
 	heading("the index can be updated from the scene")
@@ -450,7 +450,7 @@ func _test_the_index_can_be_updated_from_the_scene() -> void:
 		ok(false, "the campaign index can be read")
 		return
 
-	# A copy of the index, so the test never touches the real one.
+	# a copy of the index, so the test never touches the real one.
 	var copy_path := "user://level_tools_index_copy.json"
 	var file := FileAccess.open(copy_path, FileAccess.WRITE)
 	if file == null:
@@ -478,7 +478,7 @@ func _test_the_index_can_be_updated_from_the_scene() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(copy_path))
 
 
-## Collects the designer-authored points in a scene.
+## collects the designer-authored points in a scene.
 func _collect_points(node: Node, points: Array) -> void:
 	for child in node.get_children():
 		if child is KitPoint:
@@ -486,7 +486,7 @@ func _collect_points(node: Node, points: Array) -> void:
 		_collect_points(child, points)
 
 
-## One entry of the campaign index.
+## one entry of the campaign index.
 func _index_entry(section_id: String) -> Dictionary:
 	var file := FileAccess.open("res://data/sections/index.json", FileAccess.READ)
 	if file == null:
@@ -500,7 +500,7 @@ func _index_entry(section_id: String) -> Dictionary:
 	return {}
 
 
-## Makes a section scene that is wrong in every way the exporter looks for.
+## makes a section scene that is wrong in every way the exporter looks for.
 func _make_a_broken_section() -> String:
 	var root := Node3D.new()
 	root.name = "Broken"
@@ -552,16 +552,16 @@ func _make_a_broken_section() -> String:
 	return FIXTURE_SCENE
 
 
-## Whether a property is hidden from the Inspector.
+## whether a property is hidden from the Inspector.
 func _is_hidden(node: Object, property_name: String) -> bool:
 	var property := {"name": property_name, "type": TYPE_FLOAT, "usage": PROPERTY_USAGE_DEFAULT}
 	node.call("_validate_property", property)
 	return int(property.get("usage", 0)) & PROPERTY_USAGE_EDITOR == 0
 
 
-## The first mesh a piece made.
+## the first mesh a piece made.
 ##
-## The mesh is an internal child, so it takes the flag to be found.
+## the mesh is an internal child, so it takes the flag to be found.
 func _first_mesh(node: Node) -> MeshInstance3D:
 	for child in node.get_children(true):
 		if child is MeshInstance3D:
@@ -569,7 +569,7 @@ func _first_mesh(node: Node) -> MeshInstance3D:
 	return null
 
 
-## The first body a piece made.
+## the first body a piece made.
 func _first_body(node: Node) -> StaticBody3D:
 	for child in node.get_children(true):
 		if child is StaticBody3D:
@@ -577,7 +577,7 @@ func _first_body(node: Node) -> StaticBody3D:
 	return null
 
 
-## Whether any of the problems says a thing.
+## whether any of the problems says a thing.
 func _has_problem_about(problems: PackedStringArray, words: String) -> bool:
 	for problem in problems:
 		if problem.contains(words):

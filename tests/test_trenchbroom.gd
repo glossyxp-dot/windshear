@@ -14,59 +14,59 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The mapper draws the base of a section in TrenchBroom and the converter
+## the mapper draws the base of a section in TrenchBroom and the converter
 ## turns that map into a WindShear section.
 ##
-## The quiet failures are the dangerous ones here. A face read with the
-## wrong number of numbers puts the room in the wrong place. A brush that
+## the quiet failures are the dangerous ones here. a face read with the
+## wrong number of numbers puts the room in the wrong place. a brush that
 ## comes out a metre bigger than it went in makes a level the player cannot
-## finish. A converter that writes over a scene the designer has spent an
+## finish. a converter that writes over a scene the designer has spent an
 ## afternoon on is worse than no converter at all.
 ##
-## The fixtures under `tests/fixtures/trenchbroom/` are written by hand, so
+## the fixtures under `tests/fixtures/trenchbroom/` are written by hand, so
 ## the tests do not lean on the map writer to be right.
 extends "res://tests/ws_test.gd"
 
-## The reader of map files.
+## the reader of map files.
 const Parser := preload("res://tools/trenchbroom/ws_map_parser.gd")
-## The shape of the brushes.
+## the shape of the brushes.
 const Geometry := preload("res://tools/trenchbroom/ws_map_geometry.gd")
-## The converter.
+## the converter.
 const Importer := preload("res://tools/trenchbroom/ws_map_importer.gd")
-## The starter map.
+## the starter map.
 const Template := preload("res://tools/trenchbroom/ws_map_template.gd")
-## The designer-authored point.
+## the designer-authored point.
 const KitPoint := preload("res://world/kit/ws_kit_point.gd")
-## The block of level geometry.
+## the block of level geometry.
 const KitBlock := preload("res://world/kit/ws_kit_block.gd")
-## The model the designer imported.
+## the model the designer imported.
 const KitProp := preload("res://world/kit/ws_kit_prop.gd")
-## The exporter, which checks a section is sound.
+## the exporter, which checks a section is sound.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 
-## The map with one of everything in it, in the Valve format.
+## the map with one of everything in it, in the Valve format.
 const VALVE_MAP := "res://tests/fixtures/trenchbroom/valve_room.map"
-## The same kind of room in the older Standard format.
+## the same kind of room in the older standard format.
 const STANDARD_MAP := "res://tests/fixtures/trenchbroom/standard_room.map"
-## The map with a slope in it.
+## the map with a slope in it.
 const WEDGE_MAP := "res://tests/fixtures/trenchbroom/wedge.map"
-## The base map: the room the mapper starts from, drawn in TrenchBroom.
+## the base map: the room the mapper starts from, drawn in TrenchBroom.
 const BASE_MAP := "res://maps/P1_02.map"
-## The map a new WindShear map starts from, inside the game folder.
+## the map a new WindShear map starts from, inside the game folder.
 const INITIAL_MAP := "res://tools/trenchbroom/game/WindShear/initial_valve.map"
-## The game definition TrenchBroom reads.
+## the game definition TrenchBroom reads.
 const GAME_DEFINITION := "res://tools/trenchbroom/game/WindShear/WindShear.fgd"
-## The game configuration TrenchBroom reads.
+## the game configuration TrenchBroom reads.
 const GAME_CONFIG := "res://tools/trenchbroom/game/WindShear/GameConfig.cfg"
-## Where the generic CC0 textures live.
+## where the generic CC0 textures live.
 const TEXTURE_FOLDER := "res://tools/trenchbroom/game/WindShear/textures"
-## Where their licences live.
+## where their licences live.
 const LICENCE_FOLDER := "res://tools/trenchbroom/game/WindShear/licenses"
-## The credits for the textures.
+## the credits for the textures.
 const CREDITS := "res://tools/trenchbroom/game/WindShear/CREDITS.md"
-## The section the fixtures are imported into.
+## the section the fixtures are imported into.
 const SECTION_ID := "P1.02"
-## Where a made section is written for the test.
+## where a made section is written for the test.
 const MADE_SCENE := "user://trenchbroom_made.tscn"
 
 
@@ -97,7 +97,7 @@ func run() -> void:
 	_test_the_texture_folder_has_every_name_the_converter_reads()
 
 
-## A Valve map is read the way TrenchBroom writes it.
+## a Valve map is read the way TrenchBroom writes it.
 func _test_the_parser_reads_a_valve_map() -> void:
 	heading("the parser reads a valve map")
 	var parsed := _parse(VALVE_MAP)
@@ -127,7 +127,7 @@ func _test_the_parser_reads_a_valve_map() -> void:
 	text(str(gate["properties"].get("width", "")), "256", "the gate keeps its width")
 	text(str(gate["properties"].get("height", "")), "128", "the gate keeps its height")
 
-	# The two texture axes are read as directions, and the offsets live
+	# the two texture axes are read as directions, and the offsets live
 	# inside the brackets.
 	var face: Dictionary = world["brushes"][0]["faces"][0]
 	same(face["axes"].size(), 2, "a valve face has two texture axes")
@@ -136,7 +136,7 @@ func _test_the_parser_reads_a_valve_map() -> void:
 	near(float(face["scale"].x), 1.0, 0.001, "the face keeps its scale")
 
 
-## The older shape of a map is read too.
+## the older shape of a map is read too.
 func _test_the_parser_reads_a_standard_map() -> void:
 	heading("the parser reads a standard map")
 	var parsed := _parse(STANDARD_MAP)
@@ -155,7 +155,7 @@ func _test_the_parser_reads_a_standard_map() -> void:
 	text(str(start["classname"]), "func_checkpoint_start", "the point is read")
 
 
-## A map that is broken has to say so.
+## a map that is broken has to say so.
 func _test_the_parser_says_what_it_could_not_read() -> void:
 	heading("the parser says what it could not read")
 	var parser: RefCounted = Parser.new()
@@ -172,7 +172,7 @@ func _test_the_parser_says_what_it_could_not_read() -> void:
 	ok(not missing["problems"].is_empty(), "a property with no value is reported")
 
 
-## A box brush comes out exactly as it went in.
+## a box brush comes out exactly as it went in.
 func _test_the_geometry_finds_the_box() -> void:
 	heading("the geometry finds the box")
 	var parsed := _parse(VALVE_MAP)
@@ -191,7 +191,7 @@ func _test_the_geometry_finds_the_box() -> void:
 	near(box.size.y, 512.0, 0.001, "the box is sixteen metres deep")
 	near(box.size.z, 16.0, 0.001, "the box is half a metre thick")
 
-	# The wall is a box too, and it is not the same box.
+	# the wall is a box too, and it is not the same box.
 	var wall: Dictionary = world["brushes"][1]
 	var wall_planes := Geometry.planes(wall)
 	ok(Geometry.is_box(wall_planes), "the wall is a box as well")
@@ -200,7 +200,7 @@ func _test_the_geometry_finds_the_box() -> void:
 	near(wall_box.size.z, 128.0, 0.001, "the wall is four metres tall")
 
 
-## The normal of a face points away from the inside of the brush.
+## the normal of a face points away from the inside of the brush.
 func _test_the_geometry_points_the_normals_out() -> void:
 	heading("the geometry points the normals out")
 	var parsed := _parse(VALVE_MAP)
@@ -213,7 +213,7 @@ func _test_the_geometry_points_the_normals_out() -> void:
 	ok(not Geometry.contains(planes, Vector3(0.0, 0.0, 100.0)),
 		"the air above the floor is not inside the brush")
 
-	# Every normal points away from the middle.
+	# every normal points away from the middle.
 	var middle := Vector3(0.0, 0.0, -8.0)
 	for plane in planes:
 		var normal: Vector3 = plane["normal"]
@@ -222,7 +222,7 @@ func _test_the_geometry_points_the_normals_out() -> void:
 			"every normal points out of the brush")
 
 
-## A brush with one slanted face is a slope.
+## a brush with one slanted face is a slope.
 func _test_the_geometry_finds_the_slope() -> void:
 	heading("the geometry finds the slope")
 	var parsed := _parse(WEDGE_MAP)
@@ -241,14 +241,14 @@ func _test_the_geometry_finds_the_slope() -> void:
 	ok(bool(slope["along_x"]), "the slope runs along the east and west")
 	ok(not bool(slope["uphill"]), "the slope is high at the west and low at the east")
 
-	# The floor of the same map is not a slope.
+	# the floor of the same map is not a slope.
 	var floor_planes := Geometry.planes(world["brushes"][0])
 	var floor_box := Geometry.bounds(world["brushes"][0], floor_planes)
 	ok(Geometry.slope(floor_planes, floor_box).is_empty(),
 		"a flat brush has no slope in it")
 
 
-## The map is in map units and the game is in metres.
+## the map is in map units and the game is in metres.
 func _test_the_importer_turns_map_units_into_metres() -> void:
 	heading("the importer turns map units into metres")
 	var importer: RefCounted = Importer.new()
@@ -257,13 +257,13 @@ func _test_the_importer_turns_map_units_into_metres() -> void:
 	near(place.y, 0.5, 0.001, "up stays up")
 	near(place.z, -2.0, 0.001, "north turns to the other way round")
 
-	# A map made for another scale says so.
+	# a map made for another scale says so.
 	importer.units_per_metre = 16.0
 	var other: Vector3 = importer.to_godot(Vector3(32.0, 0.0, 0.0))
 	near(other.x, 2.0, 0.001, "the scale of the map is used")
 
 
-## The brushes become the blocks of the section.
+## the brushes become the blocks of the section.
 func _test_the_importer_makes_the_geometry() -> void:
 	heading("the importer makes the geometry")
 	var importer: RefCounted = Importer.new()
@@ -308,7 +308,7 @@ func _test_the_importer_makes_the_geometry() -> void:
 	root.free()
 
 
-## The points become the points of the section.
+## the points become the points of the section.
 func _test_the_importer_makes_the_points() -> void:
 	heading("the importer makes the points")
 	var importer: RefCounted = Importer.new()
@@ -318,7 +318,7 @@ func _test_the_importer_makes_the_points() -> void:
 		ok(false, "the section is made")
 		return
 
-	# The trigger, the two checkpoints, the split marker, the gate and the
+	# the trigger, the two checkpoints, the split marker, the gate and the
 	# five points the map holds that have no fixed id.
 	same(_points(root).size(), 10, "the section has ten points")
 
@@ -345,7 +345,7 @@ func _test_the_importer_makes_the_points() -> void:
 		var place: Vector3 = gate.get("position")
 		near(place.x, 4.0, 0.001, "the gate is where the map says")
 
-	# The points that have no fixed id are numbered in the order they
+	# the points that have no fixed id are numbered in the order they
 	# appear in the map.
 	var hazard := _point_by_id(root, "P1.02.hazard_01")
 	ok(hazard != null, "the hazard is numbered")
@@ -374,7 +374,7 @@ func _test_the_importer_makes_the_points() -> void:
 	root.free()
 
 
-## The properties on a point are read into the point.
+## the properties on a point are read into the point.
 func _test_the_importer_reads_the_properties() -> void:
 	heading("the importer reads the properties")
 	var importer: RefCounted = Importer.new()
@@ -412,7 +412,7 @@ func _test_the_importer_reads_the_properties() -> void:
 	root.free()
 
 
-## A brush with a slope becomes a ramp along that slope.
+## a brush with a slope becomes a ramp along that slope.
 func _test_the_importer_makes_a_ramp_along_a_slope() -> void:
 	heading("the importer makes a ramp along a slope")
 	var importer: RefCounted = Importer.new()
@@ -436,15 +436,15 @@ func _test_the_importer_makes_a_ramp_along_a_slope() -> void:
 	near(size.z, 4.0, 0.001, "the ramp is as long as the slope")
 	near(float(ramp.get("ramp_rise")), 1.5, 0.001, "the ramp climbs as much as the slope")
 
-	# The surface of the ramp has to lie on the slope the mapper drew.
-	# The low end of the slope is half a metre above the floor.
+	# the surface of the ramp has to lie on the slope the mapper drew.
+	# the low end of the slope is half a metre above the floor.
 	var place: Vector3 = ramp.get("position")
 	var angle := atan2(1.5, 4.0)
 	near(place.y + 0.1 * cos(angle), 0.5, 0.001,
 		"the surface of the ramp starts at the height of the slope")
 	near(place.x, 3.9649, 0.01, "the low end of the ramp is at the low end of the slope")
 
-	# The ramp climbs towards the west, because that is the way the slope
+	# the ramp climbs towards the west, because that is the way the slope
 	# climbs in the map.
 	var turn: Vector3 = ramp.get("rotation")
 	near(turn.y, -PI * 0.5, 0.001, "the ramp climbs the way the slope climbs")
@@ -452,7 +452,7 @@ func _test_the_importer_makes_a_ramp_along_a_slope() -> void:
 	root.free()
 
 
-## An entity WindShear does not know is left out, and said.
+## an entity WindShear does not know is left out, and said.
 func _test_the_importer_leaves_the_unknown_alone() -> void:
 	heading("the importer leaves the unknown alone")
 	var importer: RefCounted = Importer.new()
@@ -466,7 +466,7 @@ func _test_the_importer_leaves_the_unknown_alone() -> void:
 	root.free()
 
 
-## A model the mapper imported comes into the project with the section.
+## a model the mapper imported comes into the project with the section.
 func _test_the_importer_brings_a_model_in() -> void:
 	heading("the importer brings a model in")
 	var model_path := "user://trenchbroom_model.obj"
@@ -512,7 +512,7 @@ func _test_the_importer_brings_a_model_in() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(map_path))
 
 
-## A section made from a map has to be a section the game can run.
+## a section made from a map has to be a section the game can run.
 func _test_the_made_section_passes_the_exporter() -> void:
 	heading("the made section passes the exporter")
 	var importer: RefCounted = Importer.new()
@@ -543,7 +543,7 @@ func _test_the_made_section_passes_the_exporter() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(MADE_SCENE))
 
 
-## The converter never writes over a scene that is already there.
+## the converter never writes over a scene that is already there.
 func _test_the_importer_never_writes_over_your_work() -> void:
 	heading("the importer never writes over your work")
 	var scene_path := "res://data/sections/cP1/sP1_02.tscn"
@@ -566,7 +566,7 @@ func _test_the_importer_never_writes_over_your_work() -> void:
 		"the section that was there is untouched")
 
 
-## The starter map has to be a map the parser can read.
+## the starter map has to be a map the parser can read.
 func _test_the_template_makes_a_map_that_can_be_read() -> void:
 	heading("the template makes a map that can be read")
 	var text := Template.build(SECTION_ID)
@@ -583,7 +583,7 @@ func _test_the_template_makes_a_map_that_can_be_read() -> void:
 	var world: Dictionary = entities[0]
 	same(world["brushes"].size(), 5, "the template has a floor and four walls")
 
-	# The room of the template is forty metres wide and twenty-four deep.
+	# the room of the template is forty metres wide and twenty-four deep.
 	var floor: Dictionary = world["brushes"][0]
 	var planes := Geometry.planes(floor)
 	var box := Geometry.bounds(floor, planes)
@@ -591,7 +591,7 @@ func _test_the_template_makes_a_map_that_can_be_read() -> void:
 	near(box.size.x / 32.0, 40.0, 0.001, "the room is forty metres wide")
 	near(box.size.y / 32.0, 24.0, 0.001, "the room is twenty-four metres deep")
 
-	# And the template turns into a section the game can run.
+	# and the template turns into a section the game can run.
 	var importer: RefCounted = Importer.new()
 	var root: Node = importer.build_section(entities, SECTION_ID)
 	if root == null:
@@ -602,7 +602,7 @@ func _test_the_template_makes_a_map_that_can_be_read() -> void:
 	root.free()
 
 
-## The starter map never writes over a map that is already there.
+## the starter map never writes over a map that is already there.
 func _test_the_template_never_writes_over_your_work() -> void:
 	heading("the template never writes over your work")
 	var path := "user://trenchbroom_template.map"
@@ -620,7 +620,7 @@ func _test_the_template_never_writes_over_your_work() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
-## The base map is the room the mapper starts from. It is drawn by hand in
+## the base map is the room the mapper starts from. it is drawn by hand in
 ## TrenchBroom, so the tests hold it to the same rules as the fixtures: it
 ## has to be read, it has to become a section, and the game folder has to
 ## carry the same map so a new map starts from the same room.
@@ -641,14 +641,14 @@ func _test_the_base_map_is_read() -> void:
 	text(str(world["classname"]), "worldspawn", "the base map is a world")
 	same(world["brushes"].size(), 5, "the base map is a floor and four walls")
 
-	# The material on a brush says what shape it is.
+	# the material on a brush says what shape it is.
 	var materials := PackedStringArray()
 	for brush in world["brushes"]:
 		materials.append(str(brush["material"]))
 	ok(materials.has("floor"), "the base map has a floor")
 	same(materials.count("wall"), 4, "the base map has four walls")
 
-	# The floor is forty metres wide and twenty-four deep, and the walls
+	# the floor is forty metres wide and twenty-four deep, and the walls
 	# stand outside it.
 	var floor: Dictionary = world["brushes"][0]
 	var planes := Geometry.planes(floor)
@@ -657,7 +657,7 @@ func _test_the_base_map_is_read() -> void:
 	near(box.size.x / 32.0, 40.0, 0.001, "the floor is forty metres wide")
 	near(box.size.y / 32.0, 24.0, 0.001, "the floor is twenty-four metres deep")
 
-	# And the converter turns it into the section the mapper drew.
+	# and the converter turns it into the section the mapper drew.
 	var importer: RefCounted = Importer.new()
 	var root: Node = importer.build_section(entities, SECTION_ID)
 	if root == null:
@@ -680,12 +680,12 @@ func _test_the_base_map_is_read() -> void:
 			"a wall wears the charcoal material")
 	root.free()
 
-	# The map a new WindShear map starts from is the same map.
+	# the map a new WindShear map starts from is the same map.
 	var base_text := FileAccess.get_file_as_string(BASE_MAP)
 	var initial_text := FileAccess.get_file_as_string(INITIAL_MAP)
 	ok(initial_text == base_text, "the initial map is the base map")
 
-	# And the game configuration points at it.
+	# and the game configuration points at it.
 	var config := FileAccess.get_file_as_string(GAME_CONFIG)
 	ok(config.contains("initial_valve.map"),
 		"the game points at the initial map")
@@ -708,7 +708,7 @@ func _test_the_game_definition_knows_the_names() -> void:
 			"the game definition has %s" % str(classname))
 
 
-## The mapper picks a material from a list of pictures, so every name the
+## the mapper picks a material from a list of pictures, so every name the
 ## converter reads has to be a real picture and every picture has to be free
 ## to use.
 func _test_the_texture_folder_has_every_name_the_converter_reads() -> void:
@@ -753,7 +753,7 @@ func _test_the_texture_folder_has_every_name_the_converter_reads() -> void:
 			"the licence %s says the work is free" % str(licence))
 
 
-## Whether a file starts with the eight bytes that say it is a PNG.
+## whether a file starts with the eight bytes that say it is a PNG.
 func _is_a_picture(path: String) -> bool:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
@@ -763,19 +763,19 @@ func _is_a_picture(path: String) -> bool:
 		and head[2] == 78 and head[3] == 71
 
 
-## Reads a map file and gives back what was read.
+## reads a map file and gives back what was read.
 func _parse(path: String) -> Dictionary:
 	var parser: RefCounted = Parser.new()
 	return parser.parse_file(path)
 
 
-## Reads a map out of a string.
+## reads a map out of a string.
 func _parse_text(text: String) -> Dictionary:
 	var parser: RefCounted = Parser.new()
 	return parser.parse_text(text)
 
 
-## The blocks of a section.
+## the blocks of a section.
 func _blocks(root: Node) -> Array:
 	var result: Array = []
 	for child in root.get_children():
@@ -784,7 +784,7 @@ func _blocks(root: Node) -> Array:
 	return result
 
 
-## The points of a section.
+## the points of a section.
 func _points(root: Node) -> Array:
 	var result: Array = []
 	for child in root.get_children():
@@ -793,7 +793,7 @@ func _points(root: Node) -> Array:
 	return result
 
 
-## The models of a section.
+## the models of a section.
 func _props(root: Node) -> Array:
 	var result: Array = []
 	for child in root.get_children():
@@ -802,7 +802,7 @@ func _props(root: Node) -> Array:
 	return result
 
 
-## The point of a section with that id.
+## the point of a section with that id.
 func _point_by_id(root: Node, point_id: String) -> Node:
 	for child in root.get_children():
 		if child is KitPoint and str(child.get("point_id")) == point_id:
@@ -810,7 +810,7 @@ func _point_by_id(root: Node, point_id: String) -> Node:
 	return null
 
 
-## Whether any of the lines says a thing.
+## whether any of the lines says a thing.
 func _says_about(lines: PackedStringArray, words: String) -> bool:
 	for line in lines:
 		if line.contains(words):

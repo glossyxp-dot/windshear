@@ -14,25 +14,25 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Makes a sandbox scene and puts it in the sandbox registry.
+## makes a sandbox scene and puts it in the sandbox registry.
 ##
 ## [codeblock]
 ## godot --headless --path . --script res://tools/create_sandbox.gd -- SB.01
 ## [/codeblock]
 ##
-## This is the same thing the **create sandbox scene** button in the Level
-## Tools dock does, so the dock is a shortcut and not a gate. The room
+## this is the same thing the **create sandbox scene** button in the level
+## tools dock does, so the dock is a shortcut and not a gate. the room
 ## itself is the designer's: this makes the shell, the trigger, the two
 ## checkpoints and the split marker, and the designer lays out the space
 ## with the pieces in `world/kit/`.
 ##
-## A sandbox that is already there is opened, not written over. The builder
+## a sandbox that is already there is opened, not written over. the builder
 ## never throws away a room.
 extends SceneTree
 
-## The sandbox registry.
+## the sandbox registry.
 const SandboxIndex := preload("res://addons/windshear/world/ws_sandbox_index.gd")
-## The builder that makes a new section scene.
+## the builder that makes a new section scene.
 const Builder := preload("res://addons/level_tools/ws_section_builder.gd")
 
 

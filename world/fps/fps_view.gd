@@ -18,11 +18,11 @@ extends Node3D
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
 const Controller := preload("res://addons/windshear/movement/lancer_controller.gd")
 
-## The lens in degrees, counted across the picture the way the old games
-## counted it. The camera keeps the width, so the walls stand up straight.
-## The lens stays where it is put: the view does not open with the speed.
+## the lens in degrees, counted across the picture the way the old games
+## counted it. the camera keeps the width, so the walls stand up straight.
+## the lens stays where it is put: the view does not open with the speed.
 @export var field_of_view := Tuning.CAMERA_BASE_FOV
-## The section to load.
+## the section to load.
 @export var section_id := "P1.02"
 
 @onready var _camera: Camera3D = $Player/Head/Camera3D
@@ -52,7 +52,7 @@ func _start_the_section() -> void:
 	_player.global_position = place + Vector3(0.0, _feet_to_origin(), 0.0)
 
 
-## Half the capsule.
+## half the capsule.
 func _feet_to_origin() -> float:
 	var collision := _player.get_node_or_null("Collision") as CollisionShape3D
 	var capsule := collision.shape as CapsuleShape3D

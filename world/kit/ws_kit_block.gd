@@ -14,22 +14,22 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## A piece of the room: a floor, a wall, a platform or a ramp.
+## a piece of the room: a floor, a wall, a platform or a ramp.
 ##
-## The shape is a property, not a mesh somebody modelled. You drop the piece
+## the shape is a property, not a mesh somebody modelled. you drop the piece
 ## in the room, type a number into the Inspector and the geometry follows,
-## in the editor and in the game. There is no mesh file to open and no
+## in the editor and in the game. there is no mesh file to open and no
 ## modelling tool in the loop.
 ##
-## The mesh and the collision are generated when the piece loads, and they
+## the mesh and the collision are generated when the piece loads, and they
 ## are internal children, so they never appear in the scene tree and never
-## end up in the saved scene. The scene file stays a handful of numbers that
+## end up in the saved scene. the scene file stays a handful of numbers that
 ## you can read at a glance.
 @tool
 extends Node3D
 class_name WSKitBlock
 
-## What shape this piece is.
+## what shape this piece is.
 enum Shape {
 	FLOOR,
 	WALL,
@@ -45,7 +45,7 @@ enum Palette {
 	GLOW,
 }
 
-## The materials a piece can wear.
+## the materials a piece can wear.
 const MATERIALS := {
 	Palette.SURFACE: preload("res://assets/materials/surface.tres"),
 	Palette.DEEP: preload("res://assets/materials/deep.tres"),
@@ -53,19 +53,19 @@ const MATERIALS := {
 	Palette.GLOW: preload("res://assets/materials/glow.tres"),
 }
 
-## The smallest size a piece can have. Anything thinner than this and the
+## the smallest size a piece can have. anything thinner than this and the
 ## player falls through it.
 const MIN_SIZE := 0.05
 
-## What shape this piece is. Changing it changes what the size means.
+## what shape this piece is. changing it changes what the size means.
 @export var shape: Shape = Shape.FLOOR:
 	set(value):
 		shape = value
 		_refresh()
 
-## The size of the piece in metres.
+## the size of the piece in metres.
 ##
-## For the ramp this is the width, the thickness and the horizontal run. The
+## for the ramp this is the width, the thickness and the horizontal run. the
 ## height of the ramp is its own number.
 @export var size: Vector3 = Vector3(8.0, 1.0, 8.0):
 	set(value):
@@ -75,19 +75,19 @@ const MIN_SIZE := 0.05
 			maxf(value.z, MIN_SIZE))
 		_refresh()
 
-## How high the ramp goes, in metres. Only the ramp reads this.
+## how high the ramp goes, in metres. only the ramp reads this.
 @export var ramp_rise := 3.0:
 	set(value):
 		ramp_rise = maxf(value, 0.0)
 		_refresh()
 
-## Which material this piece wears.
+## which material this piece wears.
 @export var palette: Palette = Palette.SURFACE:
 	set(value):
 		palette = value
 		_refresh()
 
-## Whether the player can stand on this piece.
+## whether the player can stand on this piece.
 @export var solid := true:
 	set(value):
 		solid = value
@@ -98,16 +98,16 @@ func _ready() -> void:
 	_refresh()
 
 
-## Hides the properties that do not belong to the current shape.
+## hides the properties that do not belong to the current shape.
 func _validate_property(property: Dictionary) -> void:
 	var name := str(property.get("name", ""))
 	if name == "ramp_rise" and shape != Shape.RAMP:
 		property["usage"] = PROPERTY_USAGE_NO_EDITOR
 
 
-## Rebuilds the mesh and the collision from the current numbers.
+## rebuilds the mesh and the collision from the current numbers.
 ##
-## The children are internal, so the scene tree stays readable and the saved
+## the children are internal, so the scene tree stays readable and the saved
 ## scene stays small.
 func _refresh() -> void:
 	if not is_inside_tree():
@@ -120,9 +120,9 @@ func _refresh() -> void:
 			_build_box(size, Vector3.ZERO, 0.0)
 
 
-## Removes the generated children.
+## removes the generated children.
 ##
-## The flag matters. The mesh and the body are internal children, and the
+## the flag matters. the mesh and the body are internal children, and the
 ## plain list does not show them.
 func _clear() -> void:
 	for child in get_children(true):
@@ -131,7 +131,7 @@ func _clear() -> void:
 			child.queue_free()
 
 
-## Builds a box at the given size, offset and rotation.
+## builds a box at the given size, offset and rotation.
 func _build_box(box_size: Vector3, offset: Vector3, tilt: float) -> void:
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.name = "Mesh"
@@ -166,18 +166,18 @@ func _build_box(box_size: Vector3, offset: Vector3, tilt: float) -> void:
 	collision.set_meta("ws_kit_generated", true)
 
 
-## Builds the ramp: a slab tilted so its top face is the slope.
+## builds the ramp: a slab tilted so its top face is the slope.
 ##
-## The low end sits on the floor at the origin and the ramp climbs towards
-## positive Z, so a designer can place one and see which way it goes.
+## the low end sits on the floor at the origin and the ramp climbs towards
+## positive z, so a designer can place one and see which way it goes.
 func _build_ramp() -> void:
 	var run := size.z
 	var rise := maxf(ramp_rise, 0.0)
 	var thickness := size.y
 	var width := size.x
 
-	# A slope of zero is a flat slab, and a slope of nothing at all is a
-	# degenerate triangle. Both are floors.
+	# a slope of zero is a flat slab, and a slope of nothing at all is a
+	# degenerate triangle. both are floors.
 	if rise <= 0.0:
 		_build_box(Vector3(width, thickness, run), Vector3.ZERO, 0.0)
 		return
@@ -187,7 +187,7 @@ func _build_ramp() -> void:
 	var cosine := run / slope_length
 	var sine := rise / slope_length
 
-	# Where the middle of the slab goes so the low end of its underside
+	# where the middle of the slab goes so the low end of its underside
 	# lands on the floor at the origin.
 	var offset := Vector3(
 		0.0,

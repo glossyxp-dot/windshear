@@ -14,22 +14,22 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## A point in a section: the thing the designer places and names.
+## a point in a section: the thing the designer places and names.
 ##
-## This is the same idea as a Valve entity. You drop it in the room, set its
+## this is the same idea as a Valve entity. you drop it in the room, set its
 ## properties in the Inspector, and the exporter reads them off and writes the
-## section data the game loads. The designer never writes a JSON file by hand
+## section data the game loads. the designer never writes a JSON file by hand
 ## and the game never guesses what a node was for.
 ##
-## The kind decides which properties matter. The Inspector hides the ones
+## the kind decides which properties matter. the Inspector hides the ones
 ## that do not apply, so a gate does not show you a filament anchor type.
 @tool
 extends Node3D
 class_name WSKitPoint
 
-## The kinds of point a section can hold.
+## the kinds of point a section can hold.
 ##
-## The order is a file format. Godot writes the kind as a number in the
+## the order is a file format. Godot writes the kind as a number in the
 ## scene, so a new kind goes at the end and an old one never moves.
 enum Kind {
 	SECTION_TRIGGER,
@@ -43,10 +43,10 @@ enum Kind {
 	SPLIT_MARKER,
 }
 
-## What the editor's copy of a gate wears.
+## what the editor's copy of a gate wears.
 const PREVIEW_MATERIAL := preload("res://assets/materials/glow.tres")
 
-## What this point is. Changing it changes which properties the Inspector
+## what this point is. changing it changes which properties the Inspector
 ## shows.
 @export var kind: Kind = Kind.CHECKPOINT:
 	set(value):
@@ -54,60 +54,60 @@ const PREVIEW_MATERIAL := preload("res://assets/materials/glow.tres")
 		_update_property_list()
 		_refresh_gate_preview()
 
-## The id this point carries. The exporter reads it.
+## the id this point carries. the exporter reads it.
 @export var point_id := ""
 
-## The section this point belongs to, e.g. "P1.01". The exporter reads it.
+## the section this point belongs to, e.g. "P1.01". the exporter reads it.
 @export var section_id := ""
 
-## A note for the owner. The game never sees it.
+## a note for the owner. the game never sees it.
 @export var note := ""
 
 @export_category("Section trigger")
-## The checkpoint the player enters this section at.
+## the checkpoint the player enters this section at.
 @export var start_checkpoint_id := ""
-## The checkpoint the player respawns at when the section ends.
+## the checkpoint the player respawns at when the section ends.
 @export var end_checkpoint_id := ""
-## The marker the speedrun split system reads.
+## the marker the speedrun split system reads.
 @export var split_marker_id := ""
 
 @export_category("Regulation gate")
-## The state the gate starts in: open or closed.
+## the state the gate starts in: open or closed.
 ##
-## The schedule decides once the section runs. This is what the editor
+## the schedule decides once the section runs. this is what the editor
 ## shows before then.
 @export var gate_state := "open"
-## How long one cycle of the gate is, in frames. Zero means it never cycles.
+## how long one cycle of the gate is, in frames. zero means it never cycles.
 @export var cycle_period_frames := 0
-## Where this gate sits inside its cycle, in frames.
+## where this gate sits inside its cycle, in frames.
 @export var phase_offset_frames := 0
-## How wide the gate is, in metres. This is the barrier the gate puts up.
+## how wide the gate is, in metres. this is the barrier the gate puts up.
 @export var gate_width := 4.0:
 	set(value):
 		gate_width = maxf(value, 0.1)
 		_refresh_gate_preview()
-## How tall the gate is, in metres. The barrier stands on the point.
+## how tall the gate is, in metres. the barrier stands on the point.
 @export var gate_height := 3.0:
 	set(value):
 		gate_height = maxf(value, 0.1)
 		_refresh_gate_preview()
 
 @export_category("Wind volume")
-## The kind of wind: thermal, crosswind or dead_zone.
+## the kind of wind: thermal, crosswind or dead_zone.
 @export var wind_kind := "thermal"
-## How hard the wind pushes, in metres per second.
+## how hard the wind pushes, in metres per second.
 @export var wind_strength_mps := 0.0
-## Which way the wind pushes, in degrees around Y.
+## which way the wind pushes, in degrees around Y.
 @export var wind_direction_degrees := 0.0
 
 @export_category("Hazard volume")
-## The kind of hazard: fall, blade or regulator.
+## the kind of hazard: fall, blade or regulator.
 @export var hazard_kind := "fall"
-## How much damage the hazard does a second.
+## how much damage the hazard does a second.
 @export var hazard_damage_per_second := 0.0
 
 @export_category("Filament anchor")
-## The kind of anchor: zip, ring or hold.
+## the kind of anchor: zip, ring or hold.
 @export var anchor_type := "zip"
 
 
@@ -119,13 +119,13 @@ func _ready() -> void:
 	_register_with_the_section_manager()
 
 
-## Draws the gate in the editor, so the designer can see what they are
+## draws the gate in the editor, so the designer can see what they are
 ## placing.
 ##
-## The barrier the game puts up is made by the gate service when the section
-## loads. This is the editor's copy of it, and it never runs in the game.
+## the barrier the game puts up is made by the gate service when the section
+## loads. this is the editor's copy of it, and it never runs in the game.
 ##
-## The mesh is an internal child, so it never appears in the Scene dock and
+## the mesh is an internal child, so it never appears in the scene dock and
 ## never ends up in the saved scene.
 func _refresh_gate_preview() -> void:
 	if not Engine.is_editor_hint():
@@ -147,9 +147,9 @@ func _refresh_gate_preview() -> void:
 	mesh_instance.set_meta("ws_gate_preview", true)
 
 
-## Takes the editor's copy of the gate away.
+## takes the editor's copy of the gate away.
 ##
-## The flag matters. The preview is an internal child, and the plain list
+## the flag matters. the preview is an internal child, and the plain list
 ## does not show it.
 func _clear_gate_preview() -> void:
 	for child in get_children(true):
@@ -158,9 +158,9 @@ func _clear_gate_preview() -> void:
 			child.queue_free()
 
 
-## Hands the section over to the section manager.
+## hands the section over to the section manager.
 ##
-## Only the trigger does this. The manager checks the id and the three
+## only the trigger does this. the manager checks the id and the three
 ## markers, and says so when one of them does not resolve.
 func _register_with_the_section_manager() -> void:
 	if kind != Kind.SECTION_TRIGGER:
@@ -171,7 +171,7 @@ func _register_with_the_section_manager() -> void:
 	manager.call("register_section", self)
 
 
-## Hides the properties that do not belong to this kind.
+## hides the properties that do not belong to this kind.
 ##
 ## Godot calls this in the editor whenever the Inspector draws, so a point
 ## only ever shows the properties that mean something for it.
@@ -184,7 +184,7 @@ func _validate_property(property: Dictionary) -> void:
 		property["usage"] = PROPERTY_USAGE_NO_EDITOR
 
 
-## The property names that do not belong to the current kind.
+## the property names that do not belong to the current kind.
 func _properties_for_other_kinds() -> PackedStringArray:
 	var hidden := PackedStringArray()
 	var groups := {
@@ -203,20 +203,20 @@ func _properties_for_other_kinds() -> PackedStringArray:
 	return hidden
 
 
-## Asks the editor for a fresh property list after the kind changed.
+## asks the editor for a fresh property list after the kind changed.
 func _update_property_list() -> void:
 	if not Engine.is_editor_hint() or not is_inside_tree():
 		return
 	notify_property_list_changed()
 
 
-## The data the exporter writes for this point.
+## the data the exporter writes for this point.
 ##
-## Only the properties that belong to the kind are written, so the section
+## only the properties that belong to the kind are written, so the section
 ## data stays small and there is nothing in it that means nothing.
 ##
-## The place is relative to the section root, because the section is placed
-## in the world when it loads and the data has to survive that. The root is
+## the place is relative to the section root, because the section is placed
+## in the world when it loads and the data has to survive that. the root is
 ## worked out from the point when it is not given.
 func to_data(root: Node = null) -> Dictionary:
 	var place := _scene_transform(root)
@@ -259,15 +259,15 @@ func to_data(root: Node = null) -> Dictionary:
 	return data
 
 
-## Where this point sits in the section.
+## where this point sits in the section.
 ##
-## The transform is worked out by hand rather than read from
+## the transform is worked out by hand rather than read from
 ## `global_transform`, because the exporter reads the points out of scenes
-## that are not in the tree yet. A scene that is in the tree gives the same
+## that are not in the tree yet. a scene that is in the tree gives the same
 ## answer, so the exporter and the editor always agree.
 ##
-## The walk stops at the section root, so moving the root does not move the
-## point in the data. The section is placed in the world when it loads and
+## the walk stops at the section root, so moving the root does not move the
+## point in the data. the section is placed in the world when it loads and
 ## the data has to survive that.
 func _scene_transform(root: Node = null) -> Transform3D:
 	var stop: Node = root if root != null else _scene_root()
@@ -281,7 +281,7 @@ func _scene_transform(root: Node = null) -> Transform3D:
 	return place
 
 
-## The top of the section this point is in.
+## the top of the section this point is in.
 func _scene_root() -> Node3D:
 	var node: Node3D = self
 	while node.get_parent() is Node3D:
@@ -289,7 +289,7 @@ func _scene_root() -> Node3D:
 	return node
 
 
-## The path of this point under the section root.
+## the path of this point under the section root.
 ##
 ## `get_path()` cannot be used here, because it complains when the node is
 ## not in a scene tree, and the exporter reads the points out of scenes that
@@ -305,7 +305,7 @@ func _node_path(root: Node = null) -> String:
 	return "/".join(parts)
 
 
-## The name of this kind, as the data writes it.
+## the name of this kind, as the data writes it.
 func _kind_name() -> String:
 	match kind:
 		Kind.SECTION_TRIGGER:

@@ -14,16 +14,16 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## The cast, arsenal, enemy roster and player's numbers are canon. Canon is
-## the kind of thing that quietly drifts. Somebody adds a prequel enemy, moves
+## the cast, arsenal, enemy roster and player's numbers are canon. canon is
+## the kind of thing that quietly drifts. somebody adds a prequel enemy, moves
 ## a weapon into the wrong act, or gives Lancer a pronoun in a line of
-## dialogue. Six months later, the design document and the data disagree about
-## who's game it is.
+## dialogue. six months later, the design document and the data disagree about
+## whos game it is.
 ##
-## The campaign is 25 chapters of 12 sections in seven acts. Act 0 is the
+## the campaign is 25 chapters of 12 sections in seven acts. Act 0 is the
 ## five-chapter Fracture Year prequel, P1 through P5.
 ##
-## The canon lives in JSON. This suite checks it against itself and against
+## the canon lives in JSON. this suite checks it against itself and against
 ## the design document:
 ##
 ## [br]- every dialogue speaker is in the cast;
@@ -35,25 +35,25 @@
 ## [br]- every weapon and enemy is named in the design document.
 extends "res://tests/ws_test.gd"
 
-## The movement tuning constants.
+## the movement tuning constants.
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
 
-## The cast.
+## the cast.
 const CAST_PATH := "res://data/cast.json"
-## The arsenal.
+## the arsenal.
 const ARSENAL_PATH := "res://data/arsenal.json"
-## The enemy roster.
+## the enemy roster.
 const ENEMIES_PATH := "res://data/enemies.json"
-## The player's health and speed numbers.
+## the player's health and speed numbers.
 const PLAYER_PATH := "res://data/player.json"
-## The English dialogue.
+## the english dialogue.
 const DIALOGUE_PATH := "res://data/story/dialogue/en.json"
-## The section index.
+## the section index.
 const INDEX_PATH := "res://data/sections/index.json"
-## The design document.
+## the design document.
 const DESIGN_PATH := "res://GAME_DESIGN.md"
 
-## The characters who have to be in the cast.
+## the characters who have to be in the cast.
 const EXPECTED_CAST := [
 	"lancer",
 	"ilsa_renn",
@@ -66,14 +66,14 @@ const EXPECTED_CAST := [
 	"talia_korr",
 ]
 
-## The bio-constructs that exist in the Fracture Year prequel.
+## the bio-constructs that exist in the Fracture Year prequel.
 const PREQUEL_ENEMIES := [
 	"concord_dartbug",
 	"concord_ram",
 	"concord_stifler",
 ]
 
-## The threats that only exist in the present day. None of these may be
+## the threats that only exist in the present day. none of these may be
 ## named in a prequel chapter.
 const MAIN_ONLY_ENEMIES := [
 	"concord_trooper",
@@ -86,7 +86,7 @@ const MAIN_ONLY_ENEMIES := [
 	"concord_c01_scatter",
 ]
 
-## The words that would gender Lancer if they appeared in a Lancer line.
+## the words that would gender Lancer if they appeared in a Lancer line.
 const PRONOUN_WORDS := [" he ", " she ", " his ", " her ", " him ", " hers ", " himself ", " herself "]
 
 var _cast: Dictionary = {}
@@ -122,7 +122,7 @@ func _read_the_canon() -> void:
 	_design = FileAccess.get_file_as_string(DESIGN_PATH)
 
 
-## Reads a JSON file and parses it.
+## reads a JSON file and parses it.
 func _read_json(path: String) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
@@ -136,7 +136,7 @@ func _read_json(path: String) -> Dictionary:
 	return parsed
 
 
-## An array out of a parsed JSON object.
+## an array out of a parsed JSON object.
 func _array(source: Dictionary, key: String) -> Array:
 	var value = source.get(key, [])
 	if typeof(value) != TYPE_ARRAY:
@@ -144,15 +144,15 @@ func _array(source: Dictionary, key: String) -> Array:
 	return value
 
 
-## The chapter key as a string. JSON numbers arrive as floats, and the
-## String constructor does not take a float, so this goes through [method str].
+## the chapter key as a string. JSON numbers arrive as floats, and the
+## string constructor does not take a float, so this goes through [method str].
 func _chapter_key(value) -> String:
 	if typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
 		return str(int(value))
 	return str(value)
 
 
-## The character with this id, or an empty dictionary.
+## the character with this id, or an empty dictionary.
 func _character(character_id: String) -> Dictionary:
 	for character in _array(_cast, "characters"):
 		if String(character.id) == character_id:
@@ -160,7 +160,7 @@ func _character(character_id: String) -> Dictionary:
 	return {}
 
 
-## The enemy with this id, or an empty dictionary.
+## the enemy with this id, or an empty dictionary.
 func _enemy(enemy_id: String) -> Dictionary:
 	for enemy in _array(_enemies, "enemies"):
 		if String(enemy.id) == enemy_id:
@@ -168,7 +168,7 @@ func _enemy(enemy_id: String) -> Dictionary:
 	return {}
 
 
-## The cast has to hold everyone the campaign names.
+## the cast has to hold everyone the campaign names.
 func _test_the_cast() -> void:
 	heading("the cast")
 	var found := {}
@@ -208,7 +208,7 @@ func _test_the_silence() -> void:
 	for speaker in _array(_dialogue, "speakers"):
 		if not _character(String(speaker.id)).is_empty():
 			continue
-		# The civil-defence channel is a broadcast, not a person. It is still
+		# the civil-defence channel is a broadcast, not a person. it is still
 		# in the cast file, so it is allowed here.
 		unknown.append(String(speaker.id))
 	ok(unknown.is_empty(), "every speaker is in the cast (%s)" % ", ".join(unknown))
@@ -228,7 +228,7 @@ func _test_the_silence() -> void:
 		"every Lancer line is an action direction (%s)" % ", ".join(not_actions))
 	ok(gendered.is_empty(), "no Lancer line has a pronoun (%s)" % ", ".join(gendered))
 
-	# Ilsa does not speak in the prequel. The prequel is P1 through P5, and
+	# Ilsa does not speak in the prequel. the prequel is P1 through P5, and
 	# a prequel beat may not use one of her spoken lines.
 	var prequel_speakers: Array = []
 	for chapter in _array(_index, "chapters"):
@@ -250,7 +250,7 @@ func _test_the_silence() -> void:
 		"ilsa says nothing in the prequel (%s)" % ", ".join(prequel_speakers))
 
 
-## The dialogue line with this id.
+## the dialogue line with this id.
 func _line(line_id: String) -> Dictionary:
 	for line in _array(_dialogue, "lines"):
 		if String(line.id) == line_id:
@@ -258,7 +258,7 @@ func _line(line_id: String) -> Dictionary:
 	return {}
 
 
-## The arsenal has to agree with the roster and with the acts.
+## the arsenal has to agree with the roster and with the acts.
 func _test_the_arsenal() -> void:
 	heading("the arsenal")
 	var weapons := _array(_arsenal, "weapons")
@@ -276,11 +276,11 @@ func _test_the_arsenal() -> void:
 	ok(by_id.has("at7_goliath"), "the AT-7 Goliath is in the arsenal")
 	ok(by_id.has("l01_arc_lance"), "the L-01 Arc-Lance is in the arsenal")
 
-	# The two 9mm guns share ammunition, and the P-20 says so.
+	# the two 9mm guns share ammunition, and the P-20 says so.
 	ok(String(by_id["v9_vigil"].calibre) == "9mm", "the V-9 fires 9mm")
 	ok(String(by_id["p20_courier"].calibre) == "9mm", "the P-20 fires 9mm")
 
-	# Availability. The breaching charge is a prequel weapon, the shotgun
+	# availability. the breaching charge is a prequel weapon, the shotgun
 	# and the launcher are present-day, and the rail gun is second half.
 	ok(_acts_are(by_id["m44_seam_splitter"], ["prequel"]),
 		"the M-44 is prequel only")
@@ -293,14 +293,14 @@ func _test_the_arsenal() -> void:
 	ok(_acts_are(by_id["m98_longhorn"], ["prequel", "main"]),
 		"the M98 is in both halves")
 
-	# Only Ilsa gets the prequel-only gear, and only Lancer gets the
+	# only Ilsa gets the prequel-only gear, and only Lancer gets the
 	# present-day-only gear.
 	ok(_users_are(by_id["m44_seam_splitter"], ["ilsa_renn"]),
 		"only Ilsa carries the M-44")
 	ok(_users_are(by_id["k12_key"], ["lancer"]), "only Lancer carries the K-12")
 	ok(_users_are(by_id["l01_arc_lance"], ["lancer"]), "only Lancer carries the L-01")
 
-	# Every enemy a weapon names has to exist.
+	# every enemy a weapon names has to exist.
 	var unknown: Array = []
 	for weapon in weapons:
 		for target in weapon.get("effective_against", []):
@@ -311,7 +311,7 @@ func _test_the_arsenal() -> void:
 				unknown.append("%s names %s" % [String(weapon.id), target_id])
 	ok(unknown.is_empty(), "every enemy a weapon names is in the roster (%s)" % ", ".join(unknown))
 
-	# The items and the map utilities.
+	# the items and the map utilities.
 	ok(_array(_arsenal, "items").size() >= 5, "the arsenal holds at least five usable items")
 	ok(_array(_arsenal, "utilities").size() >= 5, "the world holds at least five map utilities")
 
@@ -329,7 +329,7 @@ func _test_the_arsenal() -> void:
 		"the stim-pen is main game only")
 
 
-## True when the weapon or item is available in exactly these parts.
+## true when the weapon or item is available in exactly these parts.
 func _acts_are(entry: Dictionary, expected: Array) -> bool:
 	var acts: Array = []
 	for act in entry.get("acts", []):
@@ -340,7 +340,7 @@ func _acts_are(entry: Dictionary, expected: Array) -> bool:
 	return acts == wanted
 
 
-## True when the weapon or item is carried by exactly these people.
+## true when the weapon or item is carried by exactly these people.
 func _users_are(entry: Dictionary, expected: Array) -> bool:
 	var users: Array = []
 	for user in entry.get("users", []):
@@ -351,7 +351,7 @@ func _users_are(entry: Dictionary, expected: Array) -> bool:
 	return users == wanted
 
 
-## The roster has to hold the prequel threat and keep it out of the present
+## the roster has to hold the prequel threat and keep it out of the present
 ## day's later acts.
 func _test_the_enemies() -> void:
 	heading("the enemy roster")
@@ -375,17 +375,17 @@ func _test_the_enemies() -> void:
 		ok(_has_act(enemy, "main") or _has_act(enemy, "second_half_main"),
 			enemy_id + " exists in the present day")
 
-	# The Warp Synth's numbers.
+	# the Warp Synth's numbers.
 	var synth := _enemy("warp_synth")
 	ok(int(synth.get("health", 0)) == 200, "the Warp Synth has 200 HP")
 	ok(synth.get("bullet_effective", true) == false, "the Warp Synth is immune to bullets")
 
-	# The Dartbug and the Diver damage.
+	# the Dartbug and the Diver damage.
 	ok(int(_enemy("concord_dartbug").get("damage", 0)) == 10, "the Dartbug stabs for 10")
 	ok(int(_enemy("concord_diver").get("damage", 0)) == 20, "the Diver strikes for 20")
 	ok(int(_enemy("concord_overwatch").get("damage", 0)) == 45, "the Overwatch hits for 45")
 
-	# And the main-game threat does not turn up in the Fracture Year.
+	# and the main-game threat does not turn up in the Fracture Year.
 	var prequel_text := ""
 	for chapter in _array(_index, "chapters"):
 		var key := _chapter_key(chapter.get("id", chapter.number))
@@ -400,7 +400,7 @@ func _test_the_enemies() -> void:
 			"%s does not turn up in the prequel" % name)
 
 
-## True when the enemy is available in this part of the game.
+## true when the enemy is available in this part of the game.
 func _has_act(enemy: Dictionary, act: String) -> bool:
 	for value in enemy.get("acts", []):
 		if String(value) == act:
@@ -408,7 +408,7 @@ func _has_act(enemy: Dictionary, act: String) -> bool:
 	return false
 
 
-## Health and speed, checked against the movement tuning file. Speed is in
+## health and speed, checked against the movement tuning file. speed is in
 ## metres per second.
 func _test_the_numbers() -> void:
 	heading("the numbers")
@@ -442,7 +442,7 @@ func _test_the_numbers() -> void:
 		"the thermal cloak breaks at 8 m/s")
 
 
-## The design document has to know about the canon.
+## the design document has to know about the canon.
 func _test_the_documents() -> void:
 	heading("the documents")
 	var missing_weapons: Array = []
@@ -479,7 +479,7 @@ func _test_the_documents() -> void:
 	ok(missing_characters.is_empty(),
 		"the design document names every character (%s)" % ", ".join(missing_characters))
 
-	# The chapter titles, including the one that changed.
+	# the chapter titles, including the one that changed.
 	var titles := {}
 	for chapter in _array(_index, "chapters"):
 		titles[_chapter_key(chapter.get("id", chapter.number))] = String(chapter.title)
@@ -487,7 +487,7 @@ func _test_the_documents() -> void:
 	ok(titles.get("13", "") == "THE FRACTURE YARD", "chapter 13 is THE FRACTURE YARD")
 	ok(titles.get("P5", "") == "ZERO CASUALTIES", "p5 is ZERO CASUALTIES")
 
-	# Every chapter has an opening and a reason to exist.
+	# every chapter has an opening and a reason to exist.
 	var thin: Array = []
 	for chapter in _array(_index, "chapters"):
 		if String(chapter.get("start", "")).strip_edges().length() < 40:

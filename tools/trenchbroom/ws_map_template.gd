@@ -14,10 +14,10 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## Writes a map file a designer can open in TrenchBroom and draw in.
+## writes a map file a designer can open in TrenchBroom and draw in.
 ##
-## The file has a room, the points the section needs and a comment that
-## says what the names mean. It is the same format the converter reads,
+## the file has a room, the points the section needs and a comment that
+## says what the names mean. it is the same format the converter reads,
 ## because TrenchBroom writes the same format.
 ##
 ## [codeblock]
@@ -26,24 +26,24 @@
 class_name WSMapTemplate
 extends RefCounted
 
-## The builder, which knows the gates a section has.
+## the builder, which knows the gates a section has.
 const Builder := preload("res://addons/level_tools/ws_section_builder.gd")
 
-## How many map units are in a metre.
+## how many map units are in a metre.
 const DEFAULT_UNITS_PER_METRE := 32.0
 
-## How big the room in the template is, in metres.
+## how big the room in the template is, in metres.
 const ROOM_SIZE := Vector3(40.0, 12.0, 24.0)
 
-## How thick the floor of the template is, in metres.
+## how thick the floor of the template is, in metres.
 const FLOOR_THICKNESS := 0.5
 
-## How thick the walls of the template are, in metres.
+## how thick the walls of the template are, in metres.
 const WALL_THICKNESS := 0.5
 
-## The map of a section, as text.
+## the map of a section, as text.
 ##
-## The room is empty and the points are where the builder puts them. The
+## the room is empty and the points are where the builder puts them. the
 ## designer moves them and draws the room.
 static func build(section_id: String, units_per_metre := DEFAULT_UNITS_PER_METRE) -> String:
 	var lines := PackedStringArray()
@@ -132,9 +132,9 @@ static func build(section_id: String, units_per_metre := DEFAULT_UNITS_PER_METRE
 	return "\n".join(lines) + "\n"
 
 
-## Writes the map of a section to a file.
+## writes the map of a section to a file.
 ##
-## A file that is already there is never written over.
+## a file that is already there is never written over.
 static func write(section_id: String, path: String,
 		units_per_metre := DEFAULT_UNITS_PER_METRE) -> String:
 	if FileAccess.file_exists(path):
@@ -148,7 +148,7 @@ static func write(section_id: String, path: String,
 	return ""
 
 
-## The floor of the room, in map units.
+## the floor of the room, in map units.
 static func _floor_box(units_per_metre: float) -> AABB:
 	var half := ROOM_SIZE * 0.5
 	return _box(
@@ -156,7 +156,7 @@ static func _floor_box(units_per_metre: float) -> AABB:
 		Vector3(half.x, half.z, 0.0), units_per_metre)
 
 
-## The north wall of the room, in map units.
+## the north wall of the room, in map units.
 static func _north_wall(units_per_metre: float) -> AABB:
 	var half := ROOM_SIZE * 0.5
 	return _box(
@@ -165,7 +165,7 @@ static func _north_wall(units_per_metre: float) -> AABB:
 		units_per_metre)
 
 
-## The south wall of the room, in map units.
+## the south wall of the room, in map units.
 static func _south_wall(units_per_metre: float) -> AABB:
 	var half := ROOM_SIZE * 0.5
 	return _box(
@@ -174,7 +174,7 @@ static func _south_wall(units_per_metre: float) -> AABB:
 		units_per_metre)
 
 
-## The west wall of the room, in map units.
+## the west wall of the room, in map units.
 static func _west_wall(units_per_metre: float) -> AABB:
 	var half := ROOM_SIZE * 0.5
 	return _box(
@@ -183,7 +183,7 @@ static func _west_wall(units_per_metre: float) -> AABB:
 		units_per_metre)
 
 
-## The east wall of the room, in map units.
+## the east wall of the room, in map units.
 static func _east_wall(units_per_metre: float) -> AABB:
 	var half := ROOM_SIZE * 0.5
 	return _box(
@@ -192,14 +192,14 @@ static func _east_wall(units_per_metre: float) -> AABB:
 		units_per_metre)
 
 
-## A box in map units, from two corners in metres.
+## a box in map units, from two corners in metres.
 static func _box(low: Vector3, high: Vector3, units_per_metre: float) -> AABB:
 	return AABB(low * units_per_metre, (high - low) * units_per_metre)
 
 
-## Writes the six faces of a box.
+## writes the six faces of a box.
 ##
-## The three points of a face say where it is and which way it looks. The
+## the three points of a face say where it is and which way it looks. the
 ## order matters: the normal of the face is the cross product of the two
 ## vectors that go from the first point to the other two, taken in that
 ## order, and the normal points away from the inside of the brush.
@@ -208,33 +208,33 @@ static func _append_box(lines: PackedStringArray, box: AABB, material: String) -
 	var high := box.end
 	var span := box.size
 
-	# The east wall.
+	# the east wall.
 	_append_face(lines, Vector3(high.x, low.y, low.z), Vector3(high.x, high.y, low.z),
 		Vector3(high.x, low.y, high.z), Vector3(0.0, span.y, 0.0),
 		Vector3(0.0, 0.0, span.z), material)
-	# The west wall.
+	# the west wall.
 	_append_face(lines, Vector3(low.x, low.y, low.z), Vector3(low.x, low.y, high.z),
 		Vector3(low.x, high.y, low.z), Vector3(0.0, 0.0, span.z),
 		Vector3(0.0, span.y, 0.0), material)
-	# The north wall.
+	# the north wall.
 	_append_face(lines, Vector3(low.x, high.y, low.z), Vector3(low.x, high.y, high.z),
 		Vector3(high.x, high.y, low.z), Vector3(0.0, 0.0, span.z),
 		Vector3(span.x, 0.0, 0.0), material)
-	# The south wall.
+	# the south wall.
 	_append_face(lines, Vector3(low.x, low.y, low.z), Vector3(high.x, low.y, low.z),
 		Vector3(low.x, low.y, high.z), Vector3(span.x, 0.0, 0.0),
 		Vector3(0.0, 0.0, span.z), material)
-	# The ceiling.
+	# the ceiling.
 	_append_face(lines, Vector3(low.x, low.y, high.z), Vector3(high.x, low.y, high.z),
 		Vector3(low.x, high.y, high.z), Vector3(span.x, 0.0, 0.0),
 		Vector3(0.0, span.y, 0.0), material)
-	# The floor.
+	# the floor.
 	_append_face(lines, Vector3(low.x, low.y, low.z), Vector3(low.x, high.y, low.z),
 		Vector3(high.x, low.y, low.z), Vector3(0.0, span.y, 0.0),
 		Vector3(span.x, 0.0, 0.0), material)
 
 
-## Writes one face of a box.
+## writes one face of a box.
 static func _append_face(lines: PackedStringArray, first: Vector3, third: Vector3,
 		second: Vector3, first_edge: Vector3, second_edge: Vector3, material: String) -> void:
 	var u := _texture_axis(first_edge, second_edge)
@@ -244,9 +244,9 @@ static func _append_face(lines: PackedStringArray, first: Vector3, third: Vector
 		material, _vector_text(u), _vector_text(v)])
 
 
-## The texture axis along one edge of a face.
+## the texture axis along one edge of a face.
 ##
-## The texture is not the point of this file, so the axis only has to be a
+## the texture is not the point of this file, so the axis only has to be a
 ## real direction that lies in the face.
 static func _texture_axis(edge: Vector3, other: Vector3) -> Vector3:
 	var axis := edge.normalized()
@@ -255,7 +255,7 @@ static func _texture_axis(edge: Vector3, other: Vector3) -> Vector3:
 	return axis
 
 
-## A number as the map file writes it.
+## a number as the map file writes it.
 static func _number(value: float) -> String:
 	var rounded := snappedf(value, 0.001)
 	if is_equal_approx(rounded, roundf(rounded)):
@@ -263,12 +263,12 @@ static func _number(value: float) -> String:
 	return str(rounded)
 
 
-## A place, as the map file writes it.
+## a place, as the map file writes it.
 static func _vector_text(value: Vector3) -> String:
 	return "%s %s %s" % [_number(value.x), _number(value.y), _number(value.z)]
 
 
-## A place in Godot, as a place in the map.
+## a place in Godot, as a place in the map.
 static func _origin_text(place: Vector3, units_per_metre: float) -> String:
 	var x := place.x * units_per_metre
 	var y := -place.z * units_per_metre
@@ -276,7 +276,7 @@ static func _origin_text(place: Vector3, units_per_metre: float) -> String:
 	return "%s %s %s" % [_number(x), _number(y), _number(z)]
 
 
-## What one unit is worth, in words.
+## what one unit is worth, in words.
 static func _unit_text(units_per_metre: float) -> String:
 	if is_equal_approx(units_per_metre, 32.0):
 		return "one thirty-second"
