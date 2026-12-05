@@ -16,10 +16,10 @@
 ##
 ## a room: a floor, four walls and optionally a ceiling.
 ##
-## the room is one node with four numbers on it. the designer types the size
-## into the Inspector and the shell follows, in the editor and in the game.
-## the pieces it is made of are ordinary `WSKitBlock` nodes, so a wall can
-## be taken out and put back by hand when a section needs a doorway.
+## the room is one node with four numbers on it. the designer types the size into
+## the Inspector. the shell follows, in the editor and in the game. the pieces it
+## is made of are ordinary `WSKitBlock` nodes. a wall can be taken out and put
+## back by hand. a section needs a doorway.
 @tool
 extends Node3D
 class_name WSKitRoom

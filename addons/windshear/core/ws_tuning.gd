@@ -18,8 +18,8 @@
 ## asserts the same values. change one side and the build breaks until the other
 ## catches up.
 ##
-## I keep this file free of allocations and scene-tree access, so it loads
-## safely from a worker thread and from the headless test runner.
+## I keep this file free of allocations and scene-tree access. it loads safely
+## from a worker thread and from the headless test runner.
 extends RefCounted
 class_name WSTuning
 
@@ -79,9 +79,9 @@ const WALL_KISS_CAP := 3
 ## the shipped `wall_kiss_chain` Fracture takes the chain to five. its registry
 ## text is immutable, so the fourth and fifth jump belong to the Fracture.
 const WALL_KISS_FRACTURE_CAP := 5
-## frames without a wall-jump after which the chain expires and the counter
-## starts over. half a second is enough for a jump-slide-jump sequence and
-## short enough that an accidental wall-jump doesnt stick around.
+## frames without a wall-jump after which the chain expires and the counter starts
+## over. half a second is enough for a jump-slide-jump sequence. it is short
+## enough that an accidental wall-jump doesnt stick around.
 const WALL_KISS_CHAIN_FRAMES := 30
 ## the horizontal ceiling for a base chain: the run speed plus three boosts,
 ## 14.0 + 3 × 0.8 = 16.4 m/s.
@@ -106,6 +106,6 @@ const CAMERA_CONTROLLER_SENSITIVITY := 3.0
 const CAMERA_PITCH_LIMIT_DEG := 80.0
 ## height of the camera above Lancer's feet, in metres.
 const CAMERA_EYE_HEIGHT := 1.7
-## field of view, in degrees. the lens is wide: the game is about speed,
-## and a wide lens is what makes speed read. it does not move.
+## field of view, in degrees. the lens is wide. the game is about speed. a wide
+## lens is what makes speed read. it does not move.
 const CAMERA_BASE_FOV := 110.0

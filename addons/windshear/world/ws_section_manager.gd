@@ -16,13 +16,13 @@
 ##
 ## the section manager, registered as `WsSections`.
 ##
-## it does two things. it loads a section scene when the game asks for one,
-## and it keeps the record of the section that is running: its id, where the
-## player starts, where the player ends and where the speedrun split goes.
+## it does two things. it loads a section scene when the game asks for one. it
+## keeps the record of the section that is running. its id, where the player
+## starts, where the player ends and where the speedrun split goes.
 ##
-## the trigger of a section registers itself when it enters the tree. that
-## is the only handshake between the data the designer laid out and the
-## game that runs it.
+## the trigger of a section registers itself when it enters the tree. that is the
+## only handshake between the data the designer laid out and the game. the game
+## runs it.
 extends Node
 
 ## the campaign index. it says which sections exist and where they live.
@@ -50,8 +50,8 @@ var split_marker_id := ""
 
 ## whether the manager says out loud when something is wrong.
 ##
-## the test suite turns this off while it provokes the failures on purpose,
-## so a run of the suite does not print warnings that look like accidents.
+## the test suite turns this off while it provokes the failures on purpose. a run
+## of the suite does not print warnings that look like accidents.
 var announce_problems := true
 
 ## the scene path of every section, read once from the index.
@@ -91,8 +91,8 @@ func gates() -> WsGateService:
 
 ## every section id, in campaign order.
 ##
-## the sandboxes are not in this list. a sandbox is not part of the
-## campaign, so it never sits between two sections of it.
+## the sandboxes are not in this list. a sandbox is not part of the campaign. it
+## never sits between two sections of it.
 func section_ids() -> PackedStringArray:
 	if _order.is_empty():
 		_read_the_index()
@@ -108,9 +108,9 @@ func sandbox_ids() -> PackedStringArray:
 
 ## what the campaign index says about a section.
 ##
-## an empty dictionary means the index has no section with that id. a
-## sandbox is in the sandbox registry, and its entry comes back from here
-## too, so one call answers for both.
+## an empty dictionary means the index has no section with that id. a sandbox is
+## in the sandbox registry. its entry comes back from here too. one call answers
+## for both.
 func section_entry(section_id: String) -> Dictionary:
 	if _entries.is_empty():
 		_read_the_index()
@@ -130,9 +130,9 @@ func next_section_id(section_id: String) -> String:
 
 ## the section after [param section_id] that the designer has actually made.
 ##
-## the campaign is three hundred sections long and most of them are not
-## written yet. this walks past the ones that have no scene, so the run
-## continues into the next section the designer has finished.
+## the campaign is three hundred sections long and most of them are not written
+## yet. this walks past the ones that have no scene. the run continues into the
+## next section the designer has finished.
 ##
 ## an empty string means there is nothing left to play.
 func next_authored_section_id(section_id: String) -> String:
@@ -205,8 +205,8 @@ func load_section(section_id: String) -> bool:
 
 ## puts the running section away and forgets it.
 ##
-## the section is freed and the three marker ids are cleared, so a screen
-## that is not playing a section does not have half of one left over.
+## the section is freed and the three marker ids are cleared. a screen that is not
+## playing a section does not have half of one left over.
 func unload_section() -> void:
 	if current_section != null:
 		current_section.queue_free()
@@ -220,8 +220,8 @@ func unload_section() -> void:
 
 ## opens and closes the gates of the running section.
 ##
-## the clock is the run clock, so a gate that cycles keeps its rhythm from
-## one section to the next.
+## the clock is the run clock. a gate that cycles keeps its rhythm from one
+## section to the next.
 func _physics_process(_delta: float) -> void:
 	if _gates == null:
 		return
@@ -250,9 +250,9 @@ func _global_frame() -> int:
 
 ## takes the registration of a section trigger.
 ##
-## the id has to be in the campaign index and the three markers have to
-## point at something in the same section. a section that loads but cannot
-## be finished is the failure this catches.
+## the id has to be in the campaign index. the three markers have to point at
+## something in the same section. a section that loads but cannot be finished is
+## the failure this catches.
 func register_section(trigger: Node) -> bool:
 	var section_id := str(trigger.get("section_id"))
 	if section_id.is_empty():
@@ -342,8 +342,8 @@ func _warn(message: String) -> void:
 
 ## reads the scene path of every section out of the campaign index.
 ##
-## the sandbox registry is read as well. a sandbox is a room the game can
-## load, so it has to be found the same way a section is found.
+## the sandbox registry is read as well. a sandbox is a room the game can load. it
+## has to be found the same way a section is found.
 func _read_the_index() -> void:
 	_paths.clear()
 	_order = PackedStringArray()
@@ -380,7 +380,7 @@ func _read_the_campaign_index() -> void:
 
 ## reads the campaign index and the sandbox registry again.
 ##
-## the editor calls this after the registry changes, so a sandbox made in
-## the dock can be loaded straight away.
+## the editor calls this after the registry changes. a sandbox made in the dock
+## can be loaded straight away.
 func reload() -> void:
 	_read_the_index()

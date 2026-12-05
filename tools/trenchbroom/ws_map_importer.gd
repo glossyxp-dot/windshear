@@ -16,14 +16,13 @@
 ##
 ## reads a map made in TrenchBroom and writes the section it describes.
 ##
-## the map is the base of the section: the floor, the walls, the platforms
-## and the points the game reads. the textures are not here and they are not
-## the job of this converter; they are made in Godot.
+## the map is the base of the section. the floor, the walls, the platforms and the
+## points the game reads. the textures are not here. they are not the job of this
+## converter. they are made in Godot.
 ##
-## the naming scheme is in [member POINT_CLASSES] and [member SHAPE_CLASSES].
-## the same names are in `tools/trenchbroom/game/WindShear/WindShear.fgd`, so
-## the designer picks them out of a list in TrenchBroom instead of typing
-## them.
+## the naming scheme is in [member POINT_CLASSES] and [member SHAPE_CLASSES]. the
+## same names are in `tools/trenchbroom/game/WindShear/WindShear.fgd`. the
+## designer picks them out of a list in TrenchBroom instead of typing them.
 ##
 ## the map is in map units and the game is in metres. Quake's world is
 ## thirty-two units to the metre, and that is the default here. a map made
@@ -51,22 +50,22 @@ const INDEX_PATH := "res://data/sections/index.json"
 
 ## how many map units are in a metre.
 ##
-## Quake's world is thirty-two units to the metre, which puts the player at
-## fifty-six units tall, the same as in the game.
+## Quake's world is thirty-two units to the metre. that puts the player at
+## fifty-six units tall. the same as in the game.
 const DEFAULT_UNITS_PER_METRE := 32.0
 
 ## how thick a ramp made out of a slanted brush is, in metres.
 ##
-## a slanted brush is a wedge and the kit's ramp is a plank. a thin plank
-## lies along the slope of the wedge, so the surface the player walks on is
-## the surface the mapper drew.
+## a slanted brush is a wedge and the kit's ramp is a plank. a thin plank lies
+## along the slope of the wedge. the surface the player walks on is the surface
+## the mapper drew.
 const RAMP_THICKNESS := 0.1
 
 ## the point entities a map can hold.
 ##
-## the key is the classname the designer puts in TrenchBroom. "id" is the
-## part of the point's id that is the same for every section: the start
-## checkpoint is always `<section>.start`, because the trigger points at it.
+## the key is the classname the designer puts in TrenchBroom. "id" is the part of
+## the point's id that is the same for every section. the start checkpoint is
+## always `<section>.start`. the trigger points at it.
 const POINT_CLASSES := {
 	"func_checkpoint_start": {
 		"kind": KitPoint.Kind.CHECKPOINT, "id": "start", "name": "StartCheckpoint"},
@@ -132,8 +131,8 @@ var problems: PackedStringArray = []
 
 ## reads a map and writes the section it describes.
 ##
-## the section is only written when there is no scene there yet, unless the
-## caller says otherwise. the designer's work is never thrown away by a
+## the section is only written when there is no scene there yet. that is unless
+## the caller says otherwise. the designer's work is never thrown away by a
 ## button.
 func import_map(map_path: String, section_id: String, overwrite := false) -> bool:
 	report = PackedStringArray()
@@ -178,8 +177,8 @@ func import_map(map_path: String, section_id: String, overwrite := false) -> boo
 ## this is what the tests use, and what the importer writes when it is
 ## called. the caller owns the node and frees it.
 ##
-## the map directory is where the map came from, so a model next to it can
-## be found. it is empty when the map has no models in it.
+## the map directory is where the map came from. a model next to it can be found.
+## it is empty when the map has no models in it.
 func build_section(entities: Array, section_id: String, from_directory := "") -> Node:
 	if not from_directory.is_empty():
 		map_directory = from_directory
@@ -273,10 +272,10 @@ func _copy_the_model(source: String) -> String:
 
 ## adds one point to the section.
 ##
-## the start, the end and the split are already in the section, because the
-## trigger points at them. the map says where they are, so they are moved
-## and not made again. the gates are the same: the schedule says which
-## gates a section has, and the map says where they stand.
+## the start, the end and the split are already in the section. the trigger points
+## at them. the map says where they are, so they are moved and not made again. the
+## gates are the same. the schedule says which gates a section has. the map says
+## where they stand.
 func _add_the_point(root: Node, entity: Dictionary, classname: String,
 		section_id: String, gate_number: int, counters: Dictionary) -> void:
 	var entry: Dictionary = POINT_CLASSES[classname]
@@ -337,9 +336,8 @@ func _make_a_point(root: Node, kind: int, point_id: String, section_id: String,
 
 ## reads the properties the designer set on the entity.
 ##
-## every property the importer does not know about is left alone, so a
-## property the designer added for their own reasons does not stop the
-## import.
+## every property the importer does not know about is left alone. a property the
+## designer added for their own reasons does not stop the import.
 func _read_the_properties(entity: Dictionary, node: Node) -> void:
 	var properties: Dictionary = entity.get("properties", {})
 
@@ -421,9 +419,9 @@ func _add_the_block(root: Node, brush: Dictionary, classname: String) -> void:
 
 ## puts a ramp along a slope.
 ##
-## the ramp's surface lies along the slope, so the surface the player walks
-## on is the surface the mapper drew. the ramp is a plank and the brush was
-## a wedge, so the plank is thinner than the wedge at the low end.
+## the ramp's surface lies along the slope. the surface the player walks on is the
+## surface the mapper drew. the ramp is a plank and the brush was a wedge. the
+## plank is thinner than the wedge at the low end.
 ##
 ## the slope is in map units, where z is up. the ramp is a Godot node, so
 ## the corner is turned on the way out.
@@ -494,11 +492,11 @@ func _shape_for(brush: Dictionary, classname: String) -> int:
 
 ## the material a brush wears, from the name on its faces.
 ##
-## the name can say which material it is — `wall_charcoal` is a wall in
-## charcoal. when it says nothing, the shape decides: the floor is the deep
-## material, the walls are charcoal, and the things you stand on are the
-## bright surface. a room that is all one material has no depth in it, and
-## a sunlit floor in the bright material is white.
+## the name can say which material it is — `wall_charcoal` is a wall in charcoal.
+## when it says nothing, the shape decides. the floor is the deep material. the
+## walls are charcoal. the things you stand on are the bright surface. a room that
+## is all one material has no depth in it. a sunlit floor in the bright material
+## is white.
 func _palette_for(brush: Dictionary, shape: int) -> int:
 	var material := str(brush.get("material", "")).to_lower()
 	for name in MATERIAL_PALETTES.keys():
@@ -540,8 +538,8 @@ func write_section(root: Node, section_id: String, overwrite := false) -> String
 
 ## a place in the map, in metres, the way Godot has it.
 ##
-## Quake has the floor in z and the sky in Y. Godot has the floor in Y and
-## the sky in z, and north is the other way round.
+## Quake has the floor in z and the sky in Y. Godot has the floor in Y and the sky
+## in z. north is the other way round.
 func to_godot(point: Vector3) -> Vector3:
 	return Vector3(
 		point.x / units_per_metre,

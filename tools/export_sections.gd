@@ -21,9 +21,9 @@
 ## godot --headless --path . --script res://tools/export_sections.gd -- --check
 ## [/codeblock]
 ##
-## the check is what CI runs. it fails when the committed data no longer
-## matches the scenes, so a forgotten export is a failed build instead of a
-## surprise in the game.
+## the check is what CI runs. it fails when the committed data no longer matches
+## the scenes. a forgotten export is a failed build instead of a surprise in the
+## game.
 extends SceneTree
 
 ## the exporter.

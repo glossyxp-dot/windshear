@@ -14,16 +14,16 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the view is the first thing the player sees, and two of its rules are
-## easy to break by accident:
+## the view is the first thing the player sees. two of its rules are easy to break
+## by accident:
 ##
-## [br]- the camera sits on the node that turns, so the view is first person
-##   and not an orbit;
+## [br]- the camera sits on the node that turns. the view is first person and not an
+## orbit;
 ## [br]- the pitch stops at 80 degrees, so the world never turns over.
 ##
-## the lens is 110 degrees and it stays there. the view does not open with
-## the speed. this suite holds it there, and it holds the mouse capture, the
-## crosshair and the eye height.
+## the lens is 110 degrees and it stays there. the view does not open with the
+## speed. this suite holds it there. it holds the mouse capture, the crosshair and
+## the eye height.
 extends "res://tests/ws_test.gd"
 
 ## the tuning numbers.
@@ -59,9 +59,9 @@ func run_with_scene(scene: Node) -> void:
 
 ## the room has to be lit, and every wall has to be there.
 ##
-## a wall turned away from the sun gets nothing but the fill light. without
-## the fill light it is black, and a black wall against a dark sky is a wall
-## that is not there.
+## a wall turned away from the sun gets nothing but the fill light. without the
+## fill light it is black. a black wall against a dark sky is a wall that is not
+## there.
 func _test_the_light(view: Node) -> void:
 	heading("the light")
 	var sun := view.get_node_or_null("Sun") as DirectionalLight3D
@@ -126,9 +126,9 @@ func _test_head(view: Node) -> void:
 
 ## the lens does not open with the speed.
 ##
-## the lens is a number in the Inspector and it stays that number. a view
-## that widens as the player goes faster makes the world swim, and the
-## player never gets to know what the room looks like.
+## the lens is a number in the Inspector and it stays that number. a view that
+## widens as the player goes faster makes the world swim. the player never gets to
+## know what the room looks like.
 func _test_the_lens_holds(view: Node) -> void:
 	heading("the lens")
 	var camera := view.get_node_or_null("Player/Head/Camera3D") as Camera3D

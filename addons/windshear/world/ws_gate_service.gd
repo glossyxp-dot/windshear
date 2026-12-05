@@ -16,14 +16,14 @@
 ##
 ## the gates in a section, and the schedule they obey.
 ##
-## a gate is a point the designer put in the room. the point says where the
-## gate is and how wide it is; the schedule says when it opens. this service
-## joins the two: it gives every gate a body to stand in the way with, and
-## it opens and closes that body as the clock runs.
+## a gate is a point the designer put in the room. the point says where the gate
+## is and how wide it is. the schedule says when it opens. this service joins the
+## two. it gives every gate a body to stand in the way with. it opens and closes
+## that body as the clock runs.
 ##
-## the barrier is made when the section loads and it is an internal child of
-## the gate point, so the saved scene stays a handful of numbers and the
-## designer never sees a mesh to clean up.
+## the barrier is made when the section loads. it is an internal child of the gate
+## point. the saved scene stays a handful of numbers. the designer never sees a
+## mesh to clean up.
 class_name WsGateService
 extends RefCounted
 
@@ -42,8 +42,8 @@ const UNSET := ""
 
 ## the gates of the running section.
 ##
-## each one is a dictionary: the point, the body, the mesh, the id and the
-## state it is in now.
+## each one is a dictionary. the point, the body, the mesh, the id and the state
+## it is in now.
 var _gates: Array = []
 
 ## the schedule, by gate id.
@@ -65,8 +65,8 @@ func gate_ids() -> PackedStringArray:
 
 ## sets the service to a section.
 ##
-## the barriers of the old section are freed with it, because they are
-## children of the points of that section.
+## the barriers of the old section are freed with it. they are children of the
+## points of that section.
 func configure(section: Node, schedule: Dictionary) -> void:
 	_entries = Schedule.index(schedule)
 	_gates.clear()
@@ -77,8 +77,8 @@ func configure(section: Node, schedule: Dictionary) -> void:
 
 ## puts every gate in the state the schedule says for this frame.
 ##
-## the frame is the global clock of the run, so a gate that cycles keeps
-## its rhythm from one section to the next.
+## the frame is the global clock of the run. a gate that cycles keeps its rhythm
+## from one section to the next.
 func update(global_frame: int) -> void:
 	for gate in _gates:
 		var gate_id := str(gate.get("id", ""))
@@ -111,8 +111,8 @@ func _collect(node: Node) -> void:
 
 ## gives one gate point its barrier.
 ##
-## the barrier stands on the point: the point says where the gate meets the
-## floor, and the barrier grows upwards from there.
+## the barrier stands on the point. the point says where the gate meets the floor.
+## the barrier grows upwards from there.
 func _build(point: Node3D) -> Dictionary:
 	var width := 4.0
 	var height := 3.0
@@ -158,9 +158,8 @@ func _build(point: Node3D) -> Dictionary:
 
 ## opens or closes one gate.
 ##
-## a closed gate stands in the way. an open gate is not there at all: the
-## barrier is hidden and the body stops colliding, so the player walks
-## through where it was.
+## a closed gate stands in the way. an open gate is not there at all. the barrier
+## is hidden and the body stops colliding. the player walks through where it was.
 func _apply(gate: Dictionary, state: String) -> void:
 	var closed := state == Schedule.CLOSED
 	var body: StaticBody3D = gate.get("body")

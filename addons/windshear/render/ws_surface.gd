@@ -14,15 +14,13 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the surface shader is what a surface is made of
-## a colour, an optional texture and an optional glow
-## the low pixel density is not in here
-## it is the buffer and wspixeldensity owns it
+## the surface shader is what a surface is made of. a colour, an optional texture
+## and an optional glow. the low pixel density is not in here. it is the buffer
+## and wspixeldensity owns it.
 ##
-## the art in this project is made by hand
-## so this helper keeps a material easy to write
-## give it a colour, tweak the result in the inspector
-## and it behaves like any other material
+## the art in this project is made by hand. this helper keeps a material easy to
+## write. you give it a colour and tweak the result in the inspector. it behaves
+## like any other material.
 extends RefCounted
 class_name WsSurface
 
@@ -32,8 +30,8 @@ const SURFACE_SHADER := preload("res://addons/windshear/render/ws_surface.gdshad
 
 ## builds a material that uses the surface shader
 ##
-## give it a colour, tweak the result in the inspector
-## and it behaves like any other material
+## give it a colour. tweak the result in the inspector. it behaves like any other
+## material.
 static func make_material(albedo: Color) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = SURFACE_SHADER
@@ -44,9 +42,8 @@ static func make_material(albedo: Color) -> ShaderMaterial:
 
 ## every surface material below the given node
 ##
-## the materials of a piece of the world are files in assets/materials
-## loaded through material_override
-## and this walks the tree to find them
+## the materials of a piece of the world are files in assets/materials. they are
+## loaded through material_override. this walks the tree to find them.
 static func materials(root: Node) -> Array[ShaderMaterial]:
 	var found: Array[ShaderMaterial] = []
 	_collect(root, found)

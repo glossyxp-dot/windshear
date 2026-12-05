@@ -14,19 +14,17 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the unit is m/s throughout the project
-## tuning constants, the mechanics reference, the discovery report
-## and the HUD readout all use it
-## engine pixels do not have a stable scale outside the renderer
-## so a speed number based on them cannot be checked against a route
+## the unit is m/s throughout the project. tuning constants, the mechanics
+## reference, the discovery report and the HUD readout all use it. engine pixels
+## do not have a stable scale outside the renderer. a speed number based on them
+## cannot be checked against a route.
 ##
 ## the meter keeps two numbers
 ## [br]- `current`, the horizontal speed right now
 ## [br]- `peak`, the fastest horizontal speed since the last reset
 ##
-## horizontal only
-## the game moves on the X/z ground plane
-## and a vertical number would be noise
+## horizontal only. the game moves on the X/z ground plane. a vertical number
+## would be noise.
 extends RefCounted
 
 ## the current horizontal speed, in m/s.
@@ -37,9 +35,9 @@ var peak := 0.0
 
 ## takes a reading from a velocity vector
 ##
-## the reading is the length of the horizontal part
-## so it is the same number in every direction of travel
-## the peak only ever goes up until `reset()` is called
+## the reading is the length of the horizontal part. it is the same number in
+## every direction of travel. the peak only ever goes up until `reset()` is
+## called.
 func sample(velocity: Vector3) -> void:
 	current = Vector2(velocity.x, velocity.z).length()
 	if current > peak:
@@ -48,9 +46,8 @@ func sample(velocity: Vector3) -> void:
 
 ## clears both numbers
 ##
-## the game calls this on a respawn
-## so the peak belongs to the current attempt
-## and not to the whole session
+## the game calls this on a respawn. the peak belongs to the current attempt and
+## not to the whole session.
 func reset() -> void:
 	current = 0.0
 	peak = 0.0
@@ -58,9 +55,8 @@ func reset() -> void:
 
 ## the current speed as a short string, for the HUD
 ##
-## one decimal place
-## because two is more precision than a 60 Hz readout can honestly claim
-## and the number jitters
+## one decimal place. two is more precision than a 60 Hz readout can honestly
+## claim. the number jitters.
 func current_text() -> String:
 	return "%.1f m/s" % current
 

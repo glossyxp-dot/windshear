@@ -17,9 +17,9 @@
 ## reads a `.map` file, the kind TrenchBroom writes.
 ##
 ## a map file is text. it is a list of entities, and an entity is a list of
-## properties and brushes. a brush is a list of faces, and a face is three
-## points that say where a plane is, the name of the material on it and a
-## few numbers about the texture.
+## properties and brushes. a brush is a list of faces. a face is three points that
+## say where a plane is. it has the name of the material on it and a few numbers
+## about the texture.
 ##
 ## two shapes of face are read:
 ##
@@ -29,8 +29,8 @@
 ## [/codeblock]
 ##
 ## the parser does not decide what a map means. it reads it into plain
-## dictionaries and arrays, so the importer can decide what a floor is and
-## the tests can check what was read without a scene tree.
+## dictionaries and arrays. the importer can decide what a floor is. the tests can
+## check what was read without a scene tree.
 ##
 ## everything here is in map units. the importer is the one that turns map
 ## units into metres.
@@ -312,8 +312,8 @@ func _read_origin(properties: Dictionary) -> Vector3:
 
 ## which way an entity faces, in degrees.
 ##
-## an entity has either an angle or three angles. the three are pitch, yaw
-## and roll, and only the yaw is a turn around the floor.
+## an entity has either an angle or three angles. the three are pitch, yaw and
+## roll. only the yaw is a turn around the floor.
 func _read_angle(properties: Dictionary) -> float:
 	var angle := str(properties.get("angle", ""))
 	if not angle.is_empty():

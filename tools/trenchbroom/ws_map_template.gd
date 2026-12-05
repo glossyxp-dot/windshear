@@ -16,9 +16,9 @@
 ##
 ## writes a map file a designer can open in TrenchBroom and draw in.
 ##
-## the file has a room, the points the section needs and a comment that
-## says what the names mean. it is the same format the converter reads,
-## because TrenchBroom writes the same format.
+## the file has a room, the points the section needs and a comment. the comment
+## says what the names mean. it is the same format the converter reads, because
+## TrenchBroom writes the same format.
 ##
 ## [codeblock]
 ## godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- --template P1.02
@@ -199,10 +199,10 @@ static func _box(low: Vector3, high: Vector3, units_per_metre: float) -> AABB:
 
 ## writes the six faces of a box.
 ##
-## the three points of a face say where it is and which way it looks. the
-## order matters: the normal of the face is the cross product of the two
-## vectors that go from the first point to the other two, taken in that
-## order, and the normal points away from the inside of the brush.
+## the three points of a face say where it is and which way it looks. the order
+## matters. the normal of the face is the cross product of the two vectors. they
+## go from the first point to the other two, taken in that order. the normal
+## points away from the inside of the brush.
 static func _append_box(lines: PackedStringArray, box: AABB, material: String) -> void:
 	var low := box.position
 	var high := box.end
@@ -246,8 +246,8 @@ static func _append_face(lines: PackedStringArray, first: Vector3, third: Vector
 
 ## the texture axis along one edge of a face.
 ##
-## the texture is not the point of this file, so the axis only has to be a
-## real direction that lies in the face.
+## the texture is not the point of this file. the axis only has to be a real
+## direction that lies in the face.
 static func _texture_axis(edge: Vector3, other: Vector3) -> Vector3:
 	var axis := edge.normalized()
 	if axis.length() < 0.5:

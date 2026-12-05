@@ -8,16 +8,16 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 the campaign is a grid of 25 chapters with 12 sections each: 300 sections in
 all. that grid is canon and it does not grow.
 
-a sandbox is a test rig. it is a room you build to try the movement out, to
-find out whether the movement is fun before any of it is dressed up. it is not
-part of the campaign, it is not in the index, and it never sits between two
-sections of the campaign.
+a sandbox is a test rig. it is a room you build to try the movement out. the
+point is to find out whether the movement is fun. none of it is dressed up yet.
+it is not part of the campaign. it is not in the index. it never sits between
+two sections of the campaign.
 
 ## naming
 
-a sandbox id is `PREFIX.NN`, where the prefix is capital letters and the
-number is two digits. the prefix may not be a campaign chapter, because a
-sandbox and a campaign section must never share an id.
+a sandbox id is `PREFIX.NN`, where the prefix is capital letters and the number
+is two digits. the prefix may not be a campaign chapter. a sandbox and a
+campaign section must never share an id.
 
 ```text
 SB.01        a sandbox
@@ -38,8 +38,8 @@ beside it as `sSB_01.json`.
 ## the registry
 
 `index.json` in this folder is the sandbox registry. it holds the id, the
-display name and the scene path of every sandbox, and it is written by the
-level tools panel, never by hand.
+display name and the scene path of every sandbox. it is written by the level
+tools panel, never by hand.
 
 ## making one
 
@@ -58,7 +58,7 @@ godot --headless --path . --script res://tools/create_sandbox.gd -- SB.01
 ```
 
 **update the index** copies the name out of the scene root and into the
-registry, the same way it does for a campaign section.
+registry. it does the same way for a campaign section.
 
 ## playing one
 

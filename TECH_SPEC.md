@@ -1,11 +1,11 @@
 # WINDSHEAR — technical specification
 
-target: **Godot 4.7.2**, Compatibility renderer, low-resolution 3D, full 3D
-gameplay on the ground plane, hard RAM ceiling of **4 GB**.
+target: **Godot 4.7.2**, Compatibility renderer, low-resolution 3D. full 3D
+gameplay on the ground plane. hard RAM ceiling of **4 GB**.
 
 ---
 
-## 1. Renderer and art pipeline
+## 1. the renderer
 
 | setting | value | why |
 | --- | --- | --- |
@@ -19,20 +19,20 @@ gameplay on the ground plane, hard RAM ceiling of **4 GB**.
 | surface shader | a plain lit surface: colour, texture, glow | the look is the buffer, not the shader |
 
 **the look is a low pixel density.** the picture is drawn into a 480×270 buffer
-and blown up nearest-neighbour, so every pixel of the game is a big square
-block. that is the whole effect.
+and blown up nearest-neighbour. every pixel of the game is a big square block.
+that is the whole effect.
 
 it is not a console emulation. no vertex snapping. no affine warping. no
 five-bit colour. no ordered dither. the snapping bent the walls and crawled
 while you looked around. the colour depth pushed the dark surfaces onto the
-first step and the walls that faced away from the sun disappeared into the
-sky. the shader is a plain lit surface with no vertex stage, so neither can
-happen again.
+first step. the walls that faced away from the sun disappeared into the sky.
+the shader is a plain lit surface with no vertex stage, so neither can happen
+again.
 
 the numbers live in `addons/windshear/render/ws_pixel_density.gd`.
 `tests/test_surface.gd` asserts the same values against the project's own
-display settings. the window is pinned to the buffer at boot, so an editor
-that rewrites the settings cannot change the look behind the suite's back:
+display settings. the window is pinned to the buffer at boot. an editor that
+rewrites the settings cannot change the look behind the suite's back:
 
 ```gdscript
 window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
@@ -51,7 +51,7 @@ other half. what a surface is made of.
 | `emission_color` | the colour of the glow |
 | `emission_energy` | how hard it glows |
 
-### the light of a section
+### section light
 
 | | |
 | --- | --- |
@@ -63,7 +63,7 @@ the sun is the key light. the fill light keeps the faces that turn away from
 it from being pure black. a black wall against a dark sky is a wall that is
 not there.
 
-## 2. memory budget (hard limits)
+## 2. memory budget
 
 ```
 Peak RSS        ≤ 2.5 GB target   |  3.0 GB hard-fail warning  |  4.0 GB absolute ceiling
@@ -71,7 +71,7 @@ VRAM            ≤ 512 MB
 Internal buffer 480×270 × 4 bytes ≈ 0.5 MB
 ```
 
-### allocation rules
+### allocation
 - **cell streaming** — every section is a cell. resident set = current cell +
   one prefetched cell + a 2-cell hysteresis (unload only when 2 cells away).
 - **per-cell budgets:** ≤ 45 MB textures, ≤ 20 MB meshes, ≤ 12 MB audio.
@@ -82,7 +82,7 @@ Internal buffer 480×270 × 4 bytes ≈ 0.5 MB
 - **texture atlases:** max 8 resident atlas pages per cell. VRAM compressed
   for colour, lossless for masks.
 
-### streaming implementation
+### streaming
 ```
 CellManager
   ├─ current_cell
@@ -93,16 +93,17 @@ cells load asynchronously with `ResourceLoader.load_threaded_request()`. level
 geometry is merged per cell into a small number of `MultiMeshInstance3D` /
 `MeshInstance3D` nodes to keep draw calls ≤ 220.
 
-## 3. gameplay architecture
+## 3. gameplay
 
 ### movement space
 - gameplay is simulated in full 3D on the **X/z ground plane**, with Y for
   height. there is no fixed forward axis.
-- movement is camera-relative. `W`/`S` walk along the camera's facing. `A`
-  and `D` strafe across it.
-- the view the game is played in is first person. the camera sits on the eye
-  at 1.7 m. the mouse is captured and locked to the middle of the screen
-  while a run is on. a dot in the middle of the frame is the crosshair.
+- movement is camera-relative. `W`/`S` walk along the camera's facing. `A` and
+  `D` strafe across it.
+- the view the game is played in is first person. the camera sits on the eye at
+  1.7 m. the mouse is captured and locked to the middle of the screen. it stays
+  that way while a run is on. a dot in the middle of the frame is the
+  crosshair.
 - architecture is authored at full depth. foreground occluders, walkable
   ground, mid-ground structures, the city shell and a skybox.
 - entities use `PhysicsBody3D` in 3D. the player's `CharacterBody3D` keeps
@@ -110,9 +111,9 @@ geometry is merged per cell into a small number of `MultiMeshInstance3D` /
 
 ### camera
 the lens is wide, because the game is about speed. the camera turns on a head
-pivot at the eye, so looking up tilts the view instead of swinging it around
-the body. the camera keeps the width of the picture, so 110° is 110° across and
-the walls stand up straight. the lens does not move with the speed.
+pivot at the eye. looking up tilts the view instead of swinging it around the
+body. the camera keeps the width of the picture. so 110° is 110° across and the
+walls stand up straight. the lens does not move with the speed.
 
 | feature | value |
 | --- | --- |
@@ -147,8 +148,8 @@ project. the view is built by hand and lives in `world/fps/fps_view.tscn`.
 
 the numbers above are duplicated in `addons/windshear/core/ws_tuning.gd`, and
 `tests/test_tuning.gd` asserts the two against each other. they are the same
-document in two forms. edit one and not the other and the test tells you,
-which is the whole point of writing it that way.
+document in two forms. edit one and not the other and the test tells you. that
+is the whole point of writing it that way.
 
 **wall-jump definition.** a slide opens a 2-frame window. touching **any wall**
 inside that window arms the jump. jumping while armed adds +0.8 m/s of
@@ -161,22 +162,22 @@ the **16.4 m/s ceiling** is a hard horizontal speed limit on the boost.
 chain reaching 26.00 m/s before the ceiling existed. the ceiling keeps the
 full designed value of the technique and stops it being farmed.
 
-the shipped `wall_kiss_chain` Fracture is what the old 18.0 m/s belongs to.
-its registry text says the chain "stacks to ×5" and registry text never
-changes once it has shipped, so the Fracture raises the cap to five and the
-ceiling to 18.0 m/s (14.0 + 5 × 0.8). the controller exposes
-`enable_wall_kiss_chain_fracture()` for it. the base game is three
-wall-jumps and 16.4 m/s. the Fracture is the fifth wall-jump.
+the shipped `wall_kiss_chain` Fracture is what the old 18.0 m/s belongs to. its
+registry text says the chain "stacks to ×5". registry text never changes once
+it has shipped. the Fracture raises the cap to five and the ceiling to 18.0 m/s
+(14.0 + 5 × 0.8). the controller exposes `enable_wall_kiss_chain_fracture()`
+for it. the base game is three wall-jumps and 16.4 m/s. the Fracture is the
+fifth wall-jump.
 
-the base number moved down rather than the Fracture moving up. the cap was
-three all along in the design, and the shipped registry text was the only
-place saying five. reconciling it the other way would have taken a explicit
-product decision, and nobody made one.
+the base number moved down, not the Fracture moving up. the cap was three all
+along in the design. the shipped registry text was the only place saying five.
+reconciling it the other way would have taken an explicit product decision,
+and nobody made one.
 
 ### input map
 `[input]` in `project.godot` is generated by `tools/setup_input_map.gd`. never
-hand-edit it, and never edit the generated section without editing the
-generator, because the next run of the generator undoes you.
+hand-edit it. never edit the generated section without editing the generator.
+the next run of the generator undoes you.
 
 the scheme is fixed and `tests/test_input_map.gd` enforces it:
 
@@ -192,35 +193,37 @@ the scheme is fixed and `tests/test_input_map.gd` enforces it:
 | alt fire | right mouse button |
 | camera | the mouse; the right stick on a pad |
 
-the mouse does the camera and the two triggers, because the mouse is already
-in the hand doing the camera. everything else is on the keyboard, and the
-keyboard leaves the camera alone. WASD is a normal walk-around cluster, and
-the walk follows the camera. the generator deletes actions that are no longer
-in its table, so a renamed action cannot linger in `project.godot` forever.
+the mouse does the camera and the two triggers. the mouse is already in the
+hand doing the camera. everything else is on the keyboard, and the keyboard
+leaves the camera alone. WASD is a normal walk-around cluster, and the walk
+follows the camera. the generator deletes actions that are no longer in its
+table. a renamed action cannot linger in `project.godot` forever.
 
 ### determinism
 - fixed 60 Hz physics tick, `Engine.physics_ticks_per_second = 60`.
-- `physics_jitter_fix = 0.0`. Godot's default jitter fix nudges the timestep
-  so physics lines up with the frame rate. good for a smooth game. bad for a
-  game where a run is compared frame by frame.
+- `physics_jitter_fix = 0.0`. Godot's default jitter fix nudges the timestep so
+  physics lines up with the frame rate. good for a smooth game. bad for a game
+  where a run is compared frame by frame.
 - no `randf()` in gameplay logic. a seeded `RandomNumberGenerator` per section
   (`section_id` hash) so replays and ghosts match.
 - ghosts record position/rotation/frame at 20 Hz, delta-compressed (§5).
 - the movement controller is a pure function of its input and its previous
-  state: `simulate(delta, input)`. it does not read the clock, does not touch
-  the scene tree beyond the physics queries it needs, and does not allocate.
+  state: `simulate(delta, input)`. it does not read the clock. it does not
+  touch the scene tree beyond the physics queries it needs. it does not
+  allocate.
 
 ### movement research
 the shapes of these numbers come from Quake, GoldSrc, Doom, ULTRAKILL and
 GRACE. the sources, the evidence confidence, the folklore corrections and the
 design synthesis are in [`docs/MOVEMENT_RESEARCH.md`](docs/MOVEMENT_RESEARCH.md).
 
-one rule governs the whole file. **a movement glitch is never implemented on
-purpose.** the controller implements the verbs and nothing else. the
-techniques that exist are consequences of the physics that the discovery
-harness finds, not features that were built to be found.
+one rule governs the whole file.
+**a movement glitch is never implemented on purpose.** the controller
+implements the verbs and nothing else. the techniques that exist are
+consequences of the physics. the discovery harness finds them. they are not
+features that were built to be found.
 
-## 4. level and section format
+## 4. sections
 
 ```
 res://
@@ -254,7 +257,7 @@ a section is a `PackedScene` containing:
 - `Checkpoint`, `Parcel`, `RegulatorDrone`, `WindRegulator`, `HazardVolume`
 - `BeatDirector` nodes (story beats, timed to section time)
 
-### story layer (edition-swappable)
+### story layer
 `story/` is data-only. the engine resolves beats against section ids and actor
 ids. an Edition swaps the directory. the game detects it at boot and lists it
 in the Edition browser.
@@ -281,7 +284,7 @@ in the Edition browser.
 
 free, server-free and fork-friendly.
 
-## 6. Fracture implementation
+## 6. Fractures
 
 each Fracture is a small, self-contained module with a stable id:
 
@@ -303,11 +306,11 @@ alter a shipped Fracture.** only add. Fracture logic lives outside gameplay
 systems so it can be patched without touching core movement.
 
 the **Fracture Codex** in-game is populated from `fractures.json` plus
-community submissions from a JSON file the player can drop into `user://`.
-submissions are name + description + optional clip link. the game merges them
-without network access unless the player opts in.
+community submissions. the submissions come from a JSON file the player can
+drop into `user://`. submissions are name + description + optional clip link.
+the game merges them without network access unless the player opts in.
 
-## 7. cutscene system
+## 7. cutscenes
 
 two modes, both diegetic and both keeping the camera on Lancer:
 
@@ -345,11 +348,11 @@ enum BeatMode { AMBIENT, MAJOR }
   settings.
 - the timer can be hidden for casual play.
 
-## 9. build and CI
+## 9. build
 
 - **Godot 4.7.2** (Compatibility renderer), exported templates pinned in the repo.
 
-### engine version pin
+### engine pin
 
 | item | value |
 | --- | --- |
@@ -362,20 +365,20 @@ enum BeatMode { AMBIENT, MAJOR }
 CI and the Arch PKGBUILD must use the **same** engine build as the project
 (`project.godot → config/features` records `4.7`). when the engine is bumped:
 update this table, `project.godot`, the export templates and the `NOTICE`
-header in one commit, so contributors never hit a version mismatch.
+header. do it in one commit. contributors never hit a version mismatch.
 
-- headless CI: import, unit tests, memory-budget check per cell, smoke test
-  that boots each chapter and runs a scripted 60-second route.
+- headless CI: import, unit tests, memory-budget check per cell. a smoke test
+  boots each chapter and runs a scripted 60-second route.
   - the test runner is a **scene** (`res://tests/run_all.tscn`), not a
     `--script` main loop. a script main loop does not register the autoload
-    singletons as global identifiers, so `WsGame` fails to compile there.
+    singletons as global identifiers. `WsGame` fails to compile there.
   - the import step is mandatory. without it there is no `.godot/`, no global
     class cache and no imported textures.
 - release artifacts: Linux (x86_64), Windows (x86_64), plus a "no assets" build
   for developers.
 - deterministic builds: fixed import order, no timestamps in exported data.
 
-## 10. open-source structure and licensing
+## 10. licensing
 
 ```
 windshear/
@@ -398,7 +401,7 @@ windshear/
 | official story layer | **CC-BY-SA 4.0** | alternate storylines inherit share-alike. |
 | community Editions | **open source required** for the official index | code is GPL by inheritance; data-only Editions are bound by the share-alike on reused assets. |
 
-### what GPL means for the build and the runtime
+### what GPL means
 - **Source conveyance:** the public repo + release tag *is* the corresponding
   source for every build (§3). no extra source archive needed.
 - **no restrictions on running:** no DRM, no activation, no mandatory online
@@ -422,20 +425,21 @@ my-edition/
 ```
 
 the Edition browser reads `license` and `source_url` from `edition.json`. the
-official index refuses to list an Edition that doesnt declare an open license
-or doesnt point at its source. locally installed Editions still load. the
-game never blocks what you run. the *official index* only curates.
+official index refuses to list an Edition that doesnt declare an open license.
+it also refuses one that doesnt point at its source. locally installed Editions
+still load. the game never blocks what you run. the *official index* only
+curates.
 
 no accounts, no DRM, no mandatory network.
 
 ### versioning and the copyleft
 - every release is a git tag. the tag is the "corresponding source" for the
   matching binary.
-- Fracture behaviour is part of the game's identity and is version-stable
-  (§6), so forks stay compatible with community routes.
-- a community fork that wants different licensing cant relicense the GPL
-  code. it *can* write a new game with the same ideas and no borrowed code or
-  assets. that is the intended freedom.
+- Fracture behaviour is part of the game's identity and is version-stable (§6).
+  forks stay compatible with community routes.
+- a community fork that wants different licensing cant relicense the GPL code.
+  it *can* write a new game with the same ideas and no borrowed code or assets.
+  that is the intended freedom.
 
 ## 11. risk register
 

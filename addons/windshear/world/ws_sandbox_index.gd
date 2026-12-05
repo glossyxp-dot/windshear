@@ -16,15 +16,14 @@
 ##
 ## the sandbox rooms: the test rigs outside the campaign.
 ##
-## the campaign is a fixed grid of twenty-five chapters of twelve sections,
-## and that grid is canon. a sandbox is not part of it. a sandbox is a room
-## the designer builds to try the movement out, so it lives in its own
-## registry, with its own ids and its own folder.
+## the campaign is a fixed grid of twenty-five chapters of twelve sections. that
+## grid is canon. a sandbox is not part of it. a sandbox is a room the designer
+## builds to try the movement out. it lives in its own registry, with its own ids
+## and its own folder.
 ##
-## a sandbox id is `PREFIX.NN`, where the prefix is capital letters and the
-## number is two digits. the prefix may not be a campaign chapter, because a
-## sandbox and a campaign section must never share an id. `SB.01` is a
-## sandbox. `P1.01` is not.
+## a sandbox id is `PREFIX.NN`, where the prefix is capital letters and the number
+## is two digits. the prefix may not be a campaign chapter. a sandbox and a
+## campaign section must never share an id. `SB.01` is a sandbox. `P1.01` is not.
 extends RefCounted
 class_name WSSandboxIndex
 
@@ -113,11 +112,11 @@ func scene_path(sandbox_id: String) -> String:
 
 ## puts a sandbox in the registry and writes it.
 ##
-## a sandbox that is already there is left alone, so a button in a dock
-## cannot throw a room away.
+## a sandbox that is already there is left alone. a button in a dock cannot throw
+## a room away.
 ##
-## returns false when the id is not a sandbox id, when the sandbox is
-## already there, or when the file could not be written.
+## returns false when the id is not a sandbox id. it also returns false when the
+## sandbox is already there. and when the file could not be written.
 func add(sandbox_id: String, display_name: String) -> bool:
 	if not is_allowed_id(sandbox_id):
 		return false
@@ -141,11 +140,11 @@ func add(sandbox_id: String, display_name: String) -> bool:
 
 ## writes what the scene says back into the registry.
 ##
-## the scene is the source of truth for the name, so the registry is brought
-## into line with it.
+## the scene is the source of truth for the name. the registry is brought into
+## line with it.
 ##
-## returns false when the registry has no such sandbox or when the file
-## could not be written.
+## returns false when the registry has no such sandbox. it also returns false when
+## the file could not be written.
 func update(sandbox_id: String, display_name: String, difficulty: int,
 		par_time_frames: int) -> bool:
 	if not has(sandbox_id):
@@ -193,9 +192,8 @@ static func blank_registry() -> Dictionary:
 
 ## whether an id may be a sandbox id.
 ##
-## the shape is `PREFIX.NN`: capital letters and two digits. the prefix may
-## not be a campaign chapter, because a sandbox and a campaign section must
-## never share an id.
+## the shape is `PREFIX.NN`: capital letters and two digits. the prefix may not be
+## a campaign chapter. a sandbox and a campaign section must never share an id.
 static func is_allowed_id(section_id: String) -> bool:
 	var parts := section_id.split(".")
 	if parts.size() != 2:
@@ -218,9 +216,9 @@ static func is_allowed_id(section_id: String) -> bool:
 
 ## whether a prefix is one of the campaign chapters.
 ##
-## the prequel chapters are P1 to P5 and the present day is 1 to 20. a
-## prefix that looks like one of them is refused, so a sandbox can never be
-## mistaken for a section of the campaign.
+## the prequel chapters are P1 to P5 and the present day is 1 to 20. a prefix that
+## looks like one of them is refused. a sandbox can never be mistaken for a
+## section of the campaign.
 static func is_campaign_prefix(prefix: String) -> bool:
 	if prefix.length() == 2 and prefix.begins_with("P"):
 		var prequel := int(prefix.substr(1))

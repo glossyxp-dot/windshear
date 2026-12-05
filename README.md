@@ -1,7 +1,7 @@
 # WINDSHEAR
 
 a 3D speed-and-precision platformer. you play Lancer Ivanov. a courier in a
-city that a war machine sealed under a canopy.
+city a war machine sealed under a canopy.
 
 twenty years ago the sky came apart in a global war. high command dropped
 something to stop it. a biomechanical siege organism called the Concord. it
@@ -10,11 +10,11 @@ parcels you carry now are not the ones the schedule approved.
 
 Lancer never speaks. everything Lancer has to say is a line they run.
 
-the mouse is the camera and the mouse does the two triggers. the mouse is
-already in the hand that is pointing at the thing you want to shoot.
-everything else is on the keyboard. `W` and `S` walk. `A` and `D` strafe.
-`Ctrl` slides. `Space` jumps. `Q` grabs a ledge. `E` interacts. `F` throws
-the filament. movement is camera-relative. forward is wherever you look.
+the mouse is the camera. the mouse also does the two triggers. the mouse is
+already in the hand pointing at the thing you want to shoot. everything
+else is on the keyboard. `W` and `S` walk. `A` and `D` strafe. `Ctrl` slides.
+`Space` jumps. `Q` grabs a ledge. `E` interacts. `F` throws the filament.
+movement is camera-relative. forward is wherever you look.
 
 everything is open source. code and content. an Edition is a folder of JSON.
 no code required. nobody has to ask first.
@@ -38,7 +38,7 @@ no code required. nobody has to ask first.
 - [Contributing](CONTRIBUTING.md)
 - [start here](START_HERE.md)
 
-## where its up to
+## now
 
 **the first-person view on top of a clean base.** the game content was taken
 out on purpose. the menus. the HUD. Lancer. the rooms. the test maps. what is
@@ -55,13 +55,13 @@ left is what a new build starts from.
   TrenchBroom. the converter turned it into `P1.02`. the section the view
   loads. the game and the map are the same room.
 
-there are 851 headless checks and they all pass. the numbers in `TECH_SPEC.md`
-§3 are still the contract. the canon data still holds itself to the design
-document. the section builder still builds a section the game can load.
+851 headless checks. they all pass. the numbers in `TECH_SPEC.md` §3 are still
+the contract. the canon data still holds itself to the design document. the
+section builder still builds a section the game can load.
 
 press **F5**. you are in the view. standing in the room from the map.
 
-## the short version of the design
+## the design, short
 
 | | |
 | --- | --- |
@@ -79,7 +79,7 @@ press **F5**. you are in the view. standing in the room from the map.
 | memory | 2.5 GB typical. 4 GB hard ceiling |
 | licence | code GPL-2.0-or-later. content CC-BY-SA 4.0. Editions stay open source |
 
-## running it
+## run it
 
 ```bash
 godot --path . --editor                            # the editor
@@ -88,18 +88,18 @@ godot --headless --path . res://tests/run_all.tscn # the suite
 ```
 
 the suite runs as a scene. not as a `--script` main loop. a script main loop
-does not register the autoload singletons as global identifiers so any test
-that touches `WsGame` will not compile. a test only proves anything about the
+does not register the autoload singletons as global identifiers. any test that
+touches `WsGame` will not compile there. a test only proves anything about the
 game if it runs the way the game runs.
 
-an empty editor on the first open is the import cache. it takes a minute.
-[Authoring by hand](docs/AUTHORING.md) §1 has the details.
+the editor looks empty on the first open. that is the import cache building.
+it takes a minute. [Authoring by hand](docs/AUTHORING.md) §1 has the details.
 
-## things id like help with
+## help
 
 Fracture discoveries are the good ones. name it. clip it. document it. a
 shipped Fracture is never removed. only added. somebody has a route recorded
-against it and the route has to keep working.
+against it. that route has to keep working.
 
 Editions too. alternate storylines as data packages. open source. they go in
 the index.
@@ -116,8 +116,9 @@ open. Godot is MIT. the combination is fine.
 content is CC-BY-SA 4.0. levels. models. audio. art. the official story.
 reuse anywhere including commercial work. derivatives shared alike.
 
-Editions have to be open source and GPL/CC compatible to show up in the
-official index. the manifest carries a licence field and the index checks it.
+Editions have to be open source and GPL/CC compatible. that is how they show up
+in the official index. the manifest carries a licence field and the index
+checks it.
 
 "WINDSHEAR" and "the Concord" are not licensed. use them. do not imply your
 fork is the official one.

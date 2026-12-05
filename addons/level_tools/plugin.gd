@@ -16,17 +16,17 @@
 ##
 ## the level tools, in the editor.
 ##
-## buttons and a box to type in. a section scene is made from the campaign
-## index, so it starts out with the right ids and the right gates. a
-## sandbox scene is made from the sandbox registry, so it starts out with
-## its own id and no gates. the export writes the data the game loads, and
-## the check says whether the data still matches the scenes.
+## buttons and a box to type in. a section scene is made from the campaign index.
+## it starts out with the right ids and the right gates. a sandbox scene is made
+## from the sandbox registry. it starts out with its own id and no gates. the
+## export writes the data the game loads. the check says whether the data still
+## matches the scenes.
 ##
-## the panel lives at the bottom of the editor, next to output and
-## debugger, where it has the whole width of the window to itself.
+## the panel lives at the bottom of the editor, next to output and debugger. it
+## has the whole width of the window to itself.
 ##
-## everything here does the same thing as the headless run does, so a
-## section that passes in the editor passes in CI.
+## everything here does the same thing as the headless run does. a section that
+## passes in the editor passes in CI.
 @tool
 extends EditorPlugin
 
@@ -109,9 +109,9 @@ func _build_the_dock() -> void:
 
 ## opens the panel with the tools in it.
 ##
-## the panel is a tab next to output and debugger, and a narrow window
-## hides that tab behind an overflow arrow. opening the panel means the
-## tools are the first thing on the screen and nobody has to hunt for them.
+## the panel is a tab next to output and debugger. a narrow window hides that tab
+## behind an overflow arrow. opening the panel means the tools are the first thing
+## on the screen. nobody has to hunt for them.
 func _show_the_panel() -> void:
 	if _dock == null:
 		return
@@ -165,8 +165,8 @@ func _write_a_starter_scene(section_id: String, scene_path: String,
 
 ## makes a sandbox scene, or opens it when it is already there.
 ##
-## a sandbox is a test room with its own id. it is not part of the
-## campaign, so it goes into the sandbox registry and its own folder.
+## a sandbox is a test room with its own id. it is not part of the campaign. it
+## goes into the sandbox registry and its own folder.
 func _on_create_sandbox() -> void:
 	var sandbox_id := _section_input.text.strip_edges()
 	if sandbox_id.is_empty():
@@ -216,12 +216,12 @@ func _on_export() -> void:
 	_set_status(_problem_text(exporter.problems))
 
 
-## writes the name, the difficulty and the par time of a section into the
-## campaign index, or into the sandbox registry.
+## writes the name, the difficulty and the par time of a section into the campaign
+## index. it can also go into the sandbox registry.
 ##
-## the index is a JSON file and the designer should never have to open a
-## text editor to rename a section. the scene is the source, so the scene
-## wins and the index is brought into line.
+## the index is a JSON file. the designer should never have to open a text editor
+## to rename a section. the scene is the source, so the scene wins and the index
+## is brought into line.
 func _on_update_index() -> void:
 	var section_id := _section_input.text.strip_edges()
 	if section_id.is_empty():

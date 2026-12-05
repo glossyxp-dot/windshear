@@ -1,11 +1,10 @@
 # WindShear: testing
 
-how to run the suite, how to add to it, and what each suite is for.
+how to run the suite, how to add to it, what each suite is for.
 
-> **state of this page.** it describes the stage-one build. the game content
-> it names — the menu, the HUD, the rooms and the test maps — has been
-> removed, and the project is a clean base. `START_HERE.md` says where the
-> project is now.
+> it describes the stage-one build. the game content it names has been removed.
+  it names the menu, the HUD, the rooms and the test maps. the project is a
+  clean base. `START_HERE.md` says where the project is now.
 
 there is no framework to install and no plugin to enable. one Godot scene and
 a few dozen assertions per file. it runs headless in about ten seconds.
@@ -14,7 +13,7 @@ the current state is **851 checks, 0 failures**, in thirteen suites.
 
 ---
 
-## 1. running it
+## 1. run it
 
 ```bash
 # import the project once: this builds .godot/ and the global class cache
@@ -32,12 +31,12 @@ there is nothing to parse.
 
 ---
 
-## 2. why these tests and not those
+## 2. why these tests
 
-a generic platformer test checks that the player node exists, that the camera
-is a child of the rig, and that the level loads. all of that can pass on a
-game which drops every second jump on a 60 Hz display and has a coyote window
-one frame short.
+a generic platformer test checks that the player node exists. it checks that
+the camera is a child of the rig. it checks that the level loads. all of that
+can pass on a game that drops every second jump. it runs on a 60 Hz display. it
+has a coyote window one frame short.
 
 that will not do here. the bugs that ruin a speedrun are frame bugs. the bugs
 that ruin a release are budget and policy bugs. the suite goes after those.
@@ -45,21 +44,21 @@ that ruin a release are budget and policy bugs. the suite goes after those.
 the coyote window has to be exactly 8 frames, accepted on frame 8 and rejected
 on frame 9. the same input sequence must produce the same output on every
 machine. project settings and frame cost get measured instead of assumed. four
-rules from `CONTRIBUTING.md` are checked in code because a reviewer cannot
-reliably check them from a diff.
+rules from `CONTRIBUTING.md` are checked in code. a reviewer cannot reliably
+check them from a diff.
 
 the canon tests keep the cast, arsenal, roster and player's numbers honest.
 those are data, and data drifts. the input suite holds the agreed scheme in
-place: `W`/`S` walk forward and back, `A`/`D` strafe, `Ctrl` slides, `Space`
-jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament, the mouse
-handles the camera, and the left and right mouse buttons fire. nothing on the
-keyboard turns the camera, and the suite checks that no action claims the
-arrows. the mouse triggers are the only mouse-only actions.
+place. `W`/`S` walk forward and back. `A`/`D` strafe. `Ctrl` slides. `Space`
+jumps. `Q` grabs a ledge. `E` interacts. `F` throws the filament. the mouse
+handles the camera. the left and right mouse buttons fire. nothing on the
+keyboard turns the camera. the suite checks that no action claims the arrows.
+the mouse triggers are the only mouse-only actions.
 
 I spent a long time convinced that a good test suite was about coverage. it is
-not, for this kind of game. it is about having one test per thing that would
-be embarrassing to get wrong, and about that test failing with a message
-somebody can act on without reading the source. most of the assertions here
+not, for this kind of game. it is about having one test per thing that would be
+embarrassing to get wrong. it is about that test failing with a message.
+somebody can act on it without reading the source. most of the assertions here
 are checking a number against a number, and that is deliberate.
 
 ---
@@ -83,43 +82,43 @@ are checking a number against a number, and that is deliberate.
 | `test_sandbox.gd` | 49 | the sandboxes stand outside the campaign |
 
 the tuning suite compares the documented constants in `ws_tuning.gd` with
-`TECH_SPEC.md` §3. the movement suite pins the top speed, acceleration rates,
-turnarounds, jump height, coyote time, jump buffer, air cap, slide,
-wall-jump and camera-relative direction. characterization keeps the arming and
-chain boundaries, collision energy, repeated cycles, adversarial input and
-full-state replay from drifting.
+`TECH_SPEC.md` §3. the movement suite pins the top speed, acceleration rates
+and turnarounds. it pins jump height, coyote time and jump buffer. it pins the
+air cap, slide, wall-jump and camera-relative direction. characterization keeps
+the arming and chain boundaries from drifting. so do collision energy, repeated
+cycles, adversarial input and full-state replay.
 
-the first-person suite holds the two rules that are easy to break by accident:
-the camera sits on the node that turns, so the view is first person and not an
-orbit, and the pitch stops at 80 degrees, so the world never turns over. it
-also holds the capsule, the 1.7 m eye, the 110 degree lens across the picture,
-the crosshair and the mouse capture. the speed-meter suite covers the reading,
-the peak, the reset and the unit string.
+the first-person suite holds two rules. they are easy to break by accident. the
+camera sits on the node that turns. so the view is first person and not an
+orbit. the pitch stops at 80 degrees, so the world never turns over. it also
+holds the capsule and the 1.7 m eye. it holds the 110 degree lens across the
+picture, the crosshair and the mouse capture. the speed-meter suite covers the
+reading, the peak, the reset and the unit string.
 
 the world-data suite keeps the 25×12 grid, prequel, gate schedule, Fracture
 registry, endings, beats and dialogue together. the canon suite covers the
-cast, silence, arsenal, enemy roster, health and speed numbers, and the
-documents that have to agree with them. the TrenchBroom suite reads hand-written
-map fixtures in both the Valve and the standard shape, works out the shape of
-the brushes, turns map units into metres, places the points with the ids the
-trigger and the schedule expect, lays a ramp along a slope, checks the
-converter never writes over a section that is already there, and checks the
-texture folder has a real picture for every name the converter reads, with the
-licences beside them. the surface suite checks that the shader is a plain lit
-surface with none of the old console emulation left in it, that the four
-mapmaking materials use it, and that the pixel density still says what the
+cast, silence, arsenal, enemy roster, health and speed numbers. it also covers
+the documents that have to agree with them. the TrenchBroom suite reads
+hand-written map fixtures in both the Valve and the standard shape. it works
+out the shape of the brushes. it turns map units into metres. it places the
+points with the ids the trigger and the schedule expect. it lays a ramp along a
+slope. it checks the converter never writes over a section that is already
+there. it checks the texture folder has a real picture for every name the
+converter reads. the licences are beside them. the surface suite checks that
+the shader is a plain lit surface. none of the old console emulation is left in
+it. the four mapmaking materials use it. the pixel density still says what the
 technical specification says.
 
 most of these are **plain** suites. they extend `WSTest`, implement `run()`,
 touch nothing but the simulation, and do not need a scene tree. they run
 first.
 
-`test_level_tools.gd`, `test_fps_view.gd` and `test_sandbox.gd` are the **scene
-suites**. they implement `run_with_scene(scene)` instead, and the runner gives
-them a live tree. the view suite puts the first-person view into the tree and
-reads the numbers off the real nodes. the sandbox suite points the section
-manager at a registry in `user://` and proves a sandbox is made, exported and
-found without the campaign grid growing one.
+`test_level_tools.gd`, `test_fps_view.gd` and `test_sandbox.gd` are the
+**scene suites**. they implement `run_with_scene(scene)` instead, and the
+runner gives them a live tree. the view suite puts the first-person view into
+the tree. it reads the numbers off the real nodes. the sandbox suite points the
+section manager at a registry in `user://`. it proves a sandbox is made,
+exported and found, without the campaign grid growing one.
 
 ---
 
@@ -148,8 +147,8 @@ message. messages are sentences rather than expressions. at 2am, the first
 line should tell you what broke, not which operator disagreed.
 
 notice the `extends "res://tests/ws_test.gd"`. it is a path extend, not a
-global class name. the global class cache lives in `.godot/` and is not in the
-repository, so a fresh clone has no class names until the project has been
+global class name. the global class cache lives in `.godot/`. it is not in the
+repository. a fresh clone has no class names until the project has been
 imported. a path extend works straight away.
 
 ### the code-policy test
@@ -157,9 +156,8 @@ imported. a path extend works straight away.
 `test_code_policy.gd` reads the source tree rather than running anything. it
 checks four things.
 
-every `.gd` file under `res://` must carry the GPL notice. the copyleft
-depends on that, and a missing header is a legal problem rather than a style
-problem.
+every `.gd` file under `res://` must carry the GPL notice. the copyleft depends
+on that. a missing header is a legal problem, not a style problem.
 
 gameplay code cannot use global random numbers. `randf()`, `randi()`,
 `randf_range()`, `randi_range()`, `randfn()` and `randomize()` are forbidden in
@@ -172,8 +170,8 @@ the frame loops cannot allocate. the scan looks inside `_process` and
 GC stutter ruins a run.
 
 finally, the important things have to be written down. the README must name
-both licences, the LICENSE must be the GPL, the NOTICE must credit Godot, and
-the spec must state the memory ceiling and the run speed.
+both licences. the LICENSE must be the GPL. the NOTICE must credit Godot. the
+spec must state the memory ceiling and the run speed.
 
 that allocation rule applies to shipped runtime code under `addons/windshear/`.
 developer tools are exempt. a label that refreshes ten times a second is not
@@ -186,8 +184,9 @@ a frame-loop problem.
 `tests/run_all.tscn` runs `tests/run_all.gd`, which extends `Node`.
 
 a `--script` main loop does not register the autoload singletons as global
-identifiers. `WsGame` fails to compile in a script, which means a suite that
-touches the menu cannot be written at all, since the menu touches `WsGame`.
+identifiers. `WsGame` fails to compile in a script. that means a suite that
+touches the menu cannot be written at all. the menu touches `WsGame`, since it
+needs the game.
 
 the runner was a `--script` main loop for two days. it worked for every suite
 that did not touch the autoload. that is exactly how this kind of bug hides.
@@ -237,9 +236,9 @@ bunny hopping cannot beat a plain run by more than 0.5 m/s. that is the
 promise the project makes. if it ever fails, somebody changed the physics on
 purpose and has to argue for it.
 
-`tests/movement_probe.gd` is the harness underneath. it is a kinematic rig that
-stands the controller up in an empty world and drives it with a per-frame
-input function. no scene, no physics body, so it runs in milliseconds.
+`tests/movement_probe.gd` is the harness underneath. it is a kinematic rig. it
+stands the controller up in an empty world. it drives it with a per-frame input
+function. no scene, no physics body, so it runs in milliseconds.
 
 ---
 
@@ -247,11 +246,11 @@ input function. no scene, no physics body, so it runs in milliseconds.
 
 create `tests/test_<thing>.gd` and extend `"res://tests/ws_test.gd"`. implement
 `suite_name()` and `run()`. if it needs a live tree, implement
-`run_with_scene(scene)` and add it to `SCENE_SUITES` in `tests/run_all.gd`.
+`run_with_scene(scene)`. add it to `SCENE_SUITES` in `tests/run_all.gd`.
 
 use `preload` for dependencies instead of global class names. write failure
 messages as sentences. free everything you allocate. the suite runner exits
-with a leak report if you do not, and a leak in a test is a leak in the game.
+with a leak report if you do not. a leak in a test is a leak in the game.
 
 ```gdscript
 extends "res://tests/ws_test.gd"
@@ -274,7 +273,7 @@ func run() -> void:
 
 one suite, `_test_wall_kiss_cap()` in `test_movement.gd`, forgot to free its
 controller. the exit report named a `CharacterBody3D`, two GDScripts and a
-Jolt RID. it was the only thing in the exit log, so it was easy to find,
+Jolt RID. it was the only thing in the exit log, so it was easy to find.
 although only after the runner had been started with `--verbose`.
 
 nothing in the game was wrong. the test was not tidying up, and a test that
@@ -285,15 +284,15 @@ leaks hides the next leak.
 ## 8. continuous integration
 
 `.github/workflows/ci.yml` runs on every push and every pull request. it checks
-out the repository, installs the pinned Godot **4.7.2** build and puts it on
-the path, then caches both the Godot download and the `.godot/` import cache.
-after that it imports the project, runs the test suite and runs the cell
+out the repository. it installs the pinned Godot **4.7.2** build and puts it on
+the path. then it caches both the Godot download and the `.godot/` import
+cache. after that it imports the project, runs the test suite and runs the cell
 budget checker.
 
 every step fails the job on a non-zero exit. the engine version is pinned in
 one place at the top of the workflow and in `TECH_SPEC.md` §9. both name the
-same build, the same table that says which Linux binary the Arch PKGBUILD
-uses.
+same build and the same table. the table says which Linux binary the Arch
+PKGBUILD uses.
 
 do not skip the import step. without it there is no `.godot/` directory, no
 global class cache and no imported textures. the suite then fails in
@@ -303,7 +302,7 @@ confusing ways.
 
 ## 9. the budget checker
 
-`tools/cell_budget_checker.gd` walks the project and reports the size of each
+`tools/cell_budget_checker.gd` walks the project. it reports the size of each
 cell against the budget in `TECH_SPEC.md` §2:
 
 ```
@@ -315,17 +314,17 @@ fails CI.
 
 ---
 
-## 10. what is not tested yet
+## 10. not tested yet
 
-the headless runner uses the dummy renderer, so it cannot tell whether the
-surface shader actually *looks* right. it only checks that the shader compiles,
-that the emulation stays out of it, and that the pixel density still says what
-the specification says. the visual work is done by hand and verified by hand.
+the headless runner uses the dummy renderer. it cannot tell whether the surface
+shader actually *looks* right. it only checks that the shader compiles. the
+emulation stays out of it. the pixel density still says what the specification
+says. the visual work is done by hand and verified by hand.
 
 there are no levels yet. most Fractures have no gameplay implementation.
 `wall_kiss_chain` is the exception, with its controller behaviour and stable
-registry entry in place. the rest of the speedrun stack is still ahead of us:
-the splits view can be opened with `Tab`, but there is no timer, ghost or
+registry entry in place. the rest of the speedrun stack is still ahead of us.
+the splits view can be opened with `Tab`. but there is no timer, ghost or
 leaderboard format yet.
 
 these gaps are listed in `docs/dev_stage_1.md` §7 along with what each stage

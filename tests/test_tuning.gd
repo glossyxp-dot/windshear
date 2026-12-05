@@ -14,10 +14,10 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the numbers in `TECH_SPEC.md` §3 are a contract. if somebody tunes the
-## controller and forgets the document, or updates the document and forgets
-## the controller, the speedrun community finds out the hard way. this suite
-## is the alarm.
+## the numbers in `TECH_SPEC.md` §3 are a contract. somebody tunes the controller
+## and forgets the document. the speedrun community finds out the hard way. the
+## same happens when somebody updates the document and forgets the controller.
+## this suite is the alarm.
 extends "res://tests/ws_test.gd"
 
 ## movement tuning constants.

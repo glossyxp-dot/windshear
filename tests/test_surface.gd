@@ -14,18 +14,16 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the look of WindShear is a low pixel density
-## the picture is drawn into a 480 by 270 buffer
-## and blown up with nearest neighbour filtering
-## so every pixel of the game is a big square block
+## the look of WindShear is a low pixel density. the picture is drawn into a 480
+## by 270 buffer. it is blown up with nearest neighbour filtering. so every pixel
+## of the game is a big square block.
 ##
 ## that is the whole effect
 ## it is not an emulation of a 1990s console
 ##
-## this suite holds that line
-## the surface shader is a plain lit surface with none of the old emulation
-## the four mapmaking materials use it
-## and the pixel density still says what the technical specification says
+## this suite holds that line. the surface shader is a plain lit surface with none
+## of the old emulation. the four mapmaking materials use it. the pixel density
+## still says what the technical specification says.
 extends "res://tests/ws_test.gd"
 
 ## the surface helper
@@ -82,10 +80,10 @@ func _test_the_shader_compiles() -> void:
 
 ## the emulation of the 1990s is gone and it stays gone
 ##
-## the vertex snapping bent the walls and crawled while you looked around
-## and the colour depth pushed the dark surfaces onto the first step
-## so the walls that faced away from the sun disappeared into the sky
-## none of it was the low pixel density
+## the vertex snapping bent the walls and crawled while you looked around. the
+## colour depth pushed the dark surfaces onto the first step. the walls that faced
+## away from the sun disappeared into the sky. none of it was the low pixel
+## density.
 func _test_the_emulation_is_gone() -> void:
 	heading("the emulation is gone")
 	var code := SurfaceShader.code
