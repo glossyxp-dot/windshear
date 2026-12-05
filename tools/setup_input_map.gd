@@ -16,20 +16,20 @@
 ##
 ## writes the [code][input][/code] section of `project.godot`.
 ##
-## the bindings live here instead of in `project.godot` because a hand-written
-## input section is a wall of [code]object(inputeventkey, ...)[/code] lines.
-## nobody reviews that wall. this file is one screen long and you can see
-## what changed in a diff. run it after you touch a binding:
+## the bindings live here instead of in `project.godot`. a hand-written input
+## section is a wall of [code]object(inputeventkey, ...)[/code] lines. nobody
+## reviews that wall. this file is one screen long and you can see what changed in
+## a diff. run it after you touch a binding:
 ##
 ## [codeblock]
 ## godot --headless --path . --script res://tools/setup_input_map.gd
 ## [/codeblock]
 ##
 ## only the [code][input][/code] section is touched. `ProjectSettings.save()`
-## rewrites the whole file and drops every setting that happens to equal the
-## engine default — the stretch aspect and the physics tick rate both
-## disappear that way — so the new section is generated through Godot and
-## then spliced back into the original text.
+## rewrites the whole file. it drops every setting that happens to equal the
+## engine default. the stretch aspect and the physics tick rate both disappear
+## that way. the new section is generated through Godot and then spliced back into
+## the original text.
 extends SceneTree
 
 ## a keyboard binding.
@@ -78,14 +78,14 @@ func _joy_axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
 ## RMB      alt fire
 ## [/codeblock]
 ##
-## the mouse has the camera and the two triggers, because the mouse is
-## already in the hand that is doing the camera. everything else sits on the
-## keyboard, and the keyboard never touches the camera.
+## the mouse has the camera and the two triggers. the mouse is already in the hand
+## that is doing the camera. everything else sits on the keyboard, and the
+## keyboard never touches the camera.
 ##
 ## the game walks on the ground plane in three dimensions. WASD is the usual
-## walk-around cluster: w and s walk along the camera's facing, a and D strafe
-## across it. turning the mouse turns the camera, and the walk follows the
-## camera, so the controls stay relative to what the player can see.
+## walk-around cluster. w and s walk along the camera's facing. a and D strafe
+## across it. turning the mouse turns the camera. the walk follows the camera, so
+## the controls stay relative to what the player can see.
 func _bindings() -> Dictionary:
 	return {
 		"move_forward": [_key(KEY_W), _joy_axis(JOY_AXIS_LEFT_Y, -1.0)],
@@ -158,10 +158,9 @@ func _initialize() -> void:
 
 ## deletes any action that is no longer in the table.
 ##
-## the project is already loaded when this runs, so the old `[input]` section
-## is sitting in projectsettings and a renamed action would keep living in
-## `project.godot` forever. setting a setting to null is how you get rid of
-## one.
+## the project is already loaded when this runs. the old `[input]` section is
+## sitting in projectsettings. a renamed action would keep living in
+## `project.godot` forever. setting a setting to null is how you get rid of one.
 func _drop_retired_actions(bindings: Dictionary) -> void:
 	for property in ProjectSettings.get_property_list():
 		var setting_name := String(property.get("name", ""))
@@ -190,9 +189,9 @@ func _write_file(path: String, text: String) -> void:
 
 ## returns the text of one section, header included.
 ##
-## a section runs from its [code][name][/code] header to the next header or
-## to the end of the file. only a line that is exactly the header counts:
-## the comment at the top of `project.godot` mentions `[input]` in passing.
+## a section runs from its [code][name][/code] header to the next header. or to
+## the end of the file. only a line that is exactly the header counts. the comment
+## at the top of `project.godot` mentions `[input]` in passing.
 func _extract_section(text: String, name: String) -> String:
 	var lines := text.split("\n")
 	var header := "[%s]" % name

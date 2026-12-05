@@ -16,21 +16,21 @@
 ##
 ## a point in a section: the thing the designer places and names.
 ##
-## this is the same idea as a Valve entity. you drop it in the room, set its
-## properties in the Inspector, and the exporter reads them off and writes the
-## section data the game loads. the designer never writes a JSON file by hand
-## and the game never guesses what a node was for.
+## this is the same idea as a Valve entity. you drop it in the room and set its
+## properties in the Inspector. the exporter reads them off. it writes the section
+## data the game loads. the designer never writes a JSON file by hand. the game
+## never guesses what a node was for.
 ##
-## the kind decides which properties matter. the Inspector hides the ones
-## that do not apply, so a gate does not show you a filament anchor type.
+## the kind decides which properties matter. the Inspector hides the ones that do
+## not apply. a gate does not show you a filament anchor type.
 @tool
 extends Node3D
 class_name WSKitPoint
 
 ## the kinds of point a section can hold.
 ##
-## the order is a file format. Godot writes the kind as a number in the
-## scene, so a new kind goes at the end and an old one never moves.
+## the order is a file format. Godot writes the kind as a number in the scene. a
+## new kind goes at the end. an old one never moves.
 enum Kind {
 	SECTION_TRIGGER,
 	REGULATION_GATE,
@@ -125,8 +125,8 @@ func _ready() -> void:
 ## the barrier the game puts up is made by the gate service when the section
 ## loads. this is the editor's copy of it, and it never runs in the game.
 ##
-## the mesh is an internal child, so it never appears in the scene dock and
-## never ends up in the saved scene.
+## the mesh is an internal child. it never appears in the scene dock. it never
+## ends up in the saved scene.
 func _refresh_gate_preview() -> void:
 	if not Engine.is_editor_hint():
 		return
@@ -160,8 +160,8 @@ func _clear_gate_preview() -> void:
 
 ## hands the section over to the section manager.
 ##
-## only the trigger does this. the manager checks the id and the three
-## markers, and says so when one of them does not resolve.
+## only the trigger does this. the manager checks the id and the three markers. it
+## says so when one of them does not resolve.
 func _register_with_the_section_manager() -> void:
 	if kind != Kind.SECTION_TRIGGER:
 		return
@@ -173,8 +173,8 @@ func _register_with_the_section_manager() -> void:
 
 ## hides the properties that do not belong to this kind.
 ##
-## Godot calls this in the editor whenever the Inspector draws, so a point
-## only ever shows the properties that mean something for it.
+## Godot calls this in the editor whenever the Inspector draws. a point only ever
+## shows the properties that mean something for it.
 func _validate_property(property: Dictionary) -> void:
 	var name := str(property.get("name", ""))
 	if name.begins_with("_"):
@@ -212,12 +212,12 @@ func _update_property_list() -> void:
 
 ## the data the exporter writes for this point.
 ##
-## only the properties that belong to the kind are written, so the section
-## data stays small and there is nothing in it that means nothing.
+## only the properties that belong to the kind are written. the section data stays
+## small. there is nothing in it that means nothing.
 ##
-## the place is relative to the section root, because the section is placed
-## in the world when it loads and the data has to survive that. the root is
-## worked out from the point when it is not given.
+## the place is relative to the section root. the section is placed in the world
+## when it loads. the data has to survive that. the root is worked out from the
+## point when it is not given.
 func to_data(root: Node = null) -> Dictionary:
 	var place := _scene_transform(root)
 	var basis := place.basis
@@ -261,14 +261,14 @@ func to_data(root: Node = null) -> Dictionary:
 
 ## where this point sits in the section.
 ##
-## the transform is worked out by hand rather than read from
-## `global_transform`, because the exporter reads the points out of scenes
-## that are not in the tree yet. a scene that is in the tree gives the same
-## answer, so the exporter and the editor always agree.
+## the transform is worked out by hand rather than read from `global_transform`.
+## the exporter reads the points out of scenes. they are not in the tree yet. a
+## scene that is in the tree gives the same answer. the exporter and the editor
+## always agree.
 ##
-## the walk stops at the section root, so moving the root does not move the
-## point in the data. the section is placed in the world when it loads and
-## the data has to survive that.
+## the walk stops at the section root. moving the root does not move the point in
+## the data. the section is placed in the world when it loads. the data has to
+## survive that.
 func _scene_transform(root: Node = null) -> Transform3D:
 	var stop: Node = root if root != null else _scene_root()
 	var place := Transform3D.IDENTITY
@@ -291,9 +291,8 @@ func _scene_root() -> Node3D:
 
 ## the path of this point under the section root.
 ##
-## `get_path()` cannot be used here, because it complains when the node is
-## not in a scene tree, and the exporter reads the points out of scenes that
-## are not in one.
+## `get_path()` cannot be used here. it complains when the node is not in a scene
+## tree. the exporter reads the points out of scenes that are not in one.
 func _node_path(root: Node = null) -> String:
 	var stop: Node = root if root != null else _scene_root()
 	var parts := PackedStringArray()

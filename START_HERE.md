@@ -1,14 +1,14 @@
 # start here
 
-the design is settled (`GAME_DESIGN.md`, `TECH_SPEC.md`). this is the shortest
-path from "I have cloned the repo" to "I know what to do next".
+the design is settled (`GAME_DESIGN.md`, `TECH_SPEC.md`). shortest path from
+"I have cloned the repo" to "I know what to do next".
 
-**the project is a clean base.** the game content was taken out on purpose.
-the menus, the HUD, the rooms and the test maps are gone. what is left is the
-tooling, the canon data and the first-person view, and the movement system
-that runs inside it.
+**the project is a clean base.** the game content was taken out on purpose. the
+menus, the HUD, the rooms and the test maps are gone. what is left: the
+tooling, the canon data, the first-person view. the movement system runs inside
+it.
 
-## get it running
+## run it
 
 you want **Godot 4.7.2**, the same build CI uses. not 4.6, not 4.8.
 
@@ -27,10 +27,10 @@ prefer not to use a terminal? open the Godot project manager, click *import*,
 point it at `project.godot`. same result.
 
 the editor will look empty for a minute on the first import. that is normal.
-`.godot/` is not in the repo and Godot has to build it. `docs/AUTHORING.md` §1
+`.godot/` is not in the repo. Godot has to build it. `docs/AUTHORING.md` §1
 explains it properly.
 
-## what is already done
+## what exists
 
 do not rebuild any of this:
 
@@ -51,46 +51,45 @@ do not rebuild any of this:
 | controls | the mouse is the camera and the triggers. the keyboard carries the rest |
 | CI | pinned Godot, SHA-256 checked, import then tests then budget |
 
-## what is yours
+## yours
 
-everything else. the code for the game itself is not written yet, and the
-point of the clean base is that you write it.
+everything else. the code for the game itself is not written yet. the point of
+the clean base is that you write it.
 
-1. **debug the first-person view.** it is built and it is the main scene, so
+1. **debug the first-person view.** it is built and it is the main scene.
    **F5** goes straight into it. `docs/FPS_VIEW.md` says how it is put
-   together: the camera on the eye, the mouse locked in the middle, a dot for
-   the crosshair, a 110° lens. check it, and change what you do not like. the
-   lens is a number in the Inspector, the pitch clamp is a number on the head.
-2. **build the movement sandbox.** type `SB.01` in the level tools panel, press
-   **create sandbox scene**, and lay the room out with the pieces in
-   `world/kit/`. `data/sandboxes/README.md` has the flow. then run, strafe,
-   slide, jump, wall-jump. the numbers are settled and pinned by
-   `TECH_SPEC.md` §3, and the research behind them is in
-   `docs/MOVEMENT_RESEARCH.md`.
+   together. the camera is on the eye. the mouse is locked in the middle. a dot
+   for the crosshair. a 110° lens. check it. change what you do not like. the
+   lens is a number in the Inspector. the pitch clamp is a number on the head.
+2. **build the movement sandbox.** type `SB.01` in the level tools panel. press
+   **create sandbox scene**. lay the room out with the pieces in `world/kit/`.
+   `data/sandboxes/README.md` has the flow. then run, strafe, slide, jump,
+   wall-jump. the numbers are settled and pinned by `TECH_SPEC.md` §3. the
+   research behind them is in `docs/MOVEMENT_RESEARCH.md`.
 3. **draw a map in TrenchBroom.** it is installed at
-   `~/Applications/TrenchBroom.AppImage`, and the WindShear game is installed
-   beside it, so **file → new map** offers **WindShear**. draw the base of a
+   `~/Applications/TrenchBroom.AppImage`. the WindShear game is installed
+   beside it. **file → new map** offers **WindShear**. draw the base of a
    section, save it in `maps/`, and tell me. the converter turns it into a
    section the game runs. the game folder has 789 generic CC0 placeholder
-   pictures in it, so the material can be picked with the mouse.
-   `tools/trenchbroom/README.md` has the names and the commands, and
+   pictures in it. the material can be picked with the mouse.
+   `tools/trenchbroom/README.md` has the names and the commands.
    `docs/AUTHORING.md` has the four steps.
 4. **make the interface.** there is no menu and no HUD yet. `ui/kit/` is gone
-   with the rest of the interface; `docs/AUTHORING.md` says how the theme and
+   with the rest of the interface. `docs/AUTHORING.md` says how the theme and
    the pieces worked.
 5. **install the export templates** for 4.7.2. you cannot export without them.
 6. **build level 2.** `2.01` is the first section that has to be fun.
-7. **implement the filament.** last of the core movement verbs, and the first
+7. **implement the filament.** last of the core movement verbs. it is the first
    one that touches something other than the ground.
 8. **do the art**, by hand, in the editor. `docs/AUTHORING.md` covers the
    materials, the theme, the fonts and the resolution.
-9. **get five external testers** on the movement. that is Milestone 0's gate
-   and it is the only thing between you and Milestone 1.
+9. **get five external testers** on the movement. that is Milestone 0's gate.
+   it is the only thing between you and Milestone 1.
 
 `docs/VISUAL_WORKFLOW.md` says which parts of the game are made by clicking
-rather than by writing code, and which parts still need a script.
+rather than by writing code. the other parts still need a script.
 
-## the numbers you will be held to
+## the numbers
 
 | feature | value |
 | --- | --- |
@@ -113,9 +112,9 @@ rather than by writing code, and which parts still need a script.
 one without the other and the build fails. that is the deal.
 
 also: no `randf()` in gameplay logic. section randomness comes from a seeded
-`RandomNumberGenerator` per section, so ghosts and replays match. it is a
-small rule to write down. it is also the rule that decides whether a
-leaderboard means anything, so it stays written down.
+`RandomNumberGenerator` per section. ghosts and replays match. it is a small
+rule to write down. it is also the rule that decides whether a leaderboard
+means anything. so it stays written down.
 
 ## the milestones
 
@@ -129,20 +128,20 @@ locked in `GAME_DESIGN.md` §14. do not re-open them while Milestone 0 runs.
 | 3 — polish & ship | 8 weeks | public release, community forks > 0 |
 | 4 — community era | ongoing | edition index, community maps, seasonal Fractures |
 
-## do not do these yet
+## not yet
 
 no combat in Milestone 1. movement first. the arsenal is written down and
-locked as canon in `data/arsenal.json` and `docs/ARSENAL.md`, and the guns
-land in Milestone 2.
+locked as canon in `data/arsenal.json` and `docs/ARSENAL.md`. the guns land in
+Milestone 2.
 
-no new Fractures beyond what Milestone 1 needs, and never remove one that has
+no new Fractures beyond what Milestone 1 needs. never remove one that has
 shipped.
 
 no accounts, no DRM, no mandatory network. that is the licence and the point.
 
 nothing that breaks the 4 GB ceiling or the Compatibility renderer.
 
-## where to read next
+## read next
 
 | document | what it locks |
 | --- | --- |

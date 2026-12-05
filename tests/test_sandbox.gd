@@ -14,13 +14,11 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## a sandbox is a test room outside the campaign. it has its own id, its
-## own folder and its own registry, and the game loads it the same way it
-## loads a section.
+## a sandbox is a test room outside the campaign. it has its own id, its own
+## folder and its own registry. the game loads it the same way it loads a section.
 ##
-## the campaign grid is canon and it must not grow a sandbox. these checks
-## hold the two apart and prove that a sandbox really is made, exported and
-## found.
+## the campaign grid is canon and it must not grow a sandbox. these checks hold
+## the two apart. they prove that a sandbox really is made, exported and found.
 extends "res://tests/ws_test.gd"
 
 ## the sandbox registry.
@@ -284,8 +282,8 @@ func _test_the_registry_is_updated_from_the_scene() -> void:
 
 ## a registry with a sandbox in it, written to the fixture path.
 ##
-## the fixture is taken away first, so a run starts from nothing and the
-## checks do not depend on what the last run left behind.
+## the fixture is taken away first. a run starts from nothing. the checks do not
+## depend on what the last run left behind.
 func _fixture_registry() -> SandboxIndex:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FIXTURE_REGISTRY))
 	var registry := SandboxIndex.new()

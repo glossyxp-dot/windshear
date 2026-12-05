@@ -16,14 +16,14 @@
 ##
 ## a model in the room: something the designer imported.
 ##
-## the kit blocks are boxes the engine builds from four numbers. this is the
-## other kind of piece: a mesh that came from a file. the file is copied
-## into `assets/models/` and the scene keeps a note of where it is, so the
-## model follows the section everywhere it goes.
+## the kit blocks are boxes the engine builds from four numbers. this is the other
+## kind of piece: a mesh that came from a file. the file is copied into
+## `assets/models/` and the scene keeps a note of where it is. the model follows
+## the section everywhere it goes.
 ##
-## the model itself is loaded when the piece loads, in the editor and in the
-## game, and it is an internal child, so the scene file stays a handful of
-## numbers that can be read at a glance.
+## the model itself is loaded when the piece loads, in the editor and in the game.
+## it is an internal child. the scene file stays a handful of numbers that can be
+## read at a glance.
 @tool
 extends Node3D
 class_name WSKitProp
@@ -52,9 +52,9 @@ class_name WSKitProp
 
 ## the box the player bumps into, in metres.
 ##
-## this is a plain box and not the shape of the model. a collision shape
-## that follows every triangle of an imported mesh is slow and almost never
-## what a level designer means.
+## this is a plain box and not the shape of the model. a collision shape that
+## follows every triangle of an imported mesh is slow. it is almost never what a
+## level designer means.
 @export var collision_size := Vector3(1.0, 1.0, 1.0):
 	set(value):
 		collision_size = Vector3(

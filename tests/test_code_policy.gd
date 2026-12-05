@@ -33,9 +33,9 @@ const GAMEPLAY_DIRS := ["res://addons/windshear", "res://world"]
 const STRICT_DIRS := ["res://addons/windshear"]
 ## vendored addons keep their own licence and their own notice.
 ##
-## a third-party folder dropped into `addons/` is not our code, so it is not
-## held to our licence header. it is listed in `NOTICE` instead, and the
-## folder is named here so the exemption cannot quietly grow.
+## a third-party folder dropped into `addons/` is not our code. it is not held to
+## our licence header. it is listed in `NOTICE` instead. the folder is named here
+## so the exemption cannot quietly grow.
 const VENDORED_DIRS := ["res://addons/sourcekit"]
 
 ## global random functions do not belong in gameplay code.

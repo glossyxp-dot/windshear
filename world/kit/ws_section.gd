@@ -17,10 +17,10 @@
 ## the root of a section: the scene the game loads and the thing the
 ## designer edits.
 ##
-## the root carries the id of the section and, if it wants to repeat them,
-## the name, the difficulty and the par time the campaign index already
-## says. the exporter checks the two against each other, so a section that
-## drifts away from the index is a problem and not a surprise.
+## the root carries the id of the section. if it wants to repeat them, it carries
+## the name, the difficulty and the par time. the campaign index already says
+## those. the exporter checks the two against each other. a section that drifts
+## away from the index is a problem and not a surprise.
 ##
 ## the export button is in the Inspector. the designer presses it and the
 ## section data is written next to the scene.
@@ -59,9 +59,9 @@ const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 
 ## writes the data for this section.
 ##
-## the game does not read that file. the game loads this scene. the file is
-## the mirror the tests compare against, so a section that was changed and
-## not exported fails the build.
+## the game does not read that file. the game loads this scene. the file is the
+## mirror the tests compare against. a section that was changed and not exported
+## fails the build.
 func export_data() -> void:
 	var path := scene_file_path
 	if path.is_empty():

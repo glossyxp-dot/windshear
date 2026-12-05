@@ -14,17 +14,17 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the mapper draws the base of a section in TrenchBroom and the converter
-## turns that map into a WindShear section.
+## the mapper draws the base of a section in TrenchBroom. the converter turns that
+## map into a WindShear section.
 ##
-## the quiet failures are the dangerous ones here. a face read with the
-## wrong number of numbers puts the room in the wrong place. a brush that
-## comes out a metre bigger than it went in makes a level the player cannot
-## finish. a converter that writes over a scene the designer has spent an
-## afternoon on is worse than no converter at all.
+## the quiet failures are the dangerous ones here. a face read with the wrong
+## number of numbers puts the room in the wrong place. a brush that comes out a
+## metre bigger than it went in. it makes a level the player cannot finish. a
+## converter that writes over a scene the designer spent an afternoon on. it is
+## worse than no converter at all.
 ##
-## the fixtures under `tests/fixtures/trenchbroom/` are written by hand, so
-## the tests do not lean on the map writer to be right.
+## the fixtures under `tests/fixtures/trenchbroom/` are written by hand. the tests
+## do not lean on the map writer to be right.
 extends "res://tests/ws_test.gd"
 
 ## the reader of map files.
@@ -621,9 +621,9 @@ func _test_the_template_never_writes_over_your_work() -> void:
 
 
 ## the base map is the room the mapper starts from. it is drawn by hand in
-## TrenchBroom, so the tests hold it to the same rules as the fixtures: it
-## has to be read, it has to become a section, and the game folder has to
-## carry the same map so a new map starts from the same room.
+## TrenchBroom. the tests hold it to the same rules as the fixtures. it has to be
+## read. it has to become a section. the game folder has to carry the same map. a
+## new map starts from the same room.
 func _test_the_base_map_is_read() -> void:
 	heading("the base map is read")
 	ok(FileAccess.file_exists(BASE_MAP), "the base map is there")
@@ -708,9 +708,8 @@ func _test_the_game_definition_knows_the_names() -> void:
 			"the game definition has %s" % str(classname))
 
 
-## the mapper picks a material from a list of pictures, so every name the
-## converter reads has to be a real picture and every picture has to be free
-## to use.
+## the mapper picks a material from a list of pictures. every name the converter
+## reads has to be a real picture. every picture has to be free to use.
 func _test_the_texture_folder_has_every_name_the_converter_reads() -> void:
 	heading("the texture folder has every name the converter reads")
 	for shape in Importer.MATERIAL_SHAPES.keys():

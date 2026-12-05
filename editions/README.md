@@ -6,13 +6,13 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 # community Editions
 
 an Edition changes the story and keeps the world. same city, same movement,
-same section grid, but different things happening in it.
+same section grid. different things happening in it.
 
 an Edition is a data package. it isnt a plugin or private code, and the
 player doesnt have to activate it. there are no accounts, no DRM and no
-network requirement anywhere in this game, and there wont be.
+network requirement anywhere in this game. there wont be.
 
-## what a package looks like
+## the package
 
 ```text
 my-edition/
@@ -27,9 +27,9 @@ my-edition/
 ```
 
 `story/` is optional. where a file exists, it overrides the official file at
-the same relative path, as described in `data/story/README.md`. `assets/` is
-optional too, for replacement art. changing world geometry or mechanics means
-changing source, not writing an Edition.
+the same relative path. that is described in `data/story/README.md`. `assets/`
+is optional too, for replacement art. changing world geometry or mechanics
+means changing source, not writing an Edition.
 
 ## `edition.json`
 
@@ -61,29 +61,28 @@ a complete data-only example:
 }
 ```
 
-JSON has no comment syntax, so I kept the SPDX line in a top-level `_meta`
-object next to the payload. every JSON file in this repository does it that
-way. the `_meta` block in `edition.json` is optional and isnt one of the
-manifest's required fields.
+JSON has no comment syntax. I kept the SPDX line in a top-level `_meta` object
+next to the payload. every JSON file in this repository does it that way. the
+`_meta` block in `edition.json` is optional and isnt one of the manifest's
+required fields.
 
-## open source and the index
+## the index
 
 every Edition has to be open source. code inherits `GPL-2.0-or-later` from
 the game. a data-only Edition that reuses official story or art inherits
 `CC-BY-SA 4.0` and stays share-alike.
 
-the official index wont list an Edition when its licence is missing, closed,
-proprietary or incompatible with whatever content it reuses. it also refuses
-an Edition whose `source_url` is missing or doesnt point at the corresponding
-source.
+the official index wont list an Edition when its licence is missing. or closed.
+or proprietary. or incompatible with whatever content it reuses. it also
+refuses an Edition whose `source_url` is missing or doesnt point at the
+corresponding source.
 
-thats the whole list. its worth being clear about what the index is,
-though: a distribution list, not a lock. an Edition somebody has installed
-locally always loads, and being turned down by the index never stops anyone
-from running it. theres no activation step to bypass, because there isnt
-one.
+thats the whole list. worth being clear about what the index is, though: a
+distribution list, not a lock. an Edition somebody has installed locally
+always loads. being turned down by the index never stops anyone from running
+it. theres no activation step to bypass, because there isnt one.
 
-I get asked about this more than any other rule in the repository, so the
-short version is: the index curates, it doesnt gate. if your Edition is
-open and its licence matches what it reuses, it goes in. if it isnt, it
-still runs on your machine and nobody has to approve that either.
+I get asked about this more than any other rule in the repository. the short
+version is: the index curates, it doesnt gate. if your Edition is open and its
+licence matches what it reuses, it goes in. if it isnt, it still runs on your
+machine and nobody has to approve that either.

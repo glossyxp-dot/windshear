@@ -16,10 +16,10 @@
 ##
 ## makes the scene a new section starts from.
 ##
-## a new section has to have the section trigger, the two checkpoints, the
-## split marker and the gates the schedule asks for, with the right ids in
-## them. writing those by hand every time is how a section ends up with a
-## gate the schedule does not know about.
+## a new section has to have the section trigger, the two checkpoints and the
+## split marker. it has to have the gates the schedule asks for, with the right
+## ids in them. writing those by hand every time is how a section ends up with a
+## gate. the schedule does not know about it.
 ##
 ## the builder does that part. the designer does the rest.
 extends RefCounted
@@ -36,8 +36,8 @@ const SCHEDULE_PATH := "res://data/schedule.json"
 
 ## where the player starts in a new section, in metres.
 ##
-## the room the builder makes is forty metres wide, so the start is at the
-## west end of it and the exit is at the east end.
+## the room the builder makes is forty metres wide. the start is at the west end
+## of it. the exit is at the east end.
 const START_POSITION := Vector3(-12.0, 0.0, 0.0)
 
 ## where the player ends a new section, in metres.
@@ -45,8 +45,8 @@ const END_POSITION := Vector3(12.0, 0.0, 0.0)
 
 ## where the gates of a new section stand, in metres.
 ##
-## the gate is in the middle of the room, on the way from the start to the
-## exit, so a new section has something to time from the first minute.
+## the gate is in the middle of the room. it is on the way from the start to the
+## exit. a new section has something to time from the first minute.
 const GATE_POSITION := Vector3(0.0, 0.0, 0.0)
 
 ## why the last build did not happen. empty when it worked.
@@ -58,9 +58,9 @@ var last_problem := ""
 ## the entry is the section's entry in the campaign index. returns false
 ## when the scene could not be written.
 ##
-## a scene that is already there is never written over. the designer may
-## have hours of work in that file, and a button in a dock should not be
-## able to throw it away.
+## a scene that is already there is never written over. the designer may have
+## hours of work in that file. a button in a dock should not be able to throw it
+## away.
 func build(section_id: String, scene_path: String, entry: Dictionary) -> bool:
 	last_problem = ""
 	if FileAccess.file_exists(scene_path):

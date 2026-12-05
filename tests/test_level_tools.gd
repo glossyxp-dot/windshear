@@ -14,8 +14,8 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the kit and the exporter are how a section gets made without editing
-## code, so they have to actually work.
+## the kit and the exporter are how a section gets made without editing code. they
+## have to actually work.
 ##
 ## the quiet failures are the dangerous ones. a point that writes the wrong
 ## place puts a gate in the wrong spot. a block that ignores its size makes
@@ -114,8 +114,8 @@ func _test_the_point_hides_what_it_should() -> void:
 
 ## a point knows where it sits in the section, not in the world.
 ##
-## the section is placed in the world when it loads, so the data has to be
-## relative to the section or the point ends up in the wrong place.
+## the section is placed in the world when it loads. the data has to be relative
+## to the section. otherwise the point ends up in the wrong place.
 func _test_the_point_knows_where_it_is(scene: Node) -> void:
 	heading("the point knows where it is")
 
@@ -353,8 +353,8 @@ func _test_the_plugin_is_there() -> void:
 
 ## the kit scenes hold numbers and not geometry.
 ##
-## the mesh and the body are made when the piece loads, so they are not in
-## the saved scene and the file stays readable.
+## the mesh and the body are made when the piece loads. they are not in the saved
+## scene. the file stays readable.
 func _test_the_kit_scenes_stay_readable() -> void:
 	heading("the kit scenes stay readable")
 	for path in ["res://world/kit/floor.tscn", "res://world/kit/platform.tscn",
@@ -372,9 +372,9 @@ func _test_the_kit_scenes_stay_readable() -> void:
 
 ## a section made by the builder has to pass the exporter.
 ##
-## this is the button the designer presses first, so it has to make
-## something that is already right: the trigger, the two checkpoints, the
-## split marker and the gates the schedule asks for.
+## this is the button the designer presses first. it has to make something that is
+## already right. the trigger, the two checkpoints, the split marker. the gates
+## the schedule asks for.
 func _test_the_builder_makes_a_section_that_works() -> void:
 	heading("the builder makes a section that works")
 	var builder := Builder.new()
@@ -441,8 +441,8 @@ func _test_the_builder_never_writes_over_your_work() -> void:
 
 ## a rename in the Inspector can be pushed into the campaign index.
 ##
-## the index is a JSON file and the designer should never have to open a
-## text editor to rename a section.
+## the index is a JSON file. the designer should never have to open a text editor
+## to rename a section.
 func _test_the_index_can_be_updated_from_the_scene() -> void:
 	heading("the index can be updated from the scene")
 	var index_text := FileAccess.get_file_as_string(Exporter.INDEX_PATH)

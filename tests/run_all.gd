@@ -20,19 +20,15 @@
 ##
 ## 851 checks in thirteen suites
 ##
-## the suites cover the things that break a speed game
-## frame-exact movement
-## camera behaviour
-## the performance budget
-## the code policy
+## the suites cover the things that break a speed game. frame-exact movement.
+## camera behaviour. the performance budget. the code policy.
 ##
-## a "does the node exist" test would not catch a one-frame coyote time bug
-## and that is the bug that ruins a speedrun
+## a "does the node exist" test would not catch a one-frame coyote time bug. that
+## is the bug that ruins a speedrun.
 ##
-## the runner is a scene and not a `--script` main loop
-## a script main loop does not register the autoload singletons
-## so a suite that touches the menu would not even compile
-## the scene loads the game the way the game loads
+## the runner is a scene and not a `--script` main loop. a script main loop does
+## not register the autoload singletons. a suite that touches the menu would not
+## even compile. the scene loads the game the way the game loads.
 extends Node
 
 ## the base test class.

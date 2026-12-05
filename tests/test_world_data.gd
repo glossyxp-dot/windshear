@@ -14,10 +14,10 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the section grid, gate schedule and story layer are JSON that the game
-## reads at boot. a typo in an id does not crash anything. it quietly takes a
-## level out of the campaign, which is the kind of bug that survives to a
-## release, so the grid gets checked here.
+## the section grid, gate schedule and story layer are JSON that the game reads at
+## boot. a typo in an id does not crash anything. it quietly takes a level out of
+## the campaign. that is the kind of bug that survives to a release. the grid gets
+## checked here.
 ##
 ## the campaign is 25 chapters of 12 sections in seven acts. Act 0 is the
 ## Fracture Year prequel, P1 through P5.
@@ -37,8 +37,8 @@ extends "res://tests/ws_test.gd"
 const CHAPTER_COUNT := 25
 ## the present day runs from chapter 1 to chapter 20.
 const PRESENT_CHAPTER_COUNT := 20
-## the campaign runs in seven acts: Act 0 is the prequel, acts I to VI are
-## the present day.
+## the campaign runs in seven acts. Act 0 is the prequel. acts I to VI are the
+## present day.
 const ACT_COUNT := 7
 ## Act 0: the five Fracture Year prequel chapters, played as Ilsa Renn.
 ## Ilsa says nothing in any of them.

@@ -16,15 +16,15 @@
 ##
 ## a piece of the room: a floor, a wall, a platform or a ramp.
 ##
-## the shape is a property, not a mesh somebody modelled. you drop the piece
-## in the room, type a number into the Inspector and the geometry follows,
-## in the editor and in the game. there is no mesh file to open and no
-## modelling tool in the loop.
+## the shape is a property, not a mesh somebody modelled. you drop the piece in
+## the room and type a number into the Inspector. the geometry follows, in the
+## editor and in the game. there is no mesh file to open and no modelling tool in
+## the loop.
 ##
-## the mesh and the collision are generated when the piece loads, and they
-## are internal children, so they never appear in the scene tree and never
-## end up in the saved scene. the scene file stays a handful of numbers that
-## you can read at a glance.
+## the mesh and the collision are generated when the piece loads. they are
+## internal children. they never appear in the scene tree. they never end up in
+## the saved scene. the scene file stays a handful of numbers that you can read at
+## a glance.
 @tool
 extends Node3D
 class_name WSKitBlock
@@ -168,8 +168,8 @@ func _build_box(box_size: Vector3, offset: Vector3, tilt: float) -> void:
 
 ## builds the ramp: a slab tilted so its top face is the slope.
 ##
-## the low end sits on the floor at the origin and the ramp climbs towards
-## positive z, so a designer can place one and see which way it goes.
+## the low end sits on the floor at the origin. the ramp climbs towards positive
+## z. a designer can place one and see which way it goes.
 func _build_ramp() -> void:
 	var run := size.z
 	var rise := maxf(ramp_rise, 0.0)

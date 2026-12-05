@@ -20,11 +20,10 @@
 ## godot --headless --path . --script res://tools/create_sandbox.gd -- SB.01
 ## [/codeblock]
 ##
-## this is the same thing the **create sandbox scene** button in the level
-## tools dock does, so the dock is a shortcut and not a gate. the room
-## itself is the designer's: this makes the shell, the trigger, the two
-## checkpoints and the split marker, and the designer lays out the space
-## with the pieces in `world/kit/`.
+## this is the same thing the **create sandbox scene** button in the level tools
+## dock does. the dock is a shortcut and not a gate. the room itself is the
+## designer's. this makes the shell, the trigger, the two checkpoints and the
+## split marker. the designer lays out the space with the pieces in `world/kit/`.
 ##
 ## a sandbox that is already there is opened, not written over. the builder
 ## never throws away a room.

@@ -14,33 +14,32 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the converter reads a material name off a brush face and says what shape
-## the piece is and which of the four materials it wears. the names it reads
-## are `floor_surface`, `wall_charcoal` and so on: four shapes times four
-## materials.
+## the converter reads a material name off a brush face. it says what shape the
+## piece is and which of the four materials it wears. the names it reads are
+## `floor_surface`, `wall_charcoal` and so on: four shapes times four materials.
 ##
-## those names have to be real pictures, or the mapper picks a material in
-## TrenchBroom and sees nothing. so this makes one picture for each of the
-## sixteen, out of the CC0 patterns in the same folder.
+## those names have to be real pictures. otherwise the mapper picks a material in
+## TrenchBroom and sees nothing. this makes one picture for each of the sixteen.
+## it uses the CC0 patterns in the same folder.
 ##
-## the plain shape names get a picture as well. the starter map says `floor`
-## and `wall` on its faces, and a face with a name nothing answers to is a
-## face with no picture on it.
+## the plain shape names get a picture as well. the starter map says `floor` and
+## `wall` on its faces. a face with a name nothing answers to is a face with no
+## picture on it.
 ##
 ## [codeblock]
 ## godot --headless --path . --script res://tools/trenchbroom/make_tag_textures.gd
 ## [/codeblock]
 ##
-## nothing here is art for the game. it is a grey placeholder that says
-## "this piece is a wall and it is the dark one", so the map can be read at a
-## glance. the game's own textures are made by hand in Godot.
+## nothing here is art for the game. it is a grey placeholder. it says "this piece
+## is a wall and it is the dark one". the map can be read at a glance. the game's
+## own textures are made by hand in Godot.
 extends SceneTree
 
 ## where the pictures live.
 const TEXTURE_FOLDER := "res://tools/trenchbroom/game/WindShear/textures"
 
-## the pattern each shape is cut from. they are picked so the four read as
-## four different things: brick, a panel, a grid and a grain.
+## the pattern each shape is cut from. they are picked so the four read as four
+## different things. brick, a panel, a grid and a grain.
 const BASE_PATTERNS := {
 	"floor": "pattern19.png",
 	"wall": "pattern74.png",

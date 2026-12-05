@@ -20,10 +20,10 @@
 ## godot --headless --path . --script res://tools/measure_jump.gd
 ## [/codeblock]
 ##
-## the numbers a room is built against: how long the jump hangs, how high it
-## goes, how much ground it covers and how far the line can be moved in the
-## air. change a constant in `ws_tuning.gd`, run this again, and the shape of
-## the movement moves in front of you.
+## the numbers a room is built against. how long the jump hangs. how high it goes.
+## how much ground it covers. how far the line can be moved in the air. change a
+## constant in `ws_tuning.gd` and run this again. the shape of the movement moves
+## in front of you.
 extends SceneTree
 
 ## the movement simulation.

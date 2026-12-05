@@ -21,8 +21,8 @@
 ## godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- --template P1.02 --out maps/P1_02.map
 ## [/codeblock]
 ##
-## the map is the base of the section. the textures are not in the map and
-## are not the job of this converter; they are made in Godot.
+## the map is the base of the section. the textures are not in the map. they are
+## not the job of this converter. they are made in Godot.
 ##
 ## the section is only written when there is no scene there yet. the
 ## `--overwrite` flag says to write it anyway, and the designer has to ask

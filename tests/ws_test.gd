@@ -14,13 +14,12 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## a small test harness with no dependency and no plugin. the whole suite runs
-## in a headless Godot instance and exits with a non-zero status when something
+## a small test harness with no dependency and no plugin. the whole suite runs in
+## a headless Godot instance. it exits with a non-zero status when something
 ## fails. CI needs nothing else.
 ##
 ## a suite names itself and does its work in [method run]. I wrote the failure
-## messages as full sentences because a failing test should read like a
-## sentence.
+## messages as full sentences. a failing test should read like a sentence.
 extends RefCounted
 class_name WSTest
 

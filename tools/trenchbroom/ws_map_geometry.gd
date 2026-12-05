@@ -16,13 +16,12 @@
 ##
 ## the shape of the brushes in a map.
 ##
-## a brush is a set of planes. the inside of the brush is the part that is
-## behind every one of them. this works out where the corners are, how big
+## a brush is a set of planes. the inside of the brush is the part that is behind
+## every one of them. this works out where the corners are. it works out how big
 ## the brush is and whether it is a plain box.
 ##
-## the kit WindShear builds its rooms from is made of boxes, so this is the
-## part that has to be honest: a box comes out exactly as it went in, and
-## anything else says so.
+## the kit WindShear builds its rooms from is made of boxes. this is the part that
+## has to be honest. a box comes out exactly as it went in. anything else says so.
 class_name WSMapGeometry
 extends RefCounted
 
@@ -32,9 +31,9 @@ const EPSILON := 0.0001
 
 ## the planes of a brush.
 ##
-## each plane is a dictionary with a "normal" and a "distance". the brush
-## is the set of points that are behind every plane, which means the
-## normal points away from the inside.
+## each plane is a dictionary with a "normal" and a "distance". the brush is the
+## set of points that are behind every plane. that means the normal points away
+## from the inside.
 static func planes(brush: Dictionary) -> Array:
 	var result: Array = []
 	for face in brush.get("faces", []):
@@ -63,9 +62,9 @@ static func planes(brush: Dictionary) -> Array:
 
 ## turns the planes round when the faces were written the other way round.
 ##
-## the middle of the brush is inside the brush, so it says which side of
-## every plane the inside is on. when most of the planes say the middle is
-## in front of them, they are all the wrong way round and they are turned.
+## the middle of the brush is inside the brush. it says which side of every plane
+## the inside is on. when most of the planes say the middle is in front of them.
+## they are all the wrong way round. they are turned.
 static func _turn_the_planes_the_right_way(brush: Dictionary, planes: Array) -> void:
 	if planes.is_empty():
 		return
@@ -107,8 +106,8 @@ static func contains(planes: Array, point: Vector3) -> bool:
 
 ## the corners of a brush.
 ##
-## a corner is where three planes meet, so every set of three planes is
-## tried and the point is kept when it is inside the brush.
+## a corner is where three planes meet. every set of three planes is tried. the
+## point is kept when it is inside the brush.
 static func vertices(brush: Dictionary, planes: Array) -> Array:
 	var result: Array = []
 	var count := planes.size()
@@ -160,8 +159,8 @@ static func bounds(brush: Dictionary, planes: Array) -> AABB:
 
 ## the box around all the points of the faces.
 ##
-## this is the answer when the brush has no corners at all, which happens
-## when the brush is broken.
+## this is the answer when the brush has no corners at all. that happens when the
+## brush is broken.
 static func _bounds_of_the_points(brush: Dictionary) -> AABB:
 	var lowest := Vector3.ZERO
 	var highest := Vector3.ZERO
@@ -193,7 +192,7 @@ static func is_box(planes: Array) -> bool:
 	return directions.size() == 6
 
 
-## the name of the axis a normal points along, or nothing when it does not
+## the name of the axis a normal points along. it is nothing when it does not
 ## point along one.
 static func _axis_of(normal: Vector3) -> String:
 	if absf(normal.x) > 1.0 - EPSILON and absf(normal.y) < EPSILON and absf(normal.z) < EPSILON:
@@ -207,11 +206,11 @@ static func _axis_of(normal: Vector3) -> String:
 
 ## the slope of a brush, when it has one.
 ##
-## a slope is a brush with one face that is not square to the floor. the
-## answer says which way it climbs, how far it climbs and how long the
-## climb is. an empty dictionary means the brush has no slope.
+## a slope is a brush with one face that is not square to the floor. the answer
+## says which way it climbs and how far it climbs. it says how long the climb is.
+## an empty dictionary means the brush has no slope.
 ##
-## this is in map units, where z is up and the floor is the X and Y plane.
+## this is in map units. z is up there and the floor is the X and Y plane.
 static func slope(planes: Array, box: AABB) -> Dictionary:
 	var slanted: Dictionary = {}
 	var square := 0
@@ -261,8 +260,8 @@ static func slope(planes: Array, box: AABB) -> Dictionary:
 
 ## the height of a slanted plane at a place on the floor.
 ##
-## the map has z up, so the height is what is left of the plane when the
-## two flat directions are taken out.
+## the map has z up. the height is what is left of the plane. the two flat
+## directions are taken out.
 static func _height_at(normal: Vector3, distance: float, x: float, y: float) -> float:
 	if absf(normal.z) < EPSILON:
 		return 0.0

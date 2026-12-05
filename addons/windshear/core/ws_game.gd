@@ -14,8 +14,8 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the autoload singleton. a few values have to survive a scene change: the
-## current mode, the run clock, and the player's settings.
+## the autoload singleton. a few values have to survive a scene change. the
+## current mode, the run clock and the player's settings.
 ##
 ## there is no `class_name` on this file. the autoload singleton is registered
 ## as `WsGame`; a global class with the same name would shadow it.
@@ -118,10 +118,10 @@ func finish_campaign() -> void:
 
 ## returns a seeded generator for [param section_id].
 ##
-## the seed is an FNV-1a hash of the section id, so it does not depend on the
-## engine's string hashing and stays identical across builds and platforms.
-## section-scoped randomness goes through this generator. the global random
-## number functions would break replay determinism.
+## the seed is an FNV-1a hash of the section id. it does not depend on the
+## engine's string hashing. it stays identical across builds and platforms.
+## section-scoped randomness goes through this generator. the global random number
+## functions would break replay determinism.
 func rng_for_section(section_id: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = section_seed(section_id)

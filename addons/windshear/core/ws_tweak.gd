@@ -17,15 +17,15 @@
 ## the canonical movement numbers live in `ws_tuning.gd` and the test suite
 ## pins them against `TECH_SPEC.md`. this autoload sits on top of them.
 ##
-## the movement workbench writes overrides here, the controller and the camera
-## rig read them, and the numbers go live while you are standing in the room.
-## that is the whole point: you tune the movement by feel, not by editing code
-## and re-running the suite.
+## the movement workbench writes overrides here. the controller and the camera rig
+## read them. the numbers go live while you are standing in the room. that is the
+## whole point. you tune the movement by feel, not by editing code and re-running
+## the suite.
 ##
-## overrides are never loaded automatically. only the workbench loads them, so
-## the headless suite always runs on the documented numbers even if somebody
-## left a saved profile behind. the profile lives outside the repository, in
-## the user data folder, because a tuned number is not canon until somebody
+## overrides are never loaded automatically. only the workbench loads them. the
+## headless suite always runs on the documented numbers. even if somebody left a
+## saved profile behind. the profile lives outside the repository, in the user
+## data folder. a tuned number is not canon until it is written down. somebody
 ## writes it into the code and the documents.
 extends Node
 
@@ -37,17 +37,17 @@ const PROFILE_PATH := "user://movement_workbench.json"
 
 ## the file the profile is read from and written to.
 ##
-## it is a property rather than a constant so the test suite can point it
-## somewhere harmless. a test must never overwrite the real profile.
+## it is a property rather than a constant. the test suite can point it somewhere
+## harmless. a test must never overwrite the real profile.
 var profile_file := PROFILE_PATH
 
 ## every number the workbench can move.
 ##
-## each entry carries the label, the unit, the range, the step, the default and
-## the name of the constant the default came from. the panel builds itself out
-## of this table, so adding a knob is one entry and no scene editing. the
-## tuning suite checks every default against the constant it claims to come
-## from, so the panel cannot quietly start lying.
+## each entry carries the label, the unit, the range, the step and the default. it
+## carries the name of the constant the default came from. the panel builds itself
+## out of this table. adding a knob is one entry and no scene editing. the tuning
+## suite checks every default against the constant it claims to come from. the
+## panel cannot quietly start lying.
 const TUNABLES := {
 	"max_run_speed": {
 		"label": "run speed", "unit": "m/s", "group": "ground",
@@ -161,8 +161,8 @@ const GROUPS := ["ground", "air", "jump", "slide", "wall-jump", "camera"]
 
 ## the live values, by tunable name. empty means "use the documented number".
 ##
-## the controller and the camera rig hold a reference to this same dictionary,
-## so a slider that moves writes straight into the live simulation.
+## the controller and the camera rig hold a reference to this same dictionary. a
+## slider that moves writes straight into the live simulation.
 var overrides := {}
 
 ## the player's notes about this profile. they save with it.

@@ -14,9 +14,9 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the cast, arsenal, enemy roster and player's numbers are canon. canon is
-## the kind of thing that quietly drifts. somebody adds a prequel enemy, moves
-## a weapon into the wrong act, or gives Lancer a pronoun in a line of
+## the cast, arsenal, enemy roster and player's numbers are canon. canon is the
+## kind of thing that quietly drifts. somebody adds a prequel enemy. somebody
+## moves a weapon into the wrong act. somebody gives Lancer a pronoun in a line of
 ## dialogue. six months later, the design document and the data disagree about
 ## whos game it is.
 ##
@@ -144,8 +144,8 @@ func _array(source: Dictionary, key: String) -> Array:
 	return value
 
 
-## the chapter key as a string. JSON numbers arrive as floats, and the
-## string constructor does not take a float, so this goes through [method str].
+## the chapter key as a string. JSON numbers arrive as floats. the string
+## constructor does not take a float. this goes through [method str].
 func _chapter_key(value) -> String:
 	if typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
 		return str(int(value))
@@ -351,7 +351,7 @@ func _users_are(entry: Dictionary, expected: Array) -> bool:
 	return users == wanted
 
 
-## the roster has to hold the prequel threat and keep it out of the present
+## the roster has to hold the prequel threat. it has to keep it out of the present
 ## day's later acts.
 func _test_the_enemies() -> void:
 	heading("the enemy roster")

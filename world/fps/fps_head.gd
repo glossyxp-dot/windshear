@@ -14,14 +14,14 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the head is the pivot the camera turns on. it hangs under the body at the
-## eye, and the camera is a child of it at zero offset: if the camera were
-## offset from the node that turns, looking up would swing it round the body
-## and the view would become an orbit.
+## the head is the pivot the camera turns on. it hangs under the body at the eye.
+## the camera is a child of it at zero offset. if the camera were offset from the
+## node that turns, looking up would swing it. it would swing round the body. the
+## view would become an orbit.
 ##
-## the mouse turns the head while it is captured. the right stick turns it
-## when it is pushed. nothing else does — the keyboard leaves the camera
-## alone, so the player can never lose their heading.
+## the mouse turns the head while it is captured. the right stick turns it when it
+## is pushed. nothing else does. the keyboard leaves the camera alone. the player
+## can never lose their heading.
 extends Node3D
 
 ## the tuning numbers.
@@ -30,8 +30,8 @@ const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
 ## how far the head may look up or down, in degrees.
 @export var pitch_limit_degrees := Tuning.CAMERA_PITCH_LIMIT_DEG
 
-## whether the head turns. the view turns this off while a menu is up, so
-## the room does not spin behind the panel.
+## whether the head turns. the view turns this off while a menu is up. the room
+## does not spin behind the panel.
 @export var look_enabled := true
 
 ## a mouse sensitivity in radians per pixel. zero means "ask the game",

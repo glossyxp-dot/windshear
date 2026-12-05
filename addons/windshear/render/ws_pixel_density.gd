@@ -14,20 +14,18 @@
 # You should have received a copy of the GNU General Public License along
 # with this program.  If not, see <https://www.gnu.org/licenses/>.
 ##
-## the look of WindShear is a low pixel density
-## the picture is drawn into a 480 by 270 buffer
-## and blown up with nearest neighbour filtering
-## so every pixel of the game is a big square block
+## the look of WindShear is a low pixel density. the picture is drawn into a 480
+## by 270 buffer. it is blown up with nearest neighbour filtering. so every pixel
+## of the game is a big square block.
 ##
-## that is the whole effect
-## it is not an emulation of a 1990s console
-## no vertex wobble, no swimming texture, no five bit colour, no dither
-## the shader (ws_surface.gdshader) is a plain lit surface
-## and the chunkiness comes from the buffer
+## that is the whole effect. it is not an emulation of a 1990s console. no vertex
+## wobble. no swimming texture. no five bit colour. no dither. the shader
+## (ws_surface.gdshader) is a plain lit surface. the chunkiness comes from the
+## buffer.
 ##
-## the numbers live here so there is one place to change them
-## TECH_SPEC.md section 1 locks them
-## and the test suite asserts the same values against the display settings
+## the numbers live here. there is one place to change them. TECH_SPEC.md section
+## 1 locks them. the test suite asserts the same values against the display
+## settings.
 extends RefCounted
 class_name WsPixelDensity
 
@@ -52,18 +50,17 @@ static func window_size() -> Vector2i:
 
 ## the number of pixels the game draws in one frame
 ##
-## this is the size of the memory budget in section 2 of the specification
-## so it is worth having the number in one place
+## this is the size of the memory budget in section 2 of the specification. it is
+## worth having the number in one place.
 static func pixel_count() -> int:
 	return WIDTH * HEIGHT
 
 
 ## pins the window to the internal buffer
 ##
-## the project settings say the same thing
-## but a setting can be rewritten by an editor that does not know what it means
-## the density is a fact of the game
-## so the game says it itself when it boots
+## the project settings say the same thing. a setting can be rewritten by an
+## editor that does not know what it means. the density is a fact of the game. the
+## game says it itself when it boots.
 static func apply(window: Window) -> void:
 	if window == null:
 		return
@@ -74,9 +71,8 @@ static func apply(window: Window) -> void:
 
 ## whether the project settings still say what this class says
 ##
-## the suite calls it
-## if the two sides drift apart the build fails
-## the chunky pixels are the look of the game
+## the suite calls it. if the two sides drift apart the build fails. the chunky
+## pixels are the look of the game.
 static func matches_project_settings() -> bool:
 	return int(ProjectSettings.get_setting(
 			"display/window/size/viewport_width", 0)) == WIDTH \
