@@ -1,31 +1,27 @@
 # TrenchBroom and the converter
 
-TrenchBroom draws the **base** of a WindShear section. that is the floor, the
-walls, the platforms, the slopes and the points the game reads. the converter
-turns that map into a section the game can run.
+TrenchBroom draws the **base** of a WindShear section that is the floor, the
+walls, the platforms, the slopes n the points the game reads the converter
+turns that map into a section the game can run
 
-everything else stays in Godot. the game's textures, the menus, the GUI, the
-story and the art. TrenchBroom is a drawing tool here. it is not a level editor
-for the whole game.
+everything else stays in Godot the game's textures, the menus, the GUI, the
+story n the art TrenchBroom is a drawing tool here it is not a level editor
+for the whole game :D
 
-```
-   TrenchBroom                    the converter                 Godot
- ┌──────────────┐            ┌───────────────────┐        ┌──────────────┐
- │  the map     │  .map      │  a section scene  │  .tscn │  the game    │
- │  the brushes │ ─────────► │  the kit nodes    │ ─────► │  the room    │
- │  the points  │            │  the section data │        │  the texture │
- └──────────────┘            └───────────────────┘        └──────────────┘
-```
+the flow is TrenchBroom then the converter then Godot. TrenchBroom holds the
+map, the brushes and the points and hands over a .map. the converter makes a
+section scene out of it, the kit nodes and the section data. that is saved as
+a .tscn and Godot gets the game, the room and the texture
 
 ## why TrenchBroom
 
-it is the modern Hammer. it has the 2D grid and the 3D view side by side. it
-draws with brushes, it places point entities, it imports models. it writes a
-**text** `.map` file, and that is the part that matters. a text file can be
-read by a program. it can be checked by a test and reviewed in a diff.
+it is the modern Hammer it has the 2D grid n the 3D view side by side it
+draws with brushes, it places point entities, it imports models it writes a
+**text** `.map` file, n that is the part that matters a text file can be
+read by a program it can be checked by a test n reviewed in a diff
 
-the converter is mine to keep. the editor is a program that already exists and
-already works.
+the converter is mine to keep the editor is a program that already exists n
+already works
 
 ## install TrenchBroom
 
@@ -35,7 +31,7 @@ either:
 yay -S trenchbroom-bin      # the AUR package. No dependencies.
 ```
 
-or download the AppImage from the TrenchBroom site and put it somewhere:
+or download the AppImage from the TrenchBroom site n put it somewhere:
 
 ```bash
 mkdir -p ~/Applications
@@ -44,12 +40,12 @@ chmod +x ~/Applications/TrenchBroom.AppImage
 ```
 
 on this machine it is already installed at
-`~/Applications/TrenchBroom.AppImage`. it has a menu entry in
-`~/.local/share/applications/trenchbroom.desktop`.
+`~/Applications/TrenchBroom.AppImage` it has a menu entry in
+`~/.local/share/applications/trenchbroom.desktop`
 
 ## install the WindShear game
 
-TrenchBroom shows a list of games. WindShear is one of them. it has to be
+TrenchBroom shows a list of games WindShear is one of them it has to be
 told where to look:
 
 ```bash
@@ -57,16 +53,16 @@ mkdir -p ~/.TrenchBroom/games
 cp -r tools/trenchbroom/game/WindShear ~/.TrenchBroom/games/
 ```
 
-that is the folder TrenchBroom keeps its own games in on Linux.
-`~/.TrenchBroom` is the user data path, and `games` inside it is where a game
-configuration lives. the folder has to be named after the game, `WindShear`.
-that is where TrenchBroom looks for its pictures when it starts.
+taht is the folder TrenchBroom keeps its own games in on Linux
+`~/.TrenchBroom` is the user data path, n `games` inside it is where a game
+configuration lives the folder has to be named after the game, `WindShear`
+that is where TrenchBroom looks for its pictures when it starts
 
-> on Windows the same folder is `%APPDATA%\TrenchBroom\games` and on macOS it
-> is `~/Library/Application Support/TrenchBroom/games`. the folder button
-> under the game list opens it, whichever machine it is.
+> on Windows the same folder is `%APPDATA%\TrenchBroom\games` n on macOS it
+> is `~/Library/Application Support/TrenchBroom/games` the folder button
+> under the game list opens it, whichever machine it is
 
-that folder holds the game and its pictures:
+that folder holds the game n its pictures:
 
 | file | what it is |
 | --- | --- |
@@ -77,16 +73,16 @@ that folder holds the game and its pictures:
 | `licenses/` | the licence text of every pack the pictures came from |
 | `CREDITS.md` | who made the pictures and what they are for |
 
-after that, **file → new map** offers **WindShear**.
+after that, **file → new map** offers **WindShear**
 
-the game folder is checked into the repository. the install is one copy. it
-never drifts from the converter.
+the game folder is checked into the repository the install is one copy it
+never drifts from the converter
 
 ## the generic CC0 textures
 
-TrenchBroom picks a texture from a browser. without any pictures in the folder
-that browser is empty. picking a material means typing its name into a text
-box. so the folder carries a set of **generic CC0 placeholders**:
+TrenchBroom picks a texture from a browser without any pictures in the folder
+that browser is empty picking a material means typing its name into a text
+box so the folder carries a set of **generic CC0 placeholders**:
 
 | pack | who | what it gives |
 | --- | --- | --- |
@@ -96,18 +92,18 @@ box. so the folder carries a set of **generic CC0 placeholders**:
 | base materials | screaming brain studios | 128 materials: cardboard, clay, cloth, concrete, marble, metal, plaster, stone, wood |
 | texture pack seamless | heathal | 11 seamless textures: dirt, fabric, fire, grit, ice, metal, scratch, splatter, stone |
 
-every one of them is **CC0**. public domain, free to use, free to change.
-attribution is not needed. the licence texts are in `licenses/` and the credits
-are in `CREDITS.md`.
+every one of them is **CC0** public domain, free to use, free to change
+attribution is not needed the licence texts are in `licenses/` n the credits
+are in `CREDITS.md`
 
-they are **placeholders**. they are here so the mapper can see what they picked
-while they draw. the game's own textures are made by hand in Godot. none of
-this is used by the game.
+they are **placeholders** they are here so the mapper can see what they picked
+while they draw the game's own textures are made by hand in Godot none of
+this is used by the game
 
 ### the sixteen tag textures
 
-the converter reads a material name off a brush face. it says what shape the
-piece is. it says which of the four materials the piece wears. those names are
+the converter reads a material name off a brush face it says what shape the
+piece is it says which of the four materials the piece wears those names are
 four shapes times four materials, so there are sixteen of them:
 
 ```
@@ -117,18 +113,18 @@ platform_surface platform_deep platform_charcoal platform_glow
 ramp_surface    ramp_deep    ramp_charcoal    ramp_glow
 ```
 
-each one is a real picture. it is made out of the pattern pack by
-`tools/trenchbroom/make_tag_textures.gd`. the pattern says the shape. the
-colour says the material. so a charcoal wall looks like a dark panelled wall. a
-glow floor looks like a bright cyan brick. the map reads at a glance.
+each one is a real picture it is made out of the pattern pack by
+`tools/trenchbroom/make_tag_textures.gd` the pattern says the shape the
+colour says the material so a charcoal wall looks like a dark panelled wall a
+glow floor looks like a bright cyan brick teh map reads at a glance
 
-the four plain names `floor`, `wall`, `platform` and `ramp` get a picture the
-same way. the starter map says `floor` and `wall` on its faces. a face with a
-name nothing answers to is a face with no picture on it.
+the four plain names `floor`, `wall`, `platform` n `ramp` get a picture teh
+same way the starter map says `floor` n `wall` on its faces a face with a
+name nothing answers to is a face with no picture on it
 
-the test suite checks that all of them are there. it checks that they open.
-every picture in the folder has to be a real PNG. the licence texts have to be
-with them.
+the test suite checks that all of them are there it checks that they open
+every picture in the folder has to be a real PNG the licence texts have to be
+wiht them :)
 
 ### getting them again
 
@@ -136,32 +132,32 @@ with them.
 tools/trenchbroom/fetch_textures.sh
 ```
 
-it downloads the five packs. it flattens their names into something a texture
-browser can show. it writes the tag textures. it keeps the licences. it copies
-the whole game folder into `~/.TrenchBroom/games/`. the downloads are kept in
-`tools/trenchbroom/.texture-cache/`, which is not in the repository.
+it downloads the five packs it flattens their names into something a texture
+browser can show it writes the tag textures it keeps the licences it copies
+the whole game folder into `~/.TrenchBroom/games/` the downloads are kept in
+`tools/trenchbroom/.texture-cache/`, which is not in the repository
 
-the pictures are in a folder with a `.gdignore` in it. Godot does not import
-them. they do not slow the editor down. they are pictures for TrenchBroom, not
-for the game.
+the pictures are in a folder with a `.gdignore` in it Godot does not import
+them they do not slow the editor down they are pictures for TrenchBroom, not
+for the game
 
 ## open WindShear
 
-1. start TrenchBroom. the welcome window opens.
-2. press **new map...**.
-3. the **select game** dialog opens. **WindShear** is in the list on the right.
-   click it, or double click it.
-4. the **map format** under the list says **Valve**. WindShear has one format,
-   so there is nothing to choose.
-5. press **OK**. the editor opens with a new map. it has a room. it has the
-   points the section needs. the floor and walls are already textured.
+1. start TrenchBroom the welcome window opens
+2. press **new map...**
+3. the **select game** dialog opens **WindShear** is in the list on the right
+ click it, or double click it
+4. the **map format** under the list says **Valve** WindShear has one format,
+ so there is nothing to choose
+5. press **OK** the editor opens with a new map it has a room it has the
+ points the section needs the floor n walls are already textured
 
-if WindShear is not in the list, it is not in `~/.TrenchBroom/games`. the
-folder button under the game list opens the folder TrenchBroom is using.
+if WindShear is not in the list, it is not in `~/.TrenchBroom/games` the
+folder button under the game list opens the folder TrenchBroom is using
 
 to open a map that is already saved, use **browse...** on the welcome window,
-or drop the `.map` file on the editor. if TrenchBroom cannot tell which game a
-map is for, it asks. WindShear is in that list too.
+or drop the `.map` file on the editor if TrenchBroom cannot tell which game a
+map is for, it asks WindShear is in taht list too
 
 ## the loop
 
@@ -172,12 +168,12 @@ map is for, it asks. WindShear is in that list too.
        --template P1.02 --out maps/P1_02.map
    ```
 
-it is a room, the points the section needs and a comment. the comment says what
-everything is.
+it is a room, the points the section needs n a comment the comment says what
+everything is
 
-2. open `maps/P1_02.map` in TrenchBroom. draw the base of the section: the
-   floor, the walls, the platforms, the slopes. move the points where they
-   belong. save.
+2. open `maps/P1_02.map` in TrenchBroom draw the base of teh section: the
+ floor, the walls, the platforms, the slopes move the points where they
+ belong save
 
 3. convert it:
 
@@ -186,16 +182,16 @@ everything is.
        --map maps/P1_02.map --section P1.02
    ```
 
-   it writes `data/sections/cP1/sP1_02.tscn` and the JSON beside it, and
-   prints a report.
+ it writes `data/sections/cP1/sP1_02.tscn` n the JSON beside it, n
+ prints a report
 
-4. open `data/sections/cP1/sP1_02.tscn` in Godot. or open
-   `world/playground/section_playground.tscn` and press **F6** to play it.
+4. open `data/sections/cP1/sP1_02.tscn` in Godot or open
+ `world/playground/section_playground.tscn` n press **F6** to play it
 
 ## the names
 
-the converter reads these classnames. they are in `WindShear.fgd`, so they
-come out of a list in TrenchBroom rather than being typed.
+the converter reads these classnames they are in `WindShear.fgd`, so they
+come out of a list in TrenchBroom rather than being typed :)
 
 ### the points
 
@@ -213,7 +209,7 @@ come out of a list in TrenchBroom rather than being typed.
 | `info_player_start` | where the player starts | |
 
 the choices are words, not numbers, so the map file says `"hazkind" "blade"`
-and not `"hazkind" "1"`. the values are:
+n not `"hazkind" "1"` the values are:
 
 | property | values |
 | --- | --- |
@@ -221,17 +217,17 @@ and not `"hazkind" "1"`. the values are:
 | `windkind` | `thermal`, `crosswind`, `dead_zone` |
 | `anchortype` | `zip`, `ring`, `hold` |
 
-the gate's `width` and `height` are in **map units**, and the converter turns
-them into metres. the default is 128 by 96 units, which is four metres by
-three.
+the gate's `width` n `height` are in **map units**, n the converter turns
+them into metres the default is 128 by 96 units, which is four metres by
+three
 
-the start, the end and the split have fixed ids. the section trigger points at
-them. the gate takes the id the schedule gives it. the gates appear in the map
-in that order. everything else is numbered in the order it appears.
+the start, the end n the split have fixed ids the section trigger points at
+them the gate takes the id the schedule gives it the gates appear in the map
+in that order everything else is numbered in the order it appears :D
 
 ### the brushes
 
-a brush says what shape it is in two ways, and either one is enough:
+a brush says what shape it is in two ways, n either one is enough:
 
 | classname | what it is |
 | --- | --- |
@@ -247,27 +243,27 @@ a brush says what shape it is in two ways, and either one is enough:
 | `platform` | a platform |
 | `ramp` | a ramp |
 
-the material name is looked for inside the whole name. `floor_surface` is a
-floor. `wall_charcoal` is a wall. the second word says which of the four
-materials the piece wears: `surface`, `deep`, `charcoal` or `glow`.
+the material name is looked for inside the whole name `floor_surface` is a
+floor `wall_charcoal` is a wall teh second word says which of the four
+materials the piece wears: `surface`, `deep`, `charcoal` or `glow`
 
-when the name says nothing about the material, **the shape decides**. a floor
-wears the deep material. a wall wears charcoal. a platform or a ramp wears the
-bright surface. a room that is all one material has no depth in it. a sunlit
-floor in the bright material is white. say the material in the name when you
-want a different one. `floor_glow` is a floor that glows.
+when the name says nothing about the material, **teh shape decides** a floor
+wears the deep material a wall wears charcoal a platform or a ramp wears the
+bright surface a room that is all one material has no depth in it a sunlit
+floor in the bright material is white say the material in the name when u
+want a different one `floor_glow` is a floor that glows :)
 
-the material names are **tags**. the game does not read a picture off them. it
-reads the shape and the material. it draws its own textures. but every one of
-the sixteen names has a generic CC0 picture in the game folder. the material
-can be picked out of a browser. it can be seen on the brush while the map is
-drawn. see [the generic CC0 textures](#the-generic-cc0-textures).
+the material names are **tags** the game does not read a picture off them it
+reads the shape n the material it draws its own textures but every one of
+the sixteen names has a generic CC0 picture in the game folder the material
+can be picked out of a browser it can be seen on the brush while the map is
+drawn see [the generic CC0 textures](#the-generic-cc0-textures)
 
 ## units and axes
 
-the map is in map units and the game is in metres. Quake's world is 32 units
-to the metre, and that is the default. a map made for another scale says so
-with `--units-per-metre`.
+the map is in map units n the game is in metres Quake's world is 32 units
+to the metre, n that is the default a map made for another scale says so
+with `--units-per-metre`
 
 | | in the map | in Godot |
 | --- | --- | --- |
@@ -275,13 +271,13 @@ with `--units-per-metre`.
 | up | +z | +Y |
 | north | +Y | -z |
 
-a point at map `32 64 16` is at Godot `1, 0.5, -2`. a yaw is 90 degrees
-different, because the north is the other way round.
+a point at map `32 64 16` is at Godot `1, 0.5, -2` a yaw is 90 degrees
+different, because teh north is the other way round :)
 
 ## the shapes
 
-the kit a section is built from is made of boxes. this is the part that has to
-be honest.
+the kit a section is built from is made of boxes this is the part that has to
+be honest
 
 | the brush | what comes out |
 | --- | --- |
@@ -289,18 +285,18 @@ be honest.
 | a wedge: one slanted face and five square ones | a ramp along the slope, with the surface lying on the slope the mapper drew |
 | anything else | the box around it, and a line in the report saying so |
 
-the ramp is a plank, so it is thinner than the wedge at the low end. the
-surface is what matters. it lies on the slope, so the player walks on the
-surface that was drawn.
+teh ramp is a plank, so it is thinner than the wedge at the low end the
+surface is what matters it lies on teh slope, so the player walks on the
+surface that was drawn
 
 ## what it refuses
 
 **it never writes over a section that is already there.** the converter stops
-and says so. `--overwrite` is there for when you mean it, and you have to
-type it.
+n says so `--overwrite` is there for when u mean it, n u have to
+type it :D
 
-the same is true of the starter map. a map that is already there is never
-written over.
+teh same is true of the starter map a map that is already there is never
+written over
 
 ## the commands
 
@@ -322,8 +318,8 @@ godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
     --map maps/P1_02.map --section P1.02 --units-per-metre 16
 ```
 
-the converter prints what it did, one line per thing. the problems go on the
-error stream.
+the converter prints what it did, one line per thing the problems go on the
+error stream
 
 ## the files
 
@@ -340,9 +336,9 @@ error stream.
 | `maps/` | your maps |
 | `tests/test_trenchbroom.gd` | the tests for all of it |
 
-the parser and the geometry do not decide what a map means. they read it, and
-the importer decides what a floor is. that is why the tests can check what was
-read without a scene tree.
+the parser n the geometry do not decide what a map means they read it, n
+the importer decides what a floor is that is why the tests can check what was
+read without a scene tree :)
 
 ## the tests
 
@@ -351,24 +347,24 @@ godot --headless --path . res://tests/run_all.tscn
 ```
 
 `tests/test_trenchbroom.gd` reads the hand-written fixtures in
-`tests/fixtures/trenchbroom/`. it checks the shape of the brushes. it turns map
-units into metres. it places the points with the ids the trigger and the
-schedule expect. it lays a ramp along a slope. it checks the converter never
-writes over a section that is already there.
+`tests/fixtures/trenchbroom/` it checks the shape of the brushes it turns map
+units into metres it places the points with the ids the trigger n the
+schedule expect it lays a ramp along a slope it checks the converter never
+writes over a section that is already there
 
-it also reads the **base map**. `maps/P1_02.map` is the room drawn in
-TrenchBroom. it holds it to the same rules. it has to be read without a
-problem. it has to become a section with a floor and four walls. the game
-folder's `initial_valve.map` has to be the same file. a new map in TrenchBroom
-starts from the same room.
+it also reads the **base map** `maps/P1_02.map` is the room drawn in
+TrenchBroom it holds it to the same rules it has to be read without a
+problem it has to become a section with a floor n four walls the game
+folder's `initial_valve.map` has to be the same file a new map in TrenchBroom
+starts from the same room
 
 ## not here
 
-- **the game's textures.** they are made in Godot, by hand. the game folder
-  carries generic CC0 placeholders. a material can be picked while drawing. the
-  game never uses them.
-- **the menus and the GUI.** they are Godot scenes.
-- **the story.** it is in `data/story/`, as plain JSON.
-- **a skybox.** TrenchBroom can draw one and the map can carry it. but the sky
-  of a WindShear section is a Godot environment resource. it is chosen in the
-  section root.
+- **the game's textures.** they are made in Godot, by hand the game folder
+ carries generic CC0 placeholders a material can be picked while drawing the
+ game never uses them
+- **the menus n the GUI.** they are Godot scenes
+- **the story.** it is in `data/story/`, as plain JSON
+- **a skybox.** TrenchBroom can draw one n the map can carry it but the sky
+ of a WindShear section is a Godot environment resource it is chosen in the
+ section root
