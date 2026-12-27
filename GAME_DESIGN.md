@@ -6,13 +6,19 @@ This document describes the stage-one build. The game content it names has been 
 
 ## 0. pillars
 
-1. **Speed is not the whole game.** The pacing splits into four lanes. Movement, combat, puzzles and stealth. A section usually asks for one of them while punishing you for solving it with the others.
-2. **The Concord was built by people.** The antagonist is human-made. A war organism called **the Concord** that caged the world to prevent catastrophe.
-3. **Lancer never speaks.** Everything Lancer says is a line they run.
-4. **The camera stays on Lancer.** The camera sits on the eye and never leaves Lancer. Cutscenes happen in the world itself.
-5. **Low-poly 3D at 480×270.** Staged like a diorama. Layered architecture, fog, layered light, big silhouettes.
-6. **Some of the cracks ship on purpose.** The Concord is old and patched. A hyper-competent player can go and find one, name it and use it.
-7. **Code, assets and the level format are all open.** An alternative storyline counts as content.
+Speed matters but it's not everything. You've got movement, combat, puzzles, stealth. A section might ask for one and punish you for using another.
+
+The Concord was made by people. It's a war organism. High command dropped it to stop a war. It worked. Now the world is caged.
+
+Lancer doesn't talk. Everything he says, he says by running.
+
+Camera stays on Lancer. Always. Even during cutscenes. No separate film sequences.
+
+Low-poly 3D at 480×270. Looks like a diorama. Layered architecture, fog, big silhouettes.
+
+Some cracks ship on purpose. The Concord is old. It's patched. If you're good enough you can find these cracks and use them.
+
+Everything's open. Code, assets, level format. You can make your own storyline without asking anyone.
 
 ## 1. concord
 
