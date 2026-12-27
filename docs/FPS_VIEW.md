@@ -14,7 +14,7 @@ The view is built. It lives in `world/fps/fps_view.tscn`, it is the main scene, 
 | crosshair | a dot in the middle of the frame |
 | field of view | 110° across the picture, and it stays there |
 
-The numbers live in `addons/windshear/core/ws_tuning.gd` and are pinned by `TECH_SPEC.md` §3. Read them from there rather than writing them into a script, so the spec stays true.
+The numbers live in `addons/windshear/core/ws_tuning.gd` and are pinned by `TECH_SPEC.md` §3.
 
 ## The Node Tree
 
@@ -28,7 +28,7 @@ The numbers live in `addons/windshear/core/ws_tuning.gd` and are pinned by `TECH
   - **Sun** (DirectionalLight3D) — the key light.
   - **Environment** (WorldEnvironment) — the fill light and the sky.
 
-The room is not in this scene. The view loads a **section**, `P1.02` — the room the mapper drew in TrenchBroom. It goes through the section manager, which puts the player at that section's start checkpoint. The section is the room, so the map and the game are the same thing.
+The room is not in this scene. The view loads a **section**, `P1.02`. It goes through the section manager, which puts the player at that section's start checkpoint.
 
 ### The Section
 
