@@ -1,6 +1,6 @@
 # The First-Person View
 
-What the view is, how it is put together, and how to debug it.
+It is evident that what the view is, how it is put together, and how to debug it, all matter.
 
 The game is played in first person. The camera is on the eye. The mouse is locked in the middle of the screen. A dot sits in the middle of the frame where the mouse is.
 

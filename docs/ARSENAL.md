@@ -1,6 +1,6 @@
 # The Arsenal
 
-What Lancer and Ilsa can carry, what it does, and where it comes from.
+It is evident that what Lancer and Ilsa can carry matters. What it does, and where it comes from.
 
 The numbers in here are canon, and they live in `data/arsenal.json`. `tests/test_canon.gd` reads that file — it checks the availability rules against the acts, and it checks that every weapon, item and character in it is named in `GAME_DESIGN.md`. If the document and the data stop agreeing, the build fails.
 
@@ -8,9 +8,9 @@ The numbers in here are canon, and they live in `data/arsenal.json`. `tests/test
 
 Movement first, guns second. A weapon solves a problem the movement vocabulary cannot. The Warp Synth has 200 HP and is immune to bullets. The Concord Ram is nearly invincible to gunfire and locks onto the player. Those two are not going to be outrun. Everything else, Lancer can do with a wall.
 
-So the guns are deliberately small. There are seven. They are all real weapons — from the war or from the Concord. None of them is a machine gun that solves a room by itself. The V-9 "Vigil" is loud enough to be a liability. The M98 "Longhorn" is a rifle that wants a sightline — that is the opposite of a speedrunner's route.
+There are numerous reasons why the guns are deliberately small. There are seven. They are all real weapons — from the war or from the Concord. None of them is a machine gun that solves a room by itself. The V-9 "Vigil" is loud enough to be a liability. The M98 "Longhorn" is a rifle that wants a sightline — that is the opposite of a speedrunner's route.
 
-Seven weapons took a long time to land, and I do not expect an eighth. The arcade is already two full rooms of noise — a corridor where the answer is a rocket. That corridor should have a route as the answer.
+Seven weapons took a long time to land, and there is not an eighth. The arcade is already two full rooms of noise — a corridor where the answer is a rocket. That corridor should have a route as the answer.
 
 ## Who Carries What
 

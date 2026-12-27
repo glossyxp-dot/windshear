@@ -18,7 +18,7 @@ The defaults, and why they are what they are.
 | alt fire | right mouse button |
 | camera | the mouse |
 
-The wall-jump chain is three long. Slide into a wall, press jump while the touch is still armed. You get a boost and a launch. Do it three times in a row, and the chain is done. The `wall_kiss_chain` Fracture takes it to five — which is where the old 18.0 m/s ceiling went.
+There are numerous reasons why the wall-jump chain is three long. Slide into a wall, press jump while the touch is still armed. You get a boost and a launch. Do it three times in a row, and the chain is done. The `wall_kiss_chain` Fracture takes it to five — which is where the old 18.0 m/s ceiling went.
 
 ## The Mouse
 
@@ -85,4 +85,4 @@ The generator also deletes actions that are no longer in its table. An old actio
 
 `tests/test_input_map.gd` checks the scheme itself. Every action except the two triggers and the stick look has a key. The triggers are on the mouse buttons — they are supposed to be on. `A` is `A`. `W` walks forward. `S` walks back. Neither of them is still hiding on jump or slide. It also checks that the head reads the mouse and the stick — it reads no key at all. It checks that nothing claims the arrow keys. A stray arrow binding is exactly how the old keyboard camera would come back.
 
-It also checks that nothing new turns up in the map without a keyboard binding. I added that one after a new action landed in `project.godot`. It had a gamepad binding and nothing else. Nobody noticed for a month.
+It also checks that nothing new turns up in the map without a keyboard binding. That was added after a new action landed in `project.godot`. It had a gamepad binding and nothing else. Nobody noticed for a month.

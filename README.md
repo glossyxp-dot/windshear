@@ -1,14 +1,14 @@
 # WINDSHEAR
 
-Do you ever wonder how the game in your hands was made? Well if you are wondering, this might still be interesting.
+It is evident that the question worth asking is this: how was the game in your hands made? Do you ever wonder about it? Well, whether you are an Android user or not, this is still interesting.
 
-Let's get to the point now. WINDSHEAR is a 3D speed-and-precision platformer. You play Lancer Ivanov, a scientist in a city sealed under a canopy by a war machine.
+Let's get to the point now. WINDSHEAR is a 3D speed-and-precision platformer. You play Lancer Ivanov, a scientist in a city sealed under a canopy by a war machine. The design underscores speed and precision, and each element showcases a deliberate choice.
 
 Twenty years ago the sky came apart in a global war. High command dropped something to stop it — a biomechanical siege organism called the Concord. It worked. Nobody has seen the sun since. You carry the weight of what Lancer built, and now the wrong parcels are in your hands.
 
 Lancer never speaks. Everything Lancer has to say is a line they run.
 
-The mouse is the camera. The mouse also does the two triggers. The mouse is already in your hand, pointing at the thing you want to shoot. Everything else is on the keyboard. `W` and `S` walk, `A` and `D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. Movement is camera-relative — forward is wherever you look.
+There are numerous reasons why the mouse is the camera. The mouse is already in your hand, pointing at the thing you want to shoot. The mouse also does the two triggers. Everything else is on the keyboard: `W` and `S` walk, `A` and `D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. Movement is camera-relative — forward is wherever you look.
 
 Everything is open source: code and content. An Edition is a folder of JSON. No code required. Nobody has to ask first.
 
@@ -21,7 +21,7 @@ Everything is open source: code and content. An Edition is a folder of JSON. No 
 - [The Enemy Roster](docs/ENEMIES.md) — what the Concord puts between you and the sky.
 - [Controls](docs/CONTROLS.md) — the defaults, what the mouse is for.
 - [The First-Person View](docs/FPS_VIEW.md) — the view, the locked mouse, the crosshair.
-- [Building](docs/BUILDING.md) — how we split the work.
+- [Building](docs/BUILDING.md) — how the work is split.
 - [Movement Research](docs/MOVEMENT_RESEARCH.md) — the sources behind the movement numbers.
 - [Dev Stage 1](docs/dev_stage_1.md) — how far the movement base got.
 - [Authoring by Hand](docs/AUTHORING.md) — decorate the game without touching code.
@@ -57,7 +57,7 @@ godot --headless --editor --quit-after 20 --path . # import once
 godot --headless --path . res://tests/run_all.tscn # the suite
 ```
 
-The suite runs as a scene, not as a `--script` main loop. A script main loop doesn't register the autoload singletons as global identifiers. Any test that touches `WsGame` will not compile. A test only proves anything about the game if it runs the way the game runs.
+The suite runs as a scene, not as a `--script` main loop. A script main loop does not register the autoload singletons as global identifiers. Any test that touches `WsGame` will not compile. A test only proves anything about the game if it runs the way the game runs.
 
 The editor looks empty on the first open — that's the import cache building. It takes a minute. [Authoring by Hand](docs/AUTHORING.md) §1 has the details.
 

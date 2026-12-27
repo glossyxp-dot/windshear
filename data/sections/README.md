@@ -5,11 +5,11 @@ SPDX-License-Identifier: CC-BY-SA-4.0.
 
 # Section Scenes
 
-The campaign is a grid of 25 chapters with 12 sections each — 300 sections in all. Chapters `P1` through `P5` are the Fracture Year prequel. Each section is one streaming cell and one `PackedScene`.
+It is evident that the campaign is a grid of 25 chapters with 12 sections each — 300 sections in all. Chapters `P1` through `P5` are the Fracture Year prequel. Each section is one streaming cell and one `PackedScene`.
 
 ## Naming
 
-A section id is `chapter.section`, with the section number zero-padded. So `13.03` is valid and `13.3` isn't. The scene path follows from the id:
+A section id is `chapter.section`, with the section number zero-padded. So `13.03` is valid and `13.3` is not. The scene path follows from the id:
 
 ```
 res://data/sections/c<chapter>/s<chapter>_<section>.tscn
@@ -23,11 +23,11 @@ res://data/sections/c13/s13_03.tscn
 res://data/sections/c20/s20_12.tscn
 ```
 
-`index.json` is the machine-readable index of the whole grid. It holds the id, display name, scene path, difficulty and par time — that's for all 300 sections, plus the opening and the play of every chapter. The prequel chapters are keyed `P1` to `P5`, so their scenes start with `res://data/sections/cP1/sP1_01.tscn`. Present-day chapters are keyed 1 to 20 in `index.json`. A prequel chapter key is a string and a present-day chapter key is a number. The tests normalise both forms before comparing them.
+`index.json` is the machine-readable index of the whole grid. It holds the id, display name, scene path, difficulty and par time — that is for all 300 sections, plus the opening and the play of every chapter. The prequel chapters are keyed `P1` to `P5`, so their scenes start with `res://data/sections/cP1/sP1_01.tscn`. Present-day chapters are keyed 1 to 20 in `index.json`. A prequel chapter key is a string and a present-day chapter key is a number. The tests normalise both forms before comparing them.
 
 Every scene path in the index has to match the pattern exactly. The world data test checks it, and so does anything that loads a section by id.
 
-The id is stable. Splits, saves, leaderboards and community route files all use it. Renaming a section breaks somebody's splits file. I renumbered exactly one section in this project, and I still think about it.
+The id is stable. Splits, saves, leaderboards and community route files all use it. Renaming a section breaks somebody's splits file. One section was renumbered in this project, and it is still thought about.
 
 ## What Goes in a Section Scene
 
@@ -83,7 +83,7 @@ godot --headless --path . --script res://tools/export_sections.gd -- --check
 
 **The builder never writes over a scene that is already there.** The **create section scene** button refuses to touch a file that exists. The designer may have hours of work in it. There is no undo for a file.
 
-**The index is updated by a button, not by hand.** The name, the difficulty and the par time of a section live in the scene root. They live in `index.json` too. The two have to agree. **Update the index** in the level tools panel. It copies what the scene says into the one entry of `index.json` that belongs to it. It leaves the rest of the file byte for byte alone. The designer never opens the JSON in a text editor.
+**The index is updated by a button, not by hand.** The name, the difficulty and the par time of a section live in the scene root. They live in `index.json` too. The two have to agree. **Update the index** in the level tools panel. It copies what the scene says into the one entry of `index.json` that belongs to it. It leaves the rest of the file byte-for-byte alone. The designer never opens the JSON in a text editor.
 
 ## SectionTrigger
 
@@ -96,7 +96,7 @@ end_checkpoint_id      checkpoint used for the safe respawn at section exit.
 split_marker_id        marker the speedrun split system uses.
 ```
 
-When it enters the tree, the trigger registers its section id with the section manager. It hands over the three markers. Registration is rejected if the id isn't in the index. It is also rejected if a marker doesn't resolve to a node in the same section. Those are easy typos to make. Either one leaves you with a section that loads but can't be finished.
+When it enters the tree, the trigger registers its section id with the section manager. It hands over the three markers. Registration is rejected if the id is not in the index. It is also rejected if a marker does not resolve to a node in the same section. Those are easy typos to make. Either one leaves you with a section that loads but cannot be finished.
 
 The exporter checks the same rules before it writes anything. The build fails when it finds one of them broken.
 
@@ -114,4 +114,4 @@ The start checkpoint is where the player's feet go. The manager hands its world 
 
 Every section needs a start checkpoint, an end checkpoint and a split marker. The start is the respawn state on entry. The end is the state carried into the next section. The split marker lines up with the section-entry split that `SectionTimer` emits. Missing any one of the three is a validation error.
 
-There's one more requirement, and it's the one that gets forgotten. A section has to be finishable without a Fracture route. A closed or cycling gate therefore needs an alternate line through the section. The scheduled gate is never the only way through.
+There is one more requirement, and it is the one that gets forgotten. A section has to be finishable without a Fracture route. A closed or cycling gate therefore needs an alternate line through the section. The scheduled gate is never the only way through.

@@ -1,14 +1,12 @@
 # The Enemy Roster
 
-Everything the Concord puts between Lancer and the sky.
-
-The roster is data, in `data/enemies.json`. `tests/test_canon.gd` checks the availability rules against the acts — it checks that the main-game threat never turns up in a Fracture Year chapter. The short version is in `GAME_DESIGN.md` §10.
+It is evident that everything the Concord puts between Lancer and the sky matters. The roster is data, in `data/enemies.json`. `tests/test_canon.gd` checks the availability rules against the acts — it checks that the main-game threat never turns up in a Fracture Year chapter. The short version is in `GAME_DESIGN.md` §10.
 
 ## The Roster
 
 Area denial, not a shooting gallery. The Concord does not fight Lancer. It denies the ground, one room at a time. The level closes. The route changes. The run turns into a question of where you were going to be in two seconds.
 
-Every enemy below is built to be readable before you commit to it — its patrol, its charge, its arc and its wind-up are all visible before they hurt you. The Concord's whole design assumption is that a threat arrives slowly enough to be avoided. The trick of the game is that you arrive faster.
+There are numerous reasons why every enemy below is built to be readable before you commit to it — its patrol, its charge, its arc and its wind-up are all visible before they hurt you. The Concord's whole design assumption is that a threat arrives slowly enough to be avoided. The trick of the game is that you arrive faster.
 
 Eleven of them, and each one costs a room to build properly. A roster of twenty would have gone in the same time — it would have taught the player less. Since every silhouette means one thing and only one thing. That is the point.
 

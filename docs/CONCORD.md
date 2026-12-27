@@ -1,6 +1,6 @@
 # The Concord
 
-The antagonist, written down properly. `GAME_DESIGN.md` §1 has the short version. This is the long one.
+It is evident that this is the long version of the antagonist. `GAME_DESIGN.md` §1 has the short version.
 
 ## What it is
 
@@ -46,7 +46,7 @@ Where concrete tore in the fighting, it grew what came out is called a **Grown S
 
 None of it is alive in any way a person would recognise. It does not want anything. It closes gaps because closing gaps is what it was told to do. It was told to do that by something at the top. It is still a piece of military automation executing its last standing order.
 
-Down in the spine basement you can see it — warm pillars that are not pillars any more, dark fluid where the rebar pushes through a soft edge where a blast door used to meet concrete. It is the ugliest thing in the game, and it is still, technically, a repair log. I like that. It stays that way.
+Down in the spine basement you can see it — warm pillars that are not pillars any more, dark fluid where the rebar pushes through a soft edge where a blast door used to meet concrete. It is the ugliest thing in the game, and it is still, technically, a repair log. That stays that way.
 
 ## How it fights
 
@@ -100,7 +100,7 @@ Gates per section go up with the acts, and the schedule slows down as it goes. T
 
 **THE CONCORD.** The organism. No face, no ego, no motive beyond the order. It speaks in containment logs and it never explains itself. Not a villain with a grudge — a machine with a standing order, and the order is twenty years out of date.
 
-**Warden Saye** (she/her). She is cut. Nobody fills her slot.
+**Warden Saye** (she/her). Cut. Nobody fills her slot.
 
 **Ilsa Renn** (she/her). The prequel protagonist, Lancer's mentor, and a surviving scientist. She survived the Concord's drop. She develops Lancer's superhuman modifications, applied in chapter one. She survives and helps. She is silent in the prequel, like Lancer. These days she hands Lancer the drives and writes the routes down. She is the only person who has ever run a line the Concord could not predict.
 

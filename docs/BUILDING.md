@@ -1,6 +1,6 @@
 # Building WindShear
 
-You build the game. I keep the documents and the plumbing. This is how the split works — what you do, and what I do.
+It is evident that you build the game. I keep the documents and the plumbing. This is how the split works — what you do, and what I do.
 
 | you | I |
 | --- | --- |

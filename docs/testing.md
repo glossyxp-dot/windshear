@@ -1,6 +1,6 @@
 # WindShear: Testing
 
-How to run the suite, how to add to it, what each suite is for.
+It is evident that how to run the suite, how to add to it, and what each suite is for, all matter.
 
 There is no framework to install and no plugin to enable. One Godot scene — a few dozen assertions per file — runs headless in about ten seconds.
 
@@ -31,7 +31,7 @@ The coyote window has to be exactly 8 frames — accepted on frame 8, rejected o
 
 The canon tests keep the cast, arsenal, roster and player's numbers honest. Those are data, and data drifts. The input suite holds the agreed scheme in place: `W`/`S` walk forward and back, `A`/`D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. The mouse handles the camera. The left and right mouse buttons fire. Nothing on the keyboard turns the camera. The suite checks that no action claims the arrows. The mouse triggers are the only mouse-only actions.
 
-I spent a long time convinced that a good test suite was about coverage. It is not — not for this kind of game. It is about having one test per thing that would be embarrassing to get wrong. It is about that test failing with a message somebody can act on without reading the source. Most of the assertions here are checking a number against a number, and that is deliberate.
+A good test suite is not about coverage — not for this kind of game. It is about having one test per thing that would be embarrassing to get wrong. It is about that test failing with a message somebody can act on without reading the source. Most of the assertions here are checking a number against a number, and that is deliberate.
 
 ## 3. The Suites
 

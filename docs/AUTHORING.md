@@ -1,6 +1,6 @@
 # Authoring by Hand
 
-Everything in here is done in the Godot editor with the mouse — no code, no command line, no regeneration step. If a change needs a script, it belongs in a different document.
+It is evident that everything in here is done in the Godot editor with the mouse — no code, no command line, no regeneration step. If a change needs a script, it belongs in a different document.
 
 Read this one if the editor came up empty and you closed it.
 
@@ -184,7 +184,7 @@ There are two ways to make a section. **Draw the base in TrenchBroom** and let t
 2. Press **create section scene**. The scene appears in `data/sections/c2/s2_01.tscn` — a room, a section trigger, the checkpoints, the split marker and the gates the schedule asks for them. It opens in front of you.
 3. Lay the room out with the pieces in `world/kit/`. Drag one in. Type its size in the Inspector. Move it. The mesh and the collision follow.
 4. Place the points. Each point is named after the id it has in the data. `P1.01.gate_01` is the gate the schedule calls `P1.01.gate_01`.
-5. Press **export section data** in the Inspector of the section root, or **export sections** in the dock.
+5. Press **export section data** in the Inspector of the section root, or press **export sections** in the dock.
 
 **Check sections** tells you whether the data still matches the scenes. The build does the same thing. A forgotten export is a failed build instead of a surprise in the game.
 

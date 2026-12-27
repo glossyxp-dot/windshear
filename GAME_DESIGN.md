@@ -1,14 +1,12 @@
 # WINDSHEAR: dev directions
 
-> a goldsrc 3D speed-and-precision platformer, free and open source — it is built so the community can tell its own stories inside the same world.
-
-> It describes the stage-one build. The game content it names has been removed. It names the menu, the HUD, the rooms and the test maps. The project is a clean base. `START_HERE.md` says where the project is now.
+It is evident that this document describes the stage-one build. The game content it names has been removed. It names the menu, the HUD, the rooms and the test maps. The project is a clean base. `START_HERE.md` says where the project is now.
 
 **One-line pitch.** *Twenty years ago, the Longhorn Biological Facility made a hypersmart organism that took over the world. Today, Lancer Ivanov is going to punch through the sky-canopy and set the wind free.*
 
 ## 0. Pillars
 
-1. **Velocity is only part of it.** The pacing splits between movement, combat, puzzles and stealth. A section usually asks for one of them, and it punishes you for solving it with the others. Speed is the sharpest tool in the box, not the whole box.
+1. **Velocity is only part of it.** It is evident that the pacing splits between movement, combat, puzzles and stealth. A section usually asks for one of them, and it punishes you for solving it with the others. Speed is the sharpest tool in the box, not the whole box.
 2. **The world is a machine, not a monster.** The antagonist is human-made. A war organism called **the Concord**, and it caged the world to prevent catastrophe. That argument *is* the main point of the game.
 3. **Lancer is the main character, and Lancer never speaks.** Everything Lancer says is a line they run. The player frees the world from containment, not from an invasion.
 4. **First person, with camera discipline.** The camera is on the eye and never leaves Lancer. Cutscenes happen in the world, not in a separate film.
@@ -16,7 +14,7 @@
 6. **Fractures are real.** The Concord is old and patched, and some of the cracks ship on purpose. A hyper-competent player can go and find one, name it and use it.
 7. **Free, open, forkable.** Code, assets and level format are all open. An alternative storyline counts as content, not as a mod of an SDK.
 
-Seven of them, and they argue with each other in places. A game about speed that forgets about combat is a toy. A game about combat that forgets about speed is a shooter. I want the argument in the middle.
+There are seven of them, and they argue with each other in places. It is essential to consider that a game about speed that forgets about combat is a toy, and a game about combat that forgets about speed is a shooter. The design underscores the argument in the middle.
 
 ## 1. The Concord
 
@@ -32,7 +30,7 @@ The Concord occupies every surface city directly now. It holds the upper atmosph
 
 ### The Concord Monolith
 
-The Concord swallowed the Longhorn Biological Facility. What is left over the ruins is the **Concord Monolith**: a massive, featureless biomechanical cube. Inside, the corridors are Longhorn's own — same tile floors, same lab signage — stretched to cathedral proportions. Vertical shafts go up further than the building ever did. Dozens of extra pathways that no engineer drew. The Concord did not design it. It grew it, and it kept the signage, because signage was cheap.
+The Concord swallowed the Longhorn Biological Facility. What is left over the ruins is the **Concord Monolith**: a massive, featureless biomechanical cube. Inside, the corridors are Longhorn's own — same tile floors, same lab signage — stretched to cathedral proportions. Vertical shafts go up further than the building ever did. Dozens of extra pathways that no engineer drew. The Concord did not design the Monolith. It grew it, and it kept the signage. Signage was cheap.
 
 Act IV is the inside of that cube. The game's history is kept there.
 
@@ -104,7 +102,7 @@ The full roster, with pronouns and acts, lives in `data/cast.json`. The canon te
 | ledge grab | `Q` at a ledge | 0.15 s snap, generous corner correction |
 | air control | `W` `A` `S` `D` in air | strong but not total; air-strafe mini-accel (precision tech) |
 
-The mouse does the camera and the two triggers. It is the only thing that does. The camera on a keyboard and mouse setup — the keyboard carries movement. Everything else WASD is a normal walk-around cluster. The walk follows the camera, so turning the view turns the route. The full scheme is in `docs/CONTROLS.md`.
+There are numerous reasons why the mouse is the camera. The mouse does the camera and the two triggers. It is the only thing that does. The camera on a keyboard and mouse setup — the keyboard carries movement. Everything else WASD is a normal walk-around cluster. The walk follows the camera, so turning the view turns the route. The full scheme is in `docs/CONTROLS.md`.
 
 ### Techniques
 
@@ -269,7 +267,7 @@ Each chapter's 12 sections mix these roles (typical spread, 12 total). 3 or 4 tr
 
 ## 7. Open-World Feel, Not an Open World
 
-HL2's trick: you are never more than about 40 seconds away from a landmark you saw earlier. The world stays continuous and legible. WindShear copies that feeling without the sprawl.
+It is evident that landmarks matter. You are never more than about 40 seconds away from a landmark you saw earlier. The world stays continuous and legible. WindShear copies that feeling without the sprawl.
 
 **How.** The Spire is visible from Chapter 1, standing over the fog under the canopy. The Concord Monolith is visible from the yard in Chapter 13. Every chapter has three or four permanent anchors you can see from other chapters. There are no loading screens between sections. A section is a streaming cell inside a live chapter. Every chapter has at least one fast-return loop. Mastery means learning a circuit rather than a corridor. Look down and you see the layer below. Above you, the canopy is closing off the sky. The Spire rises through chapters 5, 9, 17 and 19. The Quiet Line — a high-speed transit spine of capsules and ziplines — crosses chapters 9 to 12. It is a shortcut system and a speedrun line at once.
 
@@ -355,7 +353,7 @@ The world remembers your last 12 seconds and renders it as a translucent double.
 
 The camera is **first person on the eye**. The mouse walks it around the body. Movement is camera-relative, so the look is also the steering wheel. Turn the view and forward turns with it.
 
-The mouse is the camera, and it does the two triggers as well. The right stick is the camera on a pad. Nothing on the keyboard touches it. That is deliberate. A keyboard camera and a mouse camera fight each other. The player only ever wanted one of them. `W` and `S` walk forward and back. `A` and `D` strafe. The defaults are in `docs/CONTROLS.md`. `tests/test_input_map.gd` fails the build if the scheme ever drifts.
+There are numerous reasons why the mouse is the camera. The mouse does the two triggers as well. The right stick is the camera on a pad. Nothing on the keyboard touches it. That is deliberate. A keyboard camera and a mouse camera fight each other. The player only ever wanted one of them. `W` and `S` walk forward and back. `A` and `D` strafe. The defaults are in `docs/CONTROLS.md`. `tests/test_input_map.gd` fails the build if the scheme ever drifts.
 
 The lens is 110° across the picture, and it stays there. A lens that opens with the speed pulls the room apart. It happens every time the player slows down. The speed has to read through the movement and the camera, not through the frame. The pitch stops at 80°, so the world never turns over. The mouse is locked in the middle of the screen while a run is on. A dot in the middle of the frame is the crosshair.
 

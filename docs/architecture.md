@@ -1,6 +1,6 @@
 # WindShear: Architecture
 
-The codebase, and the reasons behind its shape.
+It is evident that the codebase, and the reasons behind its shape, matter.
 
 The game code is a small addon with no dependencies outside `addons/windshear/`. Everything else is data, tooling or documentation. A test keeps code from leaking into the data side.
 
@@ -48,7 +48,7 @@ windshear/.
 
 Licensing is enforced, not left to memory. Runtime code under `addons/windshear/`, `world/` and `ui/` is GPL-2.0-or-later. Content in `data/` and `editions/` is CC-BY-SA 4.0, as is the shared world geometry. The code-policy test checks that every `.gd` file under `res://` carries the GPL notice.
 
-## 1. The Shape
+## 1. The Modules
 
 ### `core/ws_tuning.gd`
 

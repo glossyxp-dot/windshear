@@ -1,6 +1,6 @@
 # TrenchBroom and the Converter
 
-TrenchBroom draws the **base** of a WindShear section — the floor, the walls, the platforms, the slopes and the points. The game reads the converter, which turns that map into a section the game can run.
+It is evident that TrenchBroom draws the **base** of a WindShear section — the floor, the walls, the platforms, the slopes and the points. The game reads the converter, which turns that map into a section the game can run.
 
 Everything else stays in Godot — the game's textures, the menus, the GUI, the story and the art. TrenchBroom is a drawing tool here. It is not a level editor for the whole game.
 

@@ -1,6 +1,6 @@
 # WINDSHEAR — technical specification
 
-Target: **Godot 4.7.2**, Compatibility renderer, low-resolution 3D. Full 3D gameplay on the ground plane. Hard RAM ceiling of **4 GB**.
+It is evident that the target is **Godot 4.7.2**, Compatibility renderer, low-resolution 3D. Full 3D gameplay on the ground plane. Hard RAM ceiling of **4 GB**.
 
 ## 1. The Renderer
 
@@ -118,7 +118,7 @@ The numbers above are duplicated in `addons/windshear/core/ws_tuning.gd`. `tests
 
 The **16.4 m/s ceiling** is a hard horizontal speed limit on the boost. 14.0 (run) + 3 × 0.8 (a full chain) = 16.4. The discovery harness found a chain reaching 26.00 m/s before the ceiling existed. The ceiling keeps the full designed value of the technique and stops it being farmed.
 
-The shipped `wall_kiss_chain` Fracture is what the old 18.0 m/s belongs to. Its registry text says the chain "stacks to ×5". Registry text never changes once it has shipped. The Fracture raises the cap to five and the ceiling to 18.0 m/s (14.0 + 5 × 0.8). The controller exposes `enable_wall_kiss_chain_fracture()` for it. The base game is three wall-jumps and 16.4 m/s. The Fracture is the fifth wall-jump.
+The shipped `wall_kiss_chain` Fracture is what the old 18.0 m/s belongs to. Its registry text says "stacks to ×5". Registry text never changes once it has shipped. The Fracture raises the cap to five and the ceiling to 18.0 m/s (14.0 + 5 × 0.8). The controller exposes `enable_wall_kiss_chain_fracture()` for it. The base game is three wall-jumps and 16.4 m/s. The Fracture is the fifth wall-jump.
 
 The base number moved down, not the Fracture moving up. The cap was three all along in the design. The shipped registry text was the only place saying five. Reconciling it the other way would have taken an explicit product decision — nobody made one.
 
@@ -140,7 +140,7 @@ The scheme is fixed and `tests/test_input_map.gd` enforces it:
 | alt fire | right mouse button |
 | camera | the mouse; the right stick on a pad |
 
-The mouse does the camera and the two triggers. The mouse is already in the hand doing the camera. Everything else is on the keyboard, and the keyboard leaves the camera alone. WASD is a normal walk-around cluster, and the walk follows the camera. The generator deletes actions that are no longer in its table. A renamed action cannot linger in `project.godot` forever.
+The mouse does the camera and the two triggers. The mouse is already in your hand doing the camera. Everything else is on the keyboard, and the keyboard leaves the camera alone. WASD is a normal walk-around cluster, and the walk follows the camera. The generator deletes actions that are no longer in its table. A renamed action cannot linger in `project.godot` forever.
 
 ### Determinism
 

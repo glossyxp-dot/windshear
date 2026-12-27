@@ -12,7 +12,7 @@ You want **Godot 4.7.2**, the same build CI uses — not 4.6, not 4.8.
 git clone https://github.com/glossyxp-dot/windshear.git
 cd windshear
 
-# import once, so .godot/ and the class cache exist
+# import once, so .godot/ and the global class cache exist
 godot --headless --editor --quit-after 20 --path .
 
 # the test suite
@@ -41,7 +41,7 @@ Do not rebuild any of this:
 | movement numbers | walk, slide, jump and wall-jump are settled and pinned by `TECH_SPEC.md` §3 |
 | the movement controller | `addons/windshear/movement/lancer_controller.gd` is the simulation and it is wired to the view |
 | the first-person view | `world/fps/fps_view.tscn` is the main scene. The camera is on the eye, the mouse is locked in the middle, the lens is 110° |
-| controls | the mouse is the camera and the triggers. The keyboard carries the rest |
+| controls | The mouse is the camera and the triggers. The keyboard carries the rest |
 | CI | pinned Godot, SHA-256 checked, import then tests then budget |
 
 ## Yours

@@ -1,6 +1,6 @@
 # Contributing
 
-WindShear is GPL code and CC-BY-SA content. It is going to stay that way. If that is a problem, this is not the project for you — that is fine.
+It is evident that WindShear is GPL code and CC-BY-SA content. It is going to stay that way. If that is a problem, this is not the project for you — that is fine.
 
 ## Your licence
 
@@ -14,11 +14,11 @@ No CLA and no copyright assignment. You keep your copyright. The licence does th
 
 ## Editions
 
-Editions are the reason for the open licence. Same city, same movement, somebody else's story. They are the community activity I actually want to see.
+Editions are the reason for the open licence. Same city, same movement, somebody else's story. They are the community activity worth seeing.
 
 An Edition that reuses the **code** inherits the GPL and has to be open source. One that reuses the **art or the official story** inherits CC-BY-SA. It has to be shared alike.
 
-Editions on the official index declare a licence and a `source_url` in `edition.json`. The index checks both. It lists nothing else. A local Edition always loads — there is no activation step to get around. The index curates. It does not gate.
+Editions on the official index declare a licence and a `source_url` in `edition.json`. The index checks both. It lists nothing else. A local Edition always loads — there is no activation step. The index curates. It does not gate.
 
 The format is written up in `editions/README.md`. A folder of JSON and a manifest. You can build one in an afternoon.
 
@@ -28,7 +28,7 @@ Fractures are a feature. The game ships nine of them on purpose. They are docume
 
 If you find a new one, name it. Give the exact inputs (frame numbers if you have them). Attach a clip. Open it in the Fracture Codex issue tracker. If it is accepted, it goes into `data/fractures.json` and into the game.
 
-**A shipped Fracture is never removed or altered — only added.** Somebody has a route recorded against version 1 of it. That route has to keep working. Leaving a weird bit of physics in the game is a much smaller sin than breaking everybody's splits. Breaking everybody's splits is worse. I have had this argument twice, and I lose both times. That is the correct outcome.
+**A shipped Fracture is never removed or altered — only added.** Somebody has a route recorded against version 1 of it. That route has to keep working. Leaving a weird bit of physics in the game is a much smaller sin than breaking everybody's splits. Breaking everybody's splits is worse. The correct outcome stands.
 
 The `wall_kiss_chain` Fracture still says "stacks to ×5" in the registry. That rule is why the base chain is three wall-jumps, though the registry text shipped that way. The Fracture is what the fourth and fifth jump belong to.
 
@@ -41,7 +41,7 @@ The cast, the arsenal, the enemy roster and the player's numbers live in `data/c
 - **Lancer is the only character with no pronouns.** Ilsa, Talia, Thorne, Miller and Solberg have them. Lancer has none anywhere, in any locale, and Lancer never speaks.
 - **Ilsa is silent in the prequel.** The five Fracture Year chapters are played as her. She does not speak in them, the same way Lancer does not. She starts talking again in the present day.
 
-The prequel also has its own roster. Concord military infantry, artillery and synths do not exist in 20XX — only the early bio-constructs. The test fails if a main-game enemy is named in a prequel chapter. This one catches people every time. The present-day roster is the one you have open.
+The prequel also has its own roster. Concord military infantry, artillery and synths do not exist in 20XX — only the early bio-constructs. The test fails if a main-game enemy is named in a prequel chapter. The present-day roster is the one you have open.
 
 ## Performance
 
@@ -53,7 +53,7 @@ This is not "we would like it to be fast". The game has to run on a 4 GB machine
 - No allocation in `_process` or `_physics_process`.
 - CI fails the build if a cell goes over.
 
-The per-cell numbers are checked by `tools/cell_budget_checker.gd`. The frame-loop rules are checked by the code-policy suite. Both run in CI. You find out before I do. That is deliberate. I would much rather a build fail than find out on somebody else's machine.
+The per-cell numbers are checked by `tools/cell_budget_checker.gd`. The frame-loop rules are checked by the code-policy suite. Both run in CI. You find out before the maintainer does. That is deliberate.
 
 ## Clicking, Not Typing
 
@@ -84,7 +84,7 @@ In a `.gd` file, only the comments change. Not one line of code. Not an identifi
 - [ ] 60 Hz determinism holds. No `randf()` in gameplay logic. Use the section-seeded generator so ghosts and replays match.
 - [ ] `godot --headless --path . res://tests/run_all.tscn` passes.
 - [ ] The memory budget check passes.
-- [ ] Lancer's gender is still unspecified, and Lancer still never speaks. Ilsa has pronouns; Lancer has none. No pronouns in Lancer's dialogue. No gendered voice direction. No gendered framing. This one is not negotiable. It is easy to break by accident.
+- [ ] Lancer's gender is still unspecified, and Lancer still never speaks. Ilsa has pronouns; Lancer has none. No pronouns in Lancer's dialogue. No gendered voice direction. No gendered framing. This one is not negotiable.
 - [ ] If you touched the cast, the arsenal, the roster or the player's numbers, the JSON changed. `GAME_DESIGN.md` changed together with it. The canon suite reads both.
 - [ ] Every action except the two triggers and the stick look still has a keyboard binding. The triggers are still on the mouse buttons. `test_input_map.gd` fails the build otherwise.
 
@@ -94,4 +94,4 @@ Small PRs land fast. One thing per PR. A sentence about why. Tests green. A PR t
 
 The input map is the same deal. It is not hand-written. `tools/setup_input_map.gd` writes it. A binding you change in `project.godot` gets undone the next time somebody runs the generator. Change the generator.
 
-Not sure whether something is wanted? Open an issue first. I would rather talk it through for ten minutes than review a week of work that went the wrong way.
+Not sure whether something is wanted? Open an issue first. It is better to talk it through for ten minutes than to review a week of work that went the wrong way.

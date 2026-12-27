@@ -5,9 +5,9 @@ SPDX-License-Identifier: CC-BY-SA-4.0.
 
 # Community Editions
 
-An Edition changes the story and keeps the world — same city, same movement, same section grid, different things happening in it.
+It is evident that an Edition changes the story and keeps the world — same city, same movement, same section grid, different things happening in it.
 
-An Edition is a data package. It isn't a plugin or private code, and the player doesn't have to activate it. There are no accounts, no DRM and no network requirement anywhere in this game — there won't be.
+An Edition is a data package. It is not a plugin or private code, and the player does not have to activate it. There are no accounts, no DRM and no network requirement anywhere in this game — there won't be.
 
 ## The Package
 
@@ -23,7 +23,7 @@ my-edition/.
   assets/.
 ```
 
-`story/` is optional. Where a file exists, it overrides the official file at the same relative path — that's described in `data/story/README.md`. `assets/` is optional too, for replacement art. Changing world geometry or mechanics means changing source, not writing an Edition.
+`story/` is optional. Where a file exists, it overrides the official file at the same relative path — that is described in `data/story/README.md`. `assets/` is optional too, for replacement art. Changing world geometry or mechanics means changing source, not writing an Edition.
 
 ## `edition.json`
 
@@ -55,7 +55,7 @@ A complete data-only example:
 }
 ```
 
-JSON has no comment syntax. I kept the SPDX line in a top-level `_meta` object next to the payload. Every JSON file in this repository does it that way. The `_meta` block in `edition.json` is optional and isn't one of the manifest's required fields.
+JSON has no comment syntax. The SPDX line is kept in a top-level `_meta` object next to the payload. Every JSON file in this repository does it that way. The `_meta` block in `edition.json` is optional and is not one of the manifest's required fields.
 
 ## The Index
 
@@ -63,6 +63,6 @@ Every Edition has to be open source. Code inherits GPL-2.0-or-later from the gam
 
 The official index won't list an Edition when its licence is missing or closed or proprietary or incompatible with whatever content it reuses. It also refuses an Edition whose `source_url` is missing or doesn't point at the corresponding source.
 
-That's the whole list. Worth being clear about what the index is, though: a distribution list, not a lock. An Edition somebody has installed locally always loads. Being turned down by the index never stops anyone from running it. There's no activation step to bypass, because there isn't one.
+That is the whole list. Worth being clear about what the index is, though: a distribution list, not a lock. An Edition somebody has installed locally always loads. Being turned down by the index never stops anyone from running it. There's no activation step to bypass, because there isn't one.
 
-I get asked about this more than any other rule in the repository. The short version is: the index curates, it doesn't gate. If your Edition is open and its licence matches what it reuses, it goes in. If it isn't, it still runs on your machine and nobody has to approve that either.
+The short version is: the index curates, it doesn't gate. If your Edition is open and its licence matches what it reuses, it goes in. If it isn't, it still runs on your machine and nobody has to approve that either.
