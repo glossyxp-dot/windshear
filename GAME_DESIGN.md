@@ -2,7 +2,7 @@
 
 This document describes the stage-one build. The game content it names has been taken out — what remains is the menu, the HUD, the rooms and the test maps, a clean base. `START_HERE.md` tells you where the project stands today.
 
-**One-line pitch.** *Twenty years ago, the Longhorn Biological Facility made a hypersmart organism that took over the world. Today, Lancer Ivanov is going to punch through the sky-canopy and set the wind free.*
+*Twenty years ago, the Longhorn Biological Facility made a hypersmart organism that took over the world. Today, Lancer Ivanov is going to punch through the sky-canopy and set the wind free.*
 
 ## 0. pillars
 
