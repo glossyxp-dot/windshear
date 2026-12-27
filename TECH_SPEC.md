@@ -15,11 +15,11 @@ Godot 4.7.2, Compatibility renderer, low-resolution 3D. The gameplay is full 3D 
 | fog | aggressive, per-layer | depth cueing and hides draw distance |
 | surface shader | a plain lit surface: colour, texture, glow | the look is the buffer, not the shader |
 
-The picture is drawn into a 480×270 buffer and blown up nearest-neighbour, so every pixel of the game is a big square block. That is the whole effect.
+The picture is drawn into a 480×270 buffer and blown up nearest-neighbour, so every pixel of the game is a big square block.
 
-It is not a console emulation. No vertex snapping, no affine warping, no five-bit colour, no ordered dither. The snapping bent the walls and made them crawl while you looked around. The colour depth pushed the dark surfaces onto the first step, and walls that faced away from the sun vanished into the sky. The shader is now a plain lit surface with no vertex stage, so neither problem can come back.
+It is not a console emulation. No vertex snapping, no affine warping, no five-bit colour, no ordered dither. The shader is now a plain lit surface with no vertex stage.
 
-The numbers live in `addons/windshear/render/ws_pixel_density.gd`, and `tests/test_surface.gd` asserts the same values against the project's own display settings. The window is pinned to the buffer at boot, because an editor that rewrites those settings cannot be allowed to change the look behind the suite's back:
+The numbers live in `addons/windshear/render/ws_pixel_density.gd`, and `tests/test_surface.gd` asserts the same values against the project's own display settings. The window is pinned to the buffer at boot:
 
 ```gdscript
 window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
@@ -45,7 +45,7 @@ The surface shader (`addons/windshear/render/ws_surface.gdshader`) is what a sur
 | fill light | ambient colour `(0.75, 0.8, 0.95)` at energy 1.5, in `assets/environments/section_light.tres` |
 | sky | background colour `(0.043, 0.051, 0.078)` |
 
-The sun is the key light. The fill light keeps the faces that turn away from it from going pure black, because a black wall against a dark sky is a wall that is not there.
+The sun is the key light. The fill light keeps the faces that turn away from it from going pure black.
 
 ## 2. Memory Budget
 
@@ -82,7 +82,7 @@ Cells load asynchronously with `ResourceLoader.load_threaded_request()`. Level g
 
 ### Camera
 
-The lens is wide, because the game is about speed. The camera turns on a head pivot at the eye, so looking up tilts the view instead of swinging it around the body. The camera keeps the width of the picture, so 110° is 110° across and the walls stand up straight. The lens does not move with the speed.
+The lens is wide. The camera turns on a head pivot at the eye. The camera keeps the width of the picture, so 110° is 110° across. The lens does not move with the speed.
 
 | feature | value |
 | --- | --- |
@@ -112,19 +112,19 @@ The controller reads the camera yaw through one exported property, `camera_yaw_n
 | Filament lock-on | 0.25 s cone assist, 18° half-angle |
 | fixed timestep | 60 Hz physics, `max_physics_steps_per_frame` 4 |
 
-The numbers above are duplicated in `addons/windshear/core/ws_tuning.gd`, and `tests/test_tuning.gd` asserts the two against each other. They are the same document in two forms: edit one and not the other, and the test tells you.
+The numbers above are duplicated in `addons/windshear/core/ws_tuning.gd`, and `tests/test_tuning.gd` asserts the two against each other.
 
-A slide opens a 2-frame window touching **any wall**. Inside that window arms the jump. Jumping while armed adds +0.8 m/s of horizontal speed, and the ground acceleration is skipped on that frame so it cannot eat the boost again. A chain is three wall-jumps long and it expires after 30 frames without a kiss.
+A slide opens a 2-frame window touching **any wall**. Jumping while armed adds +0.8 m/s of horizontal speed. A chain is three wall-jumps long and it expires after 30 frames without a kiss.
 
-The **16.4 m/s ceiling** is a hard horizontal speed limit on the boost: 14.0 (run) + 3 × 0.8 (a full chain) = 16.4. The discovery harness found a chain reaching 26.00 m/s before the ceiling existed. The ceiling keeps the full designed value of the technique and stops it being farmed.
+The **16.4 m/s ceiling** is a hard horizontal speed limit on the boost: 14.0 (run) + 3 × 0.8 (a full chain) = 16.4. The discovery harness found a chain reaching 26.00 m/s before the ceiling existed.
 
-The shipped `wall_kiss_chain` Fracture is what the old 18.0 m/s belongs to. Its registry text says "stacks to ×5", and registry text never changes once it has shipped. The Fracture raises the cap to five and the ceiling to 18.0 m/s (14.0 + 5 × 0.8), and the controller exposes `enable_wall_kiss_chain_fracture()` for it. The base game is three wall-jumps and 16.4 m/s; the Fracture is the fifth wall-jump.
+The shipped `wall_kiss_chain` Fracture is what the old 18.0 m/s belongs to. Its registry text says "stacks to ×5". The Fracture raises the cap to five and the ceiling to 18.0 m/s (14.0 + 5 × 0.8), and the controller exposes `enable_wall_kiss_chain_fracture()` for it.
 
-The base number moved down, not the Fracture moving up. The cap was three all along in the design, and the shipped registry text was the only place saying five. Reconciling it the other way would have taken an explicit product decision. Nobody made one.
+The base number moved down, not the Fracture moving up. The cap was three all along in the design, and the shipped registry text was the only place saying five.
 
 ### Input Map
 
-`[input]` in `project.godot` is generated by `tools/setup_input_map.gd`. Never hand-edit it, and never edit the generated section without editing the generator: the next run of the generator undoes you.
+`[input]` in `project.godot` is generated by `tools/setup_input_map.gd`. Never hand-edit it.
 
 The scheme is fixed, and `tests/test_input_map.gd` enforces it:
 
@@ -140,12 +140,12 @@ The scheme is fixed, and `tests/test_input_map.gd` enforces it:
 | alt fire | right mouse button |
 | camera | the mouse; the right stick on a pad |
 
-The mouse does the camera and the two triggers, because it is already in your hand doing the camera. Everything else is on the keyboard, and the keyboard leaves the camera alone. WASD is a normal walk-around cluster, and the walk follows the camera. The generator deletes actions that are no longer in its table, so a renamed action cannot linger in `project.godot` forever.
+The mouse does the camera and the two triggers. Everything else is on the keyboard. WASD is a normal walk-around cluster, and the walk follows the camera.
 
 ### Determinism
 
 - Fixed 60 Hz physics tick, `Engine.physics_ticks_per_second = 60`.
-- `physics_jitter_fix = 0.0`. Godot's default jitter fix nudges the timestep so physics lines up with the frame rate. Good for a smooth game. Bad for a game where a run is compared frame by frame.
+- `physics_jitter_fix = 0.0`.
 - No `randf()` in gameplay logic. A seeded `RandomNumberGenerator` per section (`section_id` hash) keeps replays and ghosts matching.
 - Ghosts record position/rotation/frame at 20 Hz, delta-compressed (§5).
 - The movement controller is a pure function of its input and its previous state: `simulate(delta, input)`. It does not read the clock, does not touch the scene tree beyond the physics queries it needs, and does not allocate.
@@ -154,7 +154,7 @@ The mouse does the camera and the two triggers, because it is already in your ha
 
 The shapes of these numbers come from Quake, GoldSrc, Doom, ULTRAKILL and GRACE. The sources, the evidence confidence, the folklore corrections and the design synthesis are in [`docs/MOVEMENT_RESEARCH.md`](docs/MOVEMENT_RESEARCH.md).
 
-**A movement glitch is never implemented on purpose.** The controller implements the verbs and nothing else. The techniques that exist are consequences of the physics, and the discovery harness finds them. They are not features built to be found.
+**A movement glitch is never implemented on purpose.** The controller implements the verbs and nothing else.
 
 ## 4. Sections
 
@@ -236,13 +236,13 @@ func apply(ctx: FractureContext) -> void: ...
 func should_trigger(ctx: FractureContext) -> bool: ...
 ```
 
-The registry is in `data/fractures.json`, loaded at boot. **Never remove or alter a shipped Fracture**, only add. Fracture logic lives outside the gameplay systems so it can be patched without touching core movement.
+The registry is in `data/fractures.json`, loaded at boot. **Never remove or alter a shipped Fracture**, only add.
 
-The **Fracture Codex** in-game is populated from `fractures.json` plus community submissions. Submissions come from a JSON file the player can drop into `user://`. A name, a description and an optional clip link. The game merges them without network access unless the player opts in.
+The **Fracture Codex** in-game is populated from `fractures.json` plus community submissions. Submissions come from a JSON file the player can drop into `user://`.
 
 ## 7. Cutscenes
 
-Two modes, both diegetic and both keeping the camera on Lancer:
+Two modes:
 
 ```gdscript
 enum BeatMode { AMBIENT, MAJOR }
@@ -261,10 +261,10 @@ enum BeatMode { AMBIENT, MAJOR }
 
 ## 8. Accessibility
 
-- Remappable input (keyboard + controller). No motion-only verbs. The mouse carries the camera and the two triggers, and nothing on the keyboard turns the camera.
-- Coyote time / input buffer / corner correction toggles ("assist" presets: off / standard / Relaxed), with the assist state recorded in the run config so leaderboards stay honest.
-- Colorblind-safe palettes. Wind direction is communicated by particle direction, not hue.
-- Subtitles always on, scalable, speaker-coloured.
+- Remappable input (keyboard + controller). No motion-only verbs.
+- Coyote time / input buffer / corner correction toggles ("assist" presets: off / standard / Relaxed).
+- Colorblind-safe palettes.
+- Subtitles always on, scalable.
 - Screen-shake, flash and chromatic aberration sliders.
 - No flashing above 3 Hz. Wind and flash effects respect photosensitivity settings.
 - The timer can be hidden for casual play.
