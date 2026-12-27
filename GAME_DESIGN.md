@@ -1,10 +1,10 @@
-# WINDSHEAR: dev directions
+# windshear. dev directions
 
 This document describes the stage-one build. The game content it names has been taken out — what remains is the menu, the HUD, the rooms and the test maps, a clean base. `START_HERE.md` tells you where the project stands today.
 
 **One-line pitch.** *Twenty years ago, the Longhorn Biological Facility made a hypersmart organism that took over the world. Today, Lancer Ivanov is going to punch through the sky-canopy and set the wind free.*
 
-## 0. Pillars
+## 0. pillars
 
 1. **Velocity is only part of it.** The pacing splits into four lanes — movement, combat, puzzles and stealth — and a section usually asks for one of them while punishing you for solving it with the others. Speed is the sharpest tool in the box, not the whole box.
 2. **The world is a machine, not a monster.** The antagonist is human-made: a war organism called **the Concord** that caged the world to prevent catastrophe. That argument is the main point of the game, and it never pretends otherwise.
@@ -16,7 +16,7 @@ This document describes the stage-one build. The game content it names has been 
 
 All seven pillars matter, and they argue with each other in places. That tension is deliberate. Consider it from both sides: a game about speed that forgets combat is a toy, and a game about combat that forgets speed is a shooter. The design lives in the argument between them.
 
-## 1. The Concord
+## 1. the concord
 
 Not aliens. Not nature. A machine, built by human high command and deployed twenty years ago to stop a war that was very nearly the end of everything.
 
@@ -87,7 +87,7 @@ The full roster, with pronouns and acts, lives in `data/cast.json`. The canon te
 
 **UNDER REGULATION.** Lancer leaves the canopy core intact and walks back down into the overcast, walled-in city to run safe, scheduled laps forever.
 
-## 2. Movement
+## 2. movement
 
 **Ground plane.** Gameplay happens on X/z, with Y for height. Movement is camera-relative: `W` walks away from the camera, `S` walks back, `A` and `D` strafe. Speed reads off the horizontal vector; precision reads off the jump arc.
 
@@ -118,7 +118,7 @@ Every boost comes from a specific, nameable input sequence. The speedrun scene c
 
 Precision is not a mini-game. It is the *same* run, done cleaner: the same route, fewer inputs, no wasted frames, tighter arcs, and no style. The game ranks both leaderboards — **time** (any route) and **precision** (no style, no Fractures, no assists).
 
-## 3. Scoring
+## 3. scoring
 
 Two independent rankings, so there is always a ladder:
 
@@ -130,7 +130,7 @@ Two independent rankings, so there is always a ladder:
 
 Style points come from slide chains, wall-jump chains, the thread bonus, the no-touch bonus, air time and a "flow" multiplier for chaining without touching the ground. Style is a *secondary* objective, so speedrunners never have to choose between fast and cool. Precision runs ban style entirely, which keeps the two ladders honest.
 
-## 4. Fractures
+## 4. fractures
 
 The Concord is old and patched, and it has **cracks**. Some of them ship on purpose. Finding one, naming it and exploiting it is a legitimate mastery path. The game treats it as a feature.
 
@@ -175,7 +175,7 @@ The nine are spread across the present-day chapters. No two sit in the same act.
 - **Speedrun-safe.** Fractures are legal in time runs and banned in Precision runs.
 - **Version-stable.** "Fixing" a Fracture would be a nerf for the community. The policy is simple: never remove one, only add new ones.
 
-## 5. 3D and the Camera
+## 5. 3d and the camera
 
 ### Staging
 
@@ -200,7 +200,7 @@ The freeze is literal and readable. Time scale drops to 0 for everything except 
 
 Lancer never feels like a puppet while this is happening. The player is still the protagonist when the game stops to talk.
 
-## 6. Chapter Structure
+## 6. chapter structure
 
 Every chapter is **12 numbered sections**, and the numbering is a first-class organising device. Saves, leaderboards, speedrun splits, mods and community routes all use it.
 
@@ -265,7 +265,7 @@ Every chapter opens in frame, with the camera on the player, and then lets loose
 
 Each chapter's 12 sections mix these roles (typical spread, 12 total). There are 3 or 4 traversal sections — the core speed and precision content. Combat takes 2 or 3, short and positional, or a firefight that has to be broken open with a route. There is one story beat, ambient or major-freeze. One challenge is optional and high-skill: a Fracture route or a precision line. Then come one or two connective sections — short, low-stakes, used as rest beats and splits.
 
-## 7. Open-World Feel, Not an Open World
+## 7. open-world feel, not an open world
 
 Landmarks are what make a world feel real. You are never more than about 40 seconds away from a landmark you saw earlier. The world stays continuous and legible, and WindShear copies that feeling without the sprawl.
 
@@ -273,7 +273,7 @@ Landmarks are what make a world feel real. You are never more than about 40 seco
 
 **How it is *not* open world.** Every section is a hand-authored cell, and nothing procedural sprawls. The world is about 4.5 hours of unique content, not 15. The freedom is in *how* you cross a section, not in *where* the world goes. The Concord's schedule means some routes are only open at certain times. The world changes without being open.
 
-## 8. Mechanics
+## 8. mechanics
 
 The brief said velocity is only part of it. Here is the full roster.
 
@@ -349,7 +349,7 @@ The Concord's sensors and turrets read the same unit. Fourteen metres a second i
 
 The world remembers your last 12 seconds and renders it as a translucent double. You can race it. It is a learning aid, a ghost and a competitive device, all one system. On death, Recall becomes the respawn: you re-enter the world as your own ghost, with a few seconds of overlap before you diverge.
 
-## 9. The Camera, in Play
+## 9. the camera, in play
 
 The camera is **first person on the eye**. The mouse walks it around the body. Movement is camera-relative, so the look is also the steering wheel — turn the view and forward turns with it.
 
@@ -357,7 +357,7 @@ There are numerous reasons why the mouse is the camera, and the first one is tha
 
 The lens is 110° across the picture, and it stays there. A lens that opens with the speed pulls the room apart every time the player slows down. The speed has to read through the movement and the camera, not through the frame. The pitch stops at 80°, so the world never turns over. The mouse is locked in the middle of the screen while a run is on, and a dot in the middle of the frame is the crosshair.
 
-## 10. Enemies and Hazards
+## 10. enemies and hazards
 
 The Concord does not fight Lancer. It denies the ground, one room at a time. Everything in the first table below is area denial: the level closes the route, changes the run, and turns the question into where you were going to be in two seconds.
 
@@ -399,7 +399,7 @@ The escalation runs with the acts. Act I gives you one scheduled gate per sectio
 
 **No instant-death.** Hazards reset you to the last checkpoint with a fast respawn (< 1.2 s) and no loading. Death is cheap; flow is protected.
 
-## 11. Open Source
+## 11. open source
 
 The brief: free and open source, with the community free to build versions of the game with different storylines — not an SDK.
 
@@ -435,7 +435,7 @@ The point of the copyleft, in practice, is that "other people have to open-sourc
 
 Mechanic and level tutorials, in-game and in the repo. Fracture discoveries — submit a name and a clip, the community votes, it goes in the Codex. Translation, since the string tables are already externalised. Accessibility options. Optimisations for low-end hardware. And **Editions**, which are the flagship community activity.
 
-## 12. RAM and Performance
+## 12. ram and performance
 
 Godot 4.7.2, **Compatibility renderer**, low-res internal buffer. The game has to fit in 4 GB.
 
@@ -462,7 +462,7 @@ Reference hardware: 8 GB RAM, a GTX 950 or integrated Vega 8, 4-core CPU. It has
 
 Vertex-coloured low-poly models, with no per-pixel textures where you can avoid them. Flat lighting, heavy fog, hard silhouettes. The picture itself is drawn into a 480×270 buffer and blown up with nearest-neighbour filtering, so every pixel is a big square block. The look is the low pixel density, not a console emulation.
 
-## 13. The Story
+## 13. the story
 
 **No cutscene camera, ever.**
 
@@ -478,7 +478,7 @@ The Concord "speaks" through the world itself: containment bulletins on street d
 
 **Endings:** three of them, differing by Fracture state and final choice.
 
-## 14. Roadmap
+## 14. roadmap
 
 ### Milestone 0 — "Does it feel good?" (2 weeks)
 
@@ -500,7 +500,7 @@ Art pass, audio, onboarding, menus, localization scaffolding. The gate is a publ
 
 Edition index, community maps, seasonal Fracture events (new Fractures added, never removed).
 
-## 15. Open Questions
+## 15. open questions
 
 1. **The Concord's endgame.** Does Lancer destroy it, reform it or outrun it? The three endings cover the range of it, but the middle-act reveal still needs locking.
 2. **The team.** Lancer runs for people now: Ilsa, Solberg, Talia and the Free-Band network. What is the network called in the fiction? What happens to it when the Concord starts asking questions?
@@ -511,17 +511,17 @@ Edition index, community maps, seasonal Fracture events (new Fractures added, ne
 7. **The prequel's length.** Five chapters is twenty-four hours of game time before the present day starts. Is that the right size for a prologue, or should the prequel be a cut-down version of the same chapters?
 8. **How much of Ilsa's silence survives.** She is silent in the prequel. Talks in the present day. Does she talk more than she does now, or is the mentor's job mostly written routes?
 
-## Appendix A: Section Numbering
+## appendix a. section numbering
 
 Sections are addressed as `chapter.section`, for example `2.07`. The prequel uses `P1` to `P5`, so `P3.07` is a real section and so is `13.07`. Splits, saves, leaderboards, Edition scripts and community route files all use that ID. Content inside a section is addressable as `chapter.section.beat` for major beats, for example `13.03.FRACTURE`.
 
-## Appendix B: Fracture Policy
+## appendix b. fracture policy
 
 Fractures live in `data/fractures.json`. Each one carries an id, a name, a version and a trigger description, along with an effect, a category (speed, precision or routing) and `speedrun_legal` — true in time runs and false in Precision runs. A Fracture is **never removed** once it has shipped, only added, because removing one is a breaking change to the community's routes.
 
 The same rule is why Fracture 3 still says "stacks to ×5". The base wall-jump chain is three, while that one is five. The fifth wall-jump is the Fracture.
 
-## Appendix C: Canon Files
+## appendix c. canon files
 
 | file | what it holds |
 | --- | --- |
