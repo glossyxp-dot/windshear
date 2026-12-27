@@ -1,7 +1,5 @@
 # Controls
 
-Here are the defaults, and here is why they are what they are.
-
 ## The Defaults
 
 | | |
@@ -22,11 +20,11 @@ The wall-jump chain is three long. Slide into a wall, press jump while the touch
 
 ## The Mouse
 
-The mouse is the camera. It is already in your hand, pointing at the thing you want to shoot, and the triggers go there too. Everything the player does with their left hand is on the keyboard; the keyboard carries movement, and the mouse carries aim.
+The mouse is the camera. The triggers go there too. Everything the player does with their left hand is on the keyboard.
 
-The keyboard does not carry the camera, and it used to. The arrows turned it, tilted it, and `W` and `S` tilted it as well. That gave the camera two owners, and they spent the whole run arguing. If you are on the mouse, the mouse should be the entire camera; if you are on a pad, the right stick should be the entire camera. The keyboard route is gone.
+The keyboard does not carry the camera, and it used to. The arrows turned it, tilted it, and `W` and `S` tilted it as well. If you are on the mouse, the mouse should be the entire camera; if you are on a pad, the right stick should be the entire camera.
 
-That leaves WASD as a normal walk-around cluster, which is what it always wanted to be. `W` and `S` walk forward and back along the camera's facing, and `A` and `D` strafe across it. Turning the mouse turns the camera, the walk follows the camera, and there is no fixed forward axis any more — forward is wherever you are looking.
+WASD is a normal walk-around cluster. `W` and `S` walk forward and back along the camera's facing, and `A` and `D` strafe across it. Turning the mouse turns the camera, the walk follows the camera, and there is no fixed forward axis any more.
 
 I changed my mind about this one. The game started as a side-on 2.5D thing, where side-on has no forward and no back, so `W` and `S` were sitting on jump and slide. That was a clever answer to a problem I made for myself. Full 3D walk-around is the honest answer, and the whole keyboard can do the obvious thing.
 
