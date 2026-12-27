@@ -2,7 +2,7 @@
 
 WindShear is GPL code and CC-BY-SA content, and it is going to stay that way. If that is a problem for you, then this is not the project for you. That is completely fine.
 
-## your licence
+## licence
 
 Code goes out under **GPL-2.0-or-later**. See `LICENSE`. Opening a PR means you are licensing it that way, so do not send code you do not have the right to relicense.
 
@@ -32,7 +32,7 @@ If you find a new one, name it. Give the exact inputs, frame numbers if you have
 
 The `wall_kiss_chain` Fracture still says "stacks to ×5" in the registry, and that rule is why the base chain is three wall-jumps. The registry text shipped that way. The Fracture is what the fourth and fifth jump belong to.
 
-## canon is data
+## canon
 
 The cast, the arsenal, the enemy roster and the player's numbers live in `data/cast.json`, `data/arsenal.json`, `data/enemies.json` and `data/player.json`. `GAME_DESIGN.md` is the prose version of the same thing.
 
@@ -56,11 +56,11 @@ This is not a case of "we would like it to be fast". The game has to run on a 4 
 
 The per-cell numbers are checked by `tools/cell_budget_checker.gd`, and the frame-loop rules are checked by the code-policy suite. Both run in CI, so you find out before the maintainer does. That is deliberate.
 
-## clicking, not typing
+## clicking
 
 The map is drawn in TrenchBroom. Sections, points and GUIs are made in the editor. Assets are imported in the Godot dock. Code is maintenance. It keeps the numbers honest and keeps the designers safe.
 
-## the voice
+## voice
 
 The docs and the code comments are written in one voice. Match it.
 
@@ -77,7 +77,7 @@ The docs and the code comments are written in one voice. Match it.
 
 In a `.gd` file, only the comments change. Not one line of code, not an identifier, not a string literal, not a number. The licence block at the top keeps its exact bytes.
 
-## before the pr
+## before
 
 - [ ] You have read `GAME_DESIGN.md`. It is the spec, not a mood board.
 - [ ] New mechanics fit the existing verbs. Run, slide, jump, wall-jump, filament, wind. A new core verb is a design conversation before it is a PR.
@@ -89,7 +89,7 @@ In a `.gd` file, only the comments change. Not one line of code, not an identifi
 - [ ] If you touched the cast, the arsenal, the roster or the player's numbers, the JSON changed and `GAME_DESIGN.md` changed together with it. The canon suite reads both.
 - [ ] Every action except the two triggers and the stick look still has a keyboard binding, and the triggers are still on the mouse buttons. `test_input_map.gd` fails the build otherwise.
 
-## landing a pr
+## landing
 
 Small PRs land fast. One thing per PR, a sentence about why, and tests green. A PR that touches movement numbers in `ws_tuning.gd` also touches `TECH_SPEC.md` §3. `test_tuning.gd` reads the Markdown and compares. Change one without the other and the build fails on purpose.
 

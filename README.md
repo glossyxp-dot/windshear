@@ -12,7 +12,7 @@ There are numerous reasons why the mouse is the camera. It is already in your ha
 
 Everything is open source, code and content alike. An Edition is a folder of JSON, so you can make one without writing any code, and nobody has to ask first.
 
-## the documents
+## documents
 
 - [Game Design](GAME_DESIGN.md). Pillars, cast, 25 chapters.
 - [Technical Spec](TECH_SPEC.md). Renderer budgets, every movement number.
@@ -31,7 +31,7 @@ Everything is open source, code and content alike. An Edition is a folder of JSO
 - [Contributing](CONTRIBUTING.md).
 - [Start Here](START_HERE.md).
 
-## the design, short
+## design
 
 | | |
 | --- | --- |
@@ -49,7 +49,7 @@ Everything is open source, code and content alike. An Edition is a folder of JSO
 | Memory | 2.5 GB typical, 4 GB hard ceiling |
 | Licence | Code GPL-2.0-or-later, content CC-BY-SA 4.0, Editions stay open source |
 
-## run it
+## run
 
 ```bash
 godot --path . --editor                            # the editor
