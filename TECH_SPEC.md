@@ -1,6 +1,6 @@
 # WINDSHEAR — technical specification
 
-One target drives every technical choice in this project: **Godot 4.7.2**, the Compatibility renderer, and low-resolution 3D. The gameplay is full 3D on the ground plane, and the RAM ceiling is hard at **4 GB**.
+Godot 4.7.2, Compatibility renderer, low-resolution 3D. The gameplay is full 3D on the ground plane, and the RAM ceiling is hard at **4 GB**.
 
 ## 1. The Renderer
 
@@ -15,9 +15,9 @@ One target drives every technical choice in this project: **Godot 4.7.2**, the C
 | fog | aggressive, per-layer | depth cueing and hides draw distance |
 | surface shader | a plain lit surface: colour, texture, glow | the look is the buffer, not the shader |
 
-**The look is a low pixel density.** The picture is drawn into a 480×270 buffer and blown up nearest-neighbour, so every pixel of the game is a big square block. That is the whole effect.
+The picture is drawn into a 480×270 buffer and blown up nearest-neighbour, so every pixel of the game is a big square block. That is the whole effect.
 
-It is not a console emulation, and this matters. No vertex snapping, no affine warping, no five-bit colour, no ordered dither. The snapping bent the walls and made them crawl while you looked around. The colour depth pushed the dark surfaces onto the first step, and walls that faced away from the sun vanished into the sky. The shader is now a plain lit surface with no vertex stage, so neither problem can come back.
+It is not a console emulation. No vertex snapping, no affine warping, no five-bit colour, no ordered dither. The snapping bent the walls and made them crawl while you looked around. The colour depth pushed the dark surfaces onto the first step, and walls that faced away from the sun vanished into the sky. The shader is now a plain lit surface with no vertex stage, so neither problem can come back.
 
 The numbers live in `addons/windshear/render/ws_pixel_density.gd`, and `tests/test_surface.gd` asserts the same values against the project's own display settings. The window is pinned to the buffer at boot, because an editor that rewrites those settings cannot be allowed to change the look behind the suite's back:
 
@@ -27,7 +27,7 @@ window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 window.content_scale_size = Vector2i(480, 270)
 ```
 
-The surface shader (`addons/windshear/render/ws_surface.gdshader`) is the other half of the look — what a surface is made of.
+The surface shader (`addons/windshear/render/ws_surface.gdshader`) is what a surface is made of.
 
 | knob | what it does |
 | --- | --- |
@@ -66,7 +66,7 @@ Internal buffer 480×270 × 4 bytes ≈ 0.5 MB
 
 ### Streaming
 
-The CellManager holds three cells. `current_cell` is the one you are in, `prefetch_cell` is the one it loads ahead of you, and `retired_cells` are the ones you left — at most 2 of them, unloaded after hysteresis.
+The CellManager holds three cells. `current_cell` is the one you are in, `prefetch_cell` is the one it loads ahead of you, and `retired_cells` are the ones you left. At most 2 of them, unloaded after hysteresis.
 
 Cells load asynchronously with `ResourceLoader.load_threaded_request()`. Level geometry is merged per cell into a small number of `MultiMeshInstance3D` / `MeshInstance3D` nodes to keep draw calls at or under 220.
 
@@ -112,15 +112,15 @@ The controller reads the camera yaw through one exported property, `camera_yaw_n
 | Filament lock-on | 0.25 s cone assist, 18° half-angle |
 | fixed timestep | 60 Hz physics, `max_physics_steps_per_frame` 4 |
 
-The numbers above are duplicated in `addons/windshear/core/ws_tuning.gd`, and `tests/test_tuning.gd` asserts the two against each other. They are the same document in two forms: edit one and not the other, and the test tells you. That is the whole point of writing it that way.
+The numbers above are duplicated in `addons/windshear/core/ws_tuning.gd`, and `tests/test_tuning.gd` asserts the two against each other. They are the same document in two forms: edit one and not the other, and the test tells you.
 
-**Wall-jump definition.** A slide opens a 2-frame window touching **any wall**. Inside that window arms the jump. Jumping while armed adds +0.8 m/s of horizontal speed, and the ground acceleration is skipped on that frame so it cannot eat the boost again. A chain is three wall-jumps long and it expires after 30 frames without a kiss.
+A slide opens a 2-frame window touching **any wall**. Inside that window arms the jump. Jumping while armed adds +0.8 m/s of horizontal speed, and the ground acceleration is skipped on that frame so it cannot eat the boost again. A chain is three wall-jumps long and it expires after 30 frames without a kiss.
 
 The **16.4 m/s ceiling** is a hard horizontal speed limit on the boost: 14.0 (run) + 3 × 0.8 (a full chain) = 16.4. The discovery harness found a chain reaching 26.00 m/s before the ceiling existed. The ceiling keeps the full designed value of the technique and stops it being farmed.
 
 The shipped `wall_kiss_chain` Fracture is what the old 18.0 m/s belongs to. Its registry text says "stacks to ×5", and registry text never changes once it has shipped. The Fracture raises the cap to five and the ceiling to 18.0 m/s (14.0 + 5 × 0.8), and the controller exposes `enable_wall_kiss_chain_fracture()` for it. The base game is three wall-jumps and 16.4 m/s; the Fracture is the fifth wall-jump.
 
-The base number moved down, not the Fracture moving up. The cap was three all along in the design, and the shipped registry text was the only place saying five. Reconciling it the other way would have taken an explicit product decision — nobody made one.
+The base number moved down, not the Fracture moving up. The cap was three all along in the design, and the shipped registry text was the only place saying five. Reconciling it the other way would have taken an explicit product decision. Nobody made one.
 
 ### Input Map
 
@@ -145,7 +145,7 @@ The mouse does the camera and the two triggers, because it is already in your ha
 ### Determinism
 
 - Fixed 60 Hz physics tick, `Engine.physics_ticks_per_second = 60`.
-- `physics_jitter_fix = 0.0`. Godot's default jitter fix nudges the timestep so physics lines up with the frame rate — good for a smooth game, bad for a game where a run is compared frame by frame.
+- `physics_jitter_fix = 0.0`. Godot's default jitter fix nudges the timestep so physics lines up with the frame rate. Good for a smooth game. Bad for a game where a run is compared frame by frame.
 - No `randf()` in gameplay logic. A seeded `RandomNumberGenerator` per section (`section_id` hash) keeps replays and ghosts matching.
 - Ghosts record position/rotation/frame at 20 Hz, delta-compressed (§5).
 - The movement controller is a pure function of its input and its previous state: `simulate(delta, input)`. It does not read the clock, does not touch the scene tree beyond the physics queries it needs, and does not allocate.
@@ -154,7 +154,7 @@ The mouse does the camera and the two triggers, because it is already in your ha
 
 The shapes of these numbers come from Quake, GoldSrc, Doom, ULTRAKILL and GRACE. The sources, the evidence confidence, the folklore corrections and the design synthesis are in [`docs/MOVEMENT_RESEARCH.md`](docs/MOVEMENT_RESEARCH.md).
 
-One rule governs the whole file: **a movement glitch is never implemented on purpose.** The controller implements the verbs and nothing else. The techniques that exist are consequences of the physics, and the discovery harness finds them — they are not features built to be found.
+**A movement glitch is never implemented on purpose.** The controller implements the verbs and nothing else. The techniques that exist are consequences of the physics, and the discovery harness finds them. They are not features built to be found.
 
 ## 4. Sections
 
@@ -215,7 +215,7 @@ A section is a `PackedScene` containing:
 
 - Local PB + ghost storage.
 - Export/import of `.wbsplit` / `.wbroute` files.
-- A documented HTTP format so the community can run their own board. The game can POST to a configurable URL — opt-in, with no telemetry by default.
+- A documented HTTP format so the community can run their own board. The game can POST to a configurable URL. Opt-in, with no telemetry by default.
 
 Free, server-free and fork-friendly.
 
@@ -236,13 +236,13 @@ func apply(ctx: FractureContext) -> void: ...
 func should_trigger(ctx: FractureContext) -> bool: ...
 ```
 
-The registry is in `data/fractures.json`, loaded at boot. The policy is simple: **never remove or alter a shipped Fracture**, only add. Fracture logic lives outside the gameplay systems so it can be patched without touching core movement.
+The registry is in `data/fractures.json`, loaded at boot. **Never remove or alter a shipped Fracture**, only add. Fracture logic lives outside the gameplay systems so it can be patched without touching core movement.
 
-The **Fracture Codex** in-game is populated from `fractures.json` plus community submissions. Submissions come from a JSON file the player can drop into `user://` — a name, a description and an optional clip link. The game merges them without network access unless the player opts in.
+The **Fracture Codex** in-game is populated from `fractures.json` plus community submissions. Submissions come from a JSON file the player can drop into `user://`. A name, a description and an optional clip link. The game merges them without network access unless the player opts in.
 
 ## 7. Cutscenes
 
-There are two modes, both diegetic and both keeping the camera on Lancer:
+Two modes, both diegetic and both keeping the camera on Lancer:
 
 ```gdscript
 enum BeatMode { AMBIENT, MAJOR }
@@ -356,4 +356,4 @@ No accounts. No DRM. No mandatory network.
 | The input scheme drifts away from what was agreed | `tests/test_input_map.gd` reads the map and fails the build on any action without a keyboard binding |
 | A wall-jump chain gets farmed for a bigger number | The hard ceiling of 16.4 m/s, plus the characterisation suite that plays the technique against the controller |
 
-Of all of these, the last two are the ones that actually happened. Everything else in the table is a guess.
+The last two are the ones that actually happened. Everything else in the table is a guess.
