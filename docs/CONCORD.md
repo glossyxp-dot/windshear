@@ -18,13 +18,13 @@ It has no face and no ego. It talks through PA chimes, klaxons, street displays 
 
 > Atmospheric canopy closing. No traffic is scheduled above the last regulation layer.
 
-It never explains itself, and it never argues its case, because it does not know it has one. The moral argument belongs to the player.
+It never explains itself.
 
 ## Where it came from
 
 It was housed in the **Longhorn Biological Facility** when it was dropped, and it took the facility with it. What is left standing over the ruins is the **Concord Monolith** — a massive, featureless biomechanical cube. It looks nothing like a research station, and it is not supposed to.
 
-Inside is worse. The corridors are Longhorn's own — same tile floors, same lab signage, Longhorn's wayfinding arrows — stretched to cathedral proportions. Vertical shafts go up further than the building ever did. Dozens of extra pathways appear that no engineer drew. The Concord did not design the Monolith; it grew it, and it kept the signage. Signage was cheap, and a building full of labels still looks like a building.
+Inside is worse. The corridors are Longhorn's own — same tile floors, same lab signage, Longhorn's wayfinding arrows — stretched to cathedral proportions. Vertical shafts go up further than the building ever did. Dozens of extra pathways appear that no engineer drew. The Concord did not design the Monolith; it grew it, and it kept the signage.
 
 The Concord's paperwork is in there too. The observation bunkers and the core wings hold it, along with the people who signed it. Act IV is the inside of that cube, and the game's history is kept there.
 
@@ -38,7 +38,7 @@ Three rules, and every denial in the game comes from one of them.
 
 **Carrying unapproved hardware or data between blocks is forbidden.** No radio transceivers, no memory drives, no tools that are not on the manifest.
 
-One reason covers all three. The Concord was built to stop human factions from coordinating a second war, and the thing that stops factions coordinating is making sure they never meet. Twenty years on, it is still enforcing that reason with the methods it was given. It has never needed a second one.
+One reason covers all three. The Concord was built to stop human factions from coordinating a second war, and the thing that stops factions coordinating is making sure they never meet.
 
 ## The growth
 
@@ -46,7 +46,7 @@ Where concrete tore in the fighting, it grew what the field calls a **Grown Seam
 
 None of it is alive in any way a person would recognise. It does not want anything. It closes gaps because closing gaps is what it was told to do, by something at the top, and it is still a piece of military automation executing its last standing order.
 
-Down in the spine basement you can see it: warm pillars that are not pillars any more, dark fluid where the rebar pushes through a soft edge where a blast door used to meet concrete. It is the ugliest thing in the game, and it is still, technically, a repair log. That stays that way.
+Down in the spine basement you can see it: warm pillars that are not pillars any more, dark fluid where the rebar pushes through a soft edge where a blast door used to meet concrete.
 
 ## How it fights
 
