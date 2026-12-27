@@ -1,41 +1,35 @@
 <!--
-SPDX-FileCopyrightText: 2026 the WINDSHEAR contributors
-SPDX-License-Identifier: CC-BY-SA-4.0
+SPDX-FileCopyrightText: 2026 the WINDSHEAR contributors.
+SPDX-License-Identifier: CC-BY-SA-4.0.
 -->
 
-# community Editions
+# Community Editions
 
-an Edition changes the story n keeps the world same city, same movement,
-same section grid different things happening in it :D
+An Edition changes the story and keeps the world — same city, same movement, same section grid, different things happening in it.
 
-an Edition is a data package it isnt a plugin or private code, n the
-player doesnt have to activate it there are no accounts, no DRM n no
-network requirement anywhere in this game there wont be
+An Edition is a data package. It isn't a plugin or private code, and the player doesn't have to activate it. There are no accounts, no DRM and no network requirement anywhere in this game — there won't be.
 
-## the package
+## The Package
 
-```text
-my-edition/
-  edition.json
-  story/
-    endings.json
-    dialogue/
-      en.json
-    beats/
-      13.03.beat.json
-  assets/
+```
+my-edition/.
+  edition.json.
+  story/.
+    endings.json.
+    dialogue/.
+      en.json.
+    beats/.
+      13.03.beat.json.
+  assets/.
 ```
 
-`story/` is optional where a file exists, it overrides the official file at
-teh same relative path that is described in `data/story/README.md` `assets/`
-is optional too, for replacement art changing world geometry or mechanics
-means changing source, not writing an Edition
+`story/` is optional. Where a file exists, it overrides the official file at the same relative path — that's described in `data/story/README.md`. `assets/` is optional too, for replacement art. Changing world geometry or mechanics means changing source, not writing an Edition.
 
 ## `edition.json`
 
 | field | type | meaning |
 | --- | --- | --- |
-| `id` | string | stable identifier. pick one and keep it |
+| `id` | string | stable identifier. Pick one and keep it |
 | `name` | string | what the Edition browser shows |
 | `author` | string | a person or a collective |
 | `story_path` | string | relative path to the story root. `story` is the normal answer |
@@ -43,7 +37,7 @@ means changing source, not writing an Edition
 | `license` | string | SPDX identifier for the Edition's own work |
 | `source_url` | string | where the corresponding source lives |
 
-a complete data-only example:
+A complete data-only example:
 
 ```json
 {
@@ -61,28 +55,14 @@ a complete data-only example:
 }
 ```
 
-JSON has no comment syntax I kept the SPDX line in a top-level `_meta` object
-next to the payload every JSON file in this repository does it that way the
-`_meta` block in `edition.json` is optional n isnt one of the manifest's
-required fields
+JSON has no comment syntax. I kept the SPDX line in a top-level `_meta` object next to the payload. Every JSON file in this repository does it that way. The `_meta` block in `edition.json` is optional and isn't one of the manifest's required fields.
 
-## the index
+## The Index
 
-every Edition has to be open source code inherits `GPL-2.0-or-later` from
-teh game a data-only Edition that reuses official story or art inherits
-`CC-BY-SA 4.0` n stays share-alike
+Every Edition has to be open source. Code inherits GPL-2.0-or-later from the game. A data-only Edition that reuses official story or art inherits CC-BY-SA 4.0 and stays share-alike.
 
-the official index wont list an Edition when its licence is missing or closed
-or proprietary or incompatible with whatever content it reuses it also
-refuses an Edition whose `source_url` is missing or doesnt point at the
-corresponding source :)
+The official index won't list an Edition when its licence is missing or closed or proprietary or incompatible with whatever content it reuses. It also refuses an Edition whose `source_url` is missing or doesn't point at the corresponding source.
 
-thats the whole list worth being clear about what the index is, though: a
-distribution list, not a lock an Edition somebody has installed locally
-always loads being turned down by the index never stops anyone from running
-it theres no activation step to bypass, because there isnt one
+That's the whole list. Worth being clear about what the index is, though: a distribution list, not a lock. An Edition somebody has installed locally always loads. Being turned down by the index never stops anyone from running it. There's no activation step to bypass, because there isn't one.
 
-I get asked about this more than any other rule in the repository the short
-version is: the index curates, it doesnt gate if your Edition is open n its
-licence matches what it reuses, it goes in if it isnt, it still runs on your
-machine n nobody has to approve that either
+I get asked about this more than any other rule in the repository. The short version is: the index curates, it doesn't gate. If your Edition is open and its licence matches what it reuses, it goes in. If it isn't, it still runs on your machine and nobody has to approve that either.

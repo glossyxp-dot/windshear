@@ -14,7 +14,7 @@
       "display_name": "Lancer",
       "color": "#82CFFF",
       "silent": true,
-      "note": "Lancer Ivanov never speaks. Lines attached here are bracketed action directions. I don't use pronouns for Lancer in any locale."
+      "note": "Lancer Ivanov never speaks. Lines attached here are bracketed action directions. I dont use pronouns for Lancer in any locale."
     },
     {
       "id": "the_concord",
@@ -26,7 +26,7 @@
       "id": "ilsa_renn",
       "display_name": "Ilsa Renn",
       "color": "#86D69A",
-      "note": "The prequel protagonist and Lancer's mentor. Ilsa is also the Concord's FIRST RUNNER: a veteran smuggler who trained Lancer, then a military dispatch runner during the Fracture Year. She says nothing in the five prequel chapters. In the present day, she talks."
+      "note": "The prequel protagonist and Lancers mentor. Ilsa is a surviving scientist who develops Lancer superhuman modifications applied in chapter one. She survives and helps. She says nothing in the five prequel chapters. In the present day, she talks."
     },
     {
       "id": "warden_saye",
@@ -38,13 +38,13 @@
       "id": "first_runner",
       "display_name": "FIRST RUNNER",
       "color": "#C4A7FF",
-      "note": "The Concord's designation for Ilsa Renn's recorded movement profile from the Fracture Year. It is a recording of her, not a separate person."
+      "note": "The Concords designation for Ilsa Renns recorded movement profile from the Fracture Year. It is a recording of her, not a separate person."
     },
     {
       "id": "civil_defense",
       "display_name": "CIVIL DEFENSE",
       "color": "#D8D2B8",
-      "note": "The civil-defence broadcasts of the Fracture Year. A channel with a voice on it and nobody behind it. The Concord has not taken the channel over yet."
+      "note": "The civil-defence broadcasts of the Fracture Year. A channel carrying Concord military traffic only orders to infantry and hardware, never aimed at civilians."
     },
     {
       "id": "aris_thorne",
@@ -62,13 +62,13 @@
       "id": "henrik_solberg",
       "display_name": "Henrik Solberg",
       "color": "#9AC8D6",
-      "note": "A block machinist in Quarantine Block 404 and a former Wind Regulator technician. He keeps the Filament restrung and the rifles alive."
+      "note": "A block machinist in Quarantine Block 404 and a former wind Regulator technician. He keeps the rifles alive."
     },
     {
       "id": "talia_korr",
       "display_name": "Talia Korr",
       "color": "#D6A9C8",
-      "note": "A signal operator for the Free-Band Network. She talks into Lancer's earpiece one way, because Lancer never answers."
+      "note": "A signal operator for the Free-Band Network. She talks into Lancers earpiece one way, because Lancer never answers."
     }
   ],
   "lines": [
@@ -80,7 +80,7 @@
     {
       "id": "en.002",
       "speaker_id": "the_concord",
-      "text": "Courier Lancer. Your license permits the licensed route only."
+      "text": "Lancer. Your license permits the licensed route only."
     },
     {
       "id": "en.003",
@@ -410,7 +410,7 @@
     {
       "id": "en.068",
       "speaker_id": "warden_saye",
-      "text": "You think you're freeing them, runner. Look down. Twenty years of zero war. Break that canopy, and they'll burn the sky down all over again."
+      "text": "You think youre freeing them, runner. Look down. Twenty years of zero war. Break that canopy, and theyll burn the sky down all over again."
     },
     {
       "id": "en.069",

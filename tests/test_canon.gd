@@ -312,21 +312,18 @@ func _test_the_arsenal() -> void:
 	ok(unknown.is_empty(), "every enemy a weapon names is in the roster (%s)" % ", ".join(unknown))
 
 	# the items and the map utilities.
-	ok(_array(_arsenal, "items").size() >= 5, "the arsenal holds at least five usable items")
+	ok(_array(_arsenal, "items").size() >= 4, "the arsenal holds at least four usable items")
 	ok(_array(_arsenal, "utilities").size() >= 5, "the world holds at least five map utilities")
 
 	var item_ids := {}
 	for item in _array(_arsenal, "items"):
 		item_ids[String(item.id)] = item
-	ok(item_ids.has("field_ration_trauma_kit"), "the ration and trauma kit are in the list")
-	ok(item_ids.has("adrenaline_stim_pen"), "the stim-pen is in the list")
+	ok(item_ids.has("medkit"), "the medkit is in the list")
+	ok(item_ids.has("adrenaline_pen"), "the adrenaline pen is in the list")
 	ok(item_ids.has("emp_scrambler_flare"), "the scrambler flare is in the list")
 	ok(item_ids.has("thermal_foil_cloak"), "the thermal-foil cloak is in the list")
-	ok(item_ids.has("pneumatic_grapple_spool"), "the grapple spool is in the list")
-	ok(_acts_are(item_ids["pneumatic_grapple_spool"], ["prequel"]),
-		"the grapple spool is prequel only")
-	ok(_acts_are(item_ids["adrenaline_stim_pen"], ["main"]),
-		"the stim-pen is main game only")
+	ok(_acts_are(item_ids["adrenaline_pen"], ["main"]),
+		"the adrenaline pen is main game only")
 
 
 ## true when the weapon or item is available in exactly these parts.

@@ -32,10 +32,10 @@
     {
       "id": "wind_pocket",
       "display_name": "Wind Pocket",
-      "version": 1,
+      "version": 2,
       "category": "speed",
       "trigger": "Leaving a downdraft at the exact frame",
-      "effect": "1.6× launch impulse",
+      "effect": "1.6\u00d7 launch impulse",
       "speedrun_legal": true,
       "precision_legal": false,
       "description": "A downdraft edge transfers a larger launch impulse when the runner leaves it on the exact release frame. A slower exit remains available."
@@ -43,29 +43,18 @@
     {
       "id": "wall_kiss_chain",
       "display_name": "Wall-Kiss Chain",
-      "version": 1,
+      "version": 3,
       "category": "speed",
       "trigger": "Contacting a wall within 2 frames of a slide start",
-      "effect": "+0.8 m/s, stacks to ×5",
+      "effect": "+0.8 m/s, stacks to \u00d75",
       "speedrun_legal": true,
       "precision_legal": false,
       "description": "A tight slide-to-wall contact can begin a repeatable boost chain. The boost is capped at five wall kisses."
     },
     {
-      "id": "zip_transfer",
-      "display_name": "Zip Transfer",
-      "version": 1,
-      "category": "speed",
-      "trigger": "Releasing a zip anchor within 3 frames of contact",
-      "effect": "Keeps 140% of speed",
-      "speedrun_legal": true,
-      "precision_legal": false,
-      "description": "A zip release made at anchor contact preserves more velocity than a normal release. The usual release remains a valid route."
-    },
-    {
       "id": "gate_timing",
       "display_name": "Gate Timing",
-      "version": 1,
+      "version": 4,
       "category": "routing",
       "trigger": "Passing a closing Concord gate on the frame it starts to open",
       "effect": "Gate never re-closes on you",
@@ -76,7 +65,7 @@
     {
       "id": "regulator_overdraw",
       "display_name": "Regulator Overdraw",
-      "version": 1,
+      "version": 5,
       "category": "speed",
       "trigger": "Sliding along a wind regulator's exhaust vent",
       "effect": "Free acceleration, ignores friction",
@@ -85,20 +74,9 @@
       "description": "A regulator's exhaust grants a friction-free acceleration window while the runner slides along the vent. The vent can also be crossed without using the boost."
     },
     {
-      "id": "grav_lift_double",
-      "display_name": "Grav-Lift Double",
-      "version": 1,
-      "category": "speed",
-      "trigger": "Re-grabbing a filament anchor during ascent",
-      "effect": "Second pull at full force",
-      "speedrun_legal": true,
-      "precision_legal": false,
-      "description": "A second anchor grab during ascent repeats the pull at full force. One pull remains sufficient for the standard ascent line."
-    },
-    {
       "id": "frame_skip",
       "display_name": "Frame Skip",
-      "version": 1,
+      "version": 6,
       "category": "precision",
       "trigger": "Jump buffering across a 2-frame landing",
       "effect": "Skips the landing animation entirely",
@@ -109,7 +87,7 @@
     {
       "id": "the_long_fall",
       "display_name": "The Long Fall",
-      "version": 1,
+      "version": 7,
       "category": "routing",
       "trigger": "Falling past a floor's collision LOD switch",
       "effect": "Passes through one floor, lands below",
@@ -120,7 +98,7 @@
     {
       "id": "cascade",
       "display_name": "Cascade",
-      "version": 1,
+      "version": 8,
       "category": "speed",
       "trigger": "Killing a regulator drone mid-spin",
       "effect": "+0.4 s of air control, no friction",
@@ -131,24 +109,13 @@
     {
       "id": "sound_skip",
       "display_name": "Sound Skip",
-      "version": 1,
+      "version": 9,
       "category": "precision",
       "trigger": "Triggering a sound cue on the exact frame of a section transition",
       "effect": "Cue doesn't play, doesn't interrupt",
       "speedrun_legal": true,
       "precision_legal": false,
       "description": "A transition cue triggered on its exact frame is suppressed and does not interrupt the run. Normal cues still play on the ordinary transition frame."
-    },
-    {
-      "id": "the_first_runners_path",
-      "display_name": "The First Runner's Path",
-      "version": 1,
-      "category": "routing",
-      "trigger": "Reaching Chapter 4's fracture site with all 11 other Fractures known",
-      "effect": "Unlocks the third ending",
-      "speedrun_legal": true,
-      "precision_legal": false,
-      "description": "At Chapter 4's fracture site, knowing all other Fractures reveals the path used by the First Runner. The route unlocks THE SECOND FRACTURE ending."
     }
   ]
 }

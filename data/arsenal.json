@@ -4,7 +4,7 @@
     "spdx_file_copyright_text": "2026 the WINDSHEAR contributors",
     "license": "CC-BY-SA-4.0",
     "schema": "windshear.arsenal.v1",
-    "description": "Seven weapons, five usable items and five map-built utilities, with the chapters and characters that can reach them."
+    "description": "Seven weapons, four usable items and five map-built utilities, with the chapters and characters that can reach them."
   },
   "version": 1,
   "availability": {
@@ -15,7 +15,7 @@
   "weapons": [
     {
       "id": "p20_courier",
-      "name": "P-20 \"Courier\"",
+      "name": "9mm pistol",
       "kind": "service_pistol",
       "calibre": "9mm",
       "acts": ["prequel", "main"],
@@ -31,7 +31,7 @@
       "acts": ["prequel", "main"],
       "users": ["ilsa_renn", "lancer"],
       "effective_against": ["concord_trooper", "concord_dartbug", "unarmoured"],
-      "notes": "Named for the Concord's Vigilance Protocols. It shares 9mm ammunition with the P-20, so the two guns never fight over the last belt. This is a close-quarters gun, and it is loud."
+      "notes": "Named for the Concord's Vigilance Protocols. It shares 9mm ammunition with the 9mm pistol, so the two guns never fight over the last belt. This is a close-quarters gun, and it is loud."
     },
     {
       "id": "m98_longhorn",
@@ -65,7 +65,7 @@
     },
     {
       "id": "at7_goliath",
-      "name": "AT-7 \"Goliath\"",
+      "name": "RPG",
       "kind": "anti_tank_launcher",
       "calibre": null,
       "acts": ["main"],
@@ -86,16 +86,16 @@
   ],
   "items": [
     {
-      "id": "field_ration_trauma_kit",
-      "name": "Field Ration / Trauma Kit",
+      "id": "medkit",
+      "name": "medkit",
       "acts": ["prequel", "main"],
       "users": ["ilsa_renn", "lancer"],
       "effect": "Restores 25 HP, capped at the 100 HP base",
-      "notes": "The Concord Med-Dispenser drops these on the wall. A Trauma Kit is the same thing by hand."
+      "notes": "The concord standard medical device drops these on the wall. A trauma kit is the same thing by hand."
     },
     {
-      "id": "adrenaline_stim_pen",
-      "name": "Adrenaline Stim-Pen",
+      "id": "adrenaline_pen",
+      "name": "adrenaline pen",
       "acts": ["main"],
       "users": ["lancer"],
       "effect": "Clears movement slow effects and triggers 25 points of decaying overheal for 10 seconds",
@@ -116,31 +116,23 @@
       "users": ["ilsa_renn", "lancer"],
       "effect": "Masks body heat from automated scanners while crouched or moving below 8 m/s",
       "notes": "It breaks the moment the wearer sprints, slides or shoots. Eight metres a second is the line. The cloak does not care why it was crossed."
-    },
-    {
-      "id": "pneumatic_grapple_spool",
-      "name": "Pneumatic Grapple Spool",
-      "acts": ["prequel"],
-      "users": ["ilsa_renn"],
-      "effect": "Slow vertical climbs and rappels",
-      "notes": "A heavy 20XX military rescue line from before the Filament tether existed. It gets Ilsa up the Spire and down again. It also makes the prequel climbs feel different from the present day."
     }
   ],
   "utilities": [
     {
-      "id": "pneumatic_parcel_chutes",
-      "name": "Pneumatic Parcel Chutes",
+      "id": "mission_supply_container",
+      "name": "mission supply container",
       "acts": ["main"],
       "users": ["lancer"],
-      "effect": "Dead-drop tubes for smuggled drives and relays",
-      "notes": "Built into alleys and stations. A parcel in a chute is a parcel in another block, and the chute decides how fast."
+      "effect": "Dead-drop tubes for drives and relays",
+      "notes": "Built into alleys and stations. A container in a chute is a container in another block, and the chute decides how fast."
     },
     {
-      "id": "concord_med_dispenser",
-      "name": "Concord Med-Dispenser",
+      "id": "concord_medical_device",
+      "name": "concord standard medical device",
       "acts": ["prequel", "main"],
       "users": ["ilsa_renn", "lancer"],
-      "effect": "Dispenses a Field Ration worth 25 HP",
+      "effect": "Dispenses a medkit worth 25 HP",
       "notes": "Unlocked in 20XX. In the present day, it has to be cracked open with a cipher key or by shooting it open. The shots set off a local patrol chime."
     },
     {
@@ -157,11 +149,11 @@
       "acts": ["prequel", "main"],
       "users": ["ilsa_renn", "lancer"],
       "effect": "Detonate when shot or kicked into a hazard",
-      "notes": "Pressurised steel drums. A barrel under a Warp Synth is a Warp Synth problem. A barrel under a collapsing walkway is a route."
+      "notes": "Pressurised steel drums. A barrel under a Warp Synth is a Warp Synth problem. A barrel under a collapsing walkway is a route. Grab and carry them to throw."
     },
     {
-      "id": "hardline_terminals",
-      "name": "Hardline Terminals",
+      "id": "area_locker",
+      "name": "area locker",
       "acts": ["main"],
       "users": ["lancer"],
       "effect": "Override local area denial for 15 seconds when keyed",

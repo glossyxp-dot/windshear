@@ -33,7 +33,7 @@
       "player": "ilsa_renn",
       "prequel": true,
       "start": "You stand in an open-air elevated commuter rail car, gliding over a sunlit modern city. Glass towers catch the clear blue sky while fighter jets cross overhead and civil-defence tickers scroll across the station boards. You step onto the Central Station skybridge. A dispatcher slaps an encryption drive into your harness, then artillery thunders across the harbour.",
-      "play": "Cross a panicking city in broad daylight with Sergeant Miller's perimeter squad. Rooftop access puzzles, stalled commuter trains and the core movement set: run, slide, jump and wall-jump. You carry the P-20 \"Courier\" when the first bombs land.",
+      "play": "Cross a panicking city in broad daylight with Sergeant Millers perimeter squad. Rooftop access puzzles, stalled commuter trains and the core movement set: run, slide, jump and wall-jump. You carry the P-20 \"Courier\" when the first bombs land.",
       "fractures": [],
       "id": "P1"
     },
@@ -56,7 +56,7 @@
       "act_name": "THE FRACTURE YEAR",
       "player": "ilsa_renn",
       "prequel": true,
-      "start": "You slide into the courtyard of the Longhorn Biological Facility as sonic booms split the sky. Orbital drop-pods carrying the Concord's seed-cores slam into every intersection. One pod ruptures in front of you, extruding wet, gray chitin-and-concrete walls across the asphalt. Dr. Aris Thorne throws you the facility's master override key through a blast door as it closes.",
+      "start": "You slide into the courtyard of the Longhorn Biological Facility as sonic booms split the sky. Orbital drop-pods carrying the Concords seed-cores slam into every intersection. One pod ruptures in front of you, extruding wet, gray chitin-and-concrete walls across the asphalt. Dr. Aris Thorne throws you the facilitys master override key through a blast door as it closes.",
       "play": "The city is reshaping itself around you. Solve shifting-wall puzzles, evade the first Concord Rams and Dartbugs, and keep ahead of closing Quarantine Bulkheads.",
       "fractures": [],
       "id": "P3"
@@ -81,7 +81,7 @@
       "player": "ilsa_renn",
       "prequel": true,
       "start": "Dead silence. The artillery stops. You stand alone in a newly walled-off residential street under cold overcast light while an overhead PA speaker crackles on for the first time: \"CONTAINMENT COMPLETE. ZERO ACTIVE COMBATANTS. REMAIN IN ASSIGNED SECTOR.\" Ahead, a fresh, pulsing Grown Seam seals the avenue.",
-      "play": "Stealth and route-finding inside a locked-down neighbourhood. Ilsa uses an uncalibrated vent and a Grown Seam to breach the wall. She doesn't know the Concord is recording the telemetry as the FIRST RUNNER baseline, and it keeps running that line for twenty years.",
+      "play": "Stealth and route-finding inside a locked-down neighbourhood. Ilsa uses an uncalibrated vent and a Grown Seam to breach the wall. She doesnt know the Concord is recording the telemetry as the FIRST RUNNER baseline, and it keeps running that line for twenty years.",
       "fractures": [],
       "id": "P5"
     },
@@ -124,7 +124,7 @@
       "act": 1,
       "act_name": "THE BLOCK",
       "player": "lancer",
-      "start": "At midnight in the rain-slicked slums of the Lower Tier, you crouch inside Henrik Solberg's hidden workshop. Talia Korr and three isolated neighborhood reps huddle around the memory drive you smuggled in, proof that other blocks are still alive. Across the street, a Concord sensor pylon turns toward the roof and paints you with a red target laser.",
+      "start": "At midnight in the rain-slicked slums of the Lower Tier, you crouch inside Henrik Solbergs hidden workshop. Talia Korr and three isolated neighborhood reps huddle around the memory drive you smuggled in, proof that other blocks are still alive. Across the street, a Concord sensor pylon turns toward the roof and paints you with a red target laser.",
       "play": "Multi-route urban navigation across three residential tiers. Balance stealth, avoid rooftop snipers and escape before the patrols close the line.",
       "fractures": []
     },
@@ -172,8 +172,8 @@
       "act": 2,
       "act_name": "THE UNDER-CITY (Infrastructure & The Patched Organism)",
       "player": "lancer",
-      "start": "Your boots splash into ankle-deep condensation in the pitch-black foundation directly under the central Spire. Your headlamp catches the concrete pillars, except they aren't concrete anymore. Thick, warm Grown Seams pulse like slow arteries across the walls, oozing dark fluid where rebar pushes through.",
-      "play": "Explore deep inside The Concord's roots. Deforming organic terrain, Dartbug nests, snare tendrils and dark flooded chambers. F8, Frame Skip.",
+      "start": "Your boots splash into ankle-deep condensation in the pitch-black foundation directly under the central Spire. Your headlamp catches the concrete pillars, except they arent concrete anymore. Thick, warm Grown Seams pulse like slow arteries across the walls, oozing dark fluid where rebar pushes through.",
+      "play": "Explore deep inside The Concords roots. Deforming organic terrain, Dartbug nests, snare tendrils and dark flooded chambers. F8, Frame Skip.",
       "fractures": [
         "frame_skip"
       ]
@@ -182,7 +182,7 @@
       "number": 9,
       "title": "THE QUIET LINE",
       "act": 3,
-      "act_name": "THE SPINE (Crossing the Dead Zones — Second Half Escalation)",
+      "act_name": "THE SPINE (Crossing the Dead Zones \u2014 Second Half Escalation)",
       "player": "lancer",
       "start": "You climb out of a subterranean hatch onto a wind-whipped monorail trestle, hundreds of feet above a cratered wasteland. This is the Dead Zone between two walled cities. Ahead, automated cargo capsules glide silently along high-tension steel cables into the fog.",
       "play": "High-altitude traversal and Filament tether puzzles. Leap between suspended capsules and clear Concord Overwatch sniper nests across lethal drops. F1, Seam Skip. F4, Zip Transfer.",
@@ -195,9 +195,9 @@
       "number": 10,
       "title": "CARGO SPINE",
       "act": 3,
-      "act_name": "THE SPINE (Crossing the Dead Zones — Second Half Escalation)",
+      "act_name": "THE SPINE (Crossing the Dead Zones \u2014 Second Half Escalation)",
       "player": "lancer",
-      "start": "Inside an automated freight depot, robotic cranes load sealed military containers onto outbound spine-trams. Talia Korr's contact drops a heavy, lead-lined shortwave relay crate at your feet. It is too bulky to pocket and heavy enough to weigh you down.",
+      "start": "Inside an automated freight depot, robotic cranes load sealed military containers onto outbound spine-trams. Talia Korrs contact drops a heavy, lead-lined shortwave relay crate at your feet. It is too bulky to pocket and heavy enough to weigh you down.",
       "play": "Physics escort and puzzle traversal. Hurl the relay into distant switches with Cargo Slings, survive the first Concord C-01 \"Scatter\" napalm strike on the depot roof, and carry the hardware across sector gates.",
       "fractures": []
     },
@@ -205,7 +205,7 @@
       "number": 11,
       "title": "THE LONG FREIGHT",
       "act": 3,
-      "act_name": "THE SPINE (Crossing the Dead Zones — Second Half Escalation)",
+      "act_name": "THE SPINE (Crossing the Dead Zones \u2014 Second Half Escalation)",
       "player": "lancer",
       "start": "You leap from a loading gantry onto the roof of an armored freight train accelerating out of the depot and into the fog. The tracks ahead enter a fortified canyon bristling with stationary Interdiction Nodes and anchored Warp Synths tracking your silhouette.",
       "play": "Moving-train combat and an obstacle gauntlet. Fight through railcar interiors, scavenge AT-7 \"Goliath\" rockets to destroy Warp Synths, and duck under low canyon gantries. F11, Sound Skip.",
@@ -217,9 +217,9 @@
       "number": 12,
       "title": "BLOCK SEAM",
       "act": 3,
-      "act_name": "THE SPINE (Crossing the Dead Zones — Second Half Escalation)",
+      "act_name": "THE SPINE (Crossing the Dead Zones \u2014 Second Half Escalation)",
       "player": "lancer",
-      "start": "The freight train slams into an emergency buffer at the base of the Block Seam, a thousand-foot-tall living sea-wall of fused concrete and chitin. Two populations separated by it haven't spoken in twenty years. As you step onto the catwalk, every siren on the wall goes off at once: \"COMMAND-AND-CONTROL BREACH. ESCALATING TO PLANETARY LOCKDOWN.\"",
+      "start": "The freight train slams into an emergency buffer at the base of the Block Seam, a thousand-foot-tall living sea-wall of fused concrete and chitin. Two populations separated by it havent spoken in twenty years. As you step onto the catwalk, every siren on the wall goes off at once: \"COMMAND-AND-CONTROL BREACH. ESCALATING TO PLANETARY LOCKDOWN.\"",
       "play": "Full-scale assault on the border wall. Battle SDO Troopers, Napalm Mortars and C-01 \"Scatter\" runs while solving multi-lock bulkhead puzzles to deliver the radio relay across the divide.",
       "fractures": []
     },
@@ -230,7 +230,7 @@
       "act_name": "THE YARD & THE MONOLITH (Origin of the Siege Organism)",
       "player": "lancer",
       "start": "You push open a rusted blast door and step into the quiet. This is the cratered rail yard outside the Longhorn Biological Facility from Chapter P3, frozen in time. At its center, the Concord Monolith looms: a massive, featureless biomechanical cube that swallowed the original facility whole.",
-      "play": "Ruin exploration and combat. Cross shattered war machines, shatter charging Concord Rams head-on at 100 m/s, and breach the outer wall of the Monolith. F12, The First Runner's Path, is here.",
+      "play": "Ruin exploration and combat. Cross shattered war machines, shatter charging Concord Rams head-on at 100 m/s, and breach the outer wall of the Monolith. F12, The First Runners Path, is here.",
       "fractures": [
         "the_first_runners_path"
       ]
@@ -251,18 +251,18 @@
       "act": 4,
       "act_name": "THE YARD & THE MONOLITH (Origin of the Siege Organism)",
       "player": "lancer",
-      "start": "The Monolith's deep lower wing disappears into a suffocating mass of overlapping chitin plates and fibrous scar tissue. This is where The Concord spent twenty years endlessly \"repairing\" a tear in its containment core. As you step inside, the walls shudder and a deep bio-alarm vibrates in your chest: Purge and Sterilization Protocol initiated.",
+      "start": "The Monoliths deep lower wing disappears into a suffocating mass of overlapping chitin plates and fibrous scar tissue. This is where The Concord spent twenty years endlessly \"repairing\" a tear in its containment core. As you step inside, the walls shudder and a deep bio-alarm vibrates in your chest: Purge and Sterilization Protocol initiated.",
       "play": "Claustrophobic survival and escape. Navigate shifting organic mazes while barbed chitin walls, Concord Stiflers and sterilization vents close in behind you.",
       "fractures": []
     },
     {
       "number": 16,
-      "title": "THE FIRST RUNNER",
+      "title": "THE MONOLITH CORE",
       "act": 4,
       "act_name": "THE YARD & THE MONOLITH (Origin of the Siege Organism)",
       "player": "lancer",
-      "start": "You enter a circular holographic telemetry chamber at the Monolith's apex. A translucent cyan Recall Ghost materializes across the room and runs the obstacles ahead, replaying the exact route you played twenty years ago in Chapter P5. A wall monitor stamps the ghost's ID: SUBJECT: ILSA RENN // CLASSIFICATION: FIRST RUNNER // 20-YEAR PATROL TRAINING MODEL.",
-      "play": "Outsmart The Concord's predictive AI. Use Ilsa's recorded route knowledge to counter traps built for couriers and breach the Spire's core shaft.",
+      "start": "You enter a circular holographic telemetry chamber at the Monoliths apex. A translucent cyan Recall Ghost materializes across the room and runs the obstacles ahead, replaying the exact route you played twenty years ago in Chapter P5. A wall monitor stamps the ghosts ID: SUBJECT: ILSA RENN // CLASSIFICATION: FIRST RUNNER // 20-YEAR PATROL TRAINING MODEL.",
+      "play": "Outsmart The Concords predictive AI. Use Ilsas recorded route knowledge to counter traps built for couriers and breach the Spires core shaft.",
       "fractures": []
     },
     {
@@ -281,8 +281,8 @@
       "act": 5,
       "act_name": "THE CORE (The Canopy Anchors)",
       "player": "lancer",
-      "start": "You burst out of the shaft into the Inner Ring, a quiet, glass-walled command gallery high above the cloud layer. Pulsing biomechanical nerve bundles surround the room. Warden Saye stands alone at the central console, exhausted and unarmed. Time freezes as she speaks to you without expecting an answer: \"You think you're freeing them, runner. Look down. Twenty years of zero war. Break that canopy, and they'll burn the sky down all over again.\" When time resumes, she steps aside from the airlock.",
-      "play": "High-stakes infiltration and combat through the Spire's nervous nexus. Bypass layered security gates, Warp Synths and heavy bio-guards.",
+      "start": "You burst out of the shaft into the Inner Ring, a quiet, glass-walled command gallery high above the cloud layer. Pulsing biomechanical nerve bundles surround the room. Warden Saye stands alone at the central console, exhausted and unarmed. Time freezes as she speaks to you without expecting an answer: \"You think youre freeing them, runner. Look down. Twenty years of zero war. Break that canopy, and theyll burn the sky down all over again.\" When time resumes, she steps aside from the airlock.",
+      "play": "High-stakes infiltration and combat through the Spires nervous nexus. Bypass layered security gates, Warp Synths and heavy bio-guards.",
       "fractures": []
     },
     {
@@ -302,7 +302,7 @@
       "act_name": "OPEN WEATHER (Breaking the Sky)",
       "player": "lancer",
       "start": "You pull yourself onto the crown of the Spire, directly beneath the central Atmospheric Sphincter, a mile-wide biomechanical iris holding back the upper sky. Through the translucent membrane, blinding golden sunlight, the exact sunlight from Chapter P1, beams down onto your visor for the first time in twenty years.",
-      "play": "Defeat the final containment guardians and breach the regulator core. Three endings follow Lancer's actions: OPEN WEATHER, UNDER REGULATION and THE SECOND FRACTURE. The last requires all 12 Fractures.",
+      "play": "Defeat the final containment guardians and breach the regulator core. Three endings follow Lancers actions: OPEN WEATHER, UNDER REGULATION and THE SECOND FRACTURE. The last requires all 12 Fractures.",
       "fractures": []
     }
   ],
@@ -1077,7 +1077,7 @@
     },
     {
       "id": "4.01",
-      "display_name": "Couriers' Round",
+      "display_name": "Couriers Round",
       "scene_path": "res://data/sections/c4/s4_01.tscn",
       "chapter": 4,
       "difficulty": 5,
@@ -2229,7 +2229,7 @@
     },
     {
       "id": "16.01",
-      "display_name": "Mentor's Path",
+      "display_name": "Mentors Path",
       "scene_path": "res://data/sections/c16/s16_01.tscn",
       "chapter": 16,
       "difficulty": 7,
@@ -2237,7 +2237,7 @@
     },
     {
       "id": "16.02",
-      "display_name": "Ilsa's Line",
+      "display_name": "Ilsas Line",
       "scene_path": "res://data/sections/c16/s16_02.tscn",
       "chapter": 16,
       "difficulty": 8,
@@ -2429,7 +2429,7 @@
     },
     {
       "id": "18.02",
-      "display_name": "Saye's Order",
+      "display_name": "Sayes Order",
       "scene_path": "res://data/sections/c18/s18_02.tscn",
       "chapter": 18,
       "difficulty": 8,

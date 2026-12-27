@@ -4,7 +4,7 @@
     "spdx_file_copyright_text": "2026 the WINDSHEAR contributors",
     "license": "CC-BY-SA-4.0",
     "schema": "windshear.story.endings.v1",
-    "description": "Final-choice and Fracture conditions for the official three-ending table."
+    "description": "Final-choice and Fracture conditions for the three-ending table."
   },
   "version": 1,
   "final_choices": [
@@ -30,7 +30,8 @@
           },
           {
             "type": "fracture_known_count",
-            "less_than": 12
+            "less_than": 9,
+            "equals": 9
           }
         ]
       },
@@ -49,11 +50,12 @@
           },
           {
             "type": "fracture_known_count",
-            "less_than": 12
+            "less_than": 9,
+            "equals": 9
           }
         ]
       },
-      "summary": "Lancer leaves the canopy core intact, accepts Saye's bargain and walks back down into the overcast, walled-in city to run safe, scheduled laps forever.",
+      "summary": "Lancer leaves the canopy core intact, accepts Sayes bargain and walks back down into the overcast, walled-in city to run safe, scheduled laps forever.",
       "ending_text": "The canopy closes and the schedule comes back online, tick by tick. Nobody in the blocks sees the sun for the next twenty years, nobody starts the next war. Lancer begins another licensed lap. The Concord records every clean turn, but it never asks whether the route is worth running."
     },
     {
@@ -63,12 +65,9 @@
       "conditions": {
         "all_of": [
           {
-            "type": "fracture_known",
-            "id": "the_first_runners_path"
-          },
-          {
             "type": "fracture_known_count",
-            "equals": 12
+            "equals": 9,
+            "less_than": 9
           },
           {
             "type": "section_reached",
@@ -76,8 +75,8 @@
           }
         ]
       },
-      "summary": "Lancer makes no final choice. All twelve systemic cracks in The Concord's containment logic are exploited in one continuous run, short-circuiting the area-denial grid. The system can never seal a sector wall or close the sky again. The war-organism lives on as a hollowed-out monument beneath an open sky.",
-      "ending_text": "There is no final selection. The First Runner's path opens beneath the city. Every known Fracture joins into one route, all twelve of them, from the lattice to the canopy in a single run. The Concord is still online when the route ends. It can no longer produce a single legal wind."
+      "summary": "Lancer makes no final choice. Every systemic crack in The Concords containment logic is exploited in one continuous run, short-circuiting the area-denial grid. The system can never seal a sector wall or close the sky again. The war-organism lives on as a hollowed-out monument beneath an open sky.",
+      "ending_text": "There is no final selection. All nine cracks join into one route, from the lattice to the canopy in a single run. The Concord is still online when the route ends. It can no longer produce a single legal wind."
     }
   ]
 }

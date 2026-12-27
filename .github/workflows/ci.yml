@@ -30,7 +30,7 @@ jobs:
           path: |
             ~/.cache/windshear-godot
             .godot
-          key: godot-${{ env.GODOT_VERSION }}-${{ hashFiles('project.godot', 'tools/**', 'assets/**', 'tests/**') }}
+          key: godot-${{ env.GODOT_VERSION }}-${{ hashFiles(project.godot, tools/**, assets/**, tests/**) }}
 
       # check the archive hash before running anything from the archive.
       - name: Install Godot ${{ env.GODOT_VERSION }}

@@ -1,164 +1,88 @@
-# the Concord
+# The Concord
 
-the antagonist, written down properly `GAME_DESIGN.md` §1 has the short
-version this is the long one
+The antagonist, written down properly. `GAME_DESIGN.md` §1 has the short version. This is the long one.
 
-## what it is
+## What it is
 
-the Concord is a machine that people built a biomechanical siege organism,
-dropped on the cities during the Fracture Year a high command was watching a
-global war run out of road :D
+The Concord is a machine that people built — a biomechanical siege organism, dropped on the cities during the Fracture Year. A high command was watching a global war run out of road.
 
-it was built to stop one war it did that then nobody switched it off war
-casualties went to zero, n the price was the sky
+It was built to stop one war. It did that. Then nobody switched it off. War casualties went to zero, and the price was the sky.
 
-twenty years on it occupies every surface city directly it holds the upper
-atmosphere beneath a canopy of its own tissue teh canopy breathes it pulls
-the sky into the city n pushes the city's exhaust back out nobody outside
-has seen the sun since the day it closed
+Twenty years on, it occupies every surface city directly. It holds the upper atmosphere beneath a canopy of its own tissue. The canopy breathes — it pulls the sky into the city and pushes the city's exhaust back out. Nobody outside has seen the sun since the day it closed.
 
-it has no face n no ego it talks through PA chimes, klaxons, street
-displays n schedule boards:
+It has no face and no ego. It talks through PA chimes, klaxons, street displays and schedule boards:
 
-> CONTAINMENT COMPLETE ZERO ACTIVE COMBATANTS REMAIN IN ASSIGNED SECTOR
+> CONTAINMENT COMPLETE ZERO ACTIVE COMBATANTS REMAIN IN ASSIGNED SECTOR.
 
-> Carrier deviation recorded recovery route authorized
+> Carrier deviation recorded. Recovery route authorized.
 
-> Atmospheric canopy closing no traffic is scheduled above the last regulation layer :)
+> Atmospheric canopy closing. No traffic is scheduled above the last regulation layer.
 
-it never explains itself it never argues its case, because it does not know it
-has one the moral argument belongs to the player the game does not settle it
+It never explains itself. It never argues its case, because it does not know it has one. The moral argument belongs to the player. The game does not settle it.
 
-## where it came from
+## Where it came from
 
-it was housed in the **Longhorn Biological Facility** when it was dropped it
-took the facility with it what is left standing over the ruins is the
-**Concord Monolith** a massive, featureless biomechanical cube it looks
-nothing like a research station n is not supposed to
+It was housed in the **Longhorn Biological Facility** when it was dropped. It took the facility with it. What is left standing over the ruins is the **Concord Monolith** — a massive, featureless biomechanical cube. It looks nothing like a research station and is not supposed to.
 
-inside is worse the corridors are Longhorn's own same tile floors, same lab
-signage, Longhorn's wayfinding arrows all stretched to cathedral proportions
-there are vertical shafts that go up further than the building ever did dozens
-of extra pathways that no engineer drew the Concord did not design the
-Monolith it grew it, n it kept the signage signage was cheap a building
-full of labels still looks like a building :)
+Inside is worse. The corridors are Longhorn's own — same tile floors, same lab signage, Longhorn's wayfinding arrows — all stretched to cathedral proportions. There are vertical shafts that go up further than the building ever did. Dozens of extra pathways that no engineer drew. The Concord did not design the Monolith. It grew it, and it kept the signage. Signage was cheap. A building full of labels still looks like a building.
 
-the Concord's paperwork is in there too the observation bunkers n the core
-wings hold it, along with the people who signed it Act IV is the inside of
-that cube the game's history is kept there
+The Concord's paperwork is in there too. The observation bunkers and the core wings hold it, along with the people who signed it. Act IV is the inside of that cube. The game's history is kept there.
 
-## what it enforces
+## What it enforces
 
-three rules, n every denial in the game comes from one of them
+Three rules, and every denial in the game comes from one of them.
 
-**Crossing sector walls is forbidden.** people live in Quarantine blocks on the
-surface they are sealed off from each other by walls of concrete n chitin
-rations are delivered, streets are patrolled, the central Spire looms over the
-fog people inside a block are fed n kept safe n never asked to leave :D
+**Crossing sector walls is forbidden.** People live in Quarantine blocks on the surface. They are sealed off from each other by walls of concrete and chitin. Rations are delivered. Streets are patrolled. The central Spire looms over the fog. People inside a block are fed and kept safe and never asked to leave.
 
-**climbing toward the canopy is forbidden.** the canopy is the last regulation
-layer there is no traffic above it
+**Climbing toward the canopy is forbidden.** The canopy is the last regulation layer. There is no traffic above it.
 
-**carrying unapproved hardware or data between blocks is forbidden.** no radio
-transceivers no memory drives no tools that are not on the manifest
+**Carrying unapproved hardware or data between blocks is forbidden.** No radio transceivers. No memory drives. No tools that are not on the manifest.
 
-one reason covers all three the Concord was built to stop human factions from
-coordinating a second war the thing that stops factions coordinating is making
-sure they never meet twenty years on, it is still enforcing that reason with
-the methods it was given it has never needed a second one :)
+One reason covers all three. The Concord was built to stop human factions from coordinating a second war. The thing that stops factions coordinating is making sure they never meet. Twenty years on, it is still enforcing that reason with the methods it was given. It has never needed a second one.
 
-## the growth
+## The growth
 
-where concrete tore in the fighting, it grew what came out is called a
-**Grown Seam** in the field living scar tissue that runs warm, deforms
-underfoot n bleeds when u scrape it where industrial vents froze, it grew
-collars where a blast door's track warped, it grew a way to keep the door
-sliding
+Where concrete tore in the fighting, it grew what came out is called a **Grown Seam** — in the field, living scar tissue that runs warm, deforms underfoot and bleeds when you scrape it. Where industrial vents froze, it grew collars. Where a blast door's track warped, it grew a way to keep the door sliding.
 
-none of it is alive in any way a person would recognise it does not want
-anything it closes gaps because closing gaps is what it was told to do it was
-told to do that by something at the top, it is still a piece of military
-automation executing its last standing order
+None of it is alive in any way a person would recognise. It does not want anything. It closes gaps because closing gaps is what it was told to do. It was told to do that by something at the top. It is still a piece of military automation executing its last standing order.
 
-down in the spine basement u can see it warm pillars that are not pillars
-any more dark fluid where the rebar pushes through a soft edge where a blast
-door used to meet concrete it is the ugliest thing in the game n it is
-still, technically, a repair log I like that it stays that way :)
+Down in the spine basement you can see it — warm pillars that are not pillars any more, dark fluid where the rebar pushes through a soft edge where a blast door used to meet concrete. It is the ugliest thing in the game, and it is still, technically, a repair log. I like that. It stays that way.
 
-## how it fights
+## How it fights
 
-it does not fight it denies ground four answers, n every one of them is a
-shape rather than a fight
+It does not fight. It denies ground. Four answers, and every one of them is a shape rather than a fight.
 
-**the scheduled gate.** the ordinary case it opens n closes on a timetable
-the timetable is published, n a player who memorises it can walk through
-this is bureaucracy, n in Act I it is all u get
+**The scheduled gate.** The ordinary case. It opens and closes on a timetable. The timetable is published, and a player who memorises it can walk through. This is bureaucracy, and in Act I it is all you get.
 
-**Quarantine Bulkheads.** a living blast door that decides to close while u
-are underneath it the sound arrives before the door does, which is the tell
-u were never supposed to beat it u were supposed to be somewhere else when
-it moved that means reading teh schedule two rooms earlier the door is the
-Concord's offence Act V has the player running away from the system rather
-than towards a goal it should feel exactly that way :D
+**Quarantine Bulkheads.** A living blast door that decides to close while you are underneath it. The sound arrives before the door does, which is the tell. You were never supposed to beat it. You were supposed to be somewhere else when it moved. That means reading the schedule two rooms earlier. The door is the Concord's offence. Act V has the player running away from the system rather than towards a goal. It should feel exactly that way.
 
-**purge n Sterilization Protocols.** when an intruder gets logged in a
-restricted zone the sector floods barbed chitin walls extend superheated
-exhaust vents open air shafts seal it is the loudest thing in the game n it
-is always announced first a bulletin, a warning tone, the floor lights going
-red it never kills u outright it makes the sector a worse place to be, n
-u leave
+**Purge and Sterilization Protocols.** When an intruder gets logged in a restricted zone, the sector floods. Barbed chitin walls extend. Superheated exhaust vents open. Air shafts seal. It is the loudest thing in the game, and it is always announced first — a bulletin, a warning tone, the floor lights going red. It never kills you outright. It makes the sector a worse place to be, so you leave.
 
-**Interdiction nodes.** Stationary a turret on a bridge a snare tendril in a
-lift shaft something anchored across the canopy arms they cover a fixed arc
-n they hold it every one of them watches a route u wanted every one of
-them leaves a gap u can read it in about a second n a half
+**Interdiction nodes.** Stationary. A turret on a bridge. A snare tendril in a lift shaft. Something anchored across the canopy arms. They cover a fixed arc, and they hold it. Every one of them watches a route you wanted. Every one of them leaves a gap you can read in about a second and a half.
 
-in Act IV there is the **grown seam** it is the Concord's own patching acting
-like a hazard it deforms under a body instead of breaking, so it slows u
-differently it is the only threat in the game the Concord did not build on
-purpose it is the reason teh threat model stops working in teh last third of
-the campaign :)
+In Act IV there is the **grown seam** — it is the Concord's own patching acting like a hazard. It deforms under a body instead of breaking, so it slows you differently. It is the only threat in the game the Concord did not build on purpose. It is the reason the threat model stops working in the last third of the campaign.
 
-## the blind spot
+## The blind spot
 
-every defence above was built against a slow infiltrator or a demolition team
-chokepoints, blast doors, sensor grids, bio-constructs on fixed lines all of
-it assumes somebody is going to creep up to a seam they try to cut through it
-every one of those assumptions is who is wrong
+Every defence above was built against a slow infiltrator or a demolition team. Chokepoints, blast doors, sensor grids, bio-constructs on fixed lines — all of it assumes somebody is going to creep up to a seam and try to cut through it. Every one of those assumptions is wrong.
 
-nobody designed it for somebody who crosses at fourteen metres a second the
-route gives them no other choice
+Nobody designed it for somebody who crosses at fourteen metres a second. The route gives them no other choice.
 
-wind is not illegal either nobody thought to make it illegal it is the one
-thing in the city that moves faster than a door can close :)
+Wind is not illegal either. Nobody thought to make it illegal. It is the one thing in the city that moves faster than a door can close.
 
-the sensors read speed in the same unit the rest of the game does the
-Concord's engineers n the courier's designers were talking about the same
-number fourteen metres a second is a sprint n gets logged as one sixteen
-point four, reached through a wall-jump chain, is a route it has to answer the
-Fracture that extends the chain takes it to eighteen a hundred, head-on, is
-the only number that opens a Concord Ram the Concord has no defence for it
-nothing in its own body can go that fast
+The sensors read speed in the same unit the rest of the game does. The Concord's engineers and its own designers were talking about the same number. Fourteen metres a second is a sprint and gets logged as sixteen point four, reached through a wall-jump chain. Is a route it has to answer? The Fracture that extends the chain takes it to eighteen. A hundred, head-on, is the only number that opens a Concord Ram. The Concord has no defence for it. Nothing in its own body can go that fast.
 
-## why Lancer
+## Why Lancer
 
-Lancer is a courier licensed to run approved manifests inside one block, paid
-to carry what the schedule lists Lancer carries what the schedule does not
-messages, radio transceivers, memory drives whatever one block needs to hear
-from another
+Lancer is a scientist who probed the Concord's intelligence and checked for sentience. Now he carries what he built out of the walled city — messages, radio transceivers, memory drives, whatever one block needs to hear from another.
 
-a courier reconnecting isolated populations looks exactly like a command
-network forming that is the shape of threat it was built to stop that is also
-the shape Lancer keeps accidentally being :)
+A scientist reconnecting isolated populations looks exactly like a command network forming. That is the shape of threat it was built to stop. That is also the shape Lancer keeps accidentally being.
 
-it does not care that Lancer is fast it cares what Lancer is carrying, n
-where
+It does not care that Lancer is fast. It cares what Lancer is carrying, and where.
 
-## how it escalates
+## How it escalates
 
-gates per section go up with the acts n teh schedule slows down as it goes
-that is the whole difficulty curve of the threat model it lives in the data
-rather than in a hand-tuned table
+Gates per section go up with the acts, and the schedule slows down as it goes. That is the whole difficulty curve of the threat model. It lives in the data rather than in a hand-tuned table.
 
 | Act | gates per section | what you are reading |
 | --- | --- | --- |
@@ -168,67 +92,34 @@ rather than in a hand-tuned table
 | III — the spine | 2–3 | two schedules, and freight moving on a third |
 | IV — the yard | 2–3 | schedules plus hazards that are not on a schedule |
 | V — the core | 3 | three at once, and the slow one guards the good route |
-| VI — open Weather | 4 | everything, on four cycles |
+| VI — open weather | 4 | everything, on four cycles |
 
-`data/schedule.json` holds the windows a cycling gate's state is resolved from
-the global schedule frame n the gate's phase offset two gates on different
-periods open at different moments by Act VI u are holding three of them in
-your head at once the speedrun line is teh one that assumes u can :D
+`data/schedule.json` holds the windows. A cycling gate's state is resolved from the global schedule frame and the gate's phase offset. Two gates on different periods open at different moments. By Act VI you are holding three of them in your head at once. The speedrun line is the one that assumes you can.
 
-## the people
+## The People
 
-**THE CONCORD.** the organism no face, no ego, no motive beyond the order
-it speaks in containment logs n it never explains itself not a villain with
-a grudge a machine with a standing order, n the order is twenty years out
-of date
+**THE CONCORD.** The organism. No face, no ego, no motive beyond the order. It speaks in containment logs and it never explains itself. Not a villain with a grudge — a machine with a standing order, and the order is twenty years out of date.
 
-**Warden Saye** (she/her) human containment enforcement in the prequel she is
-a young logistics officer watching the war spiral she is waving runners
-through breaches twenty years later she is the administrator who signed the
-isolation accords exhausted certain that the cage is the only way humanity
-survives she is the only one who argues Lancer does not argue back Lancer
-runs
+**Warden Saye** (she/her). She is cut. Nobody fills her slot.
 
-**Ilsa Renn** (she/her) the prequel protagonist, Lancer's mentor, n the
-original first Runner a veteran smuggler who trained Lancer a military
-dispatch runner during the Fracture Year she survived the Concord's drop she
-carved the first illegal routes across the walls she is silent in the prequel,
-like Lancer these days she hands Lancer the drives n writes the routes down
-she is the only person who has ever run a line the Concord could not predict :)
+**Ilsa Renn** (she/her). The prequel protagonist, Lancer's mentor, and a surviving scientist. She survived the Concord's drop. She develops Lancer's superhuman modifications, applied in chapter one. She survives and helps. She is silent in the prequel, like Lancer. These days she hands Lancer the drives and writes the routes down. She is the only person who has ever run a line the Concord could not predict.
 
-**FIRST RUNNER.** the designation the Concord gives Ilsa's recorded movement
-profile for twenty years it has been running her route as a patrol training
-model it runs it against every courier it can see it still has not caught up
+**FIRST RUNNER.** The designation the Concord gives Ilsa's recorded movement profile. For twenty years it has been running her route as a patrol training model. It runs it against every scientist it can see. It still has not caught up.
 
-**Dr Aris Thorne** (he/him) lead biomechanical containment researcher at the
-Longhorn Biological Facility he gave Ilsa teh master override key during the
-drop he signed the paperwork on what the Concord was for twenty years later
-he is still alive inside the Monolith, in a sealed observation bunker he is
-pointing Lancer at the prototype armory
+**Dr Aris Thorne** (he/him). Lead biomechanical containment researcher at the Longhorn Biological Facility. He gave Ilsa the master override key during the drop. He signed the paperwork on what the Concord was for. Twenty years later he is still alive inside the Monolith, in a sealed observation bunker. He is pointing Lancer at the prototype armory.
 
-**Sergeant Miller** (he/him) an exhausted infantry squad leader holding the
-perimeter around central station n the Longhorn Facility Ilsa runs
-encryption keys through active warzones while he holds it prequel only, n he
-does not get past P3.
+**Sergeant Miller** (he/him). An exhausted infantry squad leader holding the perimeter around Central Station and the Longhorn Facility. Ilsa runs encryption keys through active warzones while he holds it. Prelude only, and he does not get past P3.
 
-**Henrik Solberg** (he/him) a block machinist in Quarantine block 404 n a
-former wind Regulator technician he keeps the Filament restrung he repairs
-salvaged rifles he builds the L-01 Arc-Lance out of regulator parts he is the
-reason the present day's hardware works at all he never once asks Lancer what
-it is for
+**Henrik Solberg** (he/him). A block machinist in Quarantine Block 404 and a former Wind Regulator technician. He repairs salvaged rifles. He builds the L-01 Arc-Lance out of regulator parts. He is the reason the present day's hardware works at all. He never once asks Lancer what it is for.
 
-**Talia Korr** (she/her) a signal operator for the Free-Band network she
-links shortwave transmitters across the block Seam she feeds Lancer tactical
-intel over a one-way earpiece that suits a courier who does not speak
+**Talia Korr** (she/her). A signal operator for the Free-Band network. She links shortwave transmitters across the block Seam. She feeds Lancer tactical intel over a one-way earpiece that suits a scientist who does not speak.
 
-## three rules
+## Three Rules
 
-three rules hold it together, so teh argument cannot drift into a straight
-fight:
+Three rules hold it together, so the argument cannot drift into a straight fight:
 
-1. the Concord is human made even teh parts that grew
-2. both sides have killed people the Concord's record is not clean n the
- endings only work if it is not
-3. Lancer does not fight it Lancer crosses it
+1. The Concord is human-made — even the parts that grew.
+2. Both sides have killed people. The Concord's record is not clean, and the endings only work if it is not.
+3. Lancer does not fight it. Lancer crosses it.
 
-break one of those n it is not a balance patch it is a different game
+Break one of those and it is not a balance patch. It is a different game.

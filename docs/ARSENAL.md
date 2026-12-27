@@ -1,170 +1,93 @@
-# the arsenal
+# The Arsenal
 
-what Lancer n Ilsa can carry, what it does, n where it comes from
+What Lancer and Ilsa can carry, what it does, and where it comes from.
 
-the numbers in here are canon n they live in `data/arsenal.json`
-`tests/test_canon.gd` reads that file it checks teh availability rules against
-the acts it checks that every weapon, item n character in it is named in
-`GAME_DESIGN.md` if the document n the data stop agreeing, the build fails :D
+The numbers in here are canon, and they live in `data/arsenal.json`. `tests/test_canon.gd` reads that file — it checks the availability rules against the acts, and it checks that every weapon, item and character in it is named in `GAME_DESIGN.md`. If the document and the data stop agreeing, the build fails.
 
+## Why Guns
 
-## why guns
+Movement first, guns second. A weapon solves a problem the movement vocabulary cannot. The Warp Synth has 200 HP and is immune to bullets. The Concord Ram is nearly invincible to gunfire and locks onto the player. Those two are not going to be outrun. Everything else, Lancer can do with a wall.
 
-movement first, guns second a weapon solves a problem the movement
-vocabulary cannot the Warp Synth has 200 HP n is immune to bullets the
-Concord Ram is nearly invincible to gunfire n locks onto the player those
-two are not going to be outrun everything else, Lancer can do with a wall
+So the guns are deliberately small. There are seven. They are all real weapons — from the war or from the Concord. None of them is a machine gun that solves a room by itself. The V-9 "Vigil" is loud enough to be a liability. The M98 "Longhorn" is a rifle that wants a sightline — that is the opposite of a speedrunner's route.
 
-so the guns are deliberately small there are seven they are all real weapons
-from the war or from the Concord none of them is a machine gun that solves a
-room by itself the V-9 "Vigil" is loud enough to be a liability the M98
-"Longhorn" is a rifle that wants a sightline that is the opposite of a
-speedrunner's route
+Seven weapons took a long time to land, and I do not expect an eighth. The arcade is already two full rooms of noise — a corridor where the answer is a rocket. That corridor should have a route as the answer.
 
-seven weapons took a long time to land n I do not expect an eighth the
-arcade is already two full rooms of noise a corridor where the answer is a
-rocket that corridor should have a route as the answer :)
-
-## who carries what
+## Who Carries What
 
 | | Ilsa Renn (prequel) | Lancer Ivanov (present day) |
 | --- | --- | --- |
-| P-20 "Courier" | ✓ | ✓ |
+| 9mm pistol | ✓ | ✓ |
 | V-9 "Vigil" | ✓ | ✓ |
 | M98 "Longhorn" | ✓ | ✓ |
 | M-44 "Seam-Splitter" | ✓ | — |
 | K-12 "Key" | — | ✓ |
-| AT-7 "Goliath" | — | ✓ |
+| RPG | — | ✓ |
 | L-01 "Arc-Lance" | — | ✓, from Act III |
 
-the M-44 is a prequel weapon because the modern Concord grew past demolition
-charges by teh present day its own body is the obstacle u break it with
-speed instead
+The M-44 is a prequel weapon because the modern Concord grew past demolition charges. By the present day, its own body is the obstacle — you break it with speed instead.
 
+## The Weapons
 
-## the weapons
+### 9mm pistol — service pistol, 9mm
 
-### P-20 "Courier" — service pistol, 9mm
+The standard-issue 20XX dispatch sidearm. Lightweight and accurate. It is the gun every carrier carries — every carrier forgets about it until it is not there.
 
-the standard-issue 20XX dispatch runner sidearm lightweight n accurate it
-is the gun every runner carries every runner forgets about it until it is not
-there
-
-it works on Dartbugs, switches, valves n anything unarmoured it does not
-work on chitin nine millimetre ammunition is shared with the V-9. the two guns
-never compete for the same belt that matters when u are carrying both :)
+It works on Dartbugs, switches, valves and anything unarmoured. It does not work on chitin. Nine millimetre ammunition is shared with the V-9. The two guns never compete for the same belt. That matters when you are carrying both.
 
 ### V-9 "Vigil" — 9mm containment SMG
 
-named after the Concord's Vigilance Protocols that is the sort of thing a
-bureaucracy does with a gun compact chambered in 9mm built for exactly the
-fight the Concord expects: four troopers in a corridor
+Named after the Concord's Vigilance Protocols — that is the sort of thing a bureaucracy does with a gun. Compact, chambered in 9mm, built for exactly the fight the Concord expects: four troopers in a corridor.
 
-it is the loudest common weapon in teh game, n the Concord logs noise firing
-a V-9 is a decision about teh next two minutes it is as much a decision about
-the next two seconds
+It is the loudest common weapon in the game, and the Concord logs noise. Firing a V-9 is a decision about the next two minutes — it is as much a decision about the next two seconds.
 
 ### M98 "Longhorn" — designated marksman carbine, 7.62mm
 
-semi-automatic, developed by the pre-war defence contractor attached to the
-Longhorn Biological Facility the name is the facility's it is either a
-coincidence or the most expensive joke in the story :)
+Semi-automatic, developed by the pre-war defence contractor attached to the Longhorn Biological Facility. The name is the facility's — it is either a coincidence or the most expensive joke in the story.
 
-it is for long sightlines a Napalm Mortar crew on a roof an Overwatch
-marksman on a gantry the rear pressure core of a Concord Jammer that is
-looking the other way it hits the Jammer core the sphere is the problem the
-core is the only part u can actually shoot
+It is for long sightlines — a Napalm Mortar crew on a roof, an Overwatch marksman on a gantry, the rear pressure core of a Concord Jammer that is looking the other way. It hits the Jammer core. The sphere is the problem. The core is the only part you can actually shoot.
 
 ### M-44 "Seam-Splitter" — breaching charge, prequel only
 
-a magnetic 20XX demolition brick it opens collapsed concrete it opens welded
-airlocks it drops a weakened floor out from under a charging Concord Ram that
-is the prequel's answer to a problem teh present day answers it with a hundred
-metres a second
+A magnetic 20XX demolition brick. It opens collapsed concrete. It opens welded airlocks. It drops a weakened floor out from under a charging Concord Ram — that is the prequel's answer to a problem the present day answers with a hundred metres a second.
 
-Ilsa carries these Lancer cannot: the Concord's grown shell does not take the
-charge :D
+Ilsa carries these. Lancer cannot. The Concord's grown shell does not take the charge.
 
 ### K-12 "Key" — 12-gauge flechette shotgun, present day
 
-a sawed-off pump-action breach shotgun loaded with hardened steel flechettes
-it shreds chitin armour n Concord Divers at point-blank range, under eight
-metres outside eight metres it is a very loud stick the name is because it
-opens things a lock a door a shell of a chitin plate
+A sawed-off pump-action breach shotgun loaded with hardened steel flechettes. It shreds chitin armour and Concord Divers at point-blank range, under eight metres. Outside eight metres, it is a very loud stick. The name is because it opens things — a lock, a door, a shell of a chitin plate.
 
-### AT-7 "Goliath" — anti-tank rocket launcher, present day
+### RPG — anti-tank rocket launcher, present day
 
-a heavy 20XX rocket launcher it is the only thing in the ordinary arsenal that
-cracks a 200 HP Warp Synth it also cracks a reinforced barricade
+A heavy 20XX rocket launcher. It is the only thing in the ordinary arsenal that cracks a 200 HP Warp Synth. It also cracks a reinforced barricade.
 
-it is also the loudest thing Lancer can carry, n the Concord logs the noise
-teh Warp Synth does not care about the noise; the rest of the level does :)
+It is also the loudest thing Lancer can carry, and the Concord logs the noise. The Warp Synth does not care about the noise. The rest of the level does.
 
 ### L-01 "Arc-Lance" — rail emitter, second half only
 
-a prototype electromagnetic tungsten-slug accelerator it is salvaged from the
-Concord Monolith Henrik Solberg assembled it out of regulator parts it
-pierces a Jammer's static-air sphere n damages a Warp Synth it is the reason
-the second half of the campaign sounds different
+A prototype electromagnetic tungsten-slug accelerator. It is salvaged from the Concord Monolith. Henrik Solberg assembled it out of regulator parts. It pierces a Jammer's static-air sphere and damages a Warp Synth. It is the reason the second half of the campaign sounds different.
 
-it arrives late on purpose the first half of the present day is a courier
-story with a gun in it the second half is a siege, n the Arc-Lance is the
-sound of a siege
+It arrives late on purpose. The first half of the present day is a scientist story with a gun in it. The second half is a siege, and the Arc-Lance is the sound of a siege.
 
+## The Usable Items
 
-## the usable items
+**medkit.** Restores 25 HP, capped at the 100 HP base. It will not push you over the base into overheal — that is what the momentum Ram kills are for. A trauma kit is the same thing by hand, and a concord standard medical device drops one.
 
-**Field Ration / Trauma Kit** restores 25 HP, capped at the 100 HP base it
-will not push u over the base into overheal that is what the momentum n
-the Ram kills are for a Trauma kit is the same thing by hand, n a Concord
-Med-Dispenser drops one :)
+**adrenaline pen.** Main game only. It clears movement slow effects — the most common of them is the Concord Stifler's coolant drag. It triggers 25 points of decaying overheal for 10 seconds. A pen is 10 seconds of being above the cap. A Stifler pool is 5 HP a second of not sliding.
 
-the **Adrenaline Stim-Pen** is main game only it clears movement slow effects
-the most common of them is the Concord Stifler's coolant drag it triggers 25
-points of decaying overheal for 10 seconds a pen is 10 seconds of being above
-the cap a Stifler pool is 5 HP a second of not sliding
+**EMP / Signal Scrambler Flare.** Main game only, and it is thrown rather than aimed. It blinds sensor pylons, scrambles Warp Synth lock-on charges for 3 seconds, and delays Quarantine Bulkhead timers. Three seconds is enough to cross a sensor arc — and not enough to fight in it.
 
-the **EMP / Signal Scrambler Flare** is main game only, n it is thrown rather
-than aimed it blinds sensor pylons, scrambles Warp Synth lock-on charges for
-3 seconds, n delays Quarantine Bulkhead timers three seconds is enough to
-cross a sensor arc n not enough to fight in it
+**Thermal-Foil Cloak.** Works in both halves. A cloak that masks body heat from automated scanners. It works while you are crouched or moving below 8 m/s. It breaks the instant Lancer sprints, slides or fires. Eight metres a second is the line. The cloak does not care why you crossed it.
 
-the **Thermal-Foil Cloak** works in both halves a courier poncho that masks
-body heat from automated scanners it works while u are crouched or moving
-below 8 m/s it breaks the instant Lancer sprints, slides or fires eight
-metres a second is the line the cloak does not care why u crossed it :D
+## The Map Utilities
 
-the **Pneumatic Grapple Spool** is prequel only a heavy 20XX military rescue
-line, from before teh Filament tether existed it gets Ilsa up the Spire n
-down it again it is why the prequel climbs feel different from the present
-day the spool is slow, heavy n committed the Filament is fast, light n
-precise
+These are built into the level, not carried. They are the Concord's own infrastructure, repurposed.
 
+**mission supply container.** Rusted vacuum tubes built into alleys and stations. Lancer deposits drives and relays mid-run. A container in a chute is a container in another block. The chute decides how fast.
 
-## the map utilities
+**concord standard medical device.** A wall-mounted stainless-steel unit that dispenses a medkit worth 25 HP. It was unlocked in 20XX. In the present day it has to be cracked open — a cipher key, or gunfire does it. Gunfire sets off a local patrol chime. The medication costs you a patrol.
 
-these are built into the level, not carried they are the Concord's own
-infrastructure, repurposed
+**Pressure Valves.** Heavy industrial wheel-valves on wind Regulators and Ventworks pipes. They vent scalding steam onto patrols, or open a high-velocity thermal. A valve is a weapon that nobody thinks to shoot back.
 
-**Pneumatic Parcel Chutes** are rusted vacuum tubes built into alleys n
-stations Lancer deposits smuggled drives n relays mid-run a parcel in a
-chute is a parcel in another block teh chute decides how fast :)
+**Coolant & Fuel Barrels.** Pressurised steel drums. They detonate when shot or kicked into a hazard. The blast damages Warp Synths or collapsing walkways. Under Concord Rams, the barrel under the thing you cannot kill is the barrel that matters. Grab and carry them to throw.
 
-teh **Concord Med-Dispenser** is a wall-mounted stainless-steel unit that
-dispenses a field Ration worth 25 HP it was unlocked in 20XX in the present
-day it has to be cracked open a cipher key or gunfire does it gunfire sets
-off a local patrol chime the medication costs u a patrol
-
-**Pressure Valves** are heavy industrial wheel-valves on wind Regulators n
-Ventworks pipes they vent scalding steam onto patrols, or open a
-high-velocity thermal a valve is a weapon that nobody thinks to shoot back
-
-**Coolant & Fuel Barrels** are pressurised steel drums they detonate when shot
-or kicked into a hazard the blast is damaging Warp Synths or collapsing
-walkways under Concord Rams the barrel under the thing u cannot kill is the
-barrel that matters :)
-
-**Hardline Terminals** are exposed junction boxes wired into Quarantine
-Bulkheads n Interdiction nodes keyed, they override teh local area denial
-for 15 seconds fifteen seconds of the Concord not enforcing its own rules,
-n then it does again
+**area locker.** Exposed junction boxes wired into Quarantine Bulkheads and Interdiction nodes. Keyed, they override the local area denial for 15 seconds. Fifteen seconds of the Concord not enforcing its own rules — then it does again.

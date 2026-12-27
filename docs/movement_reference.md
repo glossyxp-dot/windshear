@@ -1,15 +1,7 @@
-# WindShear — movement reference
+# WindShear — Movement Reference
 
-the canonical movement research n design synthesis lives in
-[`MOVEMENT_RESEARCH.md`](MOVEMENT_RESEARCH.md)
+The canonical movement research and design synthesis lives in [`MOVEMENT_RESEARCH.md`](MOVEMENT_RESEARCH.md).
 
-this page is a redirect existing links to `docs/movement_reference.md` still
-need to work the report covers the engine n game sources it cites it covers
-the confidence of that evidence it covers the locked WindShear model n
-corrections to movement folklore it covers the tests that characterise
-accidental movement gains all speed figures in the report are in metres per
-second (m/s)
+This page is a redirect. Existing links to `docs/movement_reference.md` still need to work. The report covers the engine and game sources it cites. It covers the confidence of that evidence. It covers the locked WindShear model. Corrections to movement folklore. It covers the tests that characterise accidental movement gains. All speed figures in the report are in metres per second (m/s).
 
-the movement system is back n wired to the first-person view the controller
-is `addons/windshear/movement/lancer_controller.gd` n the player node runs
-it
+The movement system is back and wired to the first-person view. The controller is `addons/windshear/movement/lancer_controller.gd` and the player node runs it.

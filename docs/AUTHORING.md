@@ -1,64 +1,41 @@
-# Authoring by hand
+# Authoring by Hand
 
-everything in here is done in the Godot editor with the mouse no code, no
-command line, no regeneration step if a change needs a script, it belongs in
-a different document
+Everything in here is done in the Godot editor with the mouse — no code, no command line, no regeneration step. If a change needs a script, it belongs in a different document.
 
-> it describes the stage-one build teh game content it names has been removed
- it names the menu, the HUD, the rooms n the test maps the project is a
- clean base `START_HERE.md` says where the project is now :D
+Read this one if the editor came up empty and you closed it.
 
-read this one if the editor came up empty n u closed it
+Nothing here is a generated asset. The icon, the theme and the screens are all files you open and edit.
 
-nothing here is a generated asset the icon, the theme n the screens are all
-files u open n edit
+The icon is **yours**. `assets/icon.svg` is your own vector of it. `assets/icon.png` is your own picture. Those two files are the one thing in the repository nobody regenerates. There is no script that writes them. If you want a new icon, make a new picture and replace them yourself.
 
-the icon is **yours** `assets/icon.svg` is your own vector of it
-`assets/icon.png` is your own picture those two files are the one thing in the
-repository nobody regenerates there is no script that writes them if u want
-a new icon, make a new picture n replace them yourself :)
+## The Empty Editor
 
-## the empty editor
+`.godot/` is not in the repository. It is a cache Godot builds on import. There is nothing in there that belongs in git. A fresh clone gives you a `project.godot` with no imported assets, no class cache and no thumbnails.
 
-`.godot/` is not in the repository it is a cache Godot builds it on import,
-n there is nothing in there that belongs in git a fresh clone gives u a
-`project.godot` with no imported assets, no class cache n no thumbnails
+Godot also does not open a folder — it opens a project. Until it has imported one, it has nothing to show you.
 
-Godot also does not open a folder it opens a project until it has imported
-one, it has nothing to show u
+There are two ways to fix that. From the project manager, open Godot, click *import*, browse to the `project.godot` inside your clone, press *import & edit*. Godot imports everything and opens the editor with a populated FileSystem dock.
 
-there are two ways to fix that from the project manager, open Godot click
-*import* browse to the `project.godot` inside your clone press *import &
-edit* Godot imports everything n opens the editor with a populated
-FileSystem dock :)
-
-or from a terminal, if u would rather:
+Or from a terminal, if you would rather:
 
 ```bash
 godot --headless --editor --quit-after 20 --path /path/to/windshear
 ```
 
-that imports without opening a window then launch the editor normally
+That imports without opening a window. Then launch the editor normally.
 
-either way, teh FileSystem dock eventually shows `addons/`, `assets/`, `data/`,
-`docs/`, `maps/`, `tests/`, `tools/` n `world/` if it does not, use
-*project → Reload current project* n give it a minute the first import is
-slower than every import after it :)
+Either way, the FileSystem dock eventually shows `addons/`, `assets/`, `data/`, `docs/`, `maps/`, `tests/`, `tools/` and `world/`. If it does not, use *project → Reload current project* and give it a minute. The first import is slower than every import after it.
 
-## launching
+## Launching
 
 ```bash
 godot --path /path/to/windshear --editor   # the editor
 godot --path /path/to/windshear            # the game
 ```
 
-**F5** runs the project the main scene is `world/fps/fps_view.tscn` the
-first-person view, with the mouse locked in the middle n the room to look at
-**F6** runs whichever scene is open in the editor that is teh way into
-anything else u build make a scene u want the game to start in set it in
-*project settings → Application → run → main scene*
+**F5** runs the project. The main scene is `world/fps/fps_view.tscn` — the first-person view, with the mouse locked in the middle and the room to look at. **F6** runs whichever scene is open in the editor. That is the way into anything else you build. Make a scene you want the game to start in. Set it in *project settings → Application → run → main scene*.
 
-## what is where
+## What Is Where
 
 ```
 world/fps/                            the first-person view, the scripts and the camera
@@ -71,7 +48,7 @@ addons/windshear/core/                the tuning numbers, the autoload, the sett
 addons/windshear/movement/            the movement controller and its input
 addons/windshear/render/              the surface shader and the pixel density
 assets/materials/                     the four materials the sections are made of
-assets/icon.svg, assets/icon.png      the project icon. Your art. Do not touch
+assets/icon.svg, assets/icon.png      the project icon. Your art. Do not touch.
 addons/windshear/                     the game code
 addons/level_tools/                   the editor dock that makes and exports sections
 tools/trenchbroom/                    the map converter and the TrenchBroom game
@@ -80,14 +57,11 @@ tests/                                the headless suite
 docs/                                 everything else
 ```
 
-the menu, the theme, the UI kit, the movement room n the playground are
-gone they are in `git log` if u want to see how they were put together
+The menu, the theme, the UI kit, the movement room and the playground are gone. They are in `git log` if you want to see how they were put together.
 
-## the view and its controls
+## The View and Its Controls
 
-**F5** runs the view the camera is on the eye the mouse is captured n
-locked to the middle of the screen a dot in the middle of the frame is the
-crosshair :D
+**F5** runs the view. The camera is on the eye. The mouse is captured, locked to the middle of the screen. A dot in the middle of the frame is the crosshair.
 
 | action | binding |
 | --- | --- |
@@ -102,13 +76,9 @@ crosshair :D
 | alt fire | right mouse button |
 | camera | mouse |
 
-the mouse does the camera n both triggers it is already in the hand pointing
-at the target everything else is on the keyboard, n the keyboard leaves the
-camera alone `W` n `S` walk forward n back, `A` n `D` strafe, n the
-walk follows the camera click into the window if the mouse is captured Escape
-lets it go
+The mouse does the camera and both triggers. It is already in your hand, pointing at the target. Everything else is on the keyboard, and the keyboard leaves the camera alone. `W` and `S` walk forward and back. `A` and `D` strafe, and the walk follows the camera. Click into the window if the mouse is captured. Escape lets it go.
 
-there are a few extra bindings too:
+There are a few extra bindings too:
 
 | action | binding |
 | --- | --- |
@@ -119,7 +89,7 @@ there are a few extra bindings too:
 | use an item | `B` |
 | cycle weapons | `V` or the mouse wheel |
 
-the gamepad has its own layout:
+The gamepad has its own layout:
 
 | action | gamepad |
 | --- | --- |
@@ -133,64 +103,40 @@ the gamepad has its own layout:
 | primary fire | right trigger |
 | alt fire | left trigger |
 
-the wall-jump is not a separate button slide into a wall n press jump while
-the touch is armed the base chain is three wall-jumps n tops out at
-16.4 m/s the shipped `wall_kiss_chain` Fracture takes the chain to five n
-the ceiling to 18.0 m/s
+The wall-jump is not a separate button. Slide into a wall and press jump while the touch is armed. The base chain is three wall-jumps and tops out at 16.4 m/s. The shipped `wall_kiss_chain` Fracture takes the chain to five. The ceiling to 18.0 m/s.
 
-the full control table is in `docs/CONTROLS.md`
+The full control table is in `docs/CONTROLS.md`.
 
-`docs/FPS_VIEW.md` is the ground plan for the view it says where the camera,
-the head, the HUD n the settings live which numbers to move what to write
-down when the view changes :)
+`docs/FPS_VIEW.md` is the ground plan for the view. It says where the camera, the head, the HUD and the settings live — which numbers to move, what to write down when the view changes.
 
-`docs/VISUAL_WORKFLOW.md` is the whole picture where every piece of the game
-is made which parts still need a script
+`docs/VISUAL_WORKFLOW.md` is the whole picture — where every piece of the game is made, which parts still need a script.
 
-## drawing the base of a map
+## Drawing the Base of a Map
 
-the base of a section is drawn in **TrenchBroom** the floor, the walls, the
-platforms, the slopes n the points it is the modern Hammer a 2D grid n a
-3D view side by side brushes u pull out of teh room point entities u drop
-in a text `.map` file u can read in a diff
+The base of a section is drawn in **TrenchBroom** — the floor, the walls, the platforms, the slopes and the points. It is the modern Hammer: a 2D grid and a 3D view side by side. Brushes you pull out of the room. Point entities you drop in. A text `.map` file you can read in a diff.
 
-TrenchBroom is a drawing tool here, not a level editor for the whole game the
-game's **textures** are made in Godot the **screens** are Godot scenes the
-**story** is plain JSON nothing about the map is textured in TrenchBroom :D
+TrenchBroom is a drawing tool here, not a level editor for the whole game. The game's **textures** are made in Godot. The **screens** are Godot scenes. The **story** is plain JSON. Nothing about the map is textured in TrenchBroom.
 
-it is already installed at `~/Applications/TrenchBroom.AppImage`, n there is
-a menu entry for it the WindShear game is installed beside it **file → new
-map** offers **WindShear** the entities come out of a list instead of being
-typed
+It is already installed at `~/Applications/TrenchBroom.AppImage`, and there is a menu entry for it. The WindShear game is installed beside it. **File → New map** offers **WindShear**. The entities come out of a list instead of being typed.
 
-the game folder carries **789 generic CC0 placeholder pictures** the texture
-browser has something in it a material can be picked with the mouse instead of
-typed they are free to use n free to change they are placeholders the
-game's own surfaces are made by hand in Godot the full list is in
-`tools/trenchbroom/README.md`
+The game folder carries **789 generic CC0 placeholder pictures**. The texture browser has something in it. A material can be picked with the mouse instead of typed. They are free to use and free to change. They are placeholders. The game's own surfaces are made by hand in Godot. The full list is in `tools/trenchbroom/README.md`.
 
-### the four steps
+### The Four Steps
 
-1. **ask for a starter map.** tell me the section id n I make one:
+1. **Ask for a starter map.** Tell me the section id and I make one:
 
    ```bash
    godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
        --template P1.03 --out maps/P1_03.map
    ```
 
-it is a room the points the section needs a comment at the top that says what
-every name means
+   It is a room — the points the section needs, with a comment at the top that says what every name means.
 
-teh base map is already here `maps/P1_02.map` is a room with a floor n four
-walls, drawn in TrenchBroom it is the same file as the `initial_valve.map`
-inside the game folder a new map in TrenchBroom starts from that room
+   The base map is already here. `maps/P1_02.map` is a room with a floor and four walls, drawn in TrenchBroom. It is the same file as the `initial_valve.map` inside the game folder. A new map in TrenchBroom starts from that room.
 
-2. **draw.** open `maps/P1_02.map` in TrenchBroom, or start a new map from
- the WindShear game pull out the brushes for the floor, the walls n the
- platforms move the points where they belong save
+2. **Draw.** Open `maps/P1_02.map` in TrenchBroom, or start a new map from the WindShear game. Pull out the brushes for the floor, the walls and the platforms. Move the points where they belong. Save.
 
- the names the converter reads are in `tools/trenchbroom/README.md` the
- short version:
+   The names the converter reads are in `tools/trenchbroom/README.md`. The short version:
 
    | what | name |
    | --- | --- |
@@ -205,110 +151,65 @@ inside the game folder a new map in TrenchBroom starts from that room
    | where something appears | `func_spawn` |
    | a floor, a wall, a platform, a ramp | `func_floor`, `func_wall`, `func_platform`, `func_ramp` |
 
-a brush says what it is by the material on it as well `floor`, `wall`,
-`platform` or `ramp` then `surface`, `deep`, `charcoal` or `glow` for the
-material it wears the material names are **tags** every one of the sixteen
-names has a generic CC0 picture in the game folder u can see what u
-picked the game reads the tag n draws its own texture
+   A brush says what it is by the material on it as well — `floor`, `wall`, `platform` or `ramp`. Then `surface`, `deep`, `charcoal` or `glow` for the material it wears. The material names are **tags**. Every one of the sixteen names has a generic CC0 picture in the game folder. You can see what you picked. The game reads the tag and draws its own texture.
 
-3. **convert.** tell me it is saved n I run:
+3. **Convert.** Tell me it is saved and I run:
 
    ```bash
    godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
        --map maps/P1_02.map --section P1.02 --overwrite
    ```
 
- it writes `data/sections/cP1/sP1_02.tscn` n the JSON beside it, n
- prints a report of what it did
+   It writes `data/sections/cP1/sP1_02.tscn` and the JSON beside it. It prints a report of what it did.
 
- **a section that is already there is never written over** unless
- `--overwrite` is typed that is the same rule the editor dock follows, n
- the test suite checks both
+   **A section that is already there is never written over** unless `--overwrite` is typed. That is the same rule the editor dock follows. The test suite checks both.
 
-4. **play it.** press **F5** the first-person view loads the section n puts
- the player at its start checkpoint u are standing in the room u drew
- or open `data/sections/cP1/sP1_02.tscn` n look at it in the editor
+4. **Play it.** Press **F5**. The first-person view loads the section and puts the player at its start checkpoint. You are standing in the room you drew. Or open `data/sections/cP1/sP1_02.tscn` and look at it in the editor.
 
-### what a slope becomes
+### What a Slope Becomes
 
-the kit a section is built from is made of boxes this is the part that
-matters a box comes out as a block of exactly the same size a wedge, one
-slanted face n five square ones, comes out as a **ramp** the surface of the
-ramp lies on the slope u drew anything else comes out as the box around it,
-n the report says so
+The kit a section is built from is made of boxes. This is the part that matters. A box comes out as a block of exactly the same size. A wedge — one slanted face and five square ones — comes out as a **ramp**. The surface of the ramp lies on the slope you drew. Anything else comes out as the box around it, and the report says so.
 
-### the units
+### The Units
 
-the map is in map units n the game is in metres thirty-two units is a metre,
-which is Quake's world north in the map is the other way round in Godot a yaw
-is ninety degrees different
+The map is in map units and the game is in metres. Thirty-two units is a metre — that is Quake's world north. In the map is the other way round in Godot. A yaw is ninety degrees different.
 
-## making a section
+## Making a Section
 
-the **level tools** panel is at the bottom of the editor, next to output n
-debugger it has five buttons n a box to type in :)
+The **level tools** panel is at the bottom of the editor, next to output and debugger. It has five buttons and a box to type in.
 
-there are two ways to make a section **draw the base in TrenchBroom** n let
-the converter turn it into a section taht is the way a whole room is made or
-build it out of the pieces in `world/kit/` in the editor that is the way a
-single piece is placed n nudged the dock is for the second one
+There are two ways to make a section. **Draw the base in TrenchBroom** and let the converter turn it into a section — that is the way a whole room is made. Or build it out of the pieces in `world/kit/` in the editor — that is the way a single piece is placed and nudged. The dock is for the second one.
 
-1. type the section id, `2.01` for example
-2. press **create section scene** the scene appears in
- `data/sections/c2/s2_01.tscn` a room, a section trigger, the checkpoints,
- the split marker n the gates teh schedule asks for them it opens in
- front of u
-3. lay the room out with the pieces in `world/kit/` drag one in, type its size
- in the Inspector, move it teh mesh n the collision follow
-4. place the points each point is named after the id it has in the data
- `P1.01.gate_01` is the gate the schedule calls `P1.01.gate_01`
-5. press **export section data** in the Inspector of the section root or
- **export sections** in the dock
+1. Type the section id, `2.01` for example.
+2. Press **create section scene**. The scene appears in `data/sections/c2/s2_01.tscn` — a room, a section trigger, the checkpoints, the split marker and the gates the schedule asks for them. It opens in front of you.
+3. Lay the room out with the pieces in `world/kit/`. Drag one in. Type its size in the Inspector. Move it. The mesh and the collision follow.
+4. Place the points. Each point is named after the id it has in the data. `P1.01.gate_01` is the gate the schedule calls `P1.01.gate_01`.
+5. Press **export section data** in the Inspector of the section root, or **export sections** in the dock.
 
-**check sections** tells u whether the data still matches the scenes the
-build does the same thing a forgotten export is a failed build instead of a
-surprise in the game :)
+**Check sections** tells you whether the data still matches the scenes. The build does the same thing. A forgotten export is a failed build instead of a surprise in the game.
 
-### two rules that protect your work
+### Two Rules That Protect Your Work
 
-**a scene that is already there is never written over.** pressing
-**create section scene** on a section u already made opens it instead of
-replacing it the builder refuses to write over a file that exists the test
-suite checks that it does there is no undo for a file
+**A scene that is already there is never written over.** Pressing **create section scene** on a section you already made opens it instead of replacing it. The builder refuses to write over a file that exists. The test suite checks that it does. There is no undo for a file.
 
-**renaming a section is one button.** the name, the difficulty n the par time
-live in the section root n in `data/sections/index.json` the two have to
-agree change the name in the Inspector type the id in the dock n press
-**update the index** the index hears about it u never open the JSON by
-hand only the one entry in the file is rewritten the other 299 are left byte
-for byte alone
+**Renaming a section is one button.** The name, the difficulty and the par time live in the section root and in `data/sections/index.json`. The two have to agree. Change the name in the Inspector. Type the id in the dock. Press **update the index**. The index hears about it. You never open the JSON by hand. Only the one entry in the file is rewritten. The other 299 are left byte-for-byte alone.
 
-the pieces in `world/kit/` are yours change `floor.tscn` n every floor in
-the game changes with it :D
+The pieces in `world/kit/` are yours. Change `floor.tscn` and every floor in the game changes with it.
 
-## making a sandbox
+## Making a Sandbox
 
-a sandbox is a test rig: a room u build to try the movement out it is not
-part of the campaign it has its own id, its own folder n its own registry
-`data/sandboxes/README.md` has the naming n the rules
+A sandbox is a test rig — a room you build to try the movement out. It is not part of the campaign. It has its own id, its own folder and its own registry. `data/sandboxes/README.md` has the naming and the rules.
 
-1. type the sandbox id, `SB.01` for example the prefix is capital letters n
- it may not be a campaign chapter
-2. press **create sandbox scene** the registry gets the entry the scene
- appears in `data/sandboxes/` it has a room, a section trigger, the two
- checkpoints n the split marker it opens in front of u
-3. lay the room out wiht the pieces in `world/kit/`, exactly as u would a
- campaign section
-4. press **export sections** in the dock
+1. Type the sandbox id, `SB.01` for example. The prefix is capital letters. It may not be a campaign chapter.
+2. Press **create sandbox scene**. The registry gets the entry. The scene appears in `data/sandboxes/` — it has a room, a section trigger, the two checkpoints and the split marker. It opens in front of you.
+3. Lay the room out with the pieces in `world/kit/`, exactly as you would a campaign section.
+4. Press **export sections** in the dock.
 
-**update the index** copies the name out of the scene root n into the sandbox
-registry only when the id is a sandbox id :)
+**Update the index** copies the name out of the scene root and into the sandbox registry — only when the id is a sandbox id.
 
-## playing your section
+## Playing Your Section
 
-open `world/fps/fps_view.tscn` n press **F6** the section id is a string in
-the Inspector change it, press **F6** again u are in another section a
-sandbox id works there too
+Open `world/fps/fps_view.tscn` and press **F6**. The section id is a string in the Inspector. Change it. Press **F6** again. You are in another section. A sandbox id works there too.
 
 | | |
 | --- | --- |
@@ -318,26 +219,19 @@ sandbox id works there too
 | mouse | camera |
 | `Esc` | give the mouse back |
 
-u start at the **start checkpoint**, so that checkpoint is where the feet go
-put it where u want the player to begin
+You start at the **start checkpoint**, so that checkpoint is where the feet go. Put it where you want the player to begin.
 
-the HUD is a dot in the middle of the screen the line at the top with the
-section, speed n peak is not built yet :)
+The HUD is a dot in the middle of the screen. The line at the top with the section, speed and peak is not built yet.
 
-## the UI kit
+## The UI Kit
 
-the look lives in `ui/theme/windshear_theme.tres` the pieces live in
-`ui/kit/`
+The look lives in `ui/theme/windshear_theme.tres`. The pieces live in `ui/kit/`.
 
-both of those folders are gone with the interface `docs/architecture.md` has
-the shape of it n `docs/VISUAL_WORKFLOW.md` has how to put it back the way
-of working is the same
+Both of those folders are gone with the interface. `docs/architecture.md` has the shape of it. `docs/VISUAL_WORKFLOW.md` has how to put it back. The way of working is the same.
 
-a control picks a style in the Inspector, under **theme**, **type variation**:
-`WsTitle`, `WsHeading`, `WsCaption`, `WsValue` n `WsPanel` that is how a
-screen gets the look without carrying its own colours :)
+A control picks a style in the Inspector, under **theme**, **type variation**: `WsTitle`, `WsHeading`, `WsCaption`, `WsValue` and `WsPanel`. That is how a screen gets the look without carrying its own colours.
 
-drag a piece from `ui/kit/` into your screen:
+Drag a piece from `ui/kit/` into your screen:
 
 | piece | what it is |
 | --- | --- |
@@ -347,101 +241,60 @@ drag a piece from `ui/kit/` into your screen:
 | `ws_divider.tscn` | a thin rule |
 | `ws_panel.tscn` | a panel with a title and a box to fill |
 
-to add a row to a panel, right-click the instance in the scene tree turn on
-**editable children** then drop your rows into the **content** box
+To add a row to a panel, right-click the instance in the scene tree. Turn on **editable children**. Then drop your rows into the **content** box.
 
-the font sizes are 8, 9, 10, 11, 12 n 30. the buffer is 480 by 270, so
-nothing may be wider or taller than that the suite checks both :D
+The font sizes are 8, 9, 10, 11, 12 and 30. The buffer is 480 by 270, so nothing may be wider or taller than that. The suite checks both.
 
-a pause menu is a canvas layer with **process mode** set to **always** the HUD
-is **Pausable** that is the whole trick to pausing
+A pause menu is a canvas layer with **process mode** set to **always**. The HUD is **Pausable**. That is the whole trick to pausing.
 
-## the pixel density
+## The Pixel Density
 
-the look of the game is a **low pixel density** the picture is drawn into a
-480×270 buffer n blown up with nearest-neighbour filtering every pixel is a
-big square block
+The look of the game is a **low pixel density**. The picture is drawn into a 480×270 buffer and blown up with nearest-neighbour filtering. Every pixel is a big square block.
 
-that is the whole effect, n it is not a console emulation there is no vertex
-wobble, no swimming texture, no five-bit colour n no dither those were tried
-n taken out again the wobble bent teh walls the colour depth made the dark
-walls disappear into the sky :)
+That is the whole effect, and it is not a console emulation. There is no vertex wobble, no swimming texture, no five-bit colour and no dither. Those were tried and taken out again. The wobble bent the walls. The colour depth made the dark walls disappear into the sky.
 
-u do not have to do anything to it the numbers live in
-`addons/windshear/render/ws_pixel_density.gd` the project settings say the
-same thing the game pins the window to the buffer when it boots an editor
-that rewrites the settings cannot change the look behind your back
+You do not have to do anything to it. The numbers live in `addons/windshear/render/ws_pixel_density.gd`. The project settings say the same thing. The game pins the window to the buffer when it boots. An editor that rewrites the settings cannot change the look behind your back.
 
-the shader is the other half: what a surface is made of a colour, an optional
-texture n an optional glow see "making a material by hand" below
+The shader is the other half — what a surface is made of. A colour, an optional texture and an optional glow. See "making a material by hand" below.
 
-## decorating the GUI by hand
+## Decorating the GUI by Hand
 
-a screen is a normal Godot scene nothing about it is generated :)
+A screen is a normal Godot scene. Nothing about it is generated.
 
-colours n borders live in `ui/theme/windshear_theme.tres` double-click it in
-the FileSystem dock the theme editor opens along the bottom of the screen
+Colours and borders live in `ui/theme/windshear_theme.tres`. Double-click it in the FileSystem dock. The theme editor opens along the bottom of the screen.
 
-for `Button`, edit *normal*, *Hover* n *Pressed* those are `StyleBoxFlat`
-resources, so u can change `bg_color`, `border_color`, `border_width_*` n
-`corner_radius_*` `Label` has a `font_color` the `PanelContainer` entry
-called *panel* is the settings panel's background, n `HSlider` gives u the
-grabber n bar
+For `Button`, edit *normal*, *Hover* and *Pressed*. Those are `StyleBoxFlat` resources, so you can change `bg_color`, `border_color`, `border_width_*`, `corner_radius_*`. `Label` has a `font_color`. The `PanelContainer` entry called *panel* is the settings panel's background. `HSlider` gives you the grabber and bar.
 
-every control inherits from teh theme, so a change there lands on all of them
-when u want one control to differ, select it n use *Inspector → theme
-overrides* the title n footer already get their own sizes that way :D
+Every control inherits from the theme, so a change there lands on all of them. When you want one control to differ, select it and use *Inspector → theme overrides*. The title and footer already get their own sizes that way.
 
-layout lives in the screen scene drag nodes or edit their offsets in teh
-Inspector the names are readable, which helps: `Title`, `Subtitle`,
-`Buttons/NewRun`, `SettingsPanel/Margin/Column`
+Layout lives in the screen scene. Drag nodes or edit their offsets in the Inspector. The names are readable, which helps: `Title`, `Subtitle`, `Buttons/NewRun`, `SettingsPanel/Margin/Column`.
 
-fonts are another manual job there are no font files in the repo yet, so the
-game uses Godot's default drop a `.ttf` or `.otf` into `assets/fonts/` n
-Godot imports it on its own open `ui/theme/windshear_theme.tres` add a *font*
-entry in the theme editor set it as teh theme's default font, or assign it to
-`Button` n `Label` separately set the sizes in the same panel the sizes in
-use right now are 8, 9, 10, 11 n 30 px
+Fonts are another manual job. There are no font files in the repo yet, so the game uses Godot's default. Drop a `.ttf` or `.otf` into `assets/fonts/`. Godot imports it on its own. Open `ui/theme/windshear_theme.tres`. Add a *font* entry in the theme editor. Set it as the theme's default font, or assign it to `Button` and `Label` separately. Set the sizes in the same panel. The sizes in use right now are 8, 9, 10, 11 and 30 px.
 
-the icon, `assets/icon.svg` n `assets/icon.png`, is the project icon n the
-menu's title art it is your own art, in both a vector n a picture leave it
-alone, n nothing regenerates it if u want a new one, replace those files
-with your new art yourself :)
+The icon, `assets/icon.svg` and `assets/icon.png`, is the project icon and the menu's title art. It is your own art, in both a vector and a picture. Leave it alone. Nothing regenerates it. If you want a new one, replace those files with your new art yourself.
 
-## making a material by hand
+## Making a Material by Hand
 
-the sections are made of four materials, all in `assets/materials/`:
+The sections are made of four materials, all in `assets/materials/`:
 
 | file | use |
 | --- | --- |
-| `surface.tres` | the plain one. start here for new surfaces |
+| `surface.tres` | the plain one. Start here for new surfaces |
 | `charcoal.tres` | main walls and platforms |
 | `deep.tres` | recesses and the floor |
 | `glow.tres` | the blue wayfinding strips |
 
-they all use `addons/windshear/render/ws_surface.gdshader` it is a plain lit
-surface a colour, an optional texture n an optional glow nothing more
+They all use `addons/windshear/render/ws_surface.gdshader`. It is a plain lit surface — a colour, an optional texture and an optional glow. Nothing more.
 
-to dress a surface, select a `MeshInstance3D` in the scene go to *Inspector →
-geometry → material override → quick load* pick one of the `.tres` files in
-`assets/materials/` for a texture, tick *use Albedo texture* on the material
-drop the texture into *Albedo texture* set *Albedo Color* to tint it :)
+To dress a surface, select a `MeshInstance3D` in the scene. Go to *Inspector → geometry → material override → quick load*. Pick one of the `.tres` files in `assets/materials/`. For a texture, tick *use Albedo texture* on the material. Drop the texture into *Albedo texture*. Set *Albedo Color* to tint it.
 
-to make a new one, right-click `assets/materials/` in the FileSystem dock
-choose *new resource…* → *ShaderMaterial* point its shader at
-`ws_surface.gdshader` save it in the same folder it turns up in *quick load*
-like the others
+To make a new one, right-click `assets/materials/` in the FileSystem dock. Choose *new resource…* → *ShaderMaterial*. Point its shader at `ws_surface.gdshader`. Save it in the same folder. It turns up in *quick load*, like the others.
 
-the part that matters: a material is a **file** not an inline block buried in
-the scene a file can be reused, edited once n updated everywhere, n it
-survives a scene rewrite the test suite checks taht every surface points at a
-file under `assets/` it uses teh surface shader a stray inline material fails
-CI
+The part that matters: a material is a **file**, not an inline block buried in the scene. A file can be reused, edited once and updated everywhere, and it survives a scene rewrite. The test suite checks that every surface points at a file under `assets/` — it uses the surface shader. A stray inline material fails CI.
 
-## the light of a section
+## The Light of a Section
 
-u do not light a map the first-person view lights it for u, the same way
-in every section :)
+You do not light a map. The first-person view lights it for you, the same way in every section.
 
 | | |
 | --- | --- |
@@ -449,57 +302,35 @@ in every section :)
 | the fill light | the ambient colour of `assets/environments/section_light.tres`, what keeps a wall turned away from the sun from being black |
 | the sky | the background colour of the same file |
 
-if a surface u drew comes out black, it is not the material it is a surface
-that turned away from the sun the fill light is what gives it its shape
-change the environment file n every section changes with it
+If a surface you drew comes out black, it is not the material. It is a surface that turned away from the sun. The fill light is what gives it its shape. Change the environment file and every section changes with it.
 
-a room made of one material has no depth in it so the mapper's converter gives
-each shape a material of its own teh floor wears the deep material the walls
-wear charcoal the things u stand on wear the bright surface say the
-material in the brush name when u want a different one `floor_glow` is a
-floor that glows
+A room made of one material has no depth in it. So the mapper's converter gives each shape a material of its own. The floor wears the deep material. The walls wear charcoal. The things you stand on wear the bright surface. Say the material in the brush name when you want a different one. `floor_glow` is a floor that glows.
 
-## resolution and scaling
+## Resolution and Scaling
 
-in *project settings → display → window*:
+In *project settings → display → window*:
 
 | setting | value | why |
 | --- | --- | --- |
-| viewport width / height | 480 / 270 | the internal buffer. every pixel of the game is one of these |
+| viewport width / height | 480 / 270 | the internal buffer. Every pixel of the game is one of these |
 | window width / height override | 960 / 540 | exactly 2× the buffer |
 | stretch mode | `canvas_items` | scales the canvas, not the 3D buffer |
 | stretch aspect | `keep` | no stretching, letterboxed instead |
 
-960×540 is 2× 480×270, so every internal pixel lands on a clean 2×2 block
-1440×810 (3×) n 1920×1080 (4×) behave the same way 1280×720 does not: it is
-2.67×, so the last row n column get squeezed unevenly if u want a bigger
-window, pick a multiple
+960×540 is 2× 480×270, so every internal pixel lands on a clean 2×2 block. 1440×810 (3×) and 1920×1080 (4×) behave the same way. 1280×720 does not — it is 2.67×, so the last row and column get squeezed unevenly. If you want a bigger window, pick a multiple.
 
-the game pins these at boot anyway (`WsPixelDensity.apply()`) a setting that
-gets rewritten by an editor does not change the look if u want a different
-density on purpose, u change three files
-`addons/windshear/render/ws_pixel_density.gd` **n** the settings above
-**n** `TECH_SPEC.md` §1. the suite checks that all three agree
+The game pins these at boot anyway (`WsPixelDensity.apply()`). A setting that gets rewritten by an editor does not change the look. If you want a different density on purpose, you change three files: `addons/windshear/render/ws_pixel_density.gd`, the settings above, and `TECH_SPEC.md` §1. The suite checks that all three agree.
 
-*project settings → Rendering → textures → canvas textures → default texture
-filter* has to stay on **Nearest** linear filtering blurs the pixel grid n
-undoes the whole look :)
+*project settings → Rendering → textures → canvas textures → default texture filter* has to stay on **Nearest**. Linear filtering blurs the pixel grid. It undoes the whole look.
 
-## leave these alone
+## Leave These Alone
 
-`addons/windshear/core/ws_tuning.gd` holds every movement number they are
-locked by `TECH_SPEC.md` §3 n asserted by `tests/test_tuning.gd` change one
-n teh build fails, which is the point
+`addons/windshear/core/ws_tuning.gd` holds every movement number. They are locked by `TECH_SPEC.md` §3 and asserted by `tests/test_tuning.gd`. Change one, and the build fails — which is the point.
 
-`addons/windshear/core/ws_tweak.gd` is the table of live overrides it sits on
-top of the canonical numbers a tuned number is not canon until somebody
-writes it into the code n the spec
+`addons/windshear/core/ws_tweak.gd` is the table of live overrides. It sits on top of the canonical numbers. A tuned number is not canon until somebody writes it into the code and the spec.
 
-the `[input]` section of `project.godot` is generated by
-`tools/setup_input_map.gd` never hand-edit it the generator also removes
-retired actions, so a renamed action cannot leave an old binding behind :)
+The `[input]` section of `project.godot` is generated by `tools/setup_input_map.gd`. Never hand-edit it. The generator also removes retired actions, so a renamed action cannot leave an old binding behind.
 
-leave the tests alone too if a test is wrong, say so n change the design
-first
+Leave the tests alone too. If a test is wrong, say so and change the design first.
 
-everything else in `world/` n `assets/` is yours
+Everything else in `world/` and `assets/` is yours.

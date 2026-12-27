@@ -46,7 +46,7 @@ const PREQUEL_CHAPTERS := ["P1", "P2", "P3", "P4", "P5"]
 ## the number of sections in every chapter.
 const SECTIONS_PER_CHAPTER := 12
 ## the number of Fractures a player has to know for the hidden ending.
-const FRACTURE_COUNT := 12
+const FRACTURE_COUNT := 9
 
 ## the section index.
 const INDEX_PATH := "res://data/sections/index.json"
