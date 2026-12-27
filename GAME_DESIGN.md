@@ -10,7 +10,7 @@ Speed's not everything. You've got movement, combat, puzzles, stealth. A section
 
 The Concord was made by people. It's a war organism that high command dropped to stop a war. It worked. Now the world's caged under it.
 
-Lancer doesn't talk. Everything he says, he says by running.
+Lancer doesn't talk.
 
 Camera stays on Lancer. Always. Even in cutscenes. No separate film stuff.
 
