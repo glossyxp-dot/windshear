@@ -10,7 +10,7 @@ The split is simple: you build the game, and I keep the documents and the plumbi
 | art, by hand | the documents that describe it |
 | deciding what a number should be | writing that number into the code and into the spec |
 
-The point of the split is that the asking should be about taste, not about plumbing. If you have to ask me how to move a slider, the plumbing is wrong, and I fix it.
+If you have to ask me how to move a slider, the plumbing is wrong, and I fix it.
 
 ## The Loop
 
