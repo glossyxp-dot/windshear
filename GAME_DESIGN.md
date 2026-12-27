@@ -28,13 +28,13 @@ The long version is in `docs/CONCORD.md`.
 
 ### The Fracture Year
 
-A modern global war escalated toward total human extinction. High command dropped an autonomous biomechanical siege organism out of the Longhorn Biological Facility and called it **the Concord**. It took the cities in weeks. War casualties hit zero, and the price was the sky.
+A modern global war escalated toward total human extinction. High command dropped an autonomous biomechanical siege organism out of the Longhorn Biological Facility and called it **the Concord**. It took the cities in weeks. War casualties hit zero.
 
 The Concord occupies every surface city directly now. It holds the upper atmosphere beneath a sun-choking canopy. Under that canopy, humanity survives in **Quarantine blocks**. Sealed districts on the surface, rations delivered, streets patrolled, the central Spire looming over the fog.
 
 ### The Concord Monolith
 
-The Concord swallowed the Longhorn Biological Facility. What remains over the ruins is the **Concord Monolith**: a massive, featureless biomechanical cube. Inside, the corridors are Longhorn's own. Same tile floors, same lab signage. Stretched to cathedral proportions. Vertical shafts climb higher than the building ever did. Dozens of extra pathways appear that no engineer ever drew. The Concord did not design the Monolith. It grew it, and it kept the signage. Signage was cheap.
+The Concord swallowed the Longhorn Biological Facility. What remains over the ruins is the **Concord Monolith**: a massive, featureless biomechanical cube. Inside, the corridors are Longhorn's own. Same tile floors, same lab signage. Stretched to cathedral proportions. Vertical shafts climb higher than the building ever did. Dozens of extra pathways appear that no engineer ever drew. The Concord did not design the Monolith. It grew it, and it kept the signage.
 
 Act IV takes place inside that cube, where the game's history is kept.
 
@@ -48,33 +48,33 @@ It enforces them by denying ground. **Quarantine Bulkheads** slam shut across a 
 
 Every one of those defences was built against a slow infiltrator or a demolition team. None of it was designed for somebody who crosses at fourteen metres a second. The route gives them no other choice.
 
-Wind is not illegal either. Nobody thought to make it illegal. It is the one thing in the city that moves faster than a door can close.
+Wind is not illegal either. Nobody thought to make it illegal.
 
 The Concord's sensors read speed in the same unit the rest of the game uses. Fourteen metres a second is a sprint, and it gets logged as sixteen point four when a wall-jump chain reaches it. A hundred, head-on, is the only number that opens a Concord Ram.
 
 ### Why Lancer
 
-Lancer Ivanov is a scientist in his twenties or thirties. He probed the Concord's intelligence and checked for sentience. Now he tries to free the world from his own mistake. Lancer never speaks. Everything Lancer communicates is a line they run. A parcel they hand over, or a parcel they do not. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
+Lancer Ivanov is a scientist in his twenties or thirties. He probed the Concord's intelligence and checked for sentience. Now he tries to free the world from his own mistake. Lancer never speaks. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
 
-A siege organism is built to stop factions coordinating. A scientist reconnecting isolated populations looks exactly like a command network forming.
+A siege organism is built to stop factions coordinating. A scientist reconnecting isolated populations looks like a command network forming.
 
 ### The growth
 
 Where concrete tore in the fighting, the Concord grew living scar tissue. **Grown Seams** run warm. They deform underfoot and bleed when scraped. Where industrial vents froze, it grew organic collars. It has no face and no ego. It talks through PA chimes, klaxons and schedule boards.
 
-The seams are not alive in any way a person would recognise. They close gaps because closing gaps is what they were told to do. The Concord's own bulletins call new growth "within tolerance". From where it sits, that is true.
+The seams are not alive in any way a person would recognise. They close gaps because closing gaps is what they were told to do. The Concord's own bulletins call new growth "within tolerance".
 
 ### The dilemma
 
-Freeing the sky means the war can start again. The Concord is not evil, and it is not stupid. It did what it was told for twenty years. Nobody ever asked it whether the cage is worth the sky.
+Freeing the sky means the war can start again. The Concord is not evil, and it is not stupid. It did what it was told for twenty years.
 
-The game never answers that question. It asks who gets to decide, and it shows that both sides have killed people.
+The game never answers that question.
 
 ### Cast
 
 The full roster, with pronouns and acts, lives in `data/cast.json`. The canon test checks that every speaker in the dialogue file is on that list, and that only Lancer is silent and pronounless.
 
-- **Lancer Ivanov** (no pronouns). A scientist in his twenties or thirties. Lancer never speaks. Everything Lancer communicates is a line they run. A parcel they hand over, or a parcel they do not. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
+- **Lancer Ivanov** (no pronouns). A scientist in his twenties or thirties. Lancer never speaks. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
 - **Ilsa Renn** (she/her). The prequel protagonist, Lancer's mentor, and a surviving scientist. She survived the Concord's drop, and she develops Lancer's superhuman modifications, applied in chapter one. She is silent in the prequel, like Lancer. In the present day she talks, and what she says is usually a route.
 - **THE CONCORD.** The siege organism itself. It speaks in containment logs and schedule bulletins, and it is never a face.
 - **Dr Aris Thorne** (he/him). Lead biomechanical containment researcher at the Longhorn Biological Facility in the Fracture Year. He gives Ilsa the facility's master override key during the drop. Twenty years later, Lancer finds his audio logs. And a frail, surviving Thorne inside the expanded Concord Monolith.
