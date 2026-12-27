@@ -20,12 +20,6 @@ Some cracks ship on purpose. Concord's old. Patched. If you're good you can find
 
 Everything's open. Code, assets, level format. Make your own storyline without asking anyone.
 
----
-
-These aren't rules so much as arguments. Speed versus combat versus puzzles versus stealth. Human-made versus monster. Silent protagonist versus talking protagonist. First person versus cutscene cameras. Flat pixels versus deep world. Shipped bugs versus fixed bugs. Closed versus open.
-
-The tension is deliberate. A game about speed that forgets combat is a toy. A game about combat that forgets speed is a shooter. The design lives in the argument between them.
-
 ## 1. concord
 
 Not aliens. Not nature. A machine, built by human high command and deployed twenty years ago to stop a war that was very nearly the end of everything.
