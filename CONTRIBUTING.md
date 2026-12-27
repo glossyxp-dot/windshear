@@ -14,13 +14,13 @@ There is no CLA and no copyright assignment. You keep your copyright, and the li
 
 ## editions
 
-Editions are the whole reason for the open licence. Same city, same movement, somebody else's story. They are the community activity worth seeing.
+Editions are the reason for the open licence. Same city, same movement, somebody else's story.
 
 An Edition that reuses the **code** inherits the GPL and has to be open source. One that reuses the **art or the official story** inherits CC-BY-SA and has to be shared alike. Either way, the licence follows what you took.
 
-Editions on the official index declare a licence and a `source_url` in `edition.json`, and the index checks both. That is all it lists. A local Edition always loads. There is no activation step. The index curates. It does not gate.
+Editions on the official index declare a licence and a `source_url` in `edition.json`, and the index checks both. A local Edition always loads. There is no activation step.
 
-The format is written up in `editions/README.md`. A folder of JSON and a manifest. You can build one in an afternoon.
+The format is written up in `editions/README.md`. A folder of JSON and a manifest.
 
 ## fractures
 
@@ -36,7 +36,7 @@ The `wall_kiss_chain` Fracture still says "stacks to ×5" in the registry, and t
 
 The cast, the arsenal, the enemy roster and the player's numbers live in `data/cast.json`, `data/arsenal.json`, `data/enemies.json` and `data/player.json`. `GAME_DESIGN.md` is the prose version of the same thing.
 
-`tests/test_canon.gd` reads both and compares them. A new weapon, character or enemy goes in the JSON and gets named in the design document too. The same goes for a change to a number. Two rules hold above all.
+`tests/test_canon.gd` reads both and compares them. A new weapon, character or enemy goes in the JSON and gets named in the design document too. The same goes for a change to a number.
 
 **Lancer is the only character with no pronouns.** Ilsa, Talia, Thorne, Miller and Solberg have them. Lancer has none anywhere, in any locale, and Lancer never speaks.
 
@@ -46,7 +46,7 @@ The prequel also has its own roster. Concord military infantry, artillery and sy
 
 ## performance
 
-This is not a case of "we would like it to be fast". The game has to run on a 4 GB machine with no swap, and it is holding the whole city in memory.
+The game has to run on a 4 GB machine with no swap, and it is holding the whole city in memory.
 
 - Peak RAM ≤ 2.5 GB, ceiling 4 GB.
 - Per cell. ≤ 45 MB textures, ≤ 20 MB meshes, ≤ 12 MB audio.
