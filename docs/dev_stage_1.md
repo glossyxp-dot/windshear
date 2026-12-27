@@ -62,15 +62,15 @@ The mouse handles the camera and both triggers. It is already in your hand, poin
     turnaround          14.00    14.00      0      0      0     0.00.
 ```
 
-Plain run: 14.00 m/s. That's the run speed.
+The plain run hits 14.00 m/s — exactly the run speed.
 
-Bunny hop: 19 jumps, 14.27 m/s. Zero point two seven above baseline — not an exploit, just the air cap being spent.
+The bunny hop jumps on every landing, 19 times, and reaches 14.27 m/s. That's zero point two seven above a plain run, so it's not a speed exploit: it's the air cap being spent a little at a time, which is the whole point of the cap.
 
-Slide-hop: 14.43 m/s. Costs speed, buys height, small net gain.
+The slide-hop reaches 14.43 m/s. Sliding into a jump costs a little speed, buys a little height, and the net is a small gain.
 
-Air flick: runs right then pulls left in the air, peaks at 14.00 and ends at 3.60. You can steer, but you cannot cheat.
+The air flick runs right then pulls left in the air. It peaks at 14.00 and ends at 3.60 — you can steer, but you can't cheat.
 
-Base wall-jump chain: 16.40 m/s, capped at three, each wall-jump adds 0.8 m/s — 14.0 + 3 × 0.8 = 16.4. A turnaround comes back to 14.00. The turn costs nothing in the long run; it costs frames, and frames are the currency of this game.
+The base wall-jump chain reaches 16.40 m/s. It's capped at three, and each wall-jump adds 0.8 m/s: 14.0 + 3 × 0.8 = 16.4. A turnaround comes back to 14.00. The turn costs nothing in the long run — it costs frames, and frames are the currency of this game.
 
 The suite asserts four invariants for every technique: speed under the ceiling, depth finite, air cap holds, wall-jump chain cap holds. It also checks this:
 
