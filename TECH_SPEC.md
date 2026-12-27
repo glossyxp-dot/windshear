@@ -7,7 +7,7 @@ One target drives every technical choice in this project: **Godot 4.7.2**, the C
 | setting | value | why |
 | --- | --- | --- |
 | Renderer | **Compatibility** (opengl) | lowest VRAM/RAM of the three |
-| internal resolution | **480×270** (320×240 in retro chapters) | every pixel is a big block |
+| internal resolution | **480×270** (320×240 in specific chapters) | every pixel is a big block |
 | upscale | nearest-neighbour, integer scale (×2 = 960×540, ×3 = 1440×810, ×4 = 1920×1080) | chunky pixels, zero cost |
 | colour depth | 8-bit | smooth gradients. No console emulation to band them |
 | texture filtering | Nearest | pixel look, avoids mip memory |

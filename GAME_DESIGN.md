@@ -445,7 +445,7 @@ Godot 4.7.2, **Compatibility renderer**, low-res internal buffer. The game has t
 | --- | --- |
 | **peak RAM** | **≤ 2.5 GB** (hard fail above 3.0 GB; never exceed 4 GB) |
 | VRAM | ≤ 512 MB |
-| internal resolution | 480×270 (some areas 320×240 for retro sections) |
+| internal resolution | 480×270 (some areas 320×240 for specific sections) |
 | frame time | 16.6 ms @ 1080p output, 60 fps |
 | triangle budget | ≤ 35k visible, ≤ 180k loaded |
 | draw calls | ≤ 220 |
