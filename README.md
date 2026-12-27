@@ -1,14 +1,14 @@
 # windshear
 
-WINDSHEAR is a 3D speed-and-precision platformer. You play Lancer Ivanov, a scientist in a city sealed under a canopy by a war machine. Speed and precision matter. The moves are learned frame by frame, and the routes are built to be run, not walked.
+WINDSHEAR is a 3D speed-and-precision platformer. You play Lancer Ivanov, a scientist in a city sealed under a canopy by a war machine.
 
-Twenty years ago the sky came apart in a global war. High command dropped something to stop it, a biomechanical siege organism called the Concord, and it worked. Nobody has seen the sun since. Lancer carries the weight of what he built, and now the routes are in your hands.
+Twenty years ago the sky came apart in a global war. High command dropped something to stop it, a biomechanical siege organism called the Concord, and it worked. Nobody has seen the sun since.
 
-Lancer never speaks. Every line Lancer has to say is an action the player runs.
+Lancer never speaks.
 
-The mouse is the camera. It's already in your hand, pointing at the thing you want to shoot. It also does the two triggers. Everything else lives on the keyboard. `W` and `S` walk, `A` and `D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. Movement is camera-relative. Forward is wherever you look.
+The mouse is the camera. It also does the two triggers. Everything else lives on the keyboard. `W` and `S` walk, `A` and `D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. Movement is camera-relative.
 
-Everything is open source, code and content alike. An Edition is a folder of JSON, so you can make one without writing any code, and nobody has to ask first.
+Everything is open source, code and content alike. An Edition is a folder of JSON.
 
 ## documents
 
