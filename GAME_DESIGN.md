@@ -6,19 +6,25 @@ This document describes the stage-one build. The game content it names has been 
 
 ## 0. pillars
 
-Speed matters but it's not everything. You've got movement, combat, puzzles, stealth. A section might ask for one and punish you for using another.
+Speed's not everything. You've got movement, combat, puzzles, stealth. A section might want one and punish you for using another.
 
-The Concord was made by people. It's a war organism. High command dropped it to stop a war. It worked. Now the world is caged.
+The Concord was made by people. It's a war organism that high command dropped to stop a war. It worked. Now the world's caged under it.
 
 Lancer doesn't talk. Everything he says, he says by running.
 
-Camera stays on Lancer. Always. Even during cutscenes. No separate film sequences.
+Camera stays on Lancer. Always. Even in cutscenes. No separate film stuff.
 
 Low-poly 3D at 480×270. Looks like a diorama. Layered architecture, fog, big silhouettes.
 
-Some cracks ship on purpose. The Concord is old. It's patched. If you're good enough you can find these cracks and use them.
+Some cracks ship on purpose. Concord's old. Patched. If you're good you can find them and use them.
 
-Everything's open. Code, assets, level format. You can make your own storyline without asking anyone.
+Everything's open. Code, assets, level format. Make your own storyline without asking anyone.
+
+---
+
+These aren't rules so much as arguments. Speed versus combat versus puzzles versus stealth. Human-made versus monster. Silent protagonist versus talking protagonist. First person versus cutscene cameras. Flat pixels versus deep world. Shipped bugs versus fixed bugs. Closed versus open.
+
+The tension is deliberate. A game about speed that forgets combat is a toy. A game about combat that forgets speed is a shooter. The design lives in the argument between them.
 
 ## 1. concord
 
