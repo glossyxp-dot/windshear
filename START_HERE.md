@@ -1,6 +1,6 @@
 # Start Here
 
-The design is settled (`GAME_DESIGN.md`, `TECH_SPEC.md`). What you need is the shortest path from "I have cloned the repo" to "I know what to do next".
+The design is settled (`GAME_DESIGN.md`, `TECH_SPEC.md`).
 
 The project is a clean base. The game content was taken out on purpose: the menus, the HUD, the rooms and the test maps are gone. What is left is the tooling, the canon data and the first-person view, with the movement system running inside it.
 
@@ -19,7 +19,7 @@ godot --headless --editor --quit-after 20 --path .
 godot --headless --path . res://tests/run_all.tscn
 ```
 
-Prefer not to touch a terminal? Open the Godot project manager, click *import*, and point it at `project.godot`. Same result.
+Open the Godot project manager, click *import*, and point it at `project.godot`.
 
 The editor will look empty for a minute on the first import, and that is normal. `.godot/` is not in the repo; Godot has to build it. `docs/AUTHORING.md` §1 explains it properly.
 
@@ -46,7 +46,7 @@ Do not rebuild any of this:
 
 ## Yours
 
-Everything else. The code for the game itself is not written yet, and the point of the clean base is that you write it.
+Everything else. The code for the game itself is not written yet.
 
 1. **Debug the first-person view.** It is built and it is the main scene, so **F5** goes straight into it. `docs/FPS_VIEW.md` says how it is put together: the camera on the eye, the mouse locked in the middle, a dot for the crosshair, a 110° lens. Check it, change what you do not like. The lens is a number in the Inspector; the pitch clamp is a number on the head.
 2. **Build the movement sandbox.** Type `SB.01` in the level tools panel, press **create sandbox scene**, and lay the room out with the pieces in `world/kit/`. `data/sandboxes/README.md` has the flow. Then run, strafe, slide, jump, wall-jump. The numbers are settled and pinned by `TECH_SPEC.md` §3, and the research behind them is in `docs/MOVEMENT_RESEARCH.md`.
