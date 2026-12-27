@@ -1,44 +1,44 @@
 # WINDSHEAR: dev directions
 
-It is evident that this document describes the stage-one build. The game content it names has been removed. It names the menu, the HUD, the rooms and the test maps. The project is a clean base. `START_HERE.md` says where the project is now.
+It is evident that this document describes the stage-one build, and that is where the story of the project starts. The game content it names has been taken out. What remains is the menu, the HUD, the rooms and the test maps — a clean base. `START_HERE.md` tells you where the project stands today.
 
 **One-line pitch.** *Twenty years ago, the Longhorn Biological Facility made a hypersmart organism that took over the world. Today, Lancer Ivanov is going to punch through the sky-canopy and set the wind free.*
 
 ## 0. Pillars
 
-1. **Velocity is only part of it.** It is evident that the pacing splits between movement, combat, puzzles and stealth. A section usually asks for one of them, and it punishes you for solving it with the others. Speed is the sharpest tool in the box, not the whole box.
-2. **The world is a machine, not a monster.** The antagonist is human-made. A war organism called **the Concord**, and it caged the world to prevent catastrophe. That argument *is* the main point of the game.
-3. **Lancer is the main character, and Lancer never speaks.** Everything Lancer says is a line they run. The player frees the world from containment, not from an invasion.
-4. **First person, with camera discipline.** The camera is on the eye and never leaves Lancer. Cutscenes happen in the world, not in a separate film.
+1. **Velocity is only part of it.** The pacing splits into four lanes — movement, combat, puzzles and stealth — and a section usually asks for one of them while punishing you for solving it with the others. Speed is the sharpest tool in the box, not the whole box.
+2. **The world is a machine, not a monster.** The antagonist is human-made: a war organism called **the Concord** that caged the world to prevent catastrophe. That argument is the main point of the game, and it never pretends otherwise.
+3. **Lancer is the main character, and Lancer never speaks.** Everything Lancer says is a line they run. You are freeing the world from containment, not from an invasion.
+4. **First person, with camera discipline.** The camera sits on the eye and never leaves Lancer. Cutscenes happen in the world itself, not in a separate film.
 5. **Deep world, flat pixels.** Low-poly 3D at 480×270, staged like a diorama. Layered architecture, fog, layered light, big silhouettes.
 6. **Fractures are real.** The Concord is old and patched, and some of the cracks ship on purpose. A hyper-competent player can go and find one, name it and use it.
-7. **Free, open, forkable.** Code, assets and level format are all open. An alternative storyline counts as content, not as a mod of an SDK.
+7. **Free, open, forkable.** Code, assets and the level format are all open. An alternative storyline counts as content, not as a mod for an SDK.
 
-There are seven of them, and they argue with each other in places. It is essential to consider that a game about speed that forgets about combat is a toy, and a game about combat that forgets about speed is a shooter. The design underscores the argument in the middle.
+All seven pillars matter, and they argue with each other in places. That tension is deliberate. Consider it from both sides: a game about speed that forgets combat is a toy, and a game about combat that forgets speed is a shooter. The design lives in the argument between them.
 
 ## 1. The Concord
 
-Not aliens, not nature. A machine. A human high command deployed it twenty years ago. The job was to stop a war that was very nearly the end of everything.
+Not aliens. Not nature. A machine, built by human high command and deployed twenty years ago to stop a war that was very nearly the end of everything.
 
-The long version is `docs/CONCORD.md`. This is the design intent.
+The long version is in `docs/CONCORD.md`. Here is the design intent.
 
 ### The Fracture Year
 
-A modern global war escalated toward total human extinction. High command dropped an autonomous biomechanical siege organism out of the Longhorn Biological Facility. They called it **the Concord**. It took the cities in weeks. War casualties hit zero, and the price was the sky.
+A modern global war escalated toward total human extinction. High command dropped an autonomous biomechanical siege organism out of the Longhorn Biological Facility and called it **the Concord**. It took the cities in weeks. War casualties hit zero, and the price was the sky.
 
 The Concord occupies every surface city directly now. It holds the upper atmosphere beneath a sun-choking canopy. Under that canopy, humanity survives in **Quarantine blocks** — sealed districts on the surface, rations delivered, streets patrolled, the central Spire looming over the fog.
 
 ### The Concord Monolith
 
-The Concord swallowed the Longhorn Biological Facility. What is left over the ruins is the **Concord Monolith**: a massive, featureless biomechanical cube. Inside, the corridors are Longhorn's own — same tile floors, same lab signage — stretched to cathedral proportions. Vertical shafts go up further than the building ever did. Dozens of extra pathways that no engineer drew. The Concord did not design the Monolith. It grew it, and it kept the signage. Signage was cheap.
+The Concord swallowed the Longhorn Biological Facility. What remains over the ruins is the **Concord Monolith**: a massive, featureless biomechanical cube. Inside, the corridors are Longhorn's own — same tile floors, same lab signage — stretched to cathedral proportions. Vertical shafts climb higher than the building ever did. Dozens of extra pathways appear that no engineer ever drew. The Concord did not design the Monolith. It grew it, and it kept the signage. Signage was cheap.
 
-Act IV is the inside of that cube. The game's history is kept there.
+Act IV takes place inside that cube, where the game's history is kept.
 
 ### What it enforces
 
-Crossing sector walls is forbidden. So is climbing toward the canopy. So is carrying unapproved hardware or data between blocks. All three, because all three are how a second war would start.
+Three things are forbidden: crossing sector walls, climbing toward the canopy, and carrying unapproved hardware or data between blocks. All three, because all three are how a second war would start.
 
-It enforces them the only way it can, by denying ground. **Quarantine Bulkheads** slam shut across a street. **Purge and Sterilization Protocols** flood a sector with hazards. **Interdiction nodes** sit over the bridges. The shafts and hold their arc.
+It enforces them the only way it can — by denying ground. **Quarantine Bulkheads** slam shut across a street. **Purge and Sterilization Protocols** flood a sector with hazards. **Interdiction nodes** sit over the bridges and hold their arc.
 
 ### The blind spot
 
@@ -46,37 +46,37 @@ Every one of those defences was built against a slow infiltrator or a demolition
 
 Wind is not illegal either. Nobody thought to make it illegal. It is the one thing in the city that moves faster than a door can close.
 
-The Concord's sensors read speed in the same unit the rest of the game does. Fourteen metres a second is a sprint and gets logged as sixteen point four, reached through a wall-jump chain. Is a route it has to answer? A hundred, head-on, is the only number that opens a Concord Ram.
+The Concord's sensors read speed in the same unit the rest of the game uses. Fourteen metres a second is a sprint, and it gets logged as sixteen point four when a wall-jump chain reaches it. Is that a route it has to answer? A hundred, head-on, is the only number that opens a Concord Ram.
 
 ### Why Lancer
 
-Lancer Ivanov is a scientist in his twenties or thirties. He probed the Concord's intelligence. He checked for sentience. Now he tries to free the world from his own mistake. Lancer never speaks. Everything Lancer communicates is a line they run — a parcel they hand over, or a parcel they do not. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
+Lancer Ivanov is a scientist in his twenties or thirties. He probed the Concord's intelligence and checked for sentience. Now he tries to free the world from his own mistake. Lancer never speaks; everything Lancer communicates is a line they run — a parcel they hand over, or a parcel they do not. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
 
-A siege organism is built to stop factions coordinating to it. A scientist reconnecting isolated populations looks exactly like a command network forming.
+A siege organism is built to stop factions coordinating. A scientist reconnecting isolated populations looks exactly like a command network forming.
 
 ### The growth
 
-Where concrete tore in the fighting, the Concord grew living scar tissue. **Grown Seams** that run warm — they deform underfoot and bleed when scraped. Where industrial vents froze, it grew organic collars. It has no face and no ego. It talks through PA chimes, klaxons and schedule boards.
+Where concrete tore in the fighting, the Concord grew living scar tissue. **Grown Seams** run warm — they deform underfoot and bleed when scraped. Where industrial vents froze, it grew organic collars. It has no face and no ego. It talks through PA chimes, klaxons and schedule boards.
 
-The seams are not alive in any way a person would recognise. They close gaps because closing gaps is what they were told to do. The Concord's own bulletins call new growth "within tolerance". That is true from where it sits.
+The seams are not alive in any way a person would recognise. They close gaps because closing gaps is what they were told to do. The Concord's own bulletins call new growth "within tolerance". From where it sits, that is true.
 
 ### The dilemma
 
 Freeing the sky means the war can start again. The Concord is not evil, and it is not stupid. It did what it was told for twenty years. Nobody ever asked it whether the cage is worth the sky.
 
-The game never answers that. It asks who gets to decide, and it shows that both sides have killed people.
+The game never answers that question. It asks who gets to decide, and it shows that both sides have killed people.
 
 ### Cast
 
-The full roster, with pronouns and acts, lives in `data/cast.json`. The canon test checks that every speaker in the dialogue file is on that list. It checks that only Lancer is silent and pronounless.
+The full roster, with pronouns and acts, lives in `data/cast.json`. The canon test checks that every speaker in the dialogue file is on that list, and that only Lancer is silent and pronounless.
 
-- **Lancer Ivanov** (no pronouns). A scientist in his twenties or thirties. Lancer never speaks. Everything Lancer communicates is a line they run — a parcel they hand over, or a parcel they do not. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
-- **Ilsa Renn** (she/her). The prequel protagonist, Lancer's mentor, and a surviving scientist. She survived the Concord's drop. She develops Lancer's superhuman modifications, applied in chapter one. She is silent in the prequel, like Lancer. In the present day she talks, and what she says is usually a route.
-- **THE CONCORD.** The siege organism itself. It speaks in containment logs and schedule bulletins. It is never a face.
-- **Dr Aris Thorne** (he/him). Lead biomechanical containment researcher at the Longhorn Biological Facility in the Fracture Year. He gives Ilsa the facility's master override key during the drop. Twenty years later, Lancer finds his audio logs. He also finds a frail, surviving Thorne inside the expanded Concord Monolith.
+- **Lancer Ivanov** (no pronouns). A scientist in his twenties or thirties. Lancer never speaks; everything Lancer communicates is a line they run — a parcel they hand over, or a parcel they do not. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
+- **Ilsa Renn** (she/her). The prequel protagonist, Lancer's mentor, and a surviving scientist. She survived the Concord's drop, and she develops Lancer's superhuman modifications, applied in chapter one. She is silent in the prequel, like Lancer. In the present day she talks, and what she says is usually a route.
+- **THE CONCORD.** The siege organism itself. It speaks in containment logs and schedule bulletins, and it is never a face.
+- **Dr Aris Thorne** (he/him). Lead biomechanical containment researcher at the Longhorn Biological Facility in the Fracture Year. He gives Ilsa the facility's master override key during the drop. Twenty years later, Lancer finds his audio logs — and a frail, surviving Thorne inside the expanded Concord Monolith.
 - **Sergeant Miller** (he/him). An exhausted infantry squad leader holding the perimeter around Central Station and the Longhorn Facility. Ilsa runs encryption keys through active warzones while he holds it. Prelude only, chapters P1 to P3.
 - **Henrik Solberg** (he/him). An underground block machinist in Quarantine Block 404 and a former Wind Regulator technician. He repairs salvaged rifles and assembles the L-01 Arc-Lance out of regulator parts.
-- **Talia Korr** (she/her). A signal operator for the Free-Band network. She links shortwave transmitters across the block Seam. She feeds Lancer tactical intel over a one-way earpiece while Lancer stays silent.
+- **Talia Korr** (she/her). A signal operator for the Free-Band network. She links shortwave transmitters across the block Seam, and she feeds Lancer tactical intel over a one-way earpiece while Lancer stays silent.
 - **CIVIL DEFENSE.** The civil-defence broadcasts of the Fracture Year. A channel carrying Concord military traffic only — orders to infantry and hardware, never aimed at civilians.
 - **Warden Saye** (she/her). Cut — too close to a familiar type. Nobody fills her slot.
 - **FIRST RUNNER**. Cut — no couriers, no designation.
@@ -89,7 +89,7 @@ The full roster, with pronouns and acts, lives in `data/cast.json`. The canon te
 
 ## 2. Movement
 
-**Ground plane.** Gameplay happens on X/z, with Y for height. Movement is camera-relative. `W` walks away from the camera, `S` walks back, `A` and `D` strafe. Speed reads off the horizontal vector. Precision off the jump arc.
+**Ground plane.** Gameplay happens on X/z, with Y for height. Movement is camera-relative: `W` walks away from the camera, `S` walks back, `A` and `D` strafe. Speed reads off the horizontal vector; precision reads off the jump arc.
 
 ### Verbs
 
@@ -102,7 +102,7 @@ The full roster, with pronouns and acts, lives in `data/cast.json`. The canon te
 | ledge grab | `Q` at a ledge | 0.15 s snap, generous corner correction |
 | air control | `W` `A` `S` `D` in air | strong but not total; air-strafe mini-accel (precision tech) |
 
-There are numerous reasons why the mouse is the camera. The mouse does the camera and the two triggers. It is the only thing that does. The camera on a keyboard and mouse setup — the keyboard carries movement. Everything else WASD is a normal walk-around cluster. The walk follows the camera, so turning the view turns the route. The full scheme is in `docs/CONTROLS.md`.
+There are numerous reasons why the mouse is the camera, but the simplest one wins: the mouse does the camera and the two triggers, and it is the only device that does. Everything else is WASD, a normal walk-around cluster. The walk follows the camera, so turning the view turns the route. The full scheme lives in `docs/CONTROLS.md`.
 
 ### Techniques
 
@@ -116,7 +116,7 @@ Every boost comes from a specific, nameable input sequence. The speedrun scene c
 
 ### Precision Layer
 
-Precision is not a mini-game. It is the *same* run, done cleaner. A precision run is the same route — fewer inputs, no wasted frames, tighter arcs, and no style. The game ranks both the leaderboards: **time** (any route) and **precision** (no style, no Fractures, no assists).
+Precision is not a mini-game. It is the *same* run, done cleaner: the same route, fewer inputs, no wasted frames, tighter arcs, and no style. The game ranks both leaderboards — **time** (any route) and **precision** (no style, no Fractures, no assists).
 
 ## 3. Scoring
 
@@ -128,7 +128,7 @@ Two independent rankings, so there is always a ladder:
 | **Precision** | no Fractures, no style moves, no assists, all routes legal | frame-tight execution |
 | **style** | scored separately, 0–100k | flow: chains, threads, no wall bumps |
 
-Style points come from slide chains, wall-jump chains, the thread bonus, the no-touch bonus, air time and a "flow" multiplier for chaining without touching the ground. Style is a *secondary* objective, so speedrunners do not have to choose between fast and cool. Precision runs ban style entirely, which keeps the two ladders honest.
+Style points come from slide chains, wall-jump chains, the thread bonus, the no-touch bonus, air time and a "flow" multiplier for chaining without touching the ground. Style is a *secondary* objective, so speedrunners never have to choose between fast and cool. Precision runs ban style entirely, which keeps the two ladders honest.
 
 ## 4. Fractures
 
@@ -148,11 +148,11 @@ The Concord is old and patched, and it has **cracks**. Some of them ship on purp
 | 8 | **Cascade** | killing a regulator drone mid-spin | +0.4 s of air control, no friction |
 | 9 | **Sound Skip** | triggering a sound cue on the exact frame of a section transition | cue doesn't play, doesn't interrupt |
 
-Fracture 3 is worth a note. The base wall-jump chain is three and tops out at 16.4 m/s. The Fracture is what takes the chain to five and the ceiling to 18.0 m/s. The registry text above is the shipped wording, and it does not change. `addons/windshear/movement/lancer_controller.gd` has `enable_wall_kiss_chain_fracture()` for it.
+Fracture 3 deserves a note. The base wall-jump chain is three and tops out at 16.4 m/s. The Fracture takes the chain to five and the ceiling to 18.0 m/s. The registry text above is the shipped wording, and it does not change. `addons/windshear/movement/lancer_controller.gd` has `enable_wall_kiss_chain_fracture()` for it.
 
 ### Where They Live
 
-The nine are spread across the present-day chapters. No two sit in the same act. Treat this as a guide, not a promise. A player is meant to find most of them by breaking the game, not by reading a list.
+The nine are spread across the present-day chapters. No two sit in the same act. Treat this as a guide, not a promise — a player is meant to find most of them by breaking the game, not by reading a list.
 
 | # | name | first reachable | master route |
 | --- | --- | --- | --- |
@@ -168,10 +168,10 @@ The nine are spread across the present-day chapters. No two sit in the same act.
 
 ### Rules
 
-- **Intentional, not accidental.** Each one is deliberately implemented. Documented internally. They are kept stable across versions (versioned in `fractures.json`).
-- **Never mandatory.** Every Fracture route is skippable by a slower line. The base game is complete without them. They are *optional mastery*.
-- **Never crash the game.** They must not soft-lock, so they are guarded.
-- **Discoverable but not advertised.** The game ships with a **Fracture Codex** that starts empty. Players submit a name and a proof clip. The community votes. Accepted Fractures get documented in-game.
+- **Intentional, not accidental.** Each one is deliberately implemented and documented internally. They stay stable across versions, versioned in `fractures.json`.
+- **Never mandatory.** Every Fracture route is skippable by a slower line. The base game is complete without them; they are *optional mastery*.
+- **Never crash the game.** A Fracture must not soft-lock, so each one is guarded.
+- **Discoverable but not advertised.** The game ships with a **Fracture Codex** that starts empty. Players submit a name and a proof clip, the community votes, and accepted Fractures get documented in-game.
 - **Speedrun-safe.** Fractures are legal in time runs and banned in Precision runs.
 - **Version-stable.** "Fixing" a Fracture would be a nerf for the community. The policy is simple: never remove one, only add new ones.
 
@@ -179,7 +179,7 @@ The nine are spread across the present-day chapters. No two sit in the same act.
 
 ### Staging
 
-Gameplay is fully 3D on the ground plane. The world is built at full depth around it. Rendering is low-poly models at an internal **480×270**. It is upscaled with nearest-neighbour, flat-ish lighting. A lot of fog. Silhouette depth comes from **layered architecture** — foreground occluders, the walkable ground, mid-ground structures, the distant city shell and a skybox. Each has its own fog density.
+Gameplay is fully 3D on the ground plane, and the world is built at full depth around it. Rendering is low-poly models at an internal **480×270**, upscaled with nearest-neighbour and flat-ish lighting. A lot of fog. Silhouette depth comes from **layered architecture** — foreground occluders, the walkable ground, mid-ground structures, the distant city shell and a skybox. Each layer gets its own fog density.
 
 ### The Camera Never Leaves Lancer. Hard Rule.
 
@@ -187,7 +187,7 @@ No cutscene cameras ever. No dolly-to-face, no over-the-shoulder cinematic, no l
 
 Cutscenes are **diegetic in the play space**. Characters walk into frame. Conversations happen with the player in control. Props animate in view.
 
-Camera behaviour never changes. It is first person on the eye. The mouse is locked in the middle of the screen. It never detaches, never cuts and never becomes a separate camera.
+Camera behaviour never changes: it is first person on the eye, with the mouse locked in the middle of the screen. It never detaches, never cuts and never becomes a separate camera.
 
 ### Two Kinds of Cutscene
 
@@ -196,13 +196,13 @@ Camera behaviour never changes. It is first person on the eye. The mouse is lock
 | **ambient / minor** | **unrestricted.** The player can walk away mid-scene. | Runs in real time. | Barks, overheard conversations, optional story, world texture |
 | **major beat** | **locked.** Lancer freezes, input ignored. | **Time stops.** The world freezes, the scene plays over it, then time resumes. | Chapter transitions, the Concord's bulletins, reveals, endings |
 
-The freeze is literal and readable. Time scale drops to 0 for everything except the scripted actors and VFX. The frame desaturates. The wind drops out. A subtle scanline crawl marks "the Concord is speaking". Control comes back on a 2-frame count.
+The freeze is literal and readable. Time scale drops to 0 for everything except the scripted actors and VFX. The frame desaturates, the wind drops out, and a subtle scanline crawl marks "the Concord is speaking". Control comes back on a 2-frame count.
 
 Lancer never feels like a puppet while this is happening. The player is still the protagonist when the game stops to talk.
 
 ## 6. Chapter Structure
 
-Every chapter is **12 numbered sections**. The numbering is a first-class organising device. Saves, leaderboards, speedrun splits, mods and community routes all use it.
+Every chapter is **12 numbered sections**, and the numbering is a first-class organising device. Saves, leaderboards, speedrun splits, mods and community routes all use it.
 
 ```
 P1.01  P1.02  P1.03  ...  P1.12
@@ -213,11 +213,11 @@ P5.01  P5.02  ...        P5.12
 20.01 20.02  ...        20.12
 ```
 
-The game is **Chapter → section → beat**. A section runs 30–180 seconds and a chapter 12–20 minutes. The present day is roughly **four and a half hours** of first-run content. The prequel is in front of it — long enough to master, short enough to finish in a week of evenings.
+The game is **Chapter → section → beat**. A section runs 30–180 seconds and a chapter 12–20 minutes. The present day is roughly **four and a half hours** of first-run content. The prequel sits in front of it — long enough to master, short enough to finish in a week of evenings.
 
 ### The Seven Acts
 
-Twenty-five chapters group into seven acts. The acts carry the story, and the chapters carry the world. Act 0 is the prequel — five chapters, played as Ilsa Renn, twenty years before the first chapter of the present day.
+Twenty-five chapters group into seven acts. The acts carry the story, and the chapters carry the world. Act 0 is the prequel — five chapters played as Ilsa Renn, twenty years before the first chapter of the present day.
 
 | Act | chapters | where | what the Concord is |
 | --- | --- | --- | --- |
@@ -236,7 +236,7 @@ Every chapter opens in frame, with the camera on the player, and then lets loose
 | ch | title | Act | what happens | signature mechanics |
 | --- | --- | --- | --- | --- |
 | **P1** | **OPEN SKY** | 0 | a commuter rail over a sunlit city, fighter jets, civil-defence tickers, and artillery over the harbour | core verbs, rooftop access, stalled trains; Sergeant Miller's perimeter |
-| **P2** | **REDLINE** | 0 | pinned under a highway overpass with armour rolling past; urban combat, cover, M-44 breaching charges, collapse puzzles |
+| **P2** | **REDLINE** | 0 | pinned under a highway overpass with armour rolling past; urban combat, cover, M-44 breaching charges, collapse puzzles | urban combat, cover, collapse puzzles |
 | **P3** | **CONTAINMENT PROTOCOL** | 0 | the seed-cores land and the city starts growing walls in the street; Dr. Aris Thorne throws you the master override key | shifting geometry, escaping bulkheads, the first Rams |
 | **P4** | **THE SKY CLOSES** | 0 | the canopy closes like an iris | exterior climb, sealing airlocks |
 | **P5** | **ZERO CASUALTIES** | 0 | silence, a walled neighbourhood, and a PA saying the war is over | stealth, route-finding |
@@ -263,19 +263,19 @@ Every chapter opens in frame, with the camera on the player, and then lets loose
 
 ### Section Roles
 
-Each chapter's 12 sections mix these roles (typical spread, 12 total). 3 or 4 traversal sections — the core speed and precision content. 2 or 3 combat sections, short and positional, or a firefight that has to be broken open with a route. One story beat — ambient or major-freeze. One challenge — optional high-skill: a Fracture route or a precision line. One or two connective sections — short, low-stakes, used as rest beats and splits.
+Each chapter's 12 sections mix these roles (typical spread, 12 total). There are 3 or 4 traversal sections — the core speed and precision content. Combat takes 2 or 3, short and positional, or a firefight that has to be broken open with a route. There is one story beat, ambient or major-freeze. One challenge is optional and high-skill: a Fracture route or a precision line. Then come one or two connective sections — short, low-stakes, used as rest beats and splits.
 
 ## 7. Open-World Feel, Not an Open World
 
-It is evident that landmarks matter. You are never more than about 40 seconds away from a landmark you saw earlier. The world stays continuous and legible. WindShear copies that feeling without the sprawl.
+It is evident that landmarks are what make a world feel real. You are never more than about 40 seconds away from a landmark you saw earlier. The world stays continuous and legible, and WindShear copies that feeling without the sprawl.
 
-**How.** The Spire is visible from Chapter 1, standing over the fog under the canopy. The Concord Monolith is visible from the yard in Chapter 13. Every chapter has three or four permanent anchors you can see from other chapters. There are no loading screens between sections. A section is a streaming cell inside a live chapter. Every chapter has at least one fast-return loop. Mastery means learning a circuit rather than a corridor. Look down and you see the layer below. Above you, the canopy is closing off the sky. The Spire rises through chapters 5, 9, 17 and 19. The Quiet Line — a high-speed transit spine of capsules and ziplines — crosses chapters 9 to 12. It is a shortcut system and a speedrun line at once.
+**How.** The Spire is visible from Chapter 1, standing over the fog under the canopy. The Concord Monolith is visible from the yard in Chapter 13. Every chapter has three or four permanent anchors you can see from other chapters. There are no loading screens between sections — a section is a streaming cell inside a live chapter. Every chapter has at least one fast-return loop, because mastery means learning a circuit rather than a corridor. Look down and you see the layer below; above you, the canopy is closing off the sky. The Spire rises through chapters 5, 9, 17 and 19. The Quiet Line — a high-speed transit spine of capsules and ziplines — crosses chapters 9 to 12. It is a shortcut system and a speedrun line at once.
 
-**How it is *not* open world.** Every section is a hand-authored cell. Nothing procedural sprawls. The world is about 4.5 hours of unique content, not 15. The freedom is in *how* you cross a section, not in *where* the world goes. The Concord's schedule means some routes are only open at certain times. The world changes without being open.
+**How it is *not* open world.** Every section is a hand-authored cell, and nothing procedural sprawls. The world is about 4.5 hours of unique content, not 15. The freedom is in *how* you cross a section, not in *where* the world goes. The Concord's schedule means some routes are only open at certain times. The world changes without being open.
 
 ## 8. Mechanics
 
-The brief said velocity is only part of it. Full roster:
+The brief said velocity is only part of it. Here is the full roster.
 
 ### Movement (always available)
 
@@ -283,15 +283,15 @@ Run, slide, jump, wall-jump, ledge grab, air control and speed.
 
 ### Wind
 
-**Thermals** are updrafts. Hold the direction to climb. The exit timing is pure precision. **Crosswinds** push laterally, readable from the particle direction. **Regulation fields** are Concord zones that cancel wind. Movement is normal in them, which is what makes them eerie and slow. **Wind regulators** are the Concord's machines. Kill one to kill the wind in a zone, or ride the exhaust (F6 Overdraw).
+**Thermals** are updrafts. Hold the direction to climb, and the exit timing is pure precision. **Crosswinds** push laterally and read from the particle direction. **Regulation fields** are Concord zones that cancel wind. Movement is normal in them, which is what makes them eerie and slow. **Wind regulators** are the Concord's machines: kill one to kill the wind in a zone, or ride the exhaust (F6 Overdraw).
 
 ### Combat
 
-The game has guns, and they are not the point. They are the second verb. It stops the movement verbs from carrying every section on their own. The full table is in `docs/ARSENAL.md`. The roster of what you can shoot is in `docs/ENEMIES.md`.
+The game has guns, and they are not the point. They are the second verb — what stops the movement verbs from carrying every section on their own. The full table is in `docs/ARSENAL.md`, and the roster of what you can shoot is in `docs/ENEMIES.md`.
 
 Seven weapons. Ilsa and Lancer share the 9mm pistol, the V-9 "Vigil" and the M98 "Longhorn". The M-44 "Seam-Splitter" is prequel only. The K-12 "Key", the RPG and the L-01 "Arc-Lance" are Lancer's.
 
-Position beats damage. A Concord Ram is nearly invincible to bullets and locks onto the player. The answer is always a route. The Warp Synth has 200 HP and is immune to bullets. It takes the RPG or the L-01. The K-12 shreds chitin inside eight metres and is a loud stick outside it.
+Position beats damage. A Concord Ram is nearly invincible to bullets and locks onto the player, so the answer is always a route. The Warp Synth has 200 HP and is immune to bullets; it takes the RPG or the L-01. The K-12 shreds chitin inside eight metres and is a loud stick outside it.
 
 Grapples, slaps and shoves work on anything that is not armoured.
 
@@ -304,7 +304,7 @@ Grapples, slaps and shoves work on anything that is not armoured.
 | how the ceiling is reached | momentum chains, style moves, and shattering Concord Rams or Warp Synths | it is not |
 | what happens after | the overheal decays steadily back down to 100 | nothing, because there is nothing to decay |
 
-The overheal is the game's second risk curve. A Ram shattered at 100 m/s is worth 25 HP of overheal. You lose it in about twenty seconds of not running into anything. The fight-or-burn decision at the top of a wall is a decision about timing, not damage.
+The overheal is the game's second risk curve. A Ram shattered at 100 m/s is worth 25 HP of overheal, and you lose it in about twenty seconds of not running into anything. The fight-or-burn decision at the top of a wall is a decision about timing, not damage.
 
 ### Usable Items
 
@@ -341,25 +341,25 @@ The overheal is the game's second risk curve. A Ram shattered at 100 m/s is wort
 
 ### The Speed Readout
 
-Speed is measured in **metres per second** everywhere — the tuning file, the mechanics reference, the discovery report and the HUD. The HUD shows the current horizontal speed and the peak since the last respawn. A speedrunner wants the second number. Everybody else can ignore it. There are no pixels per second anywhere in the project. A number that only means something inside the engine is a number nobody can argue with.
+Speed is measured in **metres per second** everywhere — the tuning file, the mechanics reference, the discovery report and the HUD. The HUD shows the current horizontal speed and the peak since the last respawn. A speedrunner wants the second number; everybody else can ignore it. There are no pixels per second anywhere in the project, because a number that only means something inside the engine is a number nobody can argue with.
 
 The Concord's sensors and turrets read the same unit. Fourteen metres a second is a sprint. Sixteen point four is a wall-jump chain. A hundred, head-on, is the only speed that opens a Concord Ram.
 
 ### Recall
 
-The world remembers your last 12 seconds and renders it as a translucent double. You can race it. It is a learning aid, a ghost and a competitive device, all one system. On death, Recall becomes the respawn. You re-enter the world as your own ghost. You get a few seconds of overlap before you diverge.
+The world remembers your last 12 seconds and renders it as a translucent double. You can race it. It is a learning aid, a ghost and a competitive device, all one system. On death, Recall becomes the respawn: you re-enter the world as your own ghost, with a few seconds of overlap before you diverge.
 
 ## 9. The Camera, in Play
 
-The camera is **first person on the eye**. The mouse walks it around the body. Movement is camera-relative, so the look is also the steering wheel. Turn the view and forward turns with it.
+The camera is **first person on the eye**. The mouse walks it around the body. Movement is camera-relative, so the look is also the steering wheel — turn the view and forward turns with it.
 
-There are numerous reasons why the mouse is the camera. The mouse does the two triggers as well. The right stick is the camera on a pad. Nothing on the keyboard touches it. That is deliberate. A keyboard camera and a mouse camera fight each other. The player only ever wanted one of them. `W` and `S` walk forward and back. `A` and `D` strafe. The defaults are in `docs/CONTROLS.md`. `tests/test_input_map.gd` fails the build if the scheme ever drifts.
+There are numerous reasons why the mouse is the camera, and the first one is that the mouse does the two triggers as well. The right stick is the camera on a pad, and nothing on the keyboard touches it. That is deliberate: a keyboard camera and a mouse camera fight each other, and the player only ever wanted one of them. `W` and `S` walk forward and back. `A` and `D` strafe. The defaults are in `docs/CONTROLS.md`, and `tests/test_input_map.gd` fails the build if the scheme ever drifts.
 
-The lens is 110° across the picture, and it stays there. A lens that opens with the speed pulls the room apart. It happens every time the player slows down. The speed has to read through the movement and the camera, not through the frame. The pitch stops at 80°, so the world never turns over. The mouse is locked in the middle of the screen while a run is on. A dot in the middle of the frame is the crosshair.
+The lens is 110° across the picture, and it stays there. A lens that opens with the speed pulls the room apart every time the player slows down. The speed has to read through the movement and the camera, not through the frame. The pitch stops at 80°, so the world never turns over. The mouse is locked in the middle of the screen while a run is on, and a dot in the middle of the frame is the crosshair.
 
 ## 10. Enemies and Hazards
 
-The Concord does not fight Lancer. It denies the ground, one room at a time. Everything in the first table below is area denial. The level closes the route. Changes the run. Turns into a question of where you were going to be in two seconds.
+The Concord does not fight Lancer. It denies the ground, one room at a time. Everything in the first table below is area denial: the level closes the route, changes the run, and turns the question into where you were going to be in two seconds.
 
 | threat | behaviour | counter | rule |
 | --- | --- | --- | --- |
@@ -393,25 +393,25 @@ The Concord does not fight Lancer. It denies the ground, one room at a time. Eve
 | **Concord Special Defense Operations Trooper** | elite guard / strike coordinator | squad coordination | heavy elite troops who coordinate rather than hold. The squad is the target |
 | **Concord C-01 "Scatter"** | air-to-ground area denier | cluster napalm | A gunship directed by an SDO Trooper. Leave the floor: walls, wall-jumps. Kill the SDO and it goes home |
 
-Concord military infantry, artillery and synths do not exist in the Fracture Year prequel. Only the early bio-constructs do. The roster is data, in `data/enemies.json`. The canon test checks that the main-game threat never turns up in a prequel chapter.
+Concord military infantry, artillery and synths do not exist in the Fracture Year prequel. Only the early bio-constructs do. The roster is data, in `data/enemies.json`, and the canon test checks that the main-game threat never turns up in a prequel chapter.
 
-The escalation runs with the acts. Act I gives you one scheduled gate per section and nothing else. By Act VI a section carries four, spread across three different cycles. The slowest one guards the good route. By then you are reading two or three schedules at once. The speedrun line is the one that assumes you can.
+The escalation runs with the acts. Act I gives you one scheduled gate per section and nothing else. By Act VI a section carries four, spread across three different cycles, and the slowest one guards the good route. By then you are reading two or three schedules at once. The speedrun line is the one that assumes you can.
 
-**No instant-death.** Hazards reset you to the last checkpoint with a fast respawn (< 1.2 s) and no loading. Death is cheap. Flow is protected.
+**No instant-death.** Hazards reset you to the last checkpoint with a fast respawn (< 1.2 s) and no loading. Death is cheap; flow is protected.
 
 ## 11. Open Source
 
-The brief: free and open source. The community can build versions of the game with different storylines — not an SDK.
+The brief: free and open source, with the community free to build versions of the game with different storylines — not an SDK.
 
 ### Position
 
-WindShear is a **complete, playable game** and it is open source. Not a toolset with an example project. The engine code is in the repo. So are the levels, the art, the audio and the official story. Anyone can change the story without asking anyone.
+WindShear is a **complete, playable game**, and it is open source. Not a toolset with an example project. The engine code is in the repo. So are the levels, the art, the audio and the official story. Anyone can change the story without asking anyone.
 
 ### Alternate Storylines
 
 The game separates **world** from **story**. The **world layer** (the city, the Concord, physics, mechanics, the 25×12 section grid) is stable and shared. The **story layer** (Lancer's arc, NPC dialogue, major beats, endings) is **data-driven** — a `story/*.json` plus per-section beat scripts.
 
-A community build, an "Edition", supplies an alternate `story/` directory. The game loads it at boot and everything else stays put. An Edition can rewrite dialogue, beat scripts and endings. It can reuse the world and mechanics wholesale. It can add or remove sections within the 12-per-chapter grid. It can ship as a folder, a git repo or a zip.
+A community build, an "Edition", supplies an alternate `story/` directory. The game loads it at boot and everything else stays put. An Edition can rewrite dialogue, beat scripts and endings, reuse the world and mechanics wholesale, add or remove sections within the 12-per-chapter grid, and ship as a folder, a git repo or a zip.
 
 Distribution is an **Edition browser** inside the game. It scans `user://editions/` and a configurable community index URL. No account, no DRM, no closed launcher. The format is in `TECH_SPEC.md` §10.
 
@@ -425,11 +425,11 @@ Distribution is an **Edition browser** inside the game. It scans `user://edition
 | community Editions | **must be open source** and gpl-cc-compatible to be published to the official index | the index validates the declared license. Code in an Edition is GPL by inheritance; pure-data Editions are bound by the share-alike on the story assets they reuse. |
 | trademarks ("WINDSHEAR", "the Concord") | not licensed; nominative use allowed | do not let forks become official |
 
-The game is **free forever**. No monetisation, no ads, no telemetry. There is an optional donation link and nothing else.
+The game is **free forever**: no monetisation, no ads, no telemetry. There is an optional donation link and nothing else.
 
-**Practical notes on the copyleft.** Shipping a build means shipping the source with it. The public repo plus the release tag satisfies GPL §3, so no separate source tarball is needed. There is no DRM, no activation and no always-online check. There is no proprietary-linking exception either — that would be LGPL-style. If closed-source commercial games are wanted one day, that is a deliberate policy reversal. It is not an oversight.
+**Practical notes on the copyleft.** Shipping a build means shipping the source with it. The public repo plus the release tag satisfies GPL §3, so no separate source tarball is needed. There is no DRM, no activation and no always-online check, and there is no proprietary-linking exception either — that would be LGPL-style. If closed-source commercial games are wanted one day, that is a deliberate policy reversal, not an oversight.
 
-The point of the copyleft, in practice: "other people have to open-source their version too." It is enforceable for code under the GPL. It is enforceable for the assets and story they reuse under CC-BY-SA. A version written from scratch against the *idea* of WindShear is legally their own. It has no code and no assets.
+The point of the copyleft, in practice, is that "other people have to open-source their version too." It is enforceable for code under the GPL, and for the assets and story they reuse under CC-BY-SA. A version written from scratch against the *idea* of WindShear is legally their own: it has no code and no assets.
 
 ### Contributions
 
@@ -454,27 +454,27 @@ Godot 4.7.2, **Compatibility renderer**, low-res internal buffer. The game has t
 
 ### Memory Rules
 
-**Cell-based streaming.** Each section is a cell with its own resources. Cells unload with a 2-cell hysteresis so nothing thrashes. Unloading is explicit, not left to the GC. **Per-cell budgets:** ≤ 45 MB textures, ≤ 20 MB meshes, ≤ 12 MB audio, enforced by CI. No runtime mesh generation beyond tiny decals. All geometry is pre-baked. **Texture atlases:** no more than 8 atlas pages resident per cell. **Pooled VFX and particles**, with no per-frame allocation in hot paths. **Object pooling** for regulators, parcels, damage numbers and pickups. **Fixed memory budgets at build time:** CI fails if a cell exceeds budget.
+**Cell-based streaming.** Each section is a cell with its own resources. Cells unload with a 2-cell hysteresis so nothing thrashes, and unloading is explicit rather than left to the GC. **Per-cell budgets:** ≤ 45 MB textures, ≤ 20 MB meshes, ≤ 12 MB audio, enforced by CI. No runtime mesh generation beyond tiny decals; all geometry is pre-baked. **Texture atlases:** no more than 8 atlas pages resident per cell. **Pooled VFX and particles**, with no per-frame allocation in hot paths. **Object pooling** for regulators, parcels, damage numbers and pickups. **Fixed memory budgets at build time:** CI fails if a cell exceeds budget.
 
 Reference hardware: 8 GB RAM, a GTX 950 or integrated Vega 8, 4-core CPU. It has to run on 4 GB machines without swap.
 
 ### Low-Poly
 
-Vertex-coloured low-poly models, with no per-pixel textures where you can avoid them. Flat lighting, heavy fog, hard silhouettes. The picture itself is drawn into a 480×270 buffer and blown up with nearest-neighbour filtering. Every pixel is a big square block. The look is the low pixel density, not a console emulation.
+Vertex-coloured low-poly models, with no per-pixel textures where you can avoid them. Flat lighting, heavy fog, hard silhouettes. The picture itself is drawn into a 480×270 buffer and blown up with nearest-neighbour filtering, so every pixel is a big square block. The look is the low pixel density, not a console emulation.
 
 ## 13. The Story
 
 **No cutscene camera, ever.**
 
-**Lancer never speaks.** There are no Lancer lines in the dialogue file. Anything Lancer has to say is said by running it — said by handing over a parcel or by refusing to hand one over. Other characters talk at Lancer across glass and across checkpoints. Lancer answers with movement.
+**Lancer never speaks.** There are no Lancer lines in the dialogue file. Anything Lancer has to say is said by running it — by handing over a parcel or by refusing to hand one over. Other characters talk at Lancer across glass and across checkpoints. Lancer answers with movement.
 
 **Ilsa is silent in the prequel.** The five Fracture Year chapters are played as her. She does not speak in them, the same way Lancer does not. She starts talking again in the present day, and what she says is a route.
 
 **Ambient scenes** run in real time and the player is free to leave. Most of the story is ambient. **Major beats** freeze Lancer, stop world time, play the scene in-frame and resume control. There are 8 to 12 of them in the whole game.
 
-The Concord "speaks" through the world itself: containment bulletins on street displays, PA announcements, schedule boards. Diegetic. No cutscenes.
+The Concord "speaks" through the world itself: containment bulletins on street displays, PA announcements, schedule boards. Diegetic, and no cutscenes.
 
-**Dialogue** is short, in-frame, subtitled and skippable. There is no voice acting budget, so use stylised "tuner" chirps and text.
+**Dialogue** is short, in-frame, subtitled and skippable. There is no voice acting budget, so the game uses stylised "tuner" chirps and text.
 
 **Endings:** three of them, differing by Fracture state and final choice.
 
@@ -482,7 +482,7 @@ The Concord "speaks" through the world itself: containment bulletins on street d
 
 ### Milestone 0 — "Does it feel good?" (2 weeks)
 
-Greybox runner: run/slide/jump/wall-jump/filament. One 90-second test room. No art. The gate is 5 external testers saying the movement is satisfying. Unprompted.
+Greybox runner: run/slide/jump/wall-jump/filament. One 90-second test room, no art. The gate is 5 external testers saying the movement is satisfying, unprompted.
 
 ### Milestone 1 — Vertical Slice (8 weeks)
 
@@ -504,11 +504,11 @@ Edition index, community maps, seasonal Fracture events (new Fractures added, ne
 
 1. **The Concord's endgame.** Does Lancer destroy it, reform it or outrun it? The three endings cover the range of it, but the middle-act reveal still needs locking.
 2. **The team.** Lancer runs for people now: Ilsa, Solberg, Talia and the Free-Band network. What is the network called in the fiction? What happens to it when the Concord starts asking questions?
-3. **Solberg and the Arc-Lance.** He assembles the L-01 out of regulator parts. The prototype itself is in the Monolith in Act IV. Does he meet Lancer again between the yard and the Monolith? Or does Lancer carry the prototype alone?
-4. **Fracture disclosure.** Ship with nothing documented, so it is a pure hunt, or seed one per chapter? I would seed 3 and let the other 9 be found.
+3. **Solberg and the Arc-Lance.** He assembles the L-01 out of regulator parts. The prototype itself is in the Monolith in Act IV. Does he meet Lancer again between the yard and the Monolith, or does Lancer carry the prototype alone?
+4. **Fracture disclosure.** Ship with nothing documented, so it is a pure hunt, or seed one per chapter? I would seed 3 and let the other 6 be found.
 5. **Edition scope.** How much of the 25×12 grid can an Edition rewrite before it stops being WindShear?
 6. **Wind in Chapter 1.** Introduce wind late, in Chapter 5, so it lands by contrast, or front-load it?
-7. **The prequel's length.** Five chapters is twenty-four hours of game time before the present day starts. Is that the right size for a prologue? Or should the prequel be a cut-down version of the same chapters?
+7. **The prequel's length.** Five chapters is twenty-four hours of game time before the present day starts. Is that the right size for a prologue, or should the prequel be a cut-down version of the same chapters?
 8. **How much of Ilsa's silence survives.** She is silent in the prequel. Talks in the present day. Does she talk more than she does now, or is the mentor's job mostly written routes?
 
 ## Appendix A: Section Numbering
@@ -517,9 +517,7 @@ Sections are addressed as `chapter.section`, for example `2.07`. The prequel use
 
 ## Appendix B: Fracture Policy
 
-Fractures live in `data/fractures.json`. Each one carries an id, a name, a version and a trigger description. It carries an effect and a category (speed, precision or routing). It also carries `speedrun_legal` — true in time runs and false in Precision runs. A Fracture is **never removed** once it has shipped, only added. Removing one is a breaking change to the community's routes.
-
-The registry's wording for Fracture 12 still says "Chapter 4's fracture site". That is the text it shipped with. Shipped Fractures are immutable. The site is Chapter 13, THE FRACTURE YARD. That is where Ilsa's route was recorded in the first place.
+Fractures live in `data/fractures.json`. Each one carries an id, a name, a version and a trigger description, along with an effect, a category (speed, precision or routing) and `speedrun_legal` — true in time runs and false in Precision runs. A Fracture is **never removed** once it has shipped, only added, because removing one is a breaking change to the community's routes.
 
 The same rule is why Fracture 3 still says "stacks to ×5". The base wall-jump chain is three, while that one is five. The fifth wall-jump is the Fracture.
 
@@ -533,9 +531,9 @@ The same rule is why Fracture 3 still says "stacks to ×5". The base wall-jump c
 | `data/player.json` | health, overheal and the speed thresholds the sensors read |
 | `data/sections/index.json` | the 25×12 grid, with the opening and the play of every chapter |
 | `data/schedule.json` | 600 gate windows |
-| `data/fractures.json` | the twelve Fractures, versioned and immutable |
+| `data/fractures.json` | the nine Fractures, versioned and immutable |
 | `data/story/dialogue/en.json` | every spoken line, and the brackets that stand in for Lancer |
 | `data/story/beats/` | the beat scripts, one file per section |
 | `data/story/endings.json` | the three endings and their conditions |
 
-`tests/test_canon.gd` reads those files and checks them against each other, against this document. If the roster and the design doc disagree, the build fails.
+`tests/test_canon.gd` reads those files and checks them against each other and against this document. If the roster and the design doc disagree, the build fails.

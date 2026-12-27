@@ -1,23 +1,23 @@
 # WINDSHEAR
 
-It is evident that the question worth asking is this: how was the game in your hands made? Do you ever wonder about it? Well, this is where you find out.
+Have you ever wondered how a game like this actually gets made? It is evident that most people never stop to ask. They play the thing, they put it down, and they never look at the work underneath. WINDSHEAR is that work, and it is all here.
 
-Let's get to the point now. WINDSHEAR is a 3D speed-and-precision platformer. You play Lancer Ivanov, a scientist in a city sealed under a canopy by a war machine. The design underscores speed and precision, and each element showcases a deliberate choice.
+Let's get to the point. WINDSHEAR is a 3D speed-and-precision platformer. It puts you in the shoes of Lancer Ivanov, a scientist in a city sealed under a canopy by a war machine. Speed sits at the centre of every choice the game makes, and so does precision: the moves are learned frame by frame, and the routes are built to be run, not walked.
 
-Twenty years ago the sky came apart in a global war. High command dropped something to stop it — a biomechanical siege organism called the Concord. It worked. Nobody has seen the sun since. You carry the weight of what Lancer built, and now the wrong parcels are in your hands.
+Twenty years ago the sky came apart in a global war. High command dropped something to stop it — a biomechanical siege organism called the Concord — and it worked. Nobody has seen the sun since. Lancer carries the weight of what he built, and now the routes are in your hands.
 
-Lancer never speaks. Everything Lancer has to say is a line they run.
+Lancer never speaks. Every line Lancer has to say is an action the player runs.
 
-There are numerous reasons why the mouse is the camera. The mouse is already in your hand, pointing at the thing you want to shoot. The mouse also does the two triggers. Everything else is on the keyboard: `W` and `S` walk, `A` and `D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. Movement is camera-relative — forward is wherever you look.
+There are numerous reasons why the mouse is the camera. It is already in your hand, pointing at the thing you want to shoot. It also does the two triggers. Everything else lives on the keyboard: `W` and `S` walk, `A` and `D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. Movement is camera-relative — forward is wherever you look.
 
-Everything is open source: code and content. An Edition is a folder of JSON. No code required. Nobody has to ask first.
+Everything is open source, code and content alike. An Edition is a folder of JSON, so you can make one without writing any code, and nobody has to ask first.
 
 ## The Documents
 
 - [Game Design](GAME_DESIGN.md) — pillars, cast, 25 chapters.
 - [Technical Spec](TECH_SPEC.md) — renderer budgets, every movement number.
 - [The Concord](docs/CONCORD.md) — what the antagonist is.
-- [The Arsenal](docs/ARSENAL.md) — seven weapons, five items, five map utilities.
+- [The Arsenal](docs/ARSENAL.md) — seven weapons, four items, five map utilities.
 - [The Enemy Roster](docs/ENEMIES.md) — what the Concord puts between you and the sky.
 - [Controls](docs/CONTROLS.md) — the defaults, what the mouse is for.
 - [The First-Person View](docs/FPS_VIEW.md) — the view, the locked mouse, the crosshair.
@@ -57,24 +57,24 @@ godot --headless --editor --quit-after 20 --path . # import once
 godot --headless --path . res://tests/run_all.tscn # the suite
 ```
 
-The suite runs as a scene, not as a `--script` main loop. A script main loop does not register the autoload singletons as global identifiers. Any test that touches `WsGame` will not compile. A test only proves anything about the game if it runs the way the game runs.
+Here is the one thing to remember about the suite: it runs as a scene, not as a `--script` main loop. A script main loop does not register the autoload singletons as global identifiers, so any test that touches `WsGame` will not compile. A test only proves anything about the game if it runs the way the game runs.
 
-The editor looks empty on the first open — that's the import cache building. It takes a minute. [Authoring by Hand](docs/AUTHORING.md) §1 has the details.
+The editor looks empty the first time you open it. That is just the import cache building, and it takes a minute. [Authoring by Hand](docs/AUTHORING.md) §1 walks you through it.
 
 ## Help
 
 Fracture discoveries are the good ones — name it, clip it, document it. A shipped Fracture is never removed, only added. If somebody has a route recorded against it, that route has to keep working.
 
-Editions too — alternate storylines as data packages, open source, they go in the index.
+Editions count too. Alternate storylines are data packages, they are open source, and they go in the index.
 
-Performance work — the 4 GB ceiling is a requirement, not a goal. Assist presets, subtitle scaling, remapping, translation — every string already lives in `data/story/dialogue/`.
+Performance work matters more than it sounds: the 4 GB ceiling is a requirement, not a goal. The same goes for assist presets, subtitle scaling, remapping and translation — every string already lives in `data/story/dialogue/`.
 
 ## Licence
 
-Code is GPL-2.0-or-later. See [LICENSE](LICENSE). Forks and Editions stay open. Godot is MIT, the combination is fine.
+Code is GPL-2.0-or-later. See [LICENSE](LICENSE). Forks and Editions stay open. Godot is MIT, and the combination is fine.
 
-Content is CC-BY-SA 4.0. Levels, models, audio, art, the official story — reuse anywhere including commercial work, derivatives shared alike.
+Content is CC-BY-SA 4.0. Levels, models, audio, art and the official story can be reused anywhere, commercial work included, as long as derivatives are shared alike.
 
-Editions have to be open source and GPL/CC compatible. That's how they show up in the official index. The manifest carries a licence field, and the index checks it.
+Editions have to be open source and GPL/CC compatible — that is how they show up in the official index. The manifest carries a licence field, and the index checks it.
 
 "WINDSHEAR" and "the Concord" are not licensed. Use them, but don't imply your fork is the official one.

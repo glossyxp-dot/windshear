@@ -1,8 +1,8 @@
 # The Visual Workflow
 
-It is evident that how to build WindShear without writing code, and where the code is still needed, both matter.
+It is evident that two questions matter here: how to build WindShear without writing code, and where the code is still needed.
 
-The short version: maps come from TrenchBroom. Sections and GUIs come from the editor. Ordinary assets come from Godot's own import dock. The Source-flavoured mechanics come from the **SourceKit** addon — it is a drop-in with no project settings to fill in.
+The short version: maps come from TrenchBroom. Sections and GUIs come from the editor. Ordinary assets come from Godot's own import dock. The Source-flavoured mechanics come from the **SourceKit** addon — a drop-in with no project settings to fill in.
 
 ## The Short Version
 
@@ -18,9 +18,9 @@ The short version: maps come from TrenchBroom. Sections and GUIs come from the e
 
 ## 1. Maps: TrenchBroom
 
-The geometry of a level is drawn in TrenchBroom, not in Godot. A 2D grid and a 3D view side by side, and it writes a `.map` file.
+The geometry of a level is drawn in TrenchBroom, not in Godot: a 2D grid and a 3D view side by side, writing a `.map` file.
 
-The game folder for it is `tools/trenchbroom/game/WindShear/`, and it is installed into TrenchBroom's own games folder:
+The game folder for it is `tools/trenchbroom/game/WindShear/`, installed into TrenchBroom's own games folder:
 
 ```bash
 mkdir -p ~/.TrenchBroom/games
@@ -29,7 +29,7 @@ cp -r tools/trenchbroom/game/WindShear ~/.TrenchBroom/games/
 
 That folder holds the game configuration, the texture library (789 CC0 pictures) and the entity definitions. TrenchBroom then offers **WindShear** in its game list.
 
-`docs/AUTHORING.md` has the four steps of drawing a map and turning it into a section. The short version:
+`docs/AUTHORING.md` has the four steps of drawing a map and turning it into a section:
 
 ```bash
 godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
@@ -38,23 +38,23 @@ godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
 
 ## 2. Sections: The Level Tools Panel
 
-The **level tools** panel at the bottom of the editor makes a section scene. It exports the section data. It checks the scenes against each other. The same three things run headless in CI. A section that passes in the editor passes on the build machine.
+The **level tools** panel at the bottom of the editor makes a section scene, exports the section data and checks the scenes against each other. The same three things run headless in CI: a section that passes in the editor passes on the build machine.
 
 A sandbox room is made the same way, with **create sandbox scene** and its own id. `data/sandboxes/README.md` has the flow.
 
 ## 3. The Interface
 
-There is no interface in the project. It is made by hand in the editor — a `CanvasLayer`, the controls you want inside it, and a theme resource they all share. Changing the look is changing one file.
+There is no interface in the project. It is made by hand in the editor — a `CanvasLayer`, the controls you want inside it, and a theme resource they all share. Changing the look means changing one file.
 
-`docs/AUTHORING.md` has the section on decorating the GUI by hand. The theme and the kit are gone — the way of working is not.
+`docs/AUTHORING.md` has the section on decorating the GUI by hand. The theme and the kit are gone with the interface; the way of working is not.
 
 ## 4. Ordinary Assets: Godot's Own Import Dock
 
-Drag a PNG, a glTF, a WAV or anything else into the file system panel. Godot imports it. The import dock is the control panel — compression, mipmaps, import presets, all of it is clicking.
+Drag a PNG, a glTF, a WAV or anything else into the file system panel. Godot imports it, and the import dock is the control panel — compression, mipmaps, import presets, all of it by clicking.
 
 ## 5. Source Assets and Mechanics: The SourceKit Addon
 
-SourceKit is a Source-flavoured toolkit for Godot. The entities, the triggers, the brush mapping and the Source asset importers — all behind one dock. It is a separate project, MIT licensed. It drops into a project without touching the project settings.
+SourceKit is a Source-flavoured toolkit for Godot. Entities, triggers, brush mapping and the Source asset importers — all behind one dock. It is a separate project, MIT licensed, and it drops into a project without touching the project settings.
 
 ### Installing It
 
@@ -67,7 +67,7 @@ SourceKit is a Source-flavoured toolkit for Godot. The entities, the triggers, t
 2. **Project → Project Settings → Plugins**. Tick **SourceKit**.
 3. Restart the editor.
 
-There is nothing else. The entity I/O bus is a set of static functions found by path. It is not an autoload. There is no autoload to add and no project file to edit. The dock appears on the right, under the name **SourceKit**.
+That is all. The entity I/O bus is a set of static functions found by path: it is not an autoload, so there is no autoload to add and no project file to edit. The dock appears on the right under the name **SourceKit**.
 
 ### What the Dock Gives You
 
@@ -85,7 +85,7 @@ There is nothing else. The entity I/O bus is a set of static functions found by 
 
 ### Source Assets
 
-- **`.mdl` models**: drag one into the project. The import plugin reads the `.mdl`, and the `.vvd` and `.vtx` files beside it. It gives you a mesh with the right skin and the right collision.
+- **`.mdl` models**: drag one into the project. The import plugin reads the `.mdl`, and the `.vvd` and `.vtx` files beside it, and gives you a mesh with the right skin and the right collision.
 - **`.vtf` textures**: drag one in and it becomes a texture. The material names in a Source content folder match the texture names.
 - **`.vmf` maps**: the dock's **import VMF map…** button, or the importer on the file itself.
 
@@ -94,22 +94,22 @@ There is nothing else. The entity I/O bus is a set of static functions found by 
 This is the part that answers "I do not want to write scripts".
 
 1. Pick a trigger in the dock and **add entity at view**. Put it where the player walks through it.
-2. Select it in the **selected entity** panel. Give it a `targetname`, such as `door_switch`.
-3. Press **add output**. The output says which of the trigger's events fires (`OnStartTouch`, `OnPressed`, `OnTrigger`). It says which entity receives it (`door1`). It says which input it receives (`Open`, `Toggle`, `Press`). It says how long to wait first, and whether it only ever fires once.
+2. Select it in the **selected entity** panel and give it a `targetname`, such as `door_switch`.
+3. Press **add output**: the output says which of the trigger's events fires (`OnStartTouch`, `OnPressed`, `OnTrigger`), which entity receives it (`door1`), which input it receives (`Open`, `Toggle`, `Press`), how long to wait first and whether it only ever fires once.
 4. Give the door a `targetname` too.
-5. Press play. It works.
+5. Press play — it works.
 
-That is the whole Source-style logic model. Entities find each other by name. An output is a line from one to the other. Nothing about it needs a script.
+That is the whole Source-style logic model: entities find each other by name, an output is a line from one to the other, and nothing about it needs a script.
 
 ### The One Seam
 
 SourceKit's entities talk to each other through their own bus. A WindShear entity that wants to receive one of those inputs needs three lines of script — a `targetname` export, an `accept_input` method, and a call to register with the bus. `addons/sourcekit/core/source_entity.gd` is the shortest example of what that looks like.
 
-The other way round is easier. A WindShear entity that wants to *fire* an output calls the bus by name. SourceKit's entities hear it.
+The other way round is easier: a WindShear entity that wants to *fire* an output calls the bus by name, and SourceKit's entities hear it.
 
 ## What Still Needs Code
 
-The tools cover the level, the interface, the assets and the entity logic. These are the parts they do not cover — they are the parts that are WindShear rather than Source:
+The tools cover the level, the interface, the assets and the entity logic. These are the parts they do not cover — the parts that are WindShear rather than Source:
 
 | thing | why |
 | --- | --- |
@@ -118,7 +118,7 @@ The tools cover the level, the interface, the assets and the entity logic. These
 | the first-person view | the camera framing, the locked mouse and the crosshair. It is built: `world/fps/fps_view.tscn` |
 | the weapons and the enemies | they read the player's state and act on it |
 
-Those are the parts where the game is the game rather than the toolkit. They are the parts worth your time.
+Those are the parts where the game is the game rather than the toolkit — the parts worth your time.
 
 ## The Suite, While You Work
 
@@ -126,4 +126,4 @@ Those are the parts where the game is the game rather than the toolkit. They are
 godot --headless --path . res://tests/run_all.tscn
 ```
 
-It checks the numbers against the spec. The sections against each other. The code against the house style. A vendored addon keeps its own licence and its own notice. `NOTICE` says which one it is.
+It checks the numbers against the spec, the sections against each other and the code against the house style. A vendored addon keeps its own licence and its own notice; `NOTICE` says which one it is.

@@ -1,8 +1,8 @@
 # Start Here
 
-The design is settled (`GAME_DESIGN.md`, `TECH_SPEC.md`). Shortest path from "I have cloned the repo" to "I know what to do next".
+It is evident that the design is settled by now (`GAME_DESIGN.md`, `TECH_SPEC.md`). What you need is the shortest path from "I have cloned the repo" to "I know what to do next".
 
-**The project is a clean base.** The game content was taken out on purpose. The menus, the HUD, the rooms and the test maps are gone. What is left: the tooling, the canon data, the first-person view. The movement system runs inside it.
+**The project is a clean base.** The game content was taken out on purpose: the menus, the HUD, the rooms and the test maps are gone. What is left is the tooling, the canon data and the first-person view, with the movement system running inside it.
 
 ## Run It
 
@@ -19,9 +19,9 @@ godot --headless --editor --quit-after 20 --path .
 godot --headless --path . res://tests/run_all.tscn
 ```
 
-Prefer not to use a terminal? Open the Godot project manager, click *import*, point it at `project.godot`. Same result.
+Prefer not to touch a terminal? Open the Godot project manager, click *import*, and point it at `project.godot`. Same result.
 
-The editor will look empty for a minute on the first import — that is normal. `.godot/` is not in the repo. Godot has to build it. `docs/AUTHORING.md` §1 explains it properly.
+The editor will look empty for a minute on the first import, and that is normal. `.godot/` is not in the repo; Godot has to build it. `docs/AUTHORING.md` §1 explains it properly.
 
 ## What Exists
 
@@ -46,18 +46,18 @@ Do not rebuild any of this:
 
 ## Yours
 
-Everything else. The code for the game itself is not written yet. The point of the clean base is that you write it.
+Everything else. The code for the game itself is not written yet, and the point of the clean base is that you write it.
 
-1. **Debug the first-person view.** It is built and it is the main scene. **F5** goes straight into it. `docs/FPS_VIEW.md` says how it is put together. The camera is on the eye. The mouse is locked in the middle. A dot for the crosshair. A 110° lens. Check it. Change what you do not like. The lens is a number in the Inspector. The pitch clamp is a number on the head.
-2. **Build the movement sandbox.** Type `SB.01` in the level tools panel. Press **create sandbox scene**. Lay the room out with the pieces in `world/kit/`. `data/sandboxes/README.md` has the flow. Then run, strafe, slide, jump, wall-jump. The numbers are settled and pinned by `TECH_SPEC.md` §3. The research behind them is in `docs/MOVEMENT_RESEARCH.md`.
-3. **Draw a map in TrenchBroom.** It is installed at `~/Applications/TrenchBroom.AppImage`. The WindShear game is installed beside it. **File → New map** offers **WindShear**. Draw the base of a section, save it in `maps/`, and tell me — the converter turns it into a section. The game runs. The game folder has 789 generic CC0 placeholder pictures in it. The material can be picked with the mouse. `tools/trenchbroom/README.md` has the names and the commands. `docs/AUTHORING.md` has the four steps.
-4. **Make the interface.** There is no menu and no HUD yet. `ui/kit/` is gone, with the rest of the interface. `docs/AUTHORING.md` says how the theme — the pieces — worked.
+1. **Debug the first-person view.** It is built and it is the main scene, so **F5** goes straight into it. `docs/FPS_VIEW.md` says how it is put together: the camera on the eye, the mouse locked in the middle, a dot for the crosshair, a 110° lens. Check it, change what you do not like. The lens is a number in the Inspector; the pitch clamp is a number on the head.
+2. **Build the movement sandbox.** Type `SB.01` in the level tools panel, press **create sandbox scene**, and lay the room out with the pieces in `world/kit/`. `data/sandboxes/README.md` has the flow. Then run, strafe, slide, jump, wall-jump. The numbers are settled and pinned by `TECH_SPEC.md` §3, and the research behind them is in `docs/MOVEMENT_RESEARCH.md`.
+3. **Draw a map in TrenchBroom.** It is installed at `~/Applications/TrenchBroom.AppImage`, with the WindShear game installed beside it. **File → New map** offers **WindShear**. Draw the base of a section, save it in `maps/`, and tell me — the converter turns it into a section and the game runs it. The game folder has 789 generic CC0 placeholder pictures, and the material can be picked with the mouse. `tools/trenchbroom/README.md` has the names and the commands; `docs/AUTHORING.md` has the four steps.
+4. **Make the interface.** There is no menu and no HUD yet — `ui/kit/` went out with the rest of the interface. `docs/AUTHORING.md` says how the theme, which is the pieces, worked.
 5. **Install the export templates** for 4.7.2. You cannot export without them.
 6. **Build level 2.** `2.01` is the first section that has to be fun.
-7. **Do the art**, by hand, in the editor. `docs/AUTHORING.md` covers the materials, the theme, the fonts and the resolution.
-8. **Get five external testers** on the movement. That is Milestone 0's gate. It is the only thing between you and Milestone 1.
+7. **Do the art** by hand in the editor. `docs/AUTHORING.md` covers the materials, the theme, the fonts and the resolution.
+8. **Get five external testers** on the movement. That is Milestone 0's gate, and it is the only thing between you and Milestone 1.
 
-`docs/VISUAL_WORKFLOW.md` says which parts of the game are made by clicking rather than by writing code. The other parts still need a script.
+`docs/VISUAL_WORKFLOW.md` says which parts of the game are made by clicking rather than by writing code; the other parts still need a script.
 
 ## The Numbers
 
@@ -78,9 +78,9 @@ Everything else. The code for the game itself is not written yet. The point of t
 | tick | 60 Hz fixed, `max_physics_steps_per_frame` 4 |
 | ground plane | gameplay on X/z, Y for height. Movement is camera-relative; `W`/`S` walk, `A`/`D` strafe |
 
-`tests/test_tuning.gd` asserts all of that against `TECH_SPEC.md` §3. Change one without the other and the build fails. That is the deal.
+`tests/test_tuning.gd` asserts all of that against `TECH_SPEC.md` §3. Change one without the other and the build fails — that is the deal.
 
-Also: no `randf()` in gameplay logic. Section randomness comes from a seeded `RandomNumberGenerator` per section. Ghosts and replays match. It is a small rule to write down — it is also the rule that decides whether a leaderboard means anything. So it stays written down.
+One more rule: no `randf()` in gameplay logic. Section randomness comes from a seeded `RandomNumberGenerator` per section, so ghosts and replays match. It is a small rule to write down, and it is also the rule that decides whether a leaderboard means anything. So it stays written down.
 
 ## The Milestones
 
@@ -96,7 +96,7 @@ Locked in `GAME_DESIGN.md` §14. Do not re-open them while Milestone 0 runs.
 
 ## Not Yet
 
-No combat in Milestone 1. Movement first. The arsenal is written down, locked as canon in `data/arsenal.json` and `docs/ARSENAL.md`. The guns land in Milestone 2.
+No combat in Milestone 1. Movement first; the arsenal is written down and locked as canon in `data/arsenal.json` and `docs/ARSENAL.md`, and the guns land in Milestone 2.
 
 No new Fractures beyond what Milestone 1 needs. Never remove one that has shipped.
 

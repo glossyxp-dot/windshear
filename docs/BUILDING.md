@@ -1,6 +1,6 @@
 # Building WindShear
 
-It is evident that you build the game. I keep the documents and the plumbing. This is how the split works — what you do, and what I do.
+It is evident that the split is simple: you build the game, and I keep the documents and the plumbing. Here is how the work divides — what you do and what I do.
 
 | you | I |
 | --- | --- |
@@ -10,7 +10,7 @@ It is evident that you build the game. I keep the documents and the plumbing. Th
 | art, by hand | the documents that describe it |
 | deciding what a number should be | writing that number into the code and into the spec |
 
-The point of the split is that the asking should be about taste, not about plumbing. If you have to ask me how to move a slider, the plumbing is wrong. I fix the plumbing.
+The point of the split is that the asking should be about taste, not about plumbing. If you have to ask me how to move a slider, the plumbing is wrong, and I fix it.
 
 ## The Loop
 
@@ -18,7 +18,7 @@ The point of the split is that the asking should be about taste, not about plumb
 2. Make one change.
 3. Run it and look at it.
 4. Keep it, undo it, or write down what you want instead.
-5. Tell me what you did in one sentence. I write it into the documents. I update everything that has to agree with it.
+5. Tell me what you did in one sentence. I write it into the documents and update everything that has to agree with it.
 
 ## Phase One: Movement
 
@@ -32,11 +32,11 @@ The movement is back, and it is wired to the first-person view. Press **F5**.
 | mouse | camera |
 | `Esc` | give the mouse back |
 
-The mouse still turns the camera when it is over the room. It does not turn the camera when it is over a panel — the panel takes the clicks.
+The mouse turns the camera when it is over the room, and it does not turn the camera when it is over a panel, because the panel takes the clicks.
 
 ### The Knobs
 
-The canonical numbers live in `addons/windshear/core/ws_tuning.gd`. `addons/windshear/core/ws_tweak.gd` is the table of live overrides on top of them.
+The canonical numbers live in `addons/windshear/core/ws_tuning.gd`, and `addons/windshear/core/ws_tweak.gd` is the table of live overrides on top of them.
 
 | group | knobs |
 | --- | --- |
@@ -48,7 +48,7 @@ The canonical numbers live in `addons/windshear/core/ws_tuning.gd`. `addons/wind
 
 ### What the Jump Feels Like
 
-The jump hangs for 0.8 s and reaches about 3.45 m at the run speed. It clears about 11.2 m of ground. Holding a direction in the air moves the line about 2.5 m across.
+The jump hangs for 0.8 s and reaches about 3.45 m at the run speed. It clears about 11.2 m of ground, and holding a direction in the air moves the line about 2.5 m across.
 
 To see those numbers again after a change:
 
@@ -58,7 +58,7 @@ godot --headless --path . --script res://tools/measure_jump.gd
 
 ### Two Knobs
 
-The **speed ceiling** is the top of the wall-jump chain — the run speed plus the boosts: 16.4 m/s with the shipped numbers. The controller actually enforces a limit. It is the higher of that ceiling and the run speed plus a full chain. Raise the run speed, and the chain still means something. The technique still cannot be farmed. If you want a wall-jump chain that goes faster than the ceiling, move both knobs.
+The **speed ceiling** is the top of the wall-jump chain — the run speed plus the boosts, which is 16.4 m/s with the shipped numbers. The controller enforces a real limit: the higher of that ceiling and the run speed plus a full chain. Raise the run speed and the chain still means something; the technique still cannot be farmed. If you want a wall-jump chain that goes faster than the ceiling, move both knobs.
 
 ### Saving What You Found
 
@@ -68,17 +68,17 @@ The override profile lives in the user data folder, outside the repository:
 ~/.local/share/godot/app_userdata/WindShear/movement_workbench.json
 ```
 
-It is outside on purpose. The headless test suite always runs on the documented numbers — even if you have a saved profile. Only the workbench loads it.
+It is outside on purpose. The headless test suite always runs on the documented numbers, even if you have a saved profile, and only the workbench loads it.
 
-A tuned number is not canon until it is written down. Somebody writes it into the code and the spec. That is a decision instead of a side effect.
+A tuned number is not canon until it is written down. Somebody writes it into the code and the spec, because that is a decision instead of a side effect.
 
 ## Phase Two: The Map Kit
 
-This is built — a section is made in the editor, without touching a script.
+This is built — a section is made in the editor without touching a script.
 
 ### Drawing the Base in TrenchBroom
 
-The base of a section is drawn in **TrenchBroom** — the floor, the walls, the platforms, the slopes and the points. That is the modern Hammer. It has the 2D grid and the 3D view side by side. It writes a text `.map` file. The map can be read by a program. It can be checked by a test and reviewed in a diff.
+The base of a section is drawn in **TrenchBroom** — the floor, the walls, the platforms, the slopes and the points. That is the modern Hammer: a 2D grid and a 3D view side by side, writing a text `.map` file that a program can read, a test can check, and a reviewer can read in a diff.
 
 TrenchBroom is a drawing tool here, not a level editor for the whole game. The textures, the screens, the GUI and the story all stay in Godot.
 
@@ -89,9 +89,9 @@ mkdir -p ~/.TrenchBroom/games
 cp -r tools/trenchbroom/game/WindShear ~/.TrenchBroom/games/
 ```
 
-`~/.TrenchBroom` is TrenchBroom's user data folder on Linux. `games` inside it is where it keeps the user's own games.
+`~/.TrenchBroom` is TrenchBroom's user data folder on Linux, and `games` inside it is where it keeps the user's own games.
 
-After that, **File → New map** offers **WindShear**. The entities come out of a list instead of being typed.
+After that, **File → New map** offers **WindShear**, and the entities come out of a list instead of being typed.
 
 The loop is four steps:
 
@@ -109,11 +109,11 @@ godot --headless --path . --script res://tools/trenchbroom/import_map.gd -- \
 # 4. press F5: the first-person view loads the section and stands in it
 ```
 
-The base map is already drawn. `maps/P1_02.map` is a room with a floor and four walls. It is the same file as the `initial_valve.map` inside the game folder. **File → New map** in TrenchBroom starts from that room.
+The base map is already drawn. `maps/P1_02.map` is a room with a floor and four walls, and it is the same file as the `initial_valve.map` inside the game folder, so **File → New map** in TrenchBroom starts from that room.
 
-The converter never writes over a section that is already there. It stops. It says so, and `--overwrite` has to be typed to make it do it.
+The converter never writes over a section that is already there. It stops, says so, and `--overwrite` has to be typed to make it do it.
 
-`tools/trenchbroom/README.md` has the whole thing — the names the converter reads, the units, what happens to a box, what happens to a slope, the commands.
+`tools/trenchbroom/README.md` has the whole thing: the names the converter reads, the units, what happens to a box, what happens to a slope, and the commands.
 
 ### The Pieces
 
@@ -128,32 +128,32 @@ The converter never writes over a section that is already there. It stops. It sa
 | `room_shell.tscn` | a floor, four walls and optionally a ceiling, all from one size. |
 | `section_point.tscn` | a point in the room: a gate, a checkpoint, a wind volume, a hazard, a filament anchor, a parcel, a spawn, a split marker. |
 
-The geometry is made from the numbers when the piece loads — that is in the editor and in the game. Change the size in the Inspector and the mesh and the collision follow. There is no mesh file to open and no modelling tool in the loop.
+The geometry is made from the numbers when the piece loads, both in the editor and in the game. Change the size in the Inspector and the mesh and collision follow. There is no mesh file to open and no modelling tool in the loop.
 
 ### The Points
 
-A point is a thing the designer places and names. Its **kind** decides which properties the Inspector shows. A gate never asks you about the wind strength.
+A point is a thing the designer places and names, and its **kind** decides which properties the Inspector shows; a gate never asks you about the wind strength.
 
 The kinds are: section trigger, regulation gate, checkpoint wind volume, hazard volume, filament anchor, parcel, spawn and split marker.
 
-The **section trigger** is the one that matters. Every section has exactly one, named `SectionTrigger`. It carries the section id and the three markers — where the player starts, where the player ends, where the speedrun split goes.
+The **section trigger** is the one that matters. Every section has exactly one, named `SectionTrigger`, and it carries the section id and the three markers — where the player starts, where the player ends, where the speedrun split goes.
 
 ### Making a Section
 
 1. Open the editor. The **level tools** panel is at the bottom, next to output.
 2. Type the section id, `2.01` for example.
-3. Press **create section scene**. The scene is made in the right folder with the right ids — a room, a trigger, the checkpoints, the split marker and the gates the schedule asks for it. It opens in front of you.
-4. Lay the room out. Drag the pieces in. Type their sizes. Move them.
-5. Place the points. Name each one after the id it has in the data.
+3. Press **create section scene**. The scene is made in the right folder with the right ids — a room, a trigger, the checkpoints, the split marker and the gates the schedule asks for it — and it opens in front of you.
+4. Lay the room out: drag the pieces in, type their sizes, move them.
+5. Place the points, naming each one after the id it has in the data.
 6. Press **export section data** in the Inspector of the section root, or press **export sections** in the dock.
 
 The example section `data/sections/cP1/sP1_02.tscn` is laid out like this.
 
 ### Two Rules That Protect Your Work
 
-**A scene that is already there is never written over.** Pressing **create section scene** on a section you have already made opens it instead of replacing it. The builder refuses to write over a file that exists. The test suite checks that it does.
+**A scene that is already there is never written over.** Pressing **create section scene** on a section you have already made opens it instead of replacing it. The builder refuses to write over a file that exists, and the test suite checks that it does.
 
-**Renaming a section is one button.** The name, the difficulty and the par time live in the section root. The campaign index has them too. The two have to agree. Change the name in the Inspector. Press **update the index** in the dock. The index hears about it. You never open the JSON by hand.
+**Renaming a section is one button.** The name, the difficulty and the par time live in the section root, and the campaign index has them too, so the two have to agree. Change the name in the Inspector, press **update the index** in the dock, and the index hears about it. You never open the JSON by hand.
 
 ### What the JSON Is For
 
@@ -168,7 +168,7 @@ godot --headless --path . --script res://tools/export_sections.gd -- --export
 godot --headless --path . --script res://tools/export_sections.gd -- --check
 ```
 
-CI runs the check. You do not have to remember either command, because the dock does the same thing.
+CI runs the check, and you do not have to remember either command, because the dock does the same thing.
 
 ### What the Exporter Complains About
 
@@ -184,7 +184,7 @@ CI runs the check. You do not have to remember either command, because the dock 
 
 ## Phase Three: The UI Kit
 
-The look lives in one file and the pieces are scenes you drag in. Both went out with the interface. `docs/architecture.md` has the shape of it. `docs/VISUAL_WORKFLOW.md` has how to put it back.
+The look lives in one file and the pieces are scenes you drag in. Both went out with the interface. `docs/architecture.md` has the shape of it, and `docs/VISUAL_WORKFLOW.md` has how to put it back.
 
 ### The Styles
 
@@ -198,7 +198,7 @@ The look lives in one file and the pieces are scenes you drag in. Both went out 
 | `WsValue` | the number on the right of a row |
 | `WsPanel` | a panel with a brighter edge |
 
-A control carries its own colour instead of a style — the look is in two places. Changing it means opening every screen.
+A control that carries its own colour instead of a style puts the look in two places, and changing it means opening every screen.
 
 ### The Pieces
 
@@ -212,7 +212,7 @@ A control carries its own colour instead of a style — the look is in two place
 | `ws_divider.tscn` | a thin rule |
 | `ws_panel.tscn` | a panel with a title and a box to fill |
 
-To add a row to a panel, right-click the instance in the scene tree. Turn on **editable children**. Drop your rows into the **content** box.
+To add a row to a panel, right-click the instance in the scene tree, turn on **editable children**, and drop your rows into the **content** box.
 
 ### The Rules That Keep It Sharp
 
@@ -224,9 +224,9 @@ To add a row to a panel, right-click the instance in the scene tree. Turn on **e
 
 ## Phase Four: Playing Your Own Section
 
-This is built too. The section you made in the editor is a scene the game loads. You can stand in it without anybody writing a line of code.
+This is built too. The section you made in the editor is a scene the game loads, so you can stand in it without anybody writing a line of code.
 
-Open `data/sections/cP1/sP1_02.tscn` and press **F6**. The section id is a number in the Inspector. Change it. Press **F6** again, and you are in another section. It is the same loop as the movement: change one thing, run it, look at it.
+Open `data/sections/cP1/sP1_02.tscn` and press **F6**. The section id is a number in the Inspector: change it, press **F6** again, and you are in another section. It is the same loop as the movement — change one thing, run it, look at it.
 
 | | |
 | --- | --- |
@@ -237,25 +237,25 @@ Open `data/sections/cP1/sP1_02.tscn` and press **F6**. The section id is a numbe
 | `R` | back to the start checkpoint |
 | `F1` or `H` | the controls, on screen |
 
-The player starts at the **start checkpoint** of the section. That checkpoint is where the feet go. Put it where you want the player to begin. If it is in the wrong place, you see it immediately.
+The player starts at the **start checkpoint** of the section, so that checkpoint is where the feet go. Put it where you want the player to begin; if it is in the wrong place, you see it immediately.
 
 The HUD is a dot in the middle of the screen. The line at the top with the section, speed and peak is not built yet.
 
 ### How the Section Gets There
 
-`WsSections` is an autoload. It reads `data/sections/index.json`, finds the scene the id belongs to, loads it and holds it. The **section trigger** in the scene registers itself with the manager when it enters the tree. The manager checks that the three markers point at points that exist. If one of them does not, the manager says so in the output.
+`WsSections` is an autoload. It reads `data/sections/index.json`, finds the scene the id belongs to, loads it and holds it. The **section trigger** in the scene registers itself with the manager when it enters the tree, and the manager checks that the three markers point at points that exist. If one of them does not, the manager says so in the output.
 
-That check is the same one the exporter makes. A section that cannot be finished never reaches the screen.
+That check is the same one the exporter makes, because a section that cannot be finished should never reach the screen.
 
 ### Not Here Yet
 
-The hazards are volumes. The filament throws. The story beats play the sections are made and loaded. The player stands in them. The gates open. Close on the schedule. The run clock does not start yet. The HUD is a dot, so the objective is not on screen. The rest is the next phase.
+The hazards are volumes. The filament throws. The story beats play. The sections are made and loaded, the player stands in them, and the gates open and close on the schedule. The run clock does not start yet, and the HUD is a dot, so the objective is not on screen. The rest is the next phase.
 
 ## Phase Five: Playing the Game
 
 This is the part where the thing you made becomes a game.
 
-There is no menu yet. **F5** goes into the first-person view. It loads the section named in the view's `section_id`. It drops the player at that section's start checkpoint and it waits. The end checkpoint is a marker for now. Nothing notices the player reaching it. The run clock never starts. Those two are the next pieces of work.
+There is no menu yet. **F5** goes into the first-person view, which loads the section named in the view's `section_id`, drops the player at that section's start checkpoint, and waits. The end checkpoint is a marker for now, so nothing notices the player reaching it, and the run clock never starts. Those two are the next pieces of work.
 
 | | |
 | --- | --- |
@@ -270,28 +270,28 @@ There is no menu yet. **F5** goes into the first-person view. It loads the secti
 
 The section root has an **objective** box in the Inspector. Whatever you write there is what the HUD will show in capitals under the section name when the HUD is built. Leave it empty and it says **REACH THE EXIT**.
 
-It is your own words. The objective is not in the campaign index and nobody edits it but you.
+It is your own words. The objective is not in the campaign index, and nobody edits it but you.
 
 ### The Gates
 
-A regulation gate is a point in the room with a width and a height. When the section loads, the gate grows a barrier — a glowing slab four metres wide, three tall by default. It is standing on the point.
+A regulation gate is a point in the room with a width and a height. When the section loads, the gate grows a barrier — a glowing slab four metres wide, three tall by default — standing on the point.
 
-The schedule says when it opens. A gate that does not cycle is open or closed for the whole run. A gate that cycles moves through its windows. The run clock is what it moves on, so a gate keeps its rhythm from one section to the next.
+The schedule says when it opens. A gate that does not cycle is open or closed for the whole run, while a gate that cycles moves through its windows on the run clock, so it keeps its rhythm from one section to the next.
 
-The gate is a wall while it is closed. It is nothing at all while it is open.
+The gate is a wall while it is closed, and nothing at all while it is open.
 
 Two things to know:
 
 - The point says where the gate **meets the floor**, and the barrier grows upwards from there.
-- The gate turns on its point's rotation. The width runs along the local X axis. A gate across a corridor running north to south is turned a quarter turn.
+- The gate turns on its point's rotation. The width runs along the local X axis, so a gate across a corridor running north to south is turned a quarter turn.
 
-The editor draws the barrier. You can see the gate you are placing and size it. The drawing is the editor's copy only. The game makes its own when the section loads. Neither is ever saved into the scene file.
+The editor draws the barrier, so you can see the gate you are placing and size it. The drawing is the editor's copy only; the game makes its own when the section loads, and neither is ever saved into the scene file.
 
-If you add a gate by hand, the schedule has to have an entry for it — or the build fails and says so. The gates the builder makes for you are already in the schedule.
+If you add a gate by hand, the schedule has to have an entry for it, or the build fails and says so. The gates the builder makes for you are already in the schedule.
 
 ### The Next Section
 
-The campaign is three hundred sections long. The run walks into the next one. You have written the game keeps playing as you build. When there is nothing left, the run ends.
+The campaign is three hundred sections long, and the run walks into the next one. You have written the game so it keeps playing as you build. When there is nothing left, the run ends.
 
 ## Yours and Mine
 
@@ -299,9 +299,9 @@ The campaign is three hundred sections long. The run walks into the next one. Yo
 
 **Mine:** the code under `addons/windshear/`, the generators under `tools/`, the tests, and every document in `docs/`.
 
-**Neither, without asking:** `addons/windshear/core/ws_tuning.gd` holds every documented movement number. `tests/test_tuning.gd` pins them against `TECH_SPEC.md` §3. The overrides are how you move a number. I am how a number becomes canon.
+**Neither, without asking:** `addons/windshear/core/ws_tuning.gd` holds every documented movement number, and `tests/test_tuning.gd` pins them against `TECH_SPEC.md` §3. The overrides are how you move a number; I am how a number becomes canon.
 
-The kit scenes under `world/kit/` are yours. Change a default size in `floor.tscn` and every floor in the game changes with it. Nothing in the build overwrites them.
+The kit scenes under `world/kit/` are yours. Change a default size in `floor.tscn` and every floor in the game changes with it, because nothing in the build overwrites them.
 
 The maps under `maps/` are yours. The converter reads them and never writes over a section that is already there.
 
@@ -309,4 +309,4 @@ The maps under `maps/` are yours. The converter reads them and never writes over
 
 ## If Something Breaks
 
-Tell me what you did and what you saw. I will not touch your scenes — and scenes you have not opened. If a change of mine breaks your work, that is my bug. I fix it — not you.
+Tell me what you did and what you saw. I will not touch your scenes, or any scene you have not opened. If a change of mine breaks your work, that is my bug: I fix it, not you.
