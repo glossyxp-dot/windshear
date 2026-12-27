@@ -18,7 +18,7 @@ Here are the defaults, and here is why they are what they are.
 | alt fire | right mouse button |
 | camera | the mouse |
 
-There are numerous reasons why the wall-jump chain is three long, and they all come back to readability. Slide into a wall, press jump while the touch is still armed, and you get a boost and a launch. Do it three times in a row and the chain is done. The `wall_kiss_chain` Fracture takes it to five, and that is where the old 18.0 m/s ceiling went.
+The wall-jump chain is three long. Slide into a wall, press jump while the touch is still armed, and you get a boost and a launch. Do it three times in a row and the chain is done. The `wall_kiss_chain` Fracture takes it to five, and that is where the old 18.0 m/s ceiling went.
 
 ## The Mouse
 

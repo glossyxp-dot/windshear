@@ -1,8 +1,6 @@
 # The Visual Workflow
 
-Two questions matter here: how to build WindShear without writing code, and where the code is still needed.
-
-The short version: maps come from TrenchBroom. Sections and GUIs come from the editor. Ordinary assets come from Godot's own import dock. The Source-flavoured mechanics come from the **SourceKit** addon — a drop-in with no project settings to fill in.
+Maps come from TrenchBroom. Sections and GUIs come from the editor. Ordinary assets come from Godot's own import dock. The Source-flavoured mechanics come from the **SourceKit** addon. A drop-in with no project settings to fill in.
 
 ## The Short Version
 

@@ -6,9 +6,9 @@ Everything the Concord puts between Lancer and the sky matters. The roster is da
 
 Area denial, not a shooting gallery. The Concord does not fight Lancer; it denies the ground, one room at a time. The level closes, the route changes, and the run turns into a question of where you were going to be in two seconds.
 
-There are numerous reasons why every enemy below is built to be readable before you commit to it. Its patrol, charge, arc and wind-up are all visible before they hurt you, because the Concord's whole design assumption is that a threat arrives slowly enough to be avoided. The trick of the game is that you arrive faster.
+Every enemy below is built to be readable before you commit to it. Its patrol, charge, arc and wind-up are all visible before they hurt you, because the Concord's whole design assumption is that a threat arrives slowly enough to be avoided. The trick of the game is that you arrive faster.
 
-Eleven enemies, and each one costs a room to build properly. A roster of twenty would have gone in the same time and would have taught the player less, because every silhouette means one thing and only one thing. That is the point.
+Eleven enemies, and each one costs a room to build properly. A roster of twenty would have gone in the same time and would have taught the player less, because every silhouette means one thing and only one thing.
 
 ## The Fracture Year
 

@@ -27,7 +27,7 @@ res://data/sections/c20/s20_12.tscn
 
 Every scene path in the index has to match the pattern exactly. The world data test checks it, and so does anything that loads a section by id.
 
-The id is stable. Splits, saves, leaderboards and community route files all use it. Renaming a section breaks somebody's splits file. One section was renumbered in this project, and it is still thought about.
+The id is stable. Splits, saves, leaderboards and community route files all use it. Renaming a section breaks somebody's splits file.
 
 ## What Goes in a Section Scene
 

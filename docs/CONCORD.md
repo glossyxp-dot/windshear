@@ -4,7 +4,7 @@ This is the long version of the antagonist. `GAME_DESIGN.md` §1 has the short v
 
 ## What it is
 
-The Concord is a machine that people built — a biomechanical siege organism, dropped on the cities during the Fracture Year while a high command watched a global war run out of road.
+The Concord is a machine that people built. A biomechanical siege organism, dropped on the cities during the Fracture Year while a high command watched a global war run out of road.
 
 It was built to stop one war. It did that, and then nobody switched it off. War casualties went to zero, and the price was the sky.
 
@@ -18,7 +18,7 @@ It has no face and no ego. It talks through PA chimes, klaxons, street displays 
 
 > Atmospheric canopy closing. No traffic is scheduled above the last regulation layer.
 
-It never explains itself, and it never argues its case, because it does not know it has one. The moral argument belongs to the player, and the game does not settle it.
+It never explains itself, and it never argues its case, because it does not know it has one. The moral argument belongs to the player.
 
 ## Where it came from
 

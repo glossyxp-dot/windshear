@@ -10,8 +10,6 @@ Levels, art, story in the engine, the speedrun systems and the remaining Fractur
 
 The numbers did not come from taste. They came from released movement source. Where it was available, official data was used. Where the engine was closed, clearly labelled community documentation was used instead. I compared those sources and wrote down the parts that survived the comparison. That research is in [`docs/MOVEMENT_RESEARCH.md`](MOVEMENT_RESEARCH.md); this document does not repeat it.
 
-One principle survived the whole process, and it is the reason this stage exists:
-
 > **A movement technique is found, not built.**
 
 The base controller implements four verbs so far: run, slide, jump, wall-jump. The filament is the fifth, and it is not in the controller yet. There is no bunny-hop button. No generic "speed boost" move. No hidden state that pays out for a favourite input sequence. Techniques emerge from the physics. This stage found out what they were before a level was designed around them.

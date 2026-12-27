@@ -25,7 +25,7 @@ Every JSON file has a top-level `_meta` object with an `spdx` key. JSON cannot h
 
 Lancer Ivanov never speaks. There are no spoken Lancer lines in the dialogue file. The lines attached to the `lancer` speaker are bracketed action directions. That speaker entry carries `"silent": true`. A tool can tell the difference between a character talking and a character doing something.
 
-Ilsa Renn is she/her, and she is silent throughout the five Fracture Year prequel chapters, `P1` to `P5`. She is the playable character in Act 0. The canon suite fails the build if one of her spoken lines turns up in a prequel beat. That is the problem. In the present day she talks, and what she says is usually a route.
+Ilsa Renn is she/her, and she is silent throughout the five Fracture Year prequel chapters, `P1` to `P5`. She is the playable character in Act 0. The canon suite fails the build if one of her spoken lines turns up in a prequel beat. In the present day she talks, and what she says is usually a route.
 
 Every other character speaks. Warden Saye is she/her. Dr Aris Thorne, Sergeant Miller and Henrik Solberg are he/him. Talia Korr is she/her. Lancer is the only character with no pronouns, anywhere, in any locale.
 

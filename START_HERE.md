@@ -1,8 +1,8 @@
 # Start Here
 
-The design is settled by now (`GAME_DESIGN.md`, `TECH_SPEC.md`). What you need is the shortest path from "I have cloned the repo" to "I know what to do next".
+The design is settled (`GAME_DESIGN.md`, `TECH_SPEC.md`). What you need is the shortest path from "I have cloned the repo" to "I know what to do next".
 
-**The project is a clean base.** The game content was taken out on purpose: the menus, the HUD, the rooms and the test maps are gone. What is left is the tooling, the canon data and the first-person view, with the movement system running inside it.
+The project is a clean base. The game content was taken out on purpose: the menus, the HUD, the rooms and the test maps are gone. What is left is the tooling, the canon data and the first-person view, with the movement system running inside it.
 
 ## Run It
 
@@ -100,7 +100,7 @@ No combat in Milestone 1. Movement first; the arsenal is written down and locked
 
 No new Fractures beyond what Milestone 1 needs. Never remove one that has shipped.
 
-No accounts, no DRM, no mandatory network. That is the licence and the point.
+No accounts, no DRM, no mandatory network.
 
 Nothing that breaks the 4 GB ceiling or the Compatibility renderer.
 

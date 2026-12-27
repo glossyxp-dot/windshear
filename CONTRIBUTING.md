@@ -28,7 +28,7 @@ Fractures are a feature. The game ships nine of them on purpose, they are docume
 
 If you find a new one, name it. Give the exact inputs, frame numbers if you have them, and attach a clip. Open it in the Fracture Codex issue tracker. If it is accepted, it goes into `data/fractures.json` and into the game.
 
-**A shipped Fracture is never removed or altered. Only added.** Somebody has a route recorded against version 1 of it, and that route has to keep working. Leaving a weird bit of physics in the game is a much smaller sin than breaking everybody's splits. Breaking everybody's splits is worse. The correct outcome stands.
+**A shipped Fracture is never removed or altered. Only added.** Somebody has a route recorded against version 1 of it, and that route has to keep working. Leaving a weird bit of physics in the game is a much smaller sin than breaking everybody's splits. Breaking everybody's splits is worse.
 
 The `wall_kiss_chain` Fracture still says "stacks to ×5" in the registry, and that rule is why the base chain is three wall-jumps. The registry text shipped that way. The Fracture is what the fourth and fifth jump belong to.
 
@@ -54,7 +54,7 @@ This is not a case of "we would like it to be fast". The game has to run on a 4 
 - No allocation in `_process` or `_physics_process`.
 - CI fails the build if a cell goes over.
 
-The per-cell numbers are checked by `tools/cell_budget_checker.gd`, and the frame-loop rules are checked by the code-policy suite. Both run in CI, so you find out before the maintainer does. That is deliberate.
+The per-cell numbers are checked by `tools/cell_budget_checker.gd`, and the frame-loop rules are checked by the code-policy suite. Both run in CI, so you find out before the maintainer does.
 
 ## clicking
 
