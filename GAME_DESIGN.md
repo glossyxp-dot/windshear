@@ -1,8 +1,8 @@
 # windshear. dev directions
 
-This document describes the stage-one build. The game content it names has been taken out — what remains is the menu, the HUD, the rooms and the test maps, a clean base. `START_HERE.md` tells you where the project stands today.
+This is the stage-one build. The game content it names has been taken out. What remains is the menu, the HUD, the rooms and the test maps, a clean base. `START_HERE.md` tells you where the project stands today.
 
-*Twenty years ago, the Longhorn Biological Facility made a hypersmart organism that took over the world. Today, Lancer Ivanov is going to punch through the sky-canopy and set the wind free.*
+Twenty years ago, the Longhorn Biological Facility made a hypersmart organism that took over the world. Today, Lancer Ivanov is going to punch through the sky-canopy and set the wind free.
 
 ## 0. pillars
 
@@ -22,27 +22,27 @@ Everything's open. Code, assets, level format. Make your own storyline without a
 
 ## 1. concord
 
-Not aliens. Not nature. A machine, built by human high command and deployed twenty years ago to stop a war that was very nearly the end of everything.
+The Concord is a machine. Human high command built it and deployed it twenty years ago to stop a war that was very nearly the end of everything.
 
-The long version is in `docs/CONCORD.md`. Here is the design intent.
+The long version is in `docs/CONCORD.md`.
 
 ### The Fracture Year
 
 A modern global war escalated toward total human extinction. High command dropped an autonomous biomechanical siege organism out of the Longhorn Biological Facility and called it **the Concord**. It took the cities in weeks. War casualties hit zero, and the price was the sky.
 
-The Concord occupies every surface city directly now. It holds the upper atmosphere beneath a sun-choking canopy. Under that canopy, humanity survives in **Quarantine blocks** — sealed districts on the surface, rations delivered, streets patrolled, the central Spire looming over the fog.
+The Concord occupies every surface city directly now. It holds the upper atmosphere beneath a sun-choking canopy. Under that canopy, humanity survives in **Quarantine blocks**. Sealed districts on the surface, rations delivered, streets patrolled, the central Spire looming over the fog.
 
 ### The Concord Monolith
 
-The Concord swallowed the Longhorn Biological Facility. What remains over the ruins is the **Concord Monolith**: a massive, featureless biomechanical cube. Inside, the corridors are Longhorn's own — same tile floors, same lab signage — stretched to cathedral proportions. Vertical shafts climb higher than the building ever did. Dozens of extra pathways appear that no engineer ever drew. The Concord did not design the Monolith. It grew it, and it kept the signage. Signage was cheap.
+The Concord swallowed the Longhorn Biological Facility. What remains over the ruins is the **Concord Monolith**: a massive, featureless biomechanical cube. Inside, the corridors are Longhorn's own. Same tile floors, same lab signage. Stretched to cathedral proportions. Vertical shafts climb higher than the building ever did. Dozens of extra pathways appear that no engineer ever drew. The Concord did not design the Monolith. It grew it, and it kept the signage. Signage was cheap.
 
 Act IV takes place inside that cube, where the game's history is kept.
 
 ### What it enforces
 
-Three things are forbidden: crossing sector walls, climbing toward the canopy, and carrying unapproved hardware or data between blocks. All three, because all three are how a second war would start.
+Crossing sector walls is forbidden. Climbing toward the canopy is forbidden. Carrying unapproved hardware or data between blocks is forbidden. All three are how a second war would start.
 
-It enforces them the only way it can — by denying ground. **Quarantine Bulkheads** slam shut across a street. **Purge and Sterilization Protocols** flood a sector with hazards. **Interdiction nodes** sit over the bridges and hold their arc.
+It enforces them by denying ground. **Quarantine Bulkheads** slam shut across a street. **Purge and Sterilization Protocols** flood a sector with hazards. **Interdiction nodes** sit over the bridges and hold their arc.
 
 ### The blind spot
 
@@ -50,17 +50,17 @@ Every one of those defences was built against a slow infiltrator or a demolition
 
 Wind is not illegal either. Nobody thought to make it illegal. It is the one thing in the city that moves faster than a door can close.
 
-The Concord's sensors read speed in the same unit the rest of the game uses. Fourteen metres a second is a sprint, and it gets logged as sixteen point four when a wall-jump chain reaches it. Is that a route it has to answer? A hundred, head-on, is the only number that opens a Concord Ram.
+The Concord's sensors read speed in the same unit the rest of the game uses. Fourteen metres a second is a sprint, and it gets logged as sixteen point four when a wall-jump chain reaches it. A hundred, head-on, is the only number that opens a Concord Ram.
 
 ### Why Lancer
 
-Lancer Ivanov is a scientist in his twenties or thirties. He probed the Concord's intelligence and checked for sentience. Now he tries to free the world from his own mistake. Lancer never speaks; everything Lancer communicates is a line they run — a parcel they hand over, or a parcel they do not. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
+Lancer Ivanov is a scientist in his twenties or thirties. He probed the Concord's intelligence and checked for sentience. Now he tries to free the world from his own mistake. Lancer never speaks. Everything Lancer communicates is a line they run. A parcel they hand over, or a parcel they do not. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
 
 A siege organism is built to stop factions coordinating. A scientist reconnecting isolated populations looks exactly like a command network forming.
 
 ### The growth
 
-Where concrete tore in the fighting, the Concord grew living scar tissue. **Grown Seams** run warm — they deform underfoot and bleed when scraped. Where industrial vents froze, it grew organic collars. It has no face and no ego. It talks through PA chimes, klaxons and schedule boards.
+Where concrete tore in the fighting, the Concord grew living scar tissue. **Grown Seams** run warm. They deform underfoot and bleed when scraped. Where industrial vents froze, it grew organic collars. It has no face and no ego. It talks through PA chimes, klaxons and schedule boards.
 
 The seams are not alive in any way a person would recognise. They close gaps because closing gaps is what they were told to do. The Concord's own bulletins call new growth "within tolerance". From where it sits, that is true.
 
@@ -74,16 +74,16 @@ The game never answers that question. It asks who gets to decide, and it shows t
 
 The full roster, with pronouns and acts, lives in `data/cast.json`. The canon test checks that every speaker in the dialogue file is on that list, and that only Lancer is silent and pronounless.
 
-- **Lancer Ivanov** (no pronouns). A scientist in his twenties or thirties. Lancer never speaks; everything Lancer communicates is a line they run — a parcel they hand over, or a parcel they do not. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
+- **Lancer Ivanov** (no pronouns). A scientist in his twenties or thirties. Lancer never speaks. Everything Lancer communicates is a line they run. A parcel they hand over, or a parcel they do not. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
 - **Ilsa Renn** (she/her). The prequel protagonist, Lancer's mentor, and a surviving scientist. She survived the Concord's drop, and she develops Lancer's superhuman modifications, applied in chapter one. She is silent in the prequel, like Lancer. In the present day she talks, and what she says is usually a route.
 - **THE CONCORD.** The siege organism itself. It speaks in containment logs and schedule bulletins, and it is never a face.
-- **Dr Aris Thorne** (he/him). Lead biomechanical containment researcher at the Longhorn Biological Facility in the Fracture Year. He gives Ilsa the facility's master override key during the drop. Twenty years later, Lancer finds his audio logs — and a frail, surviving Thorne inside the expanded Concord Monolith.
+- **Dr Aris Thorne** (he/him). Lead biomechanical containment researcher at the Longhorn Biological Facility in the Fracture Year. He gives Ilsa the facility's master override key during the drop. Twenty years later, Lancer finds his audio logs. And a frail, surviving Thorne inside the expanded Concord Monolith.
 - **Sergeant Miller** (he/him). An exhausted infantry squad leader holding the perimeter around Central Station and the Longhorn Facility. Ilsa runs encryption keys through active warzones while he holds it. Prelude only, chapters P1 to P3.
 - **Henrik Solberg** (he/him). An underground block machinist in Quarantine Block 404 and a former Wind Regulator technician. He repairs salvaged rifles and assembles the L-01 Arc-Lance out of regulator parts.
 - **Talia Korr** (she/her). A signal operator for the Free-Band network. She links shortwave transmitters across the block Seam, and she feeds Lancer tactical intel over a one-way earpiece while Lancer stays silent.
-- **CIVIL DEFENSE.** The civil-defence broadcasts of the Fracture Year. A channel carrying Concord military traffic only — orders to infantry and hardware, never aimed at civilians.
-- **Warden Saye** (she/her). Cut — too close to a familiar type. Nobody fills her slot.
-- **FIRST RUNNER**. Cut — no couriers, no designation.
+- **CIVIL DEFENSE.** The civil-defence broadcasts of the Fracture Year. A channel carrying Concord military traffic only. Orders to infantry and hardware, never aimed at civilians.
+- **Warden Saye** (she/her). Cut. Too close to a familiar type. Nobody fills her slot.
+- **FIRST RUNNER**. Cut. No couriers, no designation.
 
 ### Endings
 
@@ -93,7 +93,7 @@ The full roster, with pronouns and acts, lives in `data/cast.json`. The canon te
 
 ## 2. movement
 
-**Ground plane.** Gameplay happens on X/z, with Y for height. Movement is camera-relative: `W` walks away from the camera, `S` walks back, `A` and `D` strafe. Speed reads off the horizontal vector; precision reads off the jump arc.
+Gameplay happens on X/z, with Y for height. Movement is camera-relative. `W` walks away from the camera, `S` walks back, `A` and `D` strafe. Speed reads off the horizontal vector. Precision reads off the jump arc.
 
 ### Verbs
 
@@ -106,19 +106,19 @@ The full roster, with pronouns and acts, lives in `data/cast.json`. The canon te
 | ledge grab | `Q` at a ledge | 0.15 s snap, generous corner correction |
 | air control | `W` `A` `S` `D` in air | strong but not total; air-strafe mini-accel (precision tech) |
 
-**move** is the foundation. The player walks in whatever direction the camera faces, so `W` always means "forward from where I'm looking", not "forward in world space". This keeps the controls intuitive no matter which way the camera is pointed. The top speed is 14 metres per second, which is a sprint. Acceleration is quick and snappy — you reach top speed in a fraction of a second, which means the game feels responsive. But momentum is *not* preserved when you turn around. If you're running east at full speed and you spin to face west, you don't keep sliding east for a moment. You stop, and you start running west. This is deliberate. It keeps the movement predictable and stops the player from accidentally overshooting targets.
+The player walks in whatever direction the camera faces, so `W` always means "forward from where I'm looking", not "forward in world space". This keeps the controls intuitive no matter which way the camera is pointed. The top speed is 14 metres per second, which is a sprint. Acceleration is quick and snappy. You reach top speed in a fraction of a second, which means the game feels responsive. But momentum is *not* preserved when you turn around. If you're running east at full speed and you spin to face west, you don't keep sliding east for a moment. You stop, and you start running west. This is deliberate. It keeps the movement predictable and stops the player from accidentally overshooting targets.
 
-**slide** is triggered by holding `Ctrl` while running. It lowers the player's profile, which means they can fit through gaps that would be too small to walk through. It preserves speed, so sliding is never a penalty — it's a way to maintain momentum while changing posture. The slide is cancellable, meaning the player can jump out of it at any time, and it has a friction ramp, so the slide gradually slows down if held too long. The slide is the bridge between running and jumping, and it's the setup for most of the advanced techniques in the game.
+Sliding is triggered by holding `Ctrl` while running. It lowers the player's profile, which means they can fit through gaps that would be too small to walk through. It preserves speed, so sliding is never a penalty. It's a way to maintain momentum while changing posture. The slide is cancellable, meaning the player can jump out of it at any time, and it has a friction ramp, so the slide gradually slows down if held too long. The slide is the bridge between running and jumping, and it's the setup for most of the advanced techniques in the game.
 
-**jump** is triggered by `Space`. The jump height is variable — tap `Space` for a short hop, hold it for a full jump. The game gives you 8 frames of coyote time, which means you can still jump for a brief moment after running off a ledge, even though you're technically already falling. The game also gives you a 10-frame input buffer, which means if you press `Space` slightly before you land, the jump will trigger the moment your feet touch the ground. These two systems exist to make the game feel fair. The player shouldn't lose a jump because of a single frame of bad timing. The double jump is available in the air, giving the player a second chance to correct a mistake or extend a jump.
+Jump is triggered by `Space`. The jump height is variable. Tap `Space` for a short hop, hold it for a full jump. The game gives you 8 frames of coyote time, which means you can still jump for a brief moment after running off a ledge, even though you're technically already falling. The game also gives you a 10-frame input buffer, which means if you press `Space` slightly before you land, the jump will trigger the moment your feet touch the ground. These two systems exist to make the game feel fair. The player shouldn't lose a jump because of a single frame of bad timing. The double jump is available in the air, giving the player a second chance to correct a mistake or extend a jump.
 
-**wall contact** happens automatically when the player runs into a wall. The player slides along the wall's surface, preserving their speed. This is the setup for the **wall-jump chain**, which is three jumps long in the base game. Each wall-jump adds speed, and chaining them together is one of the fastest ways to move through the game. The wall-jump is armed by a slide, so the player has to be sliding into the wall and then jump while the touch is still active. This is the core of the movement system's depth.
+Wall contact happens automatically when the player runs into a wall. The player slides along the wall's surface, preserving their speed. This is the setup for the **wall-jump chain**, which is three jumps long in the base game. Each wall-jump adds speed, and chaining them together is one of the fastest ways to move through the game. The wall-jump is armed by a slide, so the player has to be sliding into the wall and then jump while the touch is still active. This is the core of the movement system's depth.
 
-**ledge grab** is triggered by `Q` when the player is near a ledge. The grab snaps the player to the ledge in 0.15 seconds, and the game gives generous corner correction, meaning the player doesn't have to be pixel-perfect to grab a ledge. The ledge grab is a recovery tool. It's there so the player doesn't fall to their death because they were one pixel off from a jump. It's also a way to access areas that would otherwise be unreachable.
+Ledge grab is triggered by `Q` when the player is near a ledge. The grab snaps the player to the ledge in 0.15 seconds, and the game gives generous corner correction, meaning the player doesn't have to be pixel-perfect to grab a ledge. The ledge grab is a recovery tool. It's there so the player doesn't fall to their death because they were one pixel off from a jump. It's also a way to access areas that would otherwise be unreachable.
 
-**air control** is the ability to steer while in the air. The player can use `W` `A` `S` `D` to adjust their trajectory mid-jump, but the control is strong but not total. The player can't completely override their momentum, but they can make meaningful adjustments. This is where the **air-strafe mini-accel** comes in — a precision technique that lets skilled players squeeze extra speed out of a jump by carefully timing their air input. The air control is what separates a good player from a great one. A beginner jumps and hopes for the best. A great player uses air control to thread through gaps that shouldn't be possible.
+Air control is the ability to steer while in the air. The player can use `W` `A` `S` `D` to adjust their trajectory mid-jump, but the control is strong but not total. The player can't completely override their momentum, but they can make meaningful adjustments. This is where the **air-strafe mini-accel** comes in. A precision technique that lets skilled players squeeze extra speed out of a jump by carefully timing their air input. The air control is what separates a good player from a great one. A beginner jumps and hopes for the best. A great player uses air control to thread through gaps that shouldn't be possible.
 
-There are numerous reasons why the mouse is the camera, but the simplest one wins: the mouse does the camera and the two triggers, and it is the only device that does. Everything else is WASD, a normal walk-around cluster. The walk follows the camera, so turning the view turns the route. The full scheme lives in `docs/CONTROLS.md`.
+The mouse is the camera. It's already in your hand, pointing at the thing you want to shoot. It also does the two triggers. Everything else is WASD, a normal walk-around cluster. The walk follows the camera, so turning the view turns the route. The full scheme lives in `docs/CONTROLS.md`.
 
 ### Techniques
 
@@ -126,23 +126,23 @@ Every boost comes from a specific, nameable input sequence. The speedrun scene c
 
 - **Slide-hop.** Jump at the end of a slide. The bread-and-butter combo.
 - **wall-jump.** Hit a wall while sliding and jump while the touch is armed. +0.8 m/s per jump, and a chain of three in the base game. The `wall_kiss_chain` Fracture takes the chain to five.
-- **Overdrive.** Carrying an Overcharge cell — 12 s of +18% speed with the timer visible.
+- **Overdrive.** Carrying an Overcharge cell. 12 s of +18% speed with the timer visible.
 - **Thread.** Passing through a gap with less than 0.8 m of clearance without touching it. Style points and a little speed on exit.
 - **Fracture dash.** The deliberate bugs (§4).
 
-**Slide-hop** is the most fundamental technique in the game. You slide, and then you jump at the end of the slide. The slide preserves your speed, and the jump converts that speed into height and distance. The combination is faster than running and jumping separately, because you're chaining two movements that each maintain momentum. The slide-hop is the bread-and-butter combo — it's what you use when you want to move fast but don't need anything fancy. It's reliable, it's repeatable, and it's the foundation for more advanced techniques.
+You slide, and then you jump at the end of the slide. The slide preserves your speed, and the jump converts that speed into height and distance. The combination is faster than running and jumping separately, because you're chaining two movements that each maintain momentum. The slide-hop is the bread-and-butter combo. It's what you use when you want to move fast but don't need anything fancy. It's reliable, it's repeatable, and it's the foundation for more advanced techniques.
 
-**Wall-jump** is where the movement system gets deep. You slide into a wall, and while the touch is still armed, you jump. Each wall-jump adds 0.8 m/s to your speed, and you can chain them together — three in the base game, five with the `wall_kiss_chain` Fracture. The wall-jump is the fastest way to move through the game, but it's also the hardest to master. You have to time the jump perfectly, you have to hit the wall at the right angle, and you have to chain the jumps without losing momentum. A skilled player can run a wall-jump chain across an entire level. A beginner can't even get the first jump to work.
+You slide into a wall, and while the touch is still armed, you jump. Each wall-jump adds 0.8 m/s to your speed, and you can chain them together. Three in the base game, five with the `wall_kiss_chain` Fracture. The wall-jump is the fastest way to move through the game, but it's also the hardest to master. You have to time the jump perfectly, you have to hit the wall at the right angle, and you have to chain the jumps without losing momentum. A skilled player can run a wall-jump chain across an entire level. A beginner can't even get the first jump to work.
 
-**Overdrive** is a temporary speed boost. You pick up an Overcharge cell, and for 12 seconds you get +18% speed. The timer is visible, so you always know how much time you have left. Overdrive is a risk/reward mechanic. Do you use it now, when you're in the middle of a tricky section? Or do you save it for the final sprint to the finish line? The timer is what makes it interesting — you're always making a calculation about whether the boost is worth using right now.
+You pick up an Overcharge cell, and for 12 seconds you get +18% speed. The timer is visible, so you always know how much time you have left. Overdrive is a risk/reward mechanic. Do you use it now, when you're in the middle of a tricky section? Or do you save it for the final sprint to the finish line? The timer is what makes it interesting. You're always making a calculation about whether the boost is worth using right now.
 
-**Thread** is a precision technique. You pass through a gap with less than 0.8 m of clearance without touching the walls. If you do it, you get style points and a little speed bonus on exit. The thread is the ultimate test of control — you have to be pixel-perfect, and you have to maintain your speed while squeezing through a gap that's barely wider than you are. The thread is what separates the good players from the great ones. A good player can hit the gap. A great player can hit the gap repeatedly, at full speed, without ever touching the walls.
+You pass through a gap with less than 0.8 m of clearance without touching the walls. If you do it, you get style points and a little speed bonus on exit. The thread is the ultimate test of control. You have to be pixel-perfect, and you have to maintain your speed while squeezing through a gap that's barely wider than you are. The thread is what separates the good players from the great ones. A good player can hit the gap. A great player can hit the gap repeatedly, at full speed, without ever touching the walls.
 
-**Fracture dash** is the deliberate bugs in the game (§4). Fractures are stable, nameable glitches that the game ships on purpose. They're not accidents — they're features. A Fracture dash is using one of these glitches to move faster or reach areas that wouldn't normally be possible. The Fracture dash is the ultimate expression of the game's depth. It's what happens when a player finds a crack in the system and uses it to break the game open.
+Fractures are stable, nameable glitches that the game ships on purpose. They're not accidents. They're features. A Fracture dash is using one of these glitches to move faster or reach areas that wouldn't normally be possible. The Fracture dash is the ultimate expression of the game's depth. It's what happens when a player finds a crack in the system and uses it to break the game open.
 
 ### Precision Layer
 
-Precision is not a mini-game. It is the *same* run, done cleaner: the same route, fewer inputs, no wasted frames, tighter arcs, and no style. The game ranks both leaderboards — **time** (any route) and **precision** (no style, no Fractures, no assists).
+Precision is not a mini-game. It is the *same* run, done cleaner: the same route, fewer inputs, no wasted frames, tighter arcs, and no style. The game ranks both leaderboards. **time** (any route) and **precision** (no style, no Fractures, no assists).
 
 ## 3. scoring
 
@@ -178,7 +178,7 @@ Fracture 3 deserves a note. The base wall-jump chain is three and tops out at 16
 
 ### Where They Live
 
-The nine are spread across the present-day chapters. No two sit in the same act. Treat this as a guide, not a promise — a player is meant to find most of them by breaking the game, not by reading a list.
+The nine are spread across the present-day chapters. No two sit in the same act. Treat this as a guide, not a promise. A player is meant to find most of them by breaking the game, not by reading a list.
 
 | # | name | first reachable | master route |
 | --- | --- | --- | --- |
@@ -203,9 +203,7 @@ The nine are spread across the present-day chapters. No two sit in the same act.
 
 ## 5. 3d
 
-### Staging
-
-Gameplay is fully 3D on the ground plane, and the world is built at full depth around it. Rendering is low-poly models at an internal **480×270**, upscaled with nearest-neighbour and flat-ish lighting. A lot of fog. Silhouette depth comes from **layered architecture** — foreground occluders, the walkable ground, mid-ground structures, the distant city shell and a skybox. Each layer gets its own fog density.
+Gameplay is fully 3D on the ground plane, and the world is built at full depth around it. Rendering is low-poly models at an internal **480×270**, upscaled with nearest-neighbour and flat-ish lighting. A lot of fog. Silhouette depth comes from **layered architecture**. Foreground occluders, the walkable ground, mid-ground structures, the distant city shell and a skybox. Each layer gets its own fog density.
 
 ### The Camera Never Leaves Lancer. Hard Rule.
 
@@ -239,11 +237,11 @@ P5.01  P5.02  ...        P5.12
 20.01 20.02  ...        20.12
 ```
 
-The game is **Chapter → section → beat**. A section runs 30–180 seconds and a chapter 12–20 minutes. The present day is roughly **four and a half hours** of first-run content. The prequel sits in front of it — long enough to master, short enough to finish in a week of evenings.
+The game is **Chapter → section → beat**. A section runs 30–180 seconds and a chapter 12–20 minutes. The present day is roughly **four and a half hours** of first-run content. The prequel sits in front of it. Long enough to master, short enough to finish in a week of evenings.
 
 ### The Seven Acts
 
-Twenty-five chapters group into seven acts. The acts carry the story, and the chapters carry the world. Act 0 is the prequel — five chapters played as Ilsa Renn, twenty years before the first chapter of the present day.
+Twenty-five chapters group into seven acts. The acts carry the story, and the chapters carry the world. Act 0 is the prequel. Five chapters played as Ilsa Renn, twenty years before the first chapter of the present day.
 
 | Act | chapters | where | what the Concord is |
 | --- | --- | --- | --- |
@@ -289,19 +287,17 @@ Every chapter opens in frame, with the camera on the player, and then lets loose
 
 ### Section Roles
 
-Each chapter's 12 sections mix these roles (typical spread, 12 total). There are 3 or 4 traversal sections — the core speed and precision content. Combat takes 2 or 3, short and positional, or a firefight that has to be broken open with a route. There is one story beat, ambient or major-freeze. One challenge is optional and high-skill: a Fracture route or a precision line. Then come one or two connective sections — short, low-stakes, used as rest beats and splits.
+Each chapter's 12 sections mix these roles (typical spread, 12 total). There are 3 or 4 traversal sections. The core speed and precision content. Combat takes 2 or 3, short and positional, or a firefight that has to be broken open with a route. There is one story beat, ambient or major-freeze. One challenge is optional and high-skill: a Fracture route or a precision line. Then come one or two connective sections. Short, low-stakes, used as rest beats and splits.
 
 ## 7. open
 
 Landmarks are what make a world feel real. You are never more than about 40 seconds away from a landmark you saw earlier. The world stays continuous and legible, and WindShear copies that feeling without the sprawl.
 
-**How.** The Spire is visible from Chapter 1, standing over the fog under the canopy. The Concord Monolith is visible from the yard in Chapter 13. Every chapter has three or four permanent anchors you can see from other chapters. There are no loading screens between sections — a section is a streaming cell inside a live chapter. Every chapter has at least one fast-return loop, because mastery means learning a circuit rather than a corridor. Look down and you see the layer below; above you, the canopy is closing off the sky. The Spire rises through chapters 5, 9, 17 and 19. The Quiet Line — a high-speed transit spine of capsules and ziplines — crosses chapters 9 to 12. It is a shortcut system and a speedrun line at once.
+The Spire is visible from Chapter 1, standing over the fog under the canopy. The Concord Monolith is visible from the yard in Chapter 13. Every chapter has three or four permanent anchors you can see from other chapters. There are no loading screens between sections. A section is a streaming cell inside a live chapter. Every chapter has at least one fast-return loop, because mastery means learning a circuit rather than a corridor. Look down and you see the layer below; above you, the canopy is closing off the sky. The Spire rises through chapters 5, 9, 17 and 19. The Quiet Line, a high-speed transit spine of capsules and ziplines, crosses chapters 9 to 12. It is a shortcut system and a speedrun line at once.
 
-**How it is *not* open world.** Every section is a hand-authored cell, and nothing procedural sprawls. The world is about 4.5 hours of unique content, not 15. The freedom is in *how* you cross a section, not in *where* the world goes. The Concord's schedule means some routes are only open at certain times. The world changes without being open.
+Every section is a hand-authored cell, and nothing procedural sprawls. The world is about 4.5 hours of unique content, not 15. The freedom is in *how* you cross a section, not in *where* the world goes. The Concord's schedule means some routes are only open at certain times. The world changes without being open.
 
 ## 8. mechanics
-
-The brief said velocity is only part of it. Here is the full roster.
 
 ### Movement (always available)
 
@@ -313,7 +309,7 @@ Run, slide, jump, wall-jump, ledge grab, air control and speed.
 
 ### Combat
 
-The game has guns, and they are not the point. They are the second verb — what stops the movement verbs from carrying every section on their own. The full table is in `docs/ARSENAL.md`, and the roster of what you can shoot is in `docs/ENEMIES.md`.
+The game has guns, and they are not the point. They are the second verb. What stops the movement verbs from carrying every section on their own. The full table is in `docs/ARSENAL.md`, and the roster of what you can shoot is in `docs/ENEMIES.md`.
 
 Seven weapons. Ilsa and Lancer share the 9mm pistol, the V-9 "Vigil" and the M98 "Longhorn". The M-44 "Seam-Splitter" is prequel only. The K-12 "Key", the RPG and the L-01 "Arc-Lance" are Lancer's.
 
@@ -367,7 +363,7 @@ The overheal is the game's second risk curve. A Ram shattered at 100 m/s is wort
 
 ### The Speed Readout
 
-Speed is measured in **metres per second** everywhere — the tuning file, the mechanics reference, the discovery report and the HUD. The HUD shows the current horizontal speed and the peak since the last respawn. A speedrunner wants the second number; everybody else can ignore it. There are no pixels per second anywhere in the project, because a number that only means something inside the engine is a number nobody can argue with.
+Speed is measured in **metres per second** everywhere. The tuning file, the mechanics reference, the discovery report and the HUD. The HUD shows the current horizontal speed and the peak since the last respawn. A speedrunner wants the second number; everybody else can ignore it. There are no pixels per second anywhere in the project, because a number that only means something inside the engine is a number nobody can argue with.
 
 The Concord's sensors and turrets read the same unit. Fourteen metres a second is a sprint. Sixteen point four is a wall-jump chain. A hundred, head-on, is the only speed that opens a Concord Ram.
 
@@ -377,9 +373,9 @@ The world remembers your last 12 seconds and renders it as a translucent double.
 
 ## 9. camera
 
-The camera is **first person on the eye**. The mouse walks it around the body. Movement is camera-relative, so the look is also the steering wheel — turn the view and forward turns with it.
+The camera is **first person on the eye**. The mouse walks it around the body. Movement is camera-relative, so the look is also the steering wheel. Turn the view and forward turns with it.
 
-There are numerous reasons why the mouse is the camera, and the first one is that the mouse does the two triggers as well. The right stick is the camera on a pad, and nothing on the keyboard touches it. That is deliberate: a keyboard camera and a mouse camera fight each other, and the player only ever wanted one of them. `W` and `S` walk forward and back. `A` and `D` strafe. The defaults are in `docs/CONTROLS.md`, and `tests/test_input_map.gd` fails the build if the scheme ever drifts.
+The mouse does the camera and the two triggers. The right stick is the camera on a pad, and nothing on the keyboard touches it. That is deliberate: a keyboard camera and a mouse camera fight each other, and the player only ever wanted one of them. `W` and `S` walk forward and back. `A` and `D` strafe. The defaults are in `docs/CONTROLS.md`, and `tests/test_input_map.gd` fails the build if the scheme ever drifts.
 
 The lens is 110° across the picture, and it stays there. A lens that opens with the speed pulls the room apart every time the player slows down. The speed has to read through the movement and the camera, not through the frame. The pitch stops at 80°, so the world never turns over. The mouse is locked in the middle of the screen while a run is on, and a dot in the middle of the frame is the crosshair.
 
@@ -427,7 +423,7 @@ The escalation runs with the acts. Act I gives you one scheduled gate per sectio
 
 ## 11. open
 
-The brief: free and open source, with the community free to build versions of the game with different storylines — not an SDK.
+Free and open source, with the community free to build versions of the game with different storylines. Not an SDK.
 
 ### Position
 
@@ -435,7 +431,7 @@ WindShear is a **complete, playable game**, and it is open source. Not a toolset
 
 ### Alternate Storylines
 
-The game separates **world** from **story**. The **world layer** (the city, the Concord, physics, mechanics, the 25×12 section grid) is stable and shared. The **story layer** (Lancer's arc, NPC dialogue, major beats, endings) is **data-driven** — a `story/*.json` plus per-section beat scripts.
+The game separates **world** from **story**. The **world layer** (the city, the Concord, physics, mechanics, the 25×12 section grid) is stable and shared. The **story layer** (Lancer's arc, NPC dialogue, major beats, endings) is **data-driven**. A `story/*.json` plus per-section beat scripts.
 
 A community build, an "Edition", supplies an alternate `story/` directory. The game loads it at boot and everything else stays put. An Edition can rewrite dialogue, beat scripts and endings, reuse the world and mechanics wholesale, add or remove sections within the 12-per-chapter grid, and ship as a folder, a git repo or a zip.
 
@@ -453,13 +449,13 @@ Distribution is an **Edition browser** inside the game. It scans `user://edition
 
 The game is **free forever**: no monetisation, no ads, no telemetry. There is an optional donation link and nothing else.
 
-**Practical notes on the copyleft.** Shipping a build means shipping the source with it. The public repo plus the release tag satisfies GPL §3, so no separate source tarball is needed. There is no DRM, no activation and no always-online check, and there is no proprietary-linking exception either — that would be LGPL-style. If closed-source commercial games are wanted one day, that is a deliberate policy reversal, not an oversight.
+Shipping a build means shipping the source with it. The public repo plus the release tag satisfies GPL §3, so no separate source tarball is needed. There is no DRM, no activation and no always-online check, and there is no proprietary-linking exception either. That would be LGPL-style. If closed-source commercial games are wanted one day, that is a deliberate policy reversal, not an oversight.
 
 The point of the copyleft, in practice, is that "other people have to open-source their version too." It is enforceable for code under the GPL, and for the assets and story they reuse under CC-BY-SA. A version written from scratch against the *idea* of WindShear is legally their own: it has no code and no assets.
 
 ### Contributions
 
-Mechanic and level tutorials, in-game and in the repo. Fracture discoveries — submit a name and a clip, the community votes, it goes in the Codex. Translation, since the string tables are already externalised. Accessibility options. Optimisations for low-end hardware. And **Editions**, which are the flagship community activity.
+Mechanic and level tutorials, in-game and in the repo. Fracture discoveries. Submit a name and a clip, the community votes, it goes in the Codex. Translation, since the string tables are already externalised. Accessibility options. Optimisations for low-end hardware. And **Editions**, which are the flagship community activity.
 
 ## 12. ram
 
@@ -492,7 +488,7 @@ Vertex-coloured low-poly models, with no per-pixel textures where you can avoid 
 
 **No cutscene camera, ever.**
 
-**Lancer never speaks.** There are no Lancer lines in the dialogue file. Anything Lancer has to say is said by running it — by handing over a parcel or by refusing to hand one over. Other characters talk at Lancer across glass and across checkpoints. Lancer answers with movement.
+**Lancer never speaks.** There are no Lancer lines in the dialogue file. Anything Lancer has to say is said by running it. By handing over a parcel or by refusing to hand one over. Other characters talk at Lancer across glass and across checkpoints. Lancer answers with movement.
 
 **Ilsa is silent in the prequel.** The five Fracture Year chapters are played as her. She does not speak in them, the same way Lancer does not. She starts talking again in the present day, and what she says is a route.
 
@@ -543,7 +539,7 @@ Sections are addressed as `chapter.section`, for example `2.07`. The prequel use
 
 ## appendix b
 
-Fractures live in `data/fractures.json`. Each one carries an id, a name, a version and a trigger description, along with an effect, a category (speed, precision or routing) and `speedrun_legal` — true in time runs and false in Precision runs. A Fracture is **never removed** once it has shipped, only added, because removing one is a breaking change to the community's routes.
+Fractures live in `data/fractures.json`. Each one carries an id, a name, a version and a trigger description, along with an effect, a category (speed, precision or routing) and `speedrun_legal`. True in time runs and false in Precision runs. A Fracture is **never removed** once it has shipped, only added, because removing one is a breaking change to the community's routes.
 
 The same rule is why Fracture 3 still says "stacks to ×5". The base wall-jump chain is three, while that one is five. The fifth wall-jump is the Fracture.
 

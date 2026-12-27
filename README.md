@@ -1,14 +1,12 @@
 # windshear
 
-Have you ever wondered how a game like this actually gets made? Most people never stop to ask. They play the thing, they put it down, and they never look at the work underneath. WINDSHEAR is that work, and it is all here.
-
-Let's get to the point. WINDSHEAR is a 3D speed-and-precision platformer. It puts you in the shoes of Lancer Ivanov, a scientist in a city sealed under a canopy by a war machine. Speed sits at the centre of every choice the game makes, and so does precision. The moves are learned frame by frame, and the routes are built to be run, not walked.
+WINDSHEAR is a 3D speed-and-precision platformer. You play Lancer Ivanov, a scientist in a city sealed under a canopy by a war machine. Speed and precision matter. The moves are learned frame by frame, and the routes are built to be run, not walked.
 
 Twenty years ago the sky came apart in a global war. High command dropped something to stop it, a biomechanical siege organism called the Concord, and it worked. Nobody has seen the sun since. Lancer carries the weight of what he built, and now the routes are in your hands.
 
 Lancer never speaks. Every line Lancer has to say is an action the player runs.
 
-There are numerous reasons why the mouse is the camera. It is already in your hand, pointing at the thing you want to shoot. It also does the two triggers. Everything else lives on the keyboard. `W` and `S` walk, `A` and `D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. Movement is camera-relative. Forward is wherever you look.
+The mouse is the camera. It's already in your hand, pointing at the thing you want to shoot. It also does the two triggers. Everything else lives on the keyboard. `W` and `S` walk, `A` and `D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. Movement is camera-relative. Forward is wherever you look.
 
 Everything is open source, code and content alike. An Edition is a folder of JSON, so you can make one without writing any code, and nobody has to ask first.
 
@@ -57,7 +55,7 @@ godot --headless --editor --quit-after 20 --path . # import once
 godot --headless --path . res://tests/run_all.tscn # the suite
 ```
 
-The one thing to remember about the suite. It runs as a scene, not as a `--script` main loop. A script main loop does not register the autoload singletons as global identifiers, so any test that touches `WsGame` will not compile. A test only proves anything about the game if it runs the way the game runs.
+The suite runs as a scene, not as a `--script` main loop. A script main loop does not register the autoload singletons as global identifiers, so any test that touches `WsGame` will not compile. A test only proves anything about the game if it runs the way the game runs.
 
 The editor looks empty the first time you open it. That is just the import cache building, and it takes a minute. [Authoring by Hand](docs/AUTHORING.md) §1 walks you through it.
 
@@ -67,7 +65,7 @@ Fracture discoveries are the good ones. Name it, clip it, document it. A shipped
 
 Editions count too. Alternate storylines are data packages, they are open source, and they go in the index.
 
-Performance work matters more than it sounds. The 4 GB ceiling is a requirement, not a goal. The same goes for assist presets, subtitle scaling, remapping and translation. Every string already lives in `data/story/dialogue/`.
+Performance work matters. The 4 GB ceiling is a requirement, not a goal. The same goes for assist presets, subtitle scaling, remapping and translation. Every string already lives in `data/story/dialogue/`.
 
 ## licence
 
