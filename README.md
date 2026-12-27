@@ -1,6 +1,6 @@
 # WINDSHEAR
 
-It is evident that the question worth asking is this: how was the game in your hands made? Do you ever wonder about it? Well, whether you are an Android user or not, this is still interesting.
+It is evident that the question worth asking is this: how was the game in your hands made? Do you ever wonder about it? Well, this is where you find out.
 
 Let's get to the point now. WINDSHEAR is a 3D speed-and-precision platformer. You play Lancer Ivanov, a scientist in a city sealed under a canopy by a war machine. The design underscores speed and precision, and each element showcases a deliberate choice.
 
