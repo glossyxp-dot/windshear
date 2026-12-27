@@ -1,6 +1,6 @@
 # The Arsenal
 
-It is evident that what Lancer and Ilsa can carry matters. What it does, and where it comes from.
+What Lancer and Ilsa can carry matters. What it does, and where it comes from.
 
 The numbers in here are canon, and they live in `data/arsenal.json`. `tests/test_canon.gd` reads that file: it checks the availability rules against the acts, and it checks that every weapon, item and character in it is named in `GAME_DESIGN.md`. If the document and the data stop agreeing, the build fails.
 

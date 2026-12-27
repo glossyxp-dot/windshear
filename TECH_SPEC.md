@@ -1,6 +1,6 @@
 # WINDSHEAR — technical specification
 
-It is evident that one target drives every technical choice in this project: **Godot 4.7.2**, the Compatibility renderer, and low-resolution 3D. The gameplay is full 3D on the ground plane, and the RAM ceiling is hard at **4 GB**.
+One target drives every technical choice in this project: **Godot 4.7.2**, the Compatibility renderer, and low-resolution 3D. The gameplay is full 3D on the ground plane, and the RAM ceiling is hard at **4 GB**.
 
 ## 1. The Renderer
 

@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0.
 
 # Section Scenes
 
-It is evident that the campaign is a grid of 25 chapters with 12 sections each — 300 sections in all. Chapters `P1` through `P5` are the Fracture Year prequel. Each section is one streaming cell and one `PackedScene`.
+The campaign is a grid of 25 chapters with 12 sections each — 300 sections in all. Chapters `P1` through `P5` are the Fracture Year prequel. Each section is one streaming cell and one `PackedScene`.
 
 ## Naming
 

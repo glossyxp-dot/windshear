@@ -1,6 +1,6 @@
 # Contributing
 
-It is evident that WindShear is GPL code and CC-BY-SA content, and it is going to stay that way. If that is a problem for you, then this is not the project for you — and that is completely fine.
+WindShear is GPL code and CC-BY-SA content, and it is going to stay that way. If that is a problem for you, then this is not the project for you — and that is completely fine.
 
 ## Your licence
 

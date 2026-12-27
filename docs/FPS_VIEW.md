@@ -1,6 +1,6 @@
 # The First-Person View
 
-It is evident that three questions matter here: what the view is, how it is put together, and how to debug it. This page answers all three.
+Three questions matter here: what the view is, how it is put together, and how to debug it. This page answers all three.
 
 The game is played in first person. The camera is on the eye, the mouse is locked in the middle of the screen, and a dot sits in the middle of the frame where the mouse is.
 

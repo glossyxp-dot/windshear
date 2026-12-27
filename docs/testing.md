@@ -1,6 +1,6 @@
 # WindShear: Testing
 
-It is evident that three things matter here: how to run the suite, how to add to it, and what each suite is for.
+Three things matter here: how to run the suite, how to add to it, and what each suite is for.
 
 There is no framework to install and no plugin to enable. One Godot scene, a few dozen assertions per file, runs headless in about ten seconds.
 

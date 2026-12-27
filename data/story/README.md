@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0.
 
 # Official Story Data
 
-It is evident that the story is a data layer. It supplies dialogue, per-section beats and ending conditions. It does not touch the world, the movement code or the section grid. That is why an Edition can replace all of it without forking the game.
+The story is a data layer. It supplies dialogue, per-section beats and ending conditions. It does not touch the world, the movement code or the section grid. That is why an Edition can replace all of it without forking the game.
 
 The current story layer has 73 dialogue lines across 10 speakers, plus 19 beat files under `data/story/beats/`. The speakers are Lancer, Ilsa Renn, Warden Saye, THE CONCORD, FIRST RUNNER, CIVIL DEFENSE, Dr Aris Thorne, Sergeant Miller, Henrik Solberg and Talia Korr.
 

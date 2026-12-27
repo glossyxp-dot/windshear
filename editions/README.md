@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0.
 
 # Community Editions
 
-It is evident that an Edition changes the story and keeps the world — same city, same movement, same section grid, different things happening in it.
+An Edition changes the story and keeps the world — same city, same movement, same section grid, different things happening in it.
 
 An Edition is a data package. It is not a plugin or private code, and the player does not have to activate it. There are no accounts, no DRM and no network requirement anywhere in this game — there won't be.
 

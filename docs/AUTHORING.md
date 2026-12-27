@@ -1,6 +1,6 @@
 # Authoring by Hand
 
-It is evident that everything in here is done in the Godot editor with the mouse: no code, no command line, no regeneration step. If a change needs a script, it belongs in a different document.
+Everything in here is done in the Godot editor with the mouse: no code, no command line, no regeneration step. If a change needs a script, it belongs in a different document.
 
 Read this one if the editor came up empty and you closed it.
 

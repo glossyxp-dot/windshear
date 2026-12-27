@@ -1,6 +1,6 @@
 # WindShear: Architecture
 
-It is evident that the codebase and the reasons behind its shape both matter. Here is the shape.
+The codebase and the reasons behind its shape both matter. Here is the shape.
 
 The game code is a small addon with no dependencies outside `addons/windshear/`. Everything else is data, tooling or documentation, and a test keeps code from leaking into the data side.
 

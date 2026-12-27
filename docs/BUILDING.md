@@ -1,6 +1,6 @@
 # Building WindShear
 
-It is evident that the split is simple: you build the game, and I keep the documents and the plumbing. Here is how the work divides — what you do and what I do.
+The split is simple: you build the game, and I keep the documents and the plumbing. Here is how the work divides — what you do and what I do.
 
 | you | I |
 | --- | --- |

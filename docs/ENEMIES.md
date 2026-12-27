@@ -1,6 +1,6 @@
 # The Enemy Roster
 
-It is evident that everything the Concord puts between Lancer and the sky matters. The roster is data, in `data/enemies.json`, and `tests/test_canon.gd` checks the availability rules against the acts: the main-game threat never turns up in a Fracture Year chapter. The short version is in `GAME_DESIGN.md` §10.
+Everything the Concord puts between Lancer and the sky matters. The roster is data, in `data/enemies.json`, and `tests/test_canon.gd` checks the availability rules against the acts: the main-game threat never turns up in a Fracture Year chapter. The short version is in `GAME_DESIGN.md` §10.
 
 ## The Roster
 

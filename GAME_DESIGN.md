@@ -1,6 +1,6 @@
 # WINDSHEAR: dev directions
 
-It is evident that this document describes the stage-one build, and that is where the story of the project starts. The game content it names has been taken out. What remains is the menu, the HUD, the rooms and the test maps — a clean base. `START_HERE.md` tells you where the project stands today.
+This document describes the stage-one build. The game content it names has been taken out — what remains is the menu, the HUD, the rooms and the test maps, a clean base. `START_HERE.md` tells you where the project stands today.
 
 **One-line pitch.** *Twenty years ago, the Longhorn Biological Facility made a hypersmart organism that took over the world. Today, Lancer Ivanov is going to punch through the sky-canopy and set the wind free.*
 
@@ -267,7 +267,7 @@ Each chapter's 12 sections mix these roles (typical spread, 12 total). There are
 
 ## 7. Open-World Feel, Not an Open World
 
-It is evident that landmarks are what make a world feel real. You are never more than about 40 seconds away from a landmark you saw earlier. The world stays continuous and legible, and WindShear copies that feeling without the sprawl.
+Landmarks are what make a world feel real. You are never more than about 40 seconds away from a landmark you saw earlier. The world stays continuous and legible, and WindShear copies that feeling without the sprawl.
 
 **How.** The Spire is visible from Chapter 1, standing over the fog under the canopy. The Concord Monolith is visible from the yard in Chapter 13. Every chapter has three or four permanent anchors you can see from other chapters. There are no loading screens between sections — a section is a streaming cell inside a live chapter. Every chapter has at least one fast-return loop, because mastery means learning a circuit rather than a corridor. Look down and you see the layer below; above you, the canopy is closing off the sky. The Spire rises through chapters 5, 9, 17 and 19. The Quiet Line — a high-speed transit spine of capsules and ziplines — crosses chapters 9 to 12. It is a shortcut system and a speedrun line at once.
 

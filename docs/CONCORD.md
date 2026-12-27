@@ -1,6 +1,6 @@
 # The Concord
 
-It is evident that this is the long version of the antagonist. `GAME_DESIGN.md` §1 has the short version.
+This is the long version of the antagonist. `GAME_DESIGN.md` §1 has the short version.
 
 ## What it is
 
