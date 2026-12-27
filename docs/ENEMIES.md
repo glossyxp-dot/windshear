@@ -1,12 +1,12 @@
 # The Enemy Roster
 
-Everything the Concord puts between Lancer and the sky matters. The roster is data, in `data/enemies.json`, and `tests/test_canon.gd` checks the availability rules against the acts: the main-game threat never turns up in a Fracture Year chapter. The short version is in `GAME_DESIGN.md` §10.
+The roster is data, in `data/enemies.json`, and `tests/test_canon.gd` checks the availability rules against the acts: the main-game threat never turns up in a Fracture Year chapter. The short version is in `GAME_DESIGN.md` §10.
 
 ## The Roster
 
-Area denial, not a shooting gallery. The Concord does not fight Lancer; it denies the ground, one room at a time. The level closes, the route changes, and the run turns into a question of where you were going to be in two seconds.
+The Concord does not fight Lancer; it denies the ground, one room at a time. The level closes, the route changes, and the run turns into a question of where you were going to be in two seconds.
 
-Every enemy below is built to be readable before you commit to it. Its patrol, charge, arc and wind-up are all visible before they hurt you, because the Concord's whole design assumption is that a threat arrives slowly enough to be avoided. The trick of the game is that you arrive faster.
+Every enemy below is built to be readable before you commit to it. Its patrol, charge, arc and wind-up are all visible before they hurt you, because the Concord's whole design assumption is that a threat arrives slowly enough to be avoided.
 
 Eleven enemies, and each one costs a room to build properly. A roster of twenty would have gone in the same time and would have taught the player less, because every silhouette means one thing and only one thing.
 
@@ -20,7 +20,7 @@ Fast, early-generation bio-construct that rushes in packs and stabs for 10 HP. E
 
 ### Concord Ram — chokepoint anchor / juggernaut
 
-A slow, four-legged chitin-armoured bio-construct branched from the original organism. It locks exclusively onto the player and is nearly invincible to bullets. Almost everything about it is a problem, except the one thing that is not: it is heavy, it commits to a line, and it cannot turn quickly.
+A slow, four-legged chitin-armoured bio-construct branched from the original organism. It locks exclusively onto the player and is nearly invincible to bullets. It is heavy, it commits to a line, and it cannot turn quickly.
 
 Avoid it completely, lure it into pits or craters, collapse floors under it with an M-44 "Seam-Splitter" as Ilsa, or shatter it head-on at 100 m/s as Lancer. It drops chitin shards or an overcharge spark, and shattering it at 100 m/s grants Lancer 25 points of decaying overheal.
 
