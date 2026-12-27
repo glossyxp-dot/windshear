@@ -62,41 +62,41 @@ The mouse handles the camera and both triggers. It is already in your hand, poin
     turnaround          14.00    14.00      0      0      0     0.00.
 ```
 
-The plain run is the baseline at 14.00 m/s — exactly the run speed. The bunny hop jumps on every landing, 19 times, and reaches 14.27 m/s. That is 0.27 m/s above a plain run, so it is not a speed exploit: it is the air cap being spent a little at a time, which is the whole point of the cap.
+Plain run: 14.00 m/s. That's the run speed.
 
-The slide-hop reaches 14.43 m/s. Sliding into a jump costs a little speed, buys a little height, and the net is a small gain. The air flick runs right then pulls left in the air: it peaks at 14.00 and ends at 3.60. You can steer, but you cannot cheat.
+Bunny hop: 19 jumps, 14.27 m/s. Zero point two seven above baseline — not an exploit, just the air cap being spent.
 
-The base wall-jump chain reaches 16.40 m/s. The chain is capped at three, and each wall-jump adds 0.8 m/s: 14.0 + 3 × 0.8 = 16.4 m/s. A turnaround, which reverses the stick at full speed, comes back to 14.00. The turn costs nothing in the long run; it costs frames, and frames are the currency of this game.
+Slide-hop: 14.43 m/s. Costs speed, buys height, small net gain.
 
-After the report, the suite asserts four invariants for every technique: speed stays under the ceiling, depth stays finite, the air cap holds and the wall-jump chain cap holds. It also checks one promise:
+Air flick: runs right then pulls left in the air, peaks at 14.00 and ends at 3.60. You can steer, but you cannot cheat.
+
+Base wall-jump chain: 16.40 m/s, capped at three, each wall-jump adds 0.8 m/s — 14.0 + 3 × 0.8 = 16.4. A turnaround comes back to 14.00. The turn costs nothing in the long run; it costs frames, and frames are the currency of this game.
+
+The suite asserts four invariants for every technique: speed under the ceiling, depth finite, air cap holds, wall-jump chain cap holds. It also checks this:
 
 > Bunny hopping is not a speed exploit.
 
-If that assertion ever fails, somebody changed the physics on purpose, and the change has to be argued for rather than assumed.
+If that assertion fails, somebody changed the physics on purpose. The change has to be argued for, not assumed.
 
 ## 4. The Wall-Jump Ceiling, a Bug That Was Found
 
-This is the part of the stage worth reading twice.
+The wall-jump is a WindShear verb. The movement research calls the chain a wall-kiss and the code keeps that name; the player-facing word is wall-jump. A slide opens a two-frame window touching a wall. Inside that window arms the jump. Jumping while armed gives +0.8 m/s. In the base game the chain is three wall-jumps long.
 
-The wall-jump is a WindShear verb. The movement research calls the chain a wall-kiss and the code keeps that name; the player-facing word is wall-jump. A slide opens a two-frame window touching a wall. Inside that window arms the jump. Jumping while armed gives +0.8 m/s of horizontal speed. In the base game the chain is three wall-jumps long.
-
-The **first** version of the implementation had a chain cap but no speed ceiling. The discovery harness reported this:
+The first version had a chain cap but no speed ceiling. The discovery harness reported this:
 
 ```
     wall-kiss chain     26.00    26.00     15      0      5     0.00.
 ```
 
-Twenty-six metres per second — nearly twice the run speed, reached by holding a button against a wall. The old five-kiss limit was not doing its job: speed went up by 0.8 per kiss, each kiss triggered another, and the only thing stopping the run was a limit the player could reset by touching the ground and doing it all again.
+26 m/s — nearly twice the run speed, from holding a button against a wall. Each kiss added 0.8 m/s, each kiss retriggered the next, and nothing stopped it except touching the ground and starting over. A route along a wall at 26 m/s was not a technique. It was a different movement game stacked on the first one, and it made every other speed number meaningless. The greybox has a guide wall at z = -0.5 so this would be found early.
 
-A route that ran along a wall at 26 m/s was not a technique. It was a different movement game sitting on top of the first one, and it made every other speed number meaningless. The greybox has a guide wall at z = -0.5 specifically so this would be found early.
+The fix: a **hard horizontal speed ceiling of 16.4 m/s** for the base chain, with a base cap of three. Three boosts still hit exactly 16.40 m/s, so the mechanic keeps its full value — it just can't be farmed into a bigger number.
 
-The fix was a **hard horizontal speed ceiling of 16.4 m/s** for the base wall-jump chain, together with a base cap of three. Three boosts still reach exactly 16.40 m/s, so the mechanic keeps its full base value; it just cannot be repeated into a bigger number.
+The shipped `wall_kiss_chain` Fracture is the one thing that extends the chain. Its registry text says "stacks to ×5", and registry text never changes once it has shipped. `enable_wall_kiss_chain_fracture()` applies it: chain to five, ceiling to **18.0 m/s**. The Fracture ceiling is where 18.0 belongs. Not the base ceiling.
 
-The shipped `wall_kiss_chain` Fracture is the one thing that extends the chain. Its registry text says "stacks to ×5", and registry text never changes once it has shipped. The controller method `enable_wall_kiss_chain_fracture()` applies that registry behaviour: the chain goes to five and the ceiling goes to **18.0 m/s**. The Fracture ceiling is where 18.0 m/s belongs; it is not the base ceiling.
+The exploit was not designed in. Nothing in the code said "chain infinitely." It followed from an uncapped boost, and the harness found it by playing the technique and printing the number. The fix was a ceiling, not a removal. The technique still works and still rewards the player who sets it up. It just can't be farmed.
 
-Two points are worth stating plainly. The exploit was not designed in: nothing in the code said "let the player chain infinitely." It followed from an uncapped boost, and the harness found it by playing the technique and printing the number. The fix was also a ceiling rather than a removal: the technique still works and still rewards a player who sets it up, but it cannot be farmed.
-
-This is why the rule in `docs/MOVEMENT_RESEARCH.md` §16.2 exists: sometimes the distance between a good speedrun technique and a movement exploit is one missing clamp, and the only way to know which one you have is to go and look.
+Sometimes the distance between a good speedrun technique and a movement exploit is one missing clamp. The only way to know which one you have is to go and look. That's the rule in `docs/MOVEMENT_RESEARCH.md` §16.2.
 
 ### The Arming Bug That Was
 

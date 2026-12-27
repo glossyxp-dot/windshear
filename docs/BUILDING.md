@@ -253,8 +253,6 @@ The hazards are volumes. The filament throws. The story beats play. The sections
 
 ## Phase Five: Playing the Game
 
-This is the part where the thing you made becomes a game.
-
 There is no menu yet. **F5** goes into the first-person view, which loads the section named in the view's `section_id`, drops the player at that section's start checkpoint, and waits. The end checkpoint is a marker for now, so nothing notices the player reaching it, and the run clock never starts. Those two are the next pieces of work.
 
 | | |

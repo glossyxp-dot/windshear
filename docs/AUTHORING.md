@@ -168,7 +168,7 @@ The game folder carries **789 generic CC0 placeholder pictures**, so the texture
 
 ### What a Slope Becomes
 
-The kit a section is built from is made of boxes, and this is the part that matters. A box comes out as a block of exactly the same size. A wedge — one slanted face and five square ones — comes out as a **ramp**, with the surface of the ramp lying on the slope you drew. Anything else comes out as the box around it, and the report says so.
+The kit a section is built from is made of boxes. A box comes out as a block of exactly the same size. A wedge — one slanted face and five square ones — comes out as a **ramp**, with the surface of the ramp lying on the slope you drew. Anything else comes out as the box around it, and the report says so.
 
 ### The Units
 

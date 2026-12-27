@@ -91,8 +91,6 @@ That is all. The entity I/O bus is a set of static functions found by path: it i
 
 ### Wiring Mechanics Without Code
 
-This is the part that answers "I do not want to write scripts".
-
 1. Pick a trigger in the dock and **add entity at view**. Put it where the player walks through it.
 2. Select it in the **selected entity** panel and give it a `targetname`, such as `door_switch`.
 3. Press **add output**: the output says which of the trigger's events fires (`OnStartTouch`, `OnPressed`, `OnTrigger`), which entity receives it (`door1`), which input it receives (`Open`, `Toggle`, `Press`), how long to wait first and whether it only ever fires once.

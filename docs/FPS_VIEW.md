@@ -67,7 +67,7 @@ head.look_basis()  # the horizontal direction, as a basis.
 
 `Camera3D` is a child of `Head` at `(0, 0, 0)`.
 
-This is the part that decides whether the view is first person or an orbit. **The thing that rotates is the head, and the camera sits on it.** If the camera is offset from the node that rotates, looking up swings the camera around the body, and that is the orbit. This view must not have it.
+**The thing that rotates is the head, and the camera sits on it.** If the camera is offset from the node that rotates, looking up swings the camera around the body, and that is the orbit. This view must not have it.
 
 ### The Crosshair
 
