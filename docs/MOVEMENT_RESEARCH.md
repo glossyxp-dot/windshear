@@ -719,7 +719,7 @@ A slide opens a two-frame window. A wall contact inside that window arms the jum
 
 Any wall arms it. The player can arrive from any direction. A route-parallel normal test would only forbid a legal move.
 
-The shipped `wall_kiss_chain` Fracture raises the chain to five and the ceiling to `18.0 m/s`. Its registry text says "stacks to ×5" and registry text never changes once it has shipped.
+The shipped `wall_kiss_chain` Fracture raises the chain to five and the ceiling to `18.0 m/s`. Registry text says "stacks to ×5" and never changes once shipped.
 
 This is fully specified and testable. It is not the GRACE wall-kick. It must not be implemented a second time by a Fracture module.
 

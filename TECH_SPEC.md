@@ -217,7 +217,7 @@ A section is a `PackedScene` containing:
 - Export/import of `.wbsplit` / `.wbroute` files.
 - A documented HTTP format so the community can run their own board. The game can POST to a configurable URL. Opt-in, with no telemetry by default.
 
-Free, server-free and fork-friendly.
+The game is free, server-free and fork-friendly.
 
 ## 6. Fractures
 
@@ -286,7 +286,7 @@ enum BeatMode { AMBIENT, MAJOR }
 CI and the Arch PKGBUILD must use the **same** engine build as the project (`project.godot → config/features` records `4.7`). When the engine is bumped, update this table, `project.godot`, the export templates and the `NOTICE` header in one commit so contributors never hit a version mismatch.
 
 - Headless CI: import, unit tests, memory-budget check per cell. A smoke test boots each chapter and runs a scripted 60-second route.
-  - The test runner is a **scene** (`res://tests/run_all.tscn`), not a `--script` main loop, because a script main loop does not register the autoload singletons as global identifiers and `WsGame` fails to compile there.
+  - The test runner is a **scene** (`res://tests/run_all.tscn`), not a `--script` main loop.
   - The import step is mandatory: without it there is no `.godot/`, no global class cache and no imported textures.
 - Release artifacts: Linux (x86_64), Windows (x86_64), plus a "no assets" build for developers.
 - Deterministic builds: fixed import order, no timestamps in exported data.
@@ -335,7 +335,7 @@ my-edition/.
 
 The Edition browser reads `license` and `source_url` from `edition.json`. The official index refuses to list an Edition that does not declare an open license, and it refuses one that does not point at its source. Locally installed Editions still load, because the game never blocks what you run. The *official index* only curates.
 
-No accounts. No DRM. No mandatory network.
+There are no accounts, no DRM and no mandatory network.
 
 ### Versioning and the Copyleft
 

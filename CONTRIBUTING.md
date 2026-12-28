@@ -28,9 +28,9 @@ Fractures are a feature. The game ships nine of them on purpose, they are docume
 
 If you find a new one, name it. Give the exact inputs, frame numbers if you have them, and attach a clip. Open it in the Fracture Codex issue tracker. If it is accepted, it goes into `data/fractures.json` and into the game.
 
-**A shipped Fracture is never removed or altered. Only added.** Somebody has a route recorded against version 1 of it, and that route has to keep working. Leaving a weird bit of physics in the game is a much smaller sin than breaking everybody's splits. Breaking everybody's splits is worse.
+**A shipped Fracture is never removed or altered. Only added.** Somebody has a route recorded against version 1 of it, and that route has to keep working. Leaving a weird bit of physics in the game is a smaller sin than breaking everybody's splits.
 
-The `wall_kiss_chain` Fracture still says "stacks to ×5" in the registry, and that rule is why the base chain is three wall-jumps. The registry text shipped that way. The Fracture is what the fourth and fifth jump belong to.
+The `wall_kiss_chain` Fracture still says "stacks to ×5" in the registry. That rule is why the base chain is three wall-jumps.
 
 ## canon
 

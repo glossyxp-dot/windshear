@@ -55,7 +55,7 @@ godot --headless --editor --quit-after 20 --path . # import once
 godot --headless --path . res://tests/run_all.tscn # the suite
 ```
 
-The suite runs as a scene, not as a `--script` main loop. A script main loop does not register the autoload singletons as global identifiers, so any test that touches `WsGame` will not compile. A test only proves anything about the game if it runs the way the game runs.
+The suite runs as a scene, not as a `--script` main loop. A script main loop does not register the autoload singletons, so any test that touches `WsGame` will not compile.
 
 The editor looks empty the first time you open it. That is just the import cache building, and it takes a minute. [Authoring by Hand](docs/AUTHORING.md) §1 walks you through it.
 

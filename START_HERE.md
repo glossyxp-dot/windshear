@@ -100,7 +100,7 @@ No combat in Milestone 1. Movement first; the arsenal is written down and locked
 
 No new Fractures beyond what Milestone 1 needs. Never remove one that has shipped.
 
-No accounts, no DRM, no mandatory network.
+There are no accounts, no DRM and no mandatory network.
 
 Nothing that breaks the 4 GB ceiling or the Compatibility renderer.
 

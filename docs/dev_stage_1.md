@@ -90,7 +90,7 @@ The first version had a chain cap but no speed ceiling. The discovery harness re
 
 The fix: a **hard horizontal speed ceiling of 16.4 m/s** for the base chain, with a base cap of three. Three boosts still hit exactly 16.40 m/s, so the mechanic keeps its full value — it just can't be farmed into a bigger number.
 
-The shipped `wall_kiss_chain` Fracture is the one thing that extends the chain. Its registry text says "stacks to ×5", and registry text never changes once it has shipped. `enable_wall_kiss_chain_fracture()` applies it: chain to five, ceiling to **18.0 m/s**. The Fracture ceiling is where 18.0 belongs. Not the base ceiling.
+The shipped `wall_kiss_chain` Fracture extends the chain to five and the ceiling to **18.0 m/s**. Its registry text says "stacks to ×5", and registry text never changes once shipped. `enable_wall_kiss_chain_fracture()` applies it.
 
 The exploit was not designed in. Nothing in the code said "chain infinitely." It followed from an uncapped boost, and the harness found it by playing the technique and printing the number. The fix was a ceiling, not a removal. The technique still works and still rewards the player who sets it up. It just can't be farmed.
 

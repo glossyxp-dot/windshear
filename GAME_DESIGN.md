@@ -74,7 +74,7 @@ The game never answers that question.
 
 The full roster, with pronouns and acts, lives in `data/cast.json`. The canon test checks that every speaker in the dialogue file is on that list, and that only Lancer is silent and pronounless.
 
-- **Lancer Ivanov** (no pronouns). A scientist in his twenties or thirties. Lancer never speaks. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
+- **Lancer Ivanov** (no pronouns). A scientist. Lancer never speaks. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
 - **Ilsa Renn** (she/her). The prequel protagonist, Lancer's mentor, and a surviving scientist. She survived the Concord's drop, and she develops Lancer's superhuman modifications, applied in chapter one. She is silent in the prequel, like Lancer. In the present day she talks, and what she says is usually a route.
 - **THE CONCORD.** The siege organism itself. It speaks in containment logs and schedule bulletins, and it is never a face.
 - **Dr Aris Thorne** (he/him). Lead biomechanical containment researcher at the Longhorn Biological Facility in the Fracture Year. He gives Ilsa the facility's master override key during the drop. Twenty years later, Lancer finds his audio logs. And a frail, surviving Thorne inside the expanded Concord Monolith.
@@ -106,19 +106,19 @@ Gameplay happens on X/z, with Y for height. Movement is camera-relative. `W` wal
 | ledge grab | `Q` at a ledge | 0.15 s snap, generous corner correction |
 | air control | `W` `A` `S` `D` in air | strong but not total; air-strafe mini-accel (precision tech) |
 
-The player walks in whatever direction the camera faces, so `W` always means "forward from where I'm looking", not "forward in world space". This keeps the controls intuitive no matter which way the camera is pointed. The top speed is 14 metres per second, which is a sprint. Acceleration is quick and snappy. You reach top speed in a fraction of a second, which means the game feels responsive. But momentum is *not* preserved when you turn around. If you're running east at full speed and you spin to face west, you don't keep sliding east for a moment. You stop, and you start running west. This is deliberate. It keeps the movement predictable and stops the player from accidentally overshooting targets.
+The player walks in whatever direction the camera faces. `W` always means "forward from where I'm looking", not "forward in world space". Top speed is 14 metres per second. Acceleration is quick and snappy. Momentum is not preserved on turnaround: run east at full speed, spin to face west, and you stop, then run west. It keeps the movement predictable.
 
-Sliding is triggered by holding `Ctrl` while running. It lowers the player's profile, which means they can fit through gaps that would be too small to walk through. It preserves speed, so sliding is never a penalty. It's a way to maintain momentum while changing posture. The slide is cancellable, meaning the player can jump out of it at any time, and it has a friction ramp, so the slide gradually slows down if held too long. The slide is the bridge between running and jumping, and it's the setup for most of the advanced techniques in the game.
+Slide is triggered by holding `Ctrl` while running. It lowers the profile so the player fits through gaps too small to walk through. It preserves speed, so sliding is never a penalty. It is cancellable: jump out of it at any time. It has a friction ramp, so holding it too long gradually slows the slide down. Slide is the bridge between running and jumping, and the setup for most advanced techniques.
 
-Jump is triggered by `Space`. The jump height is variable. Tap `Space` for a short hop, hold it for a full jump. The game gives you 8 frames of coyote time, which means you can still jump for a brief moment after running off a ledge, even though you're technically already falling. The game also gives you a 10-frame input buffer, which means if you press `Space` slightly before you land, the jump will trigger the moment your feet touch the ground. These two systems exist to make the game feel fair. The player shouldn't lose a jump because of a single frame of bad timing. The double jump is available in the air, giving the player a second chance to correct a mistake or extend a jump.
+Jump is triggered by `Space`. Jump height is variable: tap for a short hop, hold for a full jump. Coyote time is 8 frames: jump after running off a ledge, while already falling. Input buffer is 10 frames: press `Space` just before landing and the jump triggers the moment your feet touch the ground. Both exist so the player never loses a jump to one frame of bad timing. Double jump works in the air, a second chance to correct a mistake or extend a jump.
 
-Wall contact happens automatically when the player runs into a wall. The player slides along the wall's surface, preserving their speed. This is the setup for the **wall-jump chain**, which is three jumps long in the base game. Each wall-jump adds speed, and chaining them together is one of the fastest ways to move through the game. The wall-jump is armed by a slide, so the player has to be sliding into the wall and then jump while the touch is still active. This is the core of the movement system's depth.
+Wall contact happens automatically when the player runs into a wall. The player slides along the surface, preserving speed. This is the setup for the wall-jump chain: three jumps long in the base game. Each jump adds speed, and chaining them is one of the fastest ways to move through the game. The wall-jump is armed by a slide. Slide into the wall, jump while the touch is still active. It is the core of the movement system's depth.
 
-Ledge grab is triggered by `Q` when the player is near a ledge. The grab snaps the player to the ledge in 0.15 seconds, and the game gives generous corner correction, meaning the player doesn't have to be pixel-perfect to grab a ledge. The ledge grab is a recovery tool. It's there so the player doesn't fall to their death because they were one pixel off from a jump. It's also a way to access areas that would otherwise be unreachable.
+Ledge grab is triggered by `Q` near a ledge. It snaps the player to the ledge in 0.15 seconds with generous corner correction. No pixel-perfect precision required. It is a recovery tool. A way to avoid falling because a jump was one pixel off, and a way to reach areas that would otherwise be unreachable.
 
-Air control is the ability to steer while in the air. The player can use `W` `A` `S` `D` to adjust their trajectory mid-jump, but the control is strong but not total. The player can't completely override their momentum, but they can make meaningful adjustments. This is where the **air-strafe mini-accel** comes in. A precision technique that lets skilled players squeeze extra speed out of a jump by carefully timing their air input. The air control is what separates a good player from a great one. A beginner jumps and hopes for the best. A great player uses air control to thread through gaps that shouldn't be possible.
+Air control lets the player steer while in the air using `W` `A` `S` `D`. It is strong but not total. The player cannot completely override momentum, but can make meaningful adjustments. The **air-strafe mini-accel** is a precision technique. Skilled players time air input to squeeze extra speed out of a jump. It separates a good player from a great one. A beginner jumps and hopes. A great player threads gaps that should not be possible.
 
-The mouse is the camera. It's already in your hand, pointing at the thing you want to shoot. It also does the two triggers. Everything else is WASD, a normal walk-around cluster. The walk follows the camera, so turning the view turns the route. The full scheme lives in `docs/CONTROLS.md`.
+The mouse is the camera. It also does the two triggers. Everything else is WASD, a normal walk-around cluster. The walk follows the camera, so turning the view turns the route. The full scheme lives in `docs/CONTROLS.md`.
 
 ### Techniques
 
@@ -130,15 +130,15 @@ Every boost comes from a specific, nameable input sequence. The speedrun scene c
 - **Thread.** Passing through a gap with less than 0.8 m of clearance without touching it. Style points and a little speed on exit.
 - **Fracture dash.** The deliberate bugs (§4).
 
-You slide, and then you jump at the end of the slide. The slide preserves your speed, and the jump converts that speed into height and distance. The combination is faster than running and jumping separately, because you're chaining two movements that each maintain momentum. The slide-hop is the bread-and-butter combo. It's what you use when you want to move fast but don't need anything fancy. It's reliable, it's repeatable, and it's the foundation for more advanced techniques.
+Slide then jump at the end of the slide. The slide preserves speed; the jump converts it into height and distance. Faster than running and jumping separately. Slide-hop is the bread-and-butter combo. Reliable, repeatable, the foundation for more advanced techniques.
 
-You slide into a wall, and while the touch is still armed, you jump. Each wall-jump adds 0.8 m/s to your speed, and you can chain them together. Three in the base game, five with the `wall_kiss_chain` Fracture. The wall-jump is the fastest way to move through the game, but it's also the hardest to master. You have to time the jump perfectly, you have to hit the wall at the right angle, and you have to chain the jumps without losing momentum. A skilled player can run a wall-jump chain across an entire level. A beginner can't even get the first jump to work.
+Slide into a wall, jump while the touch is armed. Each jump adds 0.8 m/s. Chain them: three in the base game, five with `wall_kiss_chain`. The fastest way to move through the game, and the hardest to master. Time the jump perfectly, hit the wall at the right angle, chain without losing momentum. A skilled player runs a chain across a level. A beginner cannot get the first jump.
 
-You pick up an Overcharge cell, and for 12 seconds you get +18% speed. The timer is visible, so you always know how much time you have left. Overdrive is a risk/reward mechanic. Do you use it now, when you're in the middle of a tricky section? Or do you save it for the final sprint to the finish line? The timer is what makes it interesting. You're always making a calculation about whether the boost is worth using right now.
+Pick up an Overcharge cell: 12 seconds of +18% speed, timer visible. Overdrive is risk/reward. Use it now in a tricky section, or save it for the final sprint. The timer forces the calculation: is the boost worth using right now?
 
-You pass through a gap with less than 0.8 m of clearance without touching the walls. If you do it, you get style points and a little speed bonus on exit. The thread is the ultimate test of control. You have to be pixel-perfect, and you have to maintain your speed while squeezing through a gap that's barely wider than you are. The thread is what separates the good players from the great ones. A good player can hit the gap. A great player can hit the gap repeatedly, at full speed, without ever touching the walls.
+Pass through a gap with less than 0.8 m of clearance without touching the walls. Style points and a little speed bonus on exit. The thread is the ultimate test of control: pixel-perfect, maintaining speed through a gap barely wider than the player. A good player hits the gap. A great player hits it repeatedly at full speed without touching the walls.
 
-Fractures are stable, nameable glitches that the game ships on purpose. They're not accidents. They're features. A Fracture dash is using one of these glitches to move faster or reach areas that wouldn't normally be possible. The Fracture dash is the ultimate expression of the game's depth. It's what happens when a player finds a crack in the system and uses it to break the game open.
+Fractures are stable, nameable glitches shipped on purpose: not accidents, features. A Fracture dash uses one to move faster or reach areas that would not normally be possible. It is the game's depth expressed: a player finds a crack in the system and uses it to break the game open.
 
 ### Precision Layer
 
@@ -250,7 +250,7 @@ Twenty-five chapters group into seven acts. The acts carry the story, and the ch
 | **II — THE UNDER-CITY** (infrastructure & the patched organism) | 5–8 | below the regulation boundary | machinery. Regulators, heat, exhaust |
 | **III — THE SPINE** (Crossing the dead zones) | 9–12 | freight corridors between blocks | distance. freight, seams, walls, and the second half's threat |
 | **IV — THE YARD & THE MONOLITH** (origin of the siege organism) | 13–16 | where the Fracture Year happened | a scar. growth, records |
-| **V — THE CORE** (the canopy anchors) | 17–19 | inside the Concord itself | a person. what Lancer built, and what he must undo |
+| **V — THE CORE** (the canopy anchors) | 17–19 | inside the Concord itself | a person. what Lancer built, and what Lancer must undo |
 | **VI — OPEN WEATHER** (breaking the sky) | 20 | above the last regulation layer | the choice |
 
 ### The Roster
@@ -441,9 +441,9 @@ Distribution is an **Edition browser** inside the game. It scans `user://edition
 
 | asset class | license | rationale |
 | --- | --- | --- |
-| game code | **GPL-2.0-or-later** | copyleft on the code is what guarantees a community version cannot be a black box: anything built on it has to ship its source under the same terms. Godot is MIT, so the combination is compatible. |
-| game content (levels, models, audio, art) | **CC-BY-SA 4.0** | anyone can reuse the assets in their own game, commercial included; anything derived from those assets has to be shared alike. |
-| official story layer | **CC-BY-SA 4.0** | alternate storylines inherit share-alike, so the commons of story beats keeps growing instead of being hoarded. |
+| game code | **GPL-2.0-or-later** | anyone who ships a version built on this code must also ship its source under the same terms. Godot is MIT → compatible. |
+| game content (levels, models, audio, art) | **CC-BY-SA 4.0** | reusable in other games, commercial included; derivatives share alike. |
+| official story layer | **CC-BY-SA 4.0** | alternate storylines inherit share-alike. |
 | community Editions | **must be open source** and gpl-cc-compatible to be published to the official index | the index validates the declared license. Code in an Edition is GPL by inheritance; pure-data Editions are bound by the share-alike on the story assets they reuse. |
 | trademarks ("WINDSHEAR", "the Concord") | not licensed; nominative use allowed | do not let forks become official |
 
@@ -531,7 +531,6 @@ Edition index, community maps, seasonal Fracture events (new Fractures added, ne
 5. **Edition scope.** How much of the 25×12 grid can an Edition rewrite before it stops being WindShear?
 6. **Wind in Chapter 1.** Introduce wind late, in Chapter 5, so it lands by contrast, or front-load it?
 7. **The prequel's length.** Five chapters is twenty-four hours of game time before the present day starts. Is that the right size for a prologue, or should the prequel be a cut-down version of the same chapters?
-8. **How much of Ilsa's silence survives.** She is silent in the prequel. Talks in the present day. Does she talk more than she does now, or is the mentor's job mostly written routes?
 
 ## appendix a
 
@@ -541,7 +540,7 @@ Sections are addressed as `chapter.section`, for example `2.07`. The prequel use
 
 Fractures live in `data/fractures.json`. Each one carries an id, a name, a version and a trigger description, along with an effect, a category (speed, precision or routing) and `speedrun_legal`. True in time runs and false in Precision runs. A Fracture is **never removed** once it has shipped, only added, because removing one is a breaking change to the community's routes.
 
-The same rule is why Fracture 3 still says "stacks to ×5". The base wall-jump chain is three, while that one is five. The fifth wall-jump is the Fracture.
+The same rule is why Fracture 3 still says "stacks to ×5": base chain is three, Fracture chain is five.
 
 ## appendix c
 
