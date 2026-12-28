@@ -14,7 +14,7 @@
       "display_name": "Lancer",
       "color": "#82CFFF",
       "silent": true,
-      "note": "Lancer Ivanov never speaks. Lines attached here are bracketed action directions. I dont use pronouns for Lancer in any locale."
+      "note": "Lancer Ivanov never speaks. Lines attached here are bracketed action directions. No pronouns for Lancer in any locale."
     },
     {
       "id": "the_concord",
@@ -26,7 +26,7 @@
       "id": "ilsa_renn",
       "display_name": "Ilsa Renn",
       "color": "#86D69A",
-      "note": "The prequel protagonist and Lancers mentor. Ilsa is a surviving scientist who develops Lancer superhuman modifications applied in chapter one. She survives and helps. She says nothing in the five prequel chapters. In the present day, she talks."
+      "note": "The prequel protagonist and Lancer's mentor. Ilsa is a surviving scientist who develops Lancer's superhuman modifications applied in chapter one. She survives and helps. She says nothing in the five prequel chapters. In the present day, she talks."
     },
     {
       "id": "warden_saye",
@@ -68,7 +68,7 @@
       "id": "talia_korr",
       "display_name": "Talia Korr",
       "color": "#D6A9C8",
-      "note": "A signal operator for the Free-Band Network. She talks into Lancers earpiece one way, because Lancer never answers."
+      "note": "A signal operator for the Free-Band Network. She talks into Lancer's earpiece one way, because Lancer never answers."
     }
   ],
   "lines": [
@@ -80,7 +80,7 @@
     {
       "id": "en.002",
       "speaker_id": "the_concord",
-      "text": "Lancer. Your license permits the licensed route only."
+      "text": "Lancer. Your permit covers this route only."
     },
     {
       "id": "en.003",
@@ -120,7 +120,7 @@
     {
       "id": "en.010",
       "speaker_id": "first_runner",
-      "text": "Run where the wind cannot count your steps."
+      "text": "Run where the wind does not count your steps."
     },
     {
       "id": "en.011",
@@ -180,7 +180,7 @@
     {
       "id": "en.022",
       "speaker_id": "first_runner",
-      "text": "Regulation failed here. Not because the wind was strong. Because nobody was counting."
+      "text": "Regulation failed here. Not because the wind was strong. Nobody was counting."
     },
     {
       "id": "en.023",
@@ -230,7 +230,7 @@
     {
       "id": "en.032",
       "speaker_id": "first_runner",
-      "text": "I left the route. It did not."
+      "text": "I left the route. The route did not."
     },
     {
       "id": "en.033",
@@ -300,7 +300,7 @@
     {
       "id": "en.046",
       "speaker_id": "warden_saye",
-      "text": "Break it and the war comes back. I would rather be hated by a living world than mourned by a dead one."
+      "text": "Break it and the war comes back. I would rather be hated by a living world."
     },
     {
       "id": "en.047",
@@ -410,7 +410,7 @@
     {
       "id": "en.068",
       "speaker_id": "warden_saye",
-      "text": "You think youre freeing them, runner. Look down. Twenty years of zero war. Break that canopy, and theyll burn the sky down all over again."
+      "text": "You think you are freeing them, runner. Look down. Twenty years of zero war. Break that canopy, and they will burn the sky down all over again."
     },
     {
       "id": "en.069",

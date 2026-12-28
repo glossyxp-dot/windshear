@@ -24,7 +24,7 @@
         "V",
         "VI"
       ],
-      "note": "A scientist who experimented on the Concord. He probed its intelligence and checked for sentience. In the main game he tries to free the world from his own mistake. Lancer never speaks, so every line is a bracketed action direction. I do not use pronouns or gendered voice direction for him in any locale."
+      "note": "A scientist who experimented on the Concord. Lancer probed its intelligence and checked for sentience. In the main game Lancer tries to free the world from Lancer's own mistake. Lancer never speaks, so every line is a bracketed action direction. No pronouns or gendered voice direction for Lancer in any locale."
     },
     {
       "id": "ilsa_renn",
@@ -43,7 +43,7 @@
         "V",
         "VI"
       ],
-      "note": "The prequel protagonist and she trained Lancer. She is a surviving scientist who develops Lancer superhuman modifications applied in chapter one. She survives and helps. She says nothing in the five prequel chapters. In the present day she talks."
+      "note": "The prequel protagonist. She trained Lancer. She is a surviving scientist who develops Lancer's superhuman modifications applied in chapter one. She survives and helps. She says nothing in the five prequel chapters. In the present day she talks."
     },
     {
       "id": "warden_saye",
