@@ -215,7 +215,7 @@ A section is a `PackedScene` containing:
 - Export/import of `.wbsplit` / `.wbroute` files.
 - A documented HTTP format so the community can run their own board. The game can POST to a configurable URL. Opt-in, with no telemetry by default.
 
-The game is free, server-free and fork-friendly.
+The game is free, with no server component. Forks are welcome.
 
 ## 6. Fractures
 
@@ -318,9 +318,7 @@ my-edition/.
   assets/           # optional replacement art.
 ```
 
-The Edition browser reads `license` and `source_url` from `edition.json`. The official index refuses to list an Edition that does not declare an open license, and it refuses one that does not point at its source. Locally installed Editions still load, because the game never blocks what you run. The *official index* only curates.
-
-There are no accounts, no DRM and no mandatory network.
+The Edition browser reads `license` and `source_url` from `edition.json`. The official index refuses to list an Edition that does not declare an open license, and it refuses one that does not point at its source. Locally installed Editions still load, because the game never blocks what you run. The official index only curates. Players install what they want; no accounts, no DRM, no mandatory network.
 
 ### Versioning and the Copyleft
 

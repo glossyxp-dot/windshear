@@ -393,7 +393,7 @@ Concord military infantry, artillery and synths do not exist in the Fracture Yea
 
 The escalation runs with the acts. Act I gives you one scheduled gate per section and nothing else. By Act VI a section carries four, spread across three different cycles, and the slowest one guards the good route. By then you are reading two or three schedules at once. The speedrun line is the one that assumes you can.
 
-**No instant-death.** Hazards reset you to the last checkpoint with a fast respawn (< 1.2 s) and no loading. Death is cheap; flow is protected.
+**No instant-death.** Hazards reset you to the last checkpoint with a fast respawn under two seconds and no loading. Death costs nothing. Flow is what matters.
 
 ## 11. open
 
@@ -401,7 +401,7 @@ Free and open source, with the community free to build versions of the game with
 
 ### Position
 
-WindShear is a complete, playable game. It is open source, not a toolset with an example project. Anyone can change the story without asking anyone.
+WindShear is a complete, playable game. It is open source rather than a toolset with an example project. Anyone can change the story without asking anyone.
 
 ### Alternate Storylines
 
@@ -409,7 +409,7 @@ The game separates **world** from **story**. The **world layer** (the city, the 
 
 A community build, an "Edition", supplies an alternate `story/` directory. The game loads it at boot and everything else stays put. An Edition can rewrite dialogue, beat scripts and endings, reuse the world and mechanics wholesale, add or remove sections within the 12-per-chapter grid, and ship as a folder, a git repo or a zip.
 
-Distribution is an **Edition browser** inside the game. It scans `user://editions/` and a configurable community index URL. No account, no DRM, no closed launcher. The format is in `TECH_SPEC.md` §10.
+Distribution is an **Edition browser** inside the game. It scans `user://editions/` and a configurable community index URL. There are no accounts, no DRM and no closed launcher. The format is in `TECH_SPEC.md` §10.
 
 ### Licensing
 
