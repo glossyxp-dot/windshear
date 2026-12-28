@@ -1,8 +1,8 @@
-# The First-Person View
+# fps
 
 The game is played in first person. The camera is on the eye, the mouse is locked in the middle of the screen, and a dot sits in the middle of the frame where the mouse is.
 
-The view is built. It lives in `world/fps/fps_view.tscn`, it is the main scene, and **F5** goes straight into it.
+The view is built. It lives in `world/fps/fps_view.tscn`, and it is the main scene. **F5** goes straight into it.
 
 ## The View
 
@@ -10,9 +10,9 @@ The view is built. It lives in `world/fps/fps_view.tscn`, it is the main scene, 
 | --- | --- |
 | camera | on the eye, at 1.7 m above the feet |
 | look | the mouse, and the right stick on a pad. Nothing on the keyboard turns the camera |
-| mouse | captured while the game is on, so it cannot leave the window |
+| mouse | captured while the game is on. It cannot leave the window |
 | crosshair | a dot in the middle of the frame |
-| field of view | 110° across the picture, and it stays there |
+| field of view | 110° across the picture |
 
 The numbers live in `addons/windshear/core/ws_tuning.gd` and are pinned by `TECH_SPEC.md` §3.
 
@@ -44,7 +44,7 @@ Then it puts the player at the section's start checkpoint, half a capsule above 
 
 `Player` is a `CharacterBody3D` with a capsule collision shape, running the **movement controller** (`addons/windshear/movement/lancer_controller.gd`). The origin of the body is the middle of the capsule, and the feet are 0.9 m below it. A spawn point is a place for the feet, so the body is put 0.9 m above it.
 
-The body carries the whole movement system — run, strafe, slide, jump, coyote time, the jump buffer, the air-strafe mini-accel and the wall-kiss chain. The numbers are in `ws_tuning.gd` and `TECH_SPEC.md` §3, the suite holds them there, and `docs/movement_reference.md` points at the research behind them.
+The body carries the whole movement system. Run, strafe, slide, jump, coyote time, the jump buffer, the air-strafe mini-accel and the wall-kiss chain. The numbers are in `ws_tuning.gd` and `TECH_SPEC.md` §3, the suite holds them there, and `docs/movement_reference.md` points at the research behind them.
 
 The walk is camera-relative: the controller asks the head where it is looking and walks along that direction. `W` walks away from the camera, and `A` and `D` strafe across it. The controller is told which node to ask with one property on `Player`:
 
@@ -65,11 +65,11 @@ head.look_basis()  # the horizontal direction, as a basis.
 
 `Camera3D` is a child of `Head` at `(0, 0, 0)`.
 
-**The thing that rotates is the head, and the camera sits on it.** If the camera is offset from the node that rotates, looking up swings the camera around the body, and that is the orbit. This view must not have it.
+**The thing that rotates is the head, and the camera sits on it.** If the camera is offset from the node that rotates, looking up swings the camera around the body. That is the orbit. This view must not have it.
 
 ### The Crosshair
 
-`Crosshair` is a `ColorRect` three pixels across:
+`Crosshair` is a `ColorRect` three pixels across.
 
 - anchors 0.5 on both axes, `grow_horizontal = 2`, `grow_vertical = 2`.
 - offsets from `-1.5` to `1.5`, which is three pixels.
@@ -80,16 +80,16 @@ The internal resolution is 480×270, so the dot is six by six on the screen.
 
 ### The Light
 
-There are two lights, and both of them are needed.
+There are two lights.
 
 | | |
 | --- | --- |
 | `Sun` | a `DirectionalLight3D`, rotation `(-55, -30, 0)`, energy 3.5, shadows on, shadow distance 60 m |
 | `Environment` | a `WorldEnvironment` on `assets/environments/section_light.tres` |
 
-The **sun** is the key light. It is the only light that makes a shape: the difference between the wall face that points at it and the face that turns away.
+The **sun** is the key light. It is the only light that makes a shape. It is the difference between the wall face that points at it and the face that turns away.
 
-The **fill light** is the ambient light of the environment. It has a colour of its own (`0.75, 0.8, 0.95`) at energy 1.5. Without it, a face turned away from the sun is pure black, and a black wall against a dark sky is a wall that is not there. See "the walls that were not there" below.
+The **fill light** is the ambient light of the environment. It has a colour of its own (`0.75, 0.8, 0.95`) at energy 1.5. Without it, a face turned away from the sun is pure black, and a black wall against a dark sky is a wall that is not there.
 
 The sky is the background colour of the same environment: a dark cold `0.043, 0.051, 0.078`, so the walls read against it.
 
@@ -105,14 +105,14 @@ There is no `world/fps/fps_player.gd` any more. The body is the controller.
 
 ### Looking Around
 
-`Head` turns with the mouse and the right stick:
+`Head` turns with the mouse and the right stick.
 
 - `InputEventMouseMotion.relative` gives the movement. Multiply it by the mouse sensitivity from `ws_tuning.gd` (0.0022 radians per pixel) and turn the head.
 - The right stick is the same thing over time: `input.get_axis("look_left", "look_right")` and `look_up`/`look_down`, multiplied by the controller sensitivity (3.0 radians per second).
 - The pitch is clamped to ±80°, so the view never flips over the top.
 - A stick pushed down is a positive number, so pushing it down has to tilt the camera down. The vertical axis is negated.
 
-The sensitivity comes from `WsGame` (`addons/windshear/core/ws_game.gd`). It holds the player's own setting and saves it to the user config; the head asks the game for the number and falls back to the tuning table when there is no game.
+The sensitivity comes from `WsGame` (`addons/windshear/core/ws_game.gd`). It holds the player's own setting and saves it to the user config. The head asks the game for the number and falls back to the tuning table when there is no game.
 
 ### Locking the Mouse
 
@@ -124,9 +124,9 @@ func _release_mouse() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 ```
 
-The view captures the mouse when it comes up, gives it back on **Escape**, and takes it again on a click. A captured mouse still sends relative movement, so the look code does not change.
+The view captures the mouse when it comes up, gives it back on **Escape**, and takes it again on a click. A captured mouse still sends relative movement. The look code does not change.
 
-While a menu is open, the look should be off so the room does not spin behind the panel:
+While a menu is open, the look should be off. The room does not spin behind the panel.
 
 ```gdscript
 view.set_look_enabled(false)
@@ -134,7 +134,7 @@ view.set_look_enabled(false)
 
 ### The Lens
 
-The lens is 110° and it does not move. The camera keeps the width of the picture, so 110° is 110° across, the way the old games counted it. Godot counts down the side by default, and a tall lens bends the walls in towards the edges of the frame.
+The lens is 110° and it does not move. The camera keeps the width of the picture. 110° is 110° across. Godot counts down the side by default, and a tall lens bends the walls in towards the edges of the frame.
 
 The lens is a number in the Inspector on the view, or in `addons/windshear/core/ws_tuning.gd`. The speed does not touch it.
 
@@ -159,8 +159,8 @@ The settings panel that used to edit them is gone with the interface. Read the n
 - Press **Escape** — the cursor comes back. Click and it is gone again.
 - The floor is under the feet, the room is lit, and the lens is wide. The room is `P1.02`: the floor and the four walls from `maps/P1_02.map`.
 - All four walls are there. A wall that turned away from the sun is dimmer than the one in the sun, not black, and not the same brightness as the sky.
-- The walls are straight, and they do not shimmer while you look around. The shader has no vertex stage at all, so nothing is left to bend them or make them crawl. See "warped walls" and "the flicker" below for the story of how it used to go wrong.
-- Run, slide, jump. The movement is in the body. Slide into a wall and press jump while the touch is armed — that is the wall-jump boost.
+- The walls are straight, and they do not shimmer while you look around. The shader has no vertex stage at all, so nothing is left to bend them or make them crawl.
+- Run, slide, jump. The movement is in the body. Slide into a wall and press jump while the touch is armed. That is the wall-jump boost.
 
 The suite holds the numbers. `tests/test_fps_view.gd` checks the tree, the capsule, the eye height and the lens. It checks the crosshair, the pitch clamp and the direction the mouse turns. `tests/test_tuning.gd` pins the numbers against `TECH_SPEC.md` §3.
 
@@ -168,13 +168,13 @@ The suite holds the numbers. `tests/test_fps_view.gd` checks the tree, the capsu
 godot --headless --path . res://tests/run_all.tscn
 ```
 
-## Warped Walls
+## warped
 
 The room is bent. The walls lean. The corners are not square.
 
 A grey triangle hangs over the sky.
 
-The shader used to snap every vertex to the 480×270 grid to do that, and it divided the clip-space position by `w`:
+The shader used to snap every vertex to the 480×270 grid to do that, and it divided the clip-space position by `w`.
 
 ```glsl
 vec2 ndc = clip.xy / clip.w;
@@ -182,7 +182,7 @@ vec2 ndc = clip.xy / clip.w;
 
 A vertex **behind the camera** has a negative `w`, and dividing by it turns the position inside out. The triangle that vertex belongs to is stretched across the whole screen, and a room is mostly made of vertices behind you. The floor stretches back under your feet, for one, so the stretched triangle covers the sky and cuts across the walls. That is the warp.
 
-The old code guarded the division with `max(clip.w, 0.0001)`. That turns the negative `w` into a tiny positive one and makes it worse — the vertex is flung a long way away instead of being left alone.
+The old code guarded the division with `max(clip.w, 0.0001)`. That turns the negative `w` into a tiny positive one and makes it worse. The vertex is flung a long way away instead of being left alone.
 
 First, the division was guarded so that only vertices in front of the camera were snapped:
 
@@ -193,17 +193,17 @@ if (snap > 0.0 && clip.w > 0.0001) {
 }
 ```
 
-Then the whole thing was taken out. The snapping was the wobble of a 1990s console, and the game is not a 1990s console: it is a low pixel density, and the buffer does that on its own. The surface shader (`addons/windshear/render/ws_surface.gdshader`) has **no vertex stage at all**, so nothing is left to bend the walls.
+Then the whole thing was taken out. The snapping was the wobble of an older renderer, and the game is not that renderer. It is a low pixel density, and the buffer does that on its own. The surface shader (`addons/windshear/render/ws_surface.gdshader`) has **no vertex stage at all**, so nothing is left to bend the walls.
 
 `tests/test_surface.gd` holds the shader to it by reading the shader source: no vertex stage, no snapping, no global uniform.
 
-**How it was found.** Not by reading the shader. The room was rendered to a picture and measured: the walls' top edge has to be a straight line, and the sky has to be black. A flat-coloured copy of the same room, with no shader, gave the right picture; the shader copy did not. The difference was the vertex stage. The renderer is the only thing that can tell, and the headless test runner uses the dummy renderer, so it can only hold the source to the rule.
+**How it was found.** The room was rendered to a picture and measured: the walls' top edge has to be a straight line, and the sky has to be black. A flat-coloured copy of the same room, with no shader, gave the right picture; the shader copy did not. The difference was the vertex stage. The renderer is the only thing that can tell, and the headless test runner uses the dummy renderer, so it can only hold the source to the rule.
 
-## The Walls That Were Not There
+## missing
 
-Two of the four walls were missing. The player looked at a room with a floor and no sides, with the sky coming right down to the floor. There were two things wrong, and both of them had to be fixed.
+Two of the four walls were missing. The player looked at a room with a floor and no sides, with the sky coming right down to the floor. Both of them had to be fixed.
 
-**The room had no fill light.** The sun is a `DirectionalLight3D`, and it only lights the faces that point at it. A face turned away from it got nothing at all, and there was no ambient light in the world to make up the difference. The result was a surface at pure black against a background that is also nearly black. The wall was there; there was simply nothing to see.
+**The room had no fill light.** The sun is a `DirectionalLight3D`. It only lights the faces that point at it. A face turned away from it got nothing at all, and there was no ambient light in the world to make up the difference. The result was a surface at pure black against a background that is also nearly black. The wall was there; there was simply nothing to see.
 
 **The colour depth threw the dark away.** The shader counted the colour steps in the **linear** space:
 
@@ -211,7 +211,7 @@ Two of the four walls were missing. The player looked at a room with a floor and
 ALBEDO = clamp(floor((ALBEDO + threshold / levels) * levels) / levels, ...);
 ```
 
-`color_depth` is five bits, and five is *bits* — thirty-two steps — so `levels = exp2(color_depth)`. The old code used the number as the steps itself, which left six. A surface in shadow was pushed onto the first step and went black. Even with the right number of steps, a dark material has a linear brightness near zero, and counting the steps there throws the dark end away.
+`color_depth` is five bits, and five is *bits* — thirty-two steps — so `levels = exp2(color_depth)`. The old code used the number as the steps itself, which left six. A surface in shadow was pushed onto the first step and went black.
 
 The framebuffer counted its steps the way the eye sees brightness, so the shader was changed to count them the same way:
 
@@ -225,15 +225,15 @@ ALBEDO = clamp(pow(clamp(perceptual, vec3(0.0), vec3(1.0)), vec3(2.2)),
 
 Both halves went in: the `Environment` node with its fill light, and the perceptual quantisation with thirty-two steps.
 
-Then the quantisation went away altogether, along with the rest of the console emulation. The fill light stayed, because that one was never about the look. A room needs a light on the faces the sun cannot reach.
+Then the quantisation went away altogether, along with the rest of the console emulation. The fill light stayed. A room needs a light on the faces the sun cannot reach.
 
 The measured result, in four directions around the room: the sky sits at 11–20, a wall in the fill light at 31–54, a wall in the sun at 79–115, and the floor at 52–78. Nothing is black. Nothing is clipped.
 
 `tests/test_fps_view.gd` holds the light: the sun burns, the sun casts shadows, the environment exists, and its fill light is a colour of its own that burns and is not black.
 
-**How it was found.** By measuring, not by looking. The room was rendered and the pixels were counted: how much of the frame was black, how much was clipped, how bright the wall in the fill light was against the sky. A wall with the same brightness as the sky is a wall that is not there.
+**How it was found.** By measuring. The room was rendered and the pixels were counted: how much of the frame was black, how much was clipped, how bright the wall in the fill light was against the sky. A wall with the same brightness as the sky is a wall that is not there.
 
-## The Flicker
+## flicker
 
 Looking around, the geometry and the lighting shimmered. The walls crawled, and the light on them breathed.
 
@@ -245,11 +245,11 @@ There were two separate wobbles, one on the geometry and one on the light.
 
 First, the mapmaking materials kept `vertex_snap = 0.0`, so the mapmaking side of the game was steady while the wobble stayed available to hand-made materials. Then the snapping went out of the shader altogether, and the whole crawl went with it. The surface shader has no vertex stage, so the geometry cannot move a pixel on its own.
 
-The shadows stay on, because a room without shadows has no depth. They are not what the flicker was. The wall band of the flicker measurement was 0.08 with the shadows and 0.00 without; the whole frame was 0.14 against 0.09. Most of the shimmer was the geometry, and the geometry is what was fixed.
+The shadows stay on. A room without shadows has no depth. They are not what the flicker was. The wall band of the flicker measurement was 0.08 with the shadows and 0.00 without; the whole frame was 0.14 against 0.09. Most of the shimmer was the geometry, and the geometry is what was fixed.
 
 `tests/test_surface.gd` holds the shader to it: no vertex stage, no snapping, no global uniform.
 
-## When It Changes
+## changes
 
 - `TECH_SPEC.md` §3 — the camera table.
 - `docs/CONTROLS.md` — what the mouse does while it is captured.

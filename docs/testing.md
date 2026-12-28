@@ -1,4 +1,4 @@
-# WindShear: Testing
+# testing
 
 There is no framework to install and no plugin to enable. One Godot scene, a few dozen assertions per file, runs headless in about ten seconds.
 
@@ -29,7 +29,7 @@ The coyote window has to be exactly 8 frames, accepted on frame 8 and rejected o
 
 The canon tests keep the cast, arsenal, roster and player's numbers honest — those are data, and data drifts. The input suite holds the agreed scheme in place: `W`/`S` walk forward and back, `A`/`D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. The mouse handles the camera, the left and right mouse buttons fire, and nothing on the keyboard turns the camera. The suite checks that no action claims the arrows and that the mouse triggers are the only mouse-only actions.
 
-A good test suite is not about coverage — not for this kind of game. It is about having one test per thing that would be embarrassing to get wrong, and about that test failing with a message somebody can act on without reading the source. Most of the assertions here check a number against a number, and that is deliberate.
+This suite is about one test per thing that would be embarrassing to get wrong, and about that test failing with a message somebody can act on without reading the source. Most of the assertions check a number against a number, and that is deliberate.
 
 ## 3. The Suites
 
@@ -103,7 +103,7 @@ That allocation rule applies to shipped runtime code under `addons/windshear/`. 
 
 A `--script` main loop does not register the autoload singletons as global identifiers, so `WsGame` fails to compile in a script. That means a suite that touches the menu cannot be written at all — the menu touches `WsGame`, since it needs the game.
 
-The runner was a `--script` main loop for two days. It worked for every suite that did not touch the autoload, and that is exactly how this kind of bug hides.
+The runner was a `--script` main loop once. It worked for every suite that did not touch the autoload, and that is exactly how this kind of bug hides.
 
 Running the suite as a scene also runs the game the way the game runs. It is the only way a test proves anything about the game.
 
@@ -122,7 +122,7 @@ func _run() -> void:
 
 ## 6. The Discovery Suite
 
-`test_movement_discovery.gd` works differently from the others. It does not assert a behaviour; it **plays** candidate techniques against the controller and reports what came out.
+`test_movement_discovery.gd` works differently from the others. It plays candidate techniques against the controller and reports what came out.
 
 ```
     movement discovery report.
@@ -135,7 +135,7 @@ func _run() -> void:
     turnaround          14.00    14.00      0      0      0     0.00.
 ```
 
-The report prints on every run, so a movement change shows up in the output even when all the assertions still pass. The report is the instrument; the assertions are the guard rails.
+The report prints on every run, so a movement change shows up in the output even when all the assertions still pass.
 
 Every technique stays under the speed ceiling and keeps its depth finite. It respects the air acceleration cap and the wall-jump chain cap on top of that. Bunny hopping cannot beat a plain run by more than 0.5 m/s — that is the promise the project makes, and if it ever fails, somebody changed the physics on purpose and has to argue for it.
 

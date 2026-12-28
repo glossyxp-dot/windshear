@@ -3,9 +3,9 @@ SPDX-FileCopyrightText: 2026 the WINDSHEAR contributors.
 SPDX-License-Identifier: CC-BY-SA-4.0.
 -->
 
-# Section Scenes
+# sections
 
-The campaign is a grid of 25 chapters with 12 sections each — 300 sections in all. Chapters `P1` through `P5` are the Fracture Year prequel. Each section is one streaming cell and one `PackedScene`.
+The campaign is a grid of 25 chapters with 12 sections each. That is 300 sections in all. Chapters `P1` through `P5` are the Fracture Year prequel. Each section is one streaming cell and one `PackedScene`.
 
 ## Naming
 
@@ -23,7 +23,7 @@ res://data/sections/c13/s13_03.tscn
 res://data/sections/c20/s20_12.tscn
 ```
 
-`index.json` is the machine-readable index of the whole grid. It holds the id, display name, scene path, difficulty and par time — that is for all 300 sections, plus the opening and the play of every chapter. The prequel chapters are keyed `P1` to `P5`, so their scenes start with `res://data/sections/cP1/sP1_01.tscn`. Present-day chapters are keyed 1 to 20 in `index.json`. A prequel chapter key is a string and a present-day chapter key is a number. The tests normalise both forms before comparing them.
+`index.json` is the machine-readable index of the whole grid. It holds the id, display name, scene path, difficulty and par time. That is for all 300 sections, plus the opening and the play of every chapter. The prequel chapters are keyed `P1` to `P5`, so their scenes start with `res://data/sections/cP1/sP1_01.tscn`. Present-day chapters are keyed 1 to 20 in `index.json`. A prequel chapter key is a string and a present-day chapter key is a number. The tests normalise both forms before comparing them.
 
 Every scene path in the index has to match the pattern exactly. The world data test checks it, and so does anything that loads a section by id.
 
@@ -96,7 +96,7 @@ end_checkpoint_id      checkpoint used for the safe respawn at section exit.
 split_marker_id        marker the speedrun split system uses.
 ```
 
-When it enters the tree, the trigger registers its section id with the section manager. It hands over the three markers. Registration is rejected if the id is not in the index. It is also rejected if a marker does not resolve to a node in the same section. Those are easy typos to make. Either one leaves you with a section that loads but cannot be finished.
+When it enters the tree, the trigger registers its section id with the section manager. It hands over the three markers. Registration is rejected if the id is not in the index. It is also rejected if a marker does not resolve to a node in the same section. Either one leaves you with a section that loads but cannot be finished.
 
 The exporter checks the same rules before it writes anything. The build fails when it finds one of them broken.
 

@@ -1,6 +1,6 @@
-# Building WindShear
+# building
 
-The split is simple: you build the game, and I keep the documents and the plumbing.
+The split is simple. You build the game, and I keep the documents and the plumbing.
 
 | you | I |
 | --- | --- |
@@ -32,7 +32,7 @@ The movement is back, and it is wired to the first-person view. Press **F5**.
 | mouse | camera |
 | `Esc` | give the mouse back |
 
-The mouse turns the camera when it is over the room, and it does not turn the camera when it is over a panel, because the panel takes the clicks.
+The mouse turns the camera when it is over the room, and it does not turn the camera when it is over a panel. The panel takes the clicks.
 
 ### The Knobs
 
@@ -58,7 +58,7 @@ godot --headless --path . --script res://tools/measure_jump.gd
 
 ### Two Knobs
 
-The **speed ceiling** is the top of the wall-jump chain — the run speed plus the boosts, which is 16.4 m/s with the shipped numbers. The controller enforces a real limit: the higher of that ceiling and the run speed plus a full chain. Raise the run speed and the chain still means something; the technique still cannot be farmed. If you want a wall-jump chain that goes faster than the ceiling, move both knobs.
+The speed ceiling is the top of the wall-jump chain: the run speed plus the boosts, which is 16.4 m/s with the shipped numbers. The controller enforces a real limit: the higher of that ceiling and the run speed plus a full chain. Raise the run speed and the chain still means something; the technique still cannot be farmed. If you want a wall-jump chain that goes faster than the ceiling, move both knobs.
 
 ### Saving What You Found
 
@@ -70,7 +70,7 @@ The override profile lives in the user data folder, outside the repository:
 
 It is outside on purpose. The headless test suite always runs on the documented numbers, even if you have a saved profile, and only the workbench loads it.
 
-A tuned number is not canon until it is written down. Somebody writes it into the code and the spec, because that is a decision instead of a side effect.
+A tuned number is not canon until it is written down. Somebody writes it into the code and the spec.
 
 ## Phase Two: The Map Kit
 
@@ -78,7 +78,7 @@ This is built — a section is made in the editor without touching a script.
 
 ### Drawing the Base in TrenchBroom
 
-The base of a section is drawn in **TrenchBroom** — the floor, the walls, the platforms, the slopes and the points. That is the modern Hammer: a 2D grid and a 3D view side by side, writing a text `.map` file that a program can read, a test can check, and a reviewer can read in a diff.
+The base of a section is drawn in **TrenchBroom** — the floor, the walls, the platforms, the slopes and the points. That is the modern Hammer, a 2D grid and a 3D view side by side, writing a text `.map` file that a program can read, a test can check, and a reviewer can read in a diff.
 
 TrenchBroom is a drawing tool here, not a level editor for the whole game. The textures, the screens, the GUI and the story all stay in Godot.
 
@@ -121,12 +121,12 @@ The converter never writes over a section that is already there. It stops, says 
 
 | piece | what it is |
 | --- | --- |
-| `floor.tscn` | a flat slab. Its size is the number you type. |
-| `wall.tscn` | a wall. Same. |
-| `platform.tscn` | a thin slab to jump on. |
-| `ramp.tscn` | a slab tilted into a slope, with a rise you type. |
-| `room_shell.tscn` | a floor, four walls and optionally a ceiling, all from one size. |
-| `section_point.tscn` | a point in the room: a gate, a checkpoint, a wind volume, a hazard, a filament anchor, a parcel, a spawn, a split marker. |
+| `floor.tscn` | a flat slab. Its size is the number you type |
+| `wall.tscn` | a wall. Same |
+| `platform.tscn` | a thin slab to jump on |
+| `ramp.tscn` | a slab tilted into a slope, with a rise you type |
+| `room_shell.tscn` | a floor, four walls and optionally a ceiling, all from one size |
+| `section_point.tscn` | a point in the room: a gate, a checkpoint, a wind volume, a hazard, a filament anchor, a parcel, a spawn, a split marker |
 
 The geometry is made from the numbers when the piece loads, both in the editor and in the game. Change the size in the Inspector and the mesh and collision follow. There is no mesh file to open and no modelling tool in the loop.
 
@@ -159,7 +159,7 @@ The example section `data/sections/cP1/sP1_02.tscn` is laid out like this.
 
 The game loads the scene. The JSON beside it, `sP1_02.json`, is the mirror — the same points and the same gate timings, written down. The tests and the outside tools read them without opening Godot.
 
-The build checks the mirror against the scene. If you move a gate and forget to export, the build fails and says so. That is the whole point of it.
+The build checks the mirror against the scene. If you move a gate and forget to export, the build fails and says so.
 
 ### The Commands
 
@@ -168,7 +168,7 @@ godot --headless --path . --script res://tools/export_sections.gd -- --export
 godot --headless --path . --script res://tools/export_sections.gd -- --check
 ```
 
-CI runs the check, and you do not have to remember either command, because the dock does the same thing.
+CI runs the check, and you do not have to remember either command. The dock does the same thing.
 
 ### What the Exporter Complains About
 
@@ -218,15 +218,15 @@ To add a row to a panel, right-click the instance in the scene tree, turn on **e
 
 - The buffer is 480 by 270. Nothing may be wider or taller than that.
 - The font sizes are 8, 9, 10, 11, 12 and 30. A new one is a decision, and the suite checks.
-- A button has a focus style, so a controller player can see what is selected. That is why `focus` is in the theme.
-- A pause menu is a `PROCESS_MODE_ALWAYS` canvas layer, and the HUD is `PROCESS_MODE_PAUSABLE`. That is the whole trick to pausing.
+- A button has a focus style, so a controller player can see what is selected.
+- A pause menu is a `PROCESS_MODE_ALWAYS` canvas layer, and the HUD is `PROCESS_MODE_PAUSABLE`.
 - The theme is yours. Change a colour there and every screen follows.
 
 ## Phase Four: Playing Your Own Section
 
 This is built too. The section you made in the editor is a scene the game loads, so you can stand in it without anybody writing a line of code.
 
-Open `data/sections/cP1/sP1_02.tscn` and press **F6**. The section id is a number in the Inspector: change it, press **F6** again, and you are in another section. It is the same loop as the movement — change one thing, run it, look at it.
+Open `data/sections/cP1/sP1_02.tscn` and press **F6**. The section id is a number in the Inspector: change it, press **F6** again, and you are in another section. The loop is change one thing, run it, look at it.
 
 | | |
 | --- | --- |
@@ -245,7 +245,7 @@ The HUD is a dot in the middle of the screen. The line at the top with the secti
 
 `WsSections` is an autoload. It reads `data/sections/index.json`, finds the scene the id belongs to, loads it and holds it. The **section trigger** in the scene registers itself with the manager when it enters the tree, and the manager checks that the three markers point at points that exist. If one of them does not, the manager says so in the output.
 
-That check is the same one the exporter makes, because a section that cannot be finished should never reach the screen.
+That check is the same one the exporter makes. A section that cannot be finished should never reach the screen.
 
 ### Not Here Yet
 
@@ -297,9 +297,9 @@ The campaign is three hundred sections long, and the run walks into the next one
 
 **Mine:** the code under `addons/windshear/`, the generators under `tools/`, the tests, and every document in `docs/`.
 
-**Neither, without asking:** `addons/windshear/core/ws_tuning.gd` holds every documented movement number, and `tests/test_tuning.gd` pins them against `TECH_SPEC.md` §3. The overrides are how you move a number; I am how a number becomes canon.
+**Neither, without asking:** `addons/windshear/core/ws_tuning.gd` holds every documented movement number, and `tests/test_tuning.gd` pins them against `TECH_SPEC.md` §3. The overrides are how you move a number. I am how a number becomes canon.
 
-The kit scenes under `world/kit/` are yours. Change a default size in `floor.tscn` and every floor in the game changes with it, because nothing in the build overwrites them.
+The kit scenes under `world/kit/` are yours. Change a default size in `floor.tscn` and every floor in the game changes with it. Nothing in the build overwrites them.
 
 The maps under `maps/` are yours. The converter reads them and never writes over a section that is already there.
 

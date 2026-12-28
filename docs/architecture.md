@@ -1,4 +1,4 @@
-# WindShear: Architecture
+# architecture
 
 The game code is a small addon with no dependencies outside `addons/windshear/`. Everything else is data, tooling or documentation, and a test keeps code from leaking into the data side.
 
@@ -251,7 +251,7 @@ window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 window.content_scale_size = Vector2i(480, 270)
 ```
 
-A project setting can be rewritten by an editor that does not know what it means, and this project has lost `stretch/aspect = keep` that way before. The density is a fact of the game, so the game says it itself.
+A project setting can be rewritten by an editor that does not know what it means, and this project has lost `stretch/aspect = keep` that way before. The game pins the density at boot.
 
 ### The Surface Shader
 
@@ -309,7 +309,7 @@ The input map is generated, because the handwritten form is a wall of `Object(In
 godot --headless --path . --script res://tools/setup_input_map.gd
 ```
 
-It has to call `ProjectSettings.save()` so Godot will serialise the input events. That rewrites the whole file and drops any setting equal to an engine default, so the tool reads the original text first, saves, and then splices the new `[input]` section back into the original. Run it twice and the file comes out byte-identical.
+It has to call `ProjectSettings.save()` so Godot will serialise the input events. That rewrites the whole file and drops any setting equal to an engine default, so the tool reads the original text first, saves, and splices the new `[input]` section back into the original. Run it twice and the file comes out byte-identical.
 
 ## 8. Deliberate, and It Looks Wrong
 
@@ -319,6 +319,6 @@ The autoload has no `class_name`. A global class with the same name would shadow
 
 Scripts `preload` their dependencies instead of using global class names. The global class cache lives in `.godot/`, which is not in the repository, so a fresh clone has no class names until the project has been imported once.
 
-The controller's `simulate()` is called explicitly. The physics callback does not call it because the tests call it directly, and both paths need to be the same path.
+The controller's `simulate()` is called explicitly. The physics callback does not call it because the tests call it directly.
 
 The greybox materials are files in `assets/materials/`. They are `ShaderMaterial` resources using the surface shader, loaded through `material_override` so the Inspector can find them, because a material buried inline in a scene cannot be edited once and reused. The test suite rejects one.

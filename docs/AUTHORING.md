@@ -1,4 +1,4 @@
-# Authoring by Hand
+# authoring
 
 Everything in here is done in the Godot editor with the mouse: no code, no command line, no regeneration step. If a change needs a script, it belongs in a different document.
 
@@ -8,7 +8,7 @@ Nothing here is a generated asset. The icon, the theme and the screens are all f
 
 The icon is **yours**. `assets/icon.svg` is your own vector of it, and `assets/icon.png` is your own picture. Those two files are the one thing in the repository nobody regenerates: there is no script that writes them. If you want a new icon, make a new picture and replace them yourself.
 
-## The Empty Editor
+## import
 
 `.godot/` is not in the repository. It is a cache Godot builds on import, and there is nothing in there that belongs in git. A fresh clone gives you a `project.godot` with no imported assets, no class cache and no thumbnails.
 
@@ -26,7 +26,7 @@ That imports without opening a window, and then you can launch the editor normal
 
 Either way, the FileSystem dock eventually shows `addons/`, `assets/`, `data/`, `docs/`, `maps/`, `tests/`, `tools/` and `world/`. If it does not, use *project → Reload current project* and give it a minute. The first import is slower than every import after it.
 
-## Launching
+## launch
 
 ```bash
 godot --path /path/to/windshear --editor   # the editor
@@ -35,7 +35,7 @@ godot --path /path/to/windshear            # the game
 
 **F5** runs the project. The main scene is `world/fps/fps_view.tscn` — the first-person view, with the mouse locked in the middle and the room to look at. **F6** runs whichever scene is open in the editor, which is the way into anything else you build. Make a scene you want the game to start in and set it in *project settings → Application → run → main scene*.
 
-## What Is Where
+## layout
 
 ```
 world/fps/                            the first-person view, the scripts and the camera
@@ -59,7 +59,7 @@ docs/                                 everything else
 
 The menu, the theme, the UI kit, the movement room and the playground are gone. They are in `git log` if you want to see how they were put together.
 
-## The View and Its Controls
+## view
 
 **F5** runs the view. The camera is on the eye, the mouse is captured and locked to the middle of the screen, and a dot in the middle of the frame is the crosshair.
 
@@ -111,7 +111,7 @@ The full control table is in `docs/CONTROLS.md`.
 
 `docs/VISUAL_WORKFLOW.md` is the whole picture: where every piece of the game is made, and which parts still need a script.
 
-## Drawing the Base of a Map
+## map
 
 The base of a section is drawn in **TrenchBroom** — the floor, the walls, the platforms, the slopes and the points. It is the modern Hammer: a 2D grid and a 3D view side by side, brushes you pull out of the room, point entities you drop in, and a text `.map` file you can read in a diff.
 
@@ -121,7 +121,7 @@ It is already installed at `~/Applications/TrenchBroom.AppImage`, and there is a
 
 The game folder carries **789 generic CC0 placeholder pictures**, so the texture browser has something in it and a material can be picked with the mouse instead of typed. They are free to use and free to change, and they are placeholders: the game's own surfaces are made by hand in Godot. The full list is in `tools/trenchbroom/README.md`.
 
-### The Four Steps
+### steps
 
 1. **Ask for a starter map.** Tell me the section id and I make one:
 
@@ -166,15 +166,15 @@ The game folder carries **789 generic CC0 placeholder pictures**, so the texture
 
 4. **Play it.** Press **F5**. The first-person view loads the section and puts the player at its start checkpoint, so you are standing in the room you drew. Or open `data/sections/cP1/sP1_02.tscn` and look at it in the editor.
 
-### What a Slope Becomes
+### slope
 
 The kit a section is built from is made of boxes. A box comes out as a block of exactly the same size. A wedge — one slanted face and five square ones — comes out as a **ramp**, with the surface of the ramp lying on the slope you drew. Anything else comes out as the box around it, and the report says so.
 
-### The Units
+### units
 
 The map is in map units and the game is in metres. Thirty-two units is a metre, which is Quake's world north. In the map the other direction is up, so the axes land differently in Godot and a yaw is ninety degrees different.
 
-## Making a Section
+## section
 
 The **level tools** panel sits at the bottom of the editor, next to output and debugger. It has five buttons and a box to type in.
 
@@ -188,7 +188,7 @@ There are two ways to make a section. **Draw the base in TrenchBroom** and let t
 
 **Check sections** tells you whether the data still matches the scenes, and the build does the same thing. A forgotten export becomes a failed build instead of a surprise in the game.
 
-### Two Rules That Protect Your Work
+### rules
 
 **A scene that is already there is never written over.** Pressing **create section scene** on a section you already made opens it instead of replacing it. The builder refuses to write over a file that exists, and the test suite checks that it does. There is no undo for a file.
 
@@ -196,7 +196,7 @@ There are two ways to make a section. **Draw the base in TrenchBroom** and let t
 
 The pieces in `world/kit/` are yours. Change `floor.tscn` and every floor in the game changes with it.
 
-## Making a Sandbox
+## sandbox
 
 A sandbox is a test rig — a room you build to try the movement out. It is not part of the campaign: it has its own id, its own folder and its own registry. `data/sandboxes/README.md` has the naming and the rules.
 
@@ -207,7 +207,7 @@ A sandbox is a test rig — a room you build to try the movement out. It is not 
 
 **Update the index** copies the name out of the scene root and into the sandbox registry, but only when the id is a sandbox id.
 
-## Playing Your Section
+## play
 
 Open `world/fps/fps_view.tscn` and press **F6**. The section id is a string in the Inspector: change it, press **F6** again, and you are in another section. A sandbox id works there too.
 
@@ -223,7 +223,7 @@ You start at the **start checkpoint**, so that checkpoint is where the feet go. 
 
 The HUD is a dot in the middle of the screen. The line at the top with the section, speed and peak is not built yet.
 
-## The UI Kit
+## ui
 
 The look lives in `ui/theme/windshear_theme.tres`, and the pieces live in `ui/kit/`.
 
@@ -251,13 +251,13 @@ A pause menu is a canvas layer with **process mode** set to **always**, and the 
 
 The look of the game is a **low pixel density**. The picture is drawn into a 480×270 buffer and blown up with nearest-neighbour filtering, so every pixel is a big square block.
 
-That is the whole effect, and it is not a console emulation. There is no vertex wobble, no swimming texture, no five-bit colour and no dither. Those were tried and taken out again: the wobble bent the walls, and the colour depth made the dark walls disappear into the sky.
+It is not a console emulation. There is no vertex wobble, no swimming texture, no five-bit colour and no dither. Those were tried and taken out again: the wobble bent the walls, and the colour depth made the dark walls disappear into the sky.
 
 You do not have to do anything to it. The numbers live in `addons/windshear/render/ws_pixel_density.gd`, the project settings say the same thing, and the game pins the window to the buffer when it boots. An editor that rewrites the settings cannot change the look behind your back.
 
 The shader is the other half — what a surface is made of: a colour, an optional texture and an optional glow. See "making a material by hand" below.
 
-## Decorating the GUI by Hand
+## gui
 
 A screen is a normal Godot scene. Nothing about it is generated.
 
@@ -273,7 +273,7 @@ Fonts are another manual job. There are no font files in the repo yet, so the ga
 
 The icon, `assets/icon.svg` and `assets/icon.png`, is the project icon and the menu's title art. It is your own art in both a vector and a picture. Leave it alone — nothing regenerates it. If you want a new one, replace those files with your new art yourself.
 
-## Making a Material by Hand
+## material
 
 The sections are made of four materials, all in `assets/materials/`:
 
@@ -284,7 +284,7 @@ The sections are made of four materials, all in `assets/materials/`:
 | `deep.tres` | recesses and the floor |
 | `glow.tres` | the blue wayfinding strips |
 
-They all use `addons/windshear/render/ws_surface.gdshader`, which is a plain lit surface — a colour, an optional texture and an optional glow. Nothing more.
+They all use `addons/windshear/render/ws_surface.gdshader`, which is a plain lit surface — a colour, an optional texture and an optional glow.
 
 To dress a surface, select a `MeshInstance3D` in the scene, go to *Inspector → geometry → material override → quick load*, and pick one of the `.tres` files in `assets/materials/`. For a texture, tick *use Albedo texture* on the material, drop the texture into *Albedo texture*, and set *Albedo Color* to tint it.
 
@@ -292,7 +292,7 @@ To make a new one, right-click `assets/materials/` in the FileSystem dock, choos
 
 The part that matters: a material is a **file**, not an inline block buried in the scene. A file can be reused, edited once and updated everywhere, and it survives a scene rewrite. The test suite checks that every surface points at a file under `assets/` using the surface shader. A stray inline material fails CI.
 
-## The Light of a Section
+## light
 
 You do not light a map. The first-person view lights it for you, the same way in every section.
 
@@ -306,7 +306,7 @@ If a surface you drew comes out black, it is not the material: it is a surface t
 
 A room made of one material has no depth in it, so the mapper's converter gives each shape a material of its own: the floor wears the deep material, the walls wear charcoal, and the things you stand on wear the bright surface. Say the material in the brush name when you want a different one — `floor_glow` is a floor that glows.
 
-## Resolution and Scaling
+## resolution
 
 In *project settings → display → window*:
 
@@ -323,9 +323,9 @@ The game pins these at boot anyway (`WsPixelDensity.apply()`), so a setting rewr
 
 *project settings → Rendering → textures → canvas textures → default texture filter* has to stay on **Nearest**. Linear filtering blurs the pixel grid and undoes the whole look.
 
-## Leave These Alone
+## locked
 
-`addons/windshear/core/ws_tuning.gd` holds every movement number. They are locked by `TECH_SPEC.md` §3 and asserted by `tests/test_tuning.gd`, so change one and the build fails — which is the point.
+`addons/windshear/core/ws_tuning.gd` holds every movement number. They are locked by `TECH_SPEC.md` §3 and asserted by `tests/test_tuning.gd`, so change one and the build fails.
 
 `addons/windshear/core/ws_tweak.gd` is the table of live overrides. It sits on top of the canonical numbers, and a tuned number is not canon until somebody writes it into the code and the spec.
 

@@ -3,11 +3,11 @@ SPDX-FileCopyrightText: 2026 the WINDSHEAR contributors.
 SPDX-License-Identifier: CC-BY-SA-4.0.
 -->
 
-# Sandbox Rooms
+# sandboxes
 
 The campaign is a grid of 25 chapters with 12 sections each — 300 sections in all. That grid is canon, and it does not grow.
 
-A sandbox is a test rig. It is a room you build to try the movement out. The point is to find out whether the movement is fun. None of it is dressed up yet. It is not part of the campaign. It is not in the index. It never sits between two sections of the campaign.
+A sandbox is a test rig. It is a room you build to try the movement out. It is not part of the campaign. It is not in the index. It never sits between two sections of the campaign.
 
 ## Naming
 

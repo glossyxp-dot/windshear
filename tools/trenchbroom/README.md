@@ -1,4 +1,4 @@
-# TrenchBroom and the Converter
+# trenchbroom
 
 TrenchBroom draws the **base** of a WindShear section — the floor, the walls, the platforms, the slopes and the points. The game reads the converter, which turns that map into a section the game can run.
 
@@ -8,7 +8,7 @@ The flow is TrenchBroom, then the converter, then Godot. TrenchBroom holds the m
 
 ## Why TrenchBroom
 
-It is the modern Hammer. It has the 2D grid and the 3D view side by side. It draws with brushes. It places point entities. It imports models. It writes a **text** `.map` file — and that is the part that matters. A text file can be read by a program. It can be checked by a test and reviewed in a diff.
+It has the 2D grid and the 3D view side by side. It draws with brushes. It places point entities. It imports models. It writes a **text** `.map` file. A text file can be read by a program. It can be checked by a test and reviewed in a diff.
 
 The converter is mine to keep. The editor is a program that already exists. It already works.
 
@@ -156,7 +156,7 @@ The converter reads these classnames. They are in `WindShear.fgd`, so they come 
 | `func_spawn` | where something appears | |
 | `info_player_start` | where the player starts | |
 
-The choices are words, not numbers. So the map file says `"hazkind" "blade"` and not `"hazkind" "1"`. The values are:
+The choices are words. The map file says `"hazkind" "blade"` and not `"hazkind" "1"`. The values are:
 
 | property | values |
 | --- | --- |
@@ -202,11 +202,11 @@ The map is in map units and the game is in metres. Quake's world is 32 units to 
 | up | +z | +Y |
 | north | +Y | -z |
 
-A point at map `32 64 16` is at Godot `1, 0.5, -2`. A yaw is 90 degrees different — because the north is the other way round.
+A point at map `32 64 16` is at Godot `1, 0.5, -2`. A yaw is 90 degrees different. The north is the other way round.
 
 ## The Shapes
 
-The kit a section is built from is made of boxes. This is the part that has to be honest.
+The kit a section is built from is made of boxes.
 
 | the brush | what comes out |
 | --- | --- |
@@ -214,7 +214,7 @@ The kit a section is built from is made of boxes. This is the part that has to b
 | a wedge: one slanted face and five square ones | a ramp along the slope, with the surface lying on the slope the mapper drew |
 | anything else | the box around it, and a line in the report saying so |
 
-The ramp is a plank, so it is thinner than the wedge at the low end. The surface is what matters. It lies on the slope, so the player walks on the surface that was drawn.
+The ramp is a plank. It is thinner than the wedge at the low end. The surface is what matters. It lies on the slope, so the player walks on the surface that was drawn.
 
 ## What It Refuses
 
@@ -259,7 +259,7 @@ The converter prints what it did, one line per thing. The problems go on the err
 | `maps/` | your maps |
 | `tests/test_trenchbroom.gd` | the tests for all of it |
 
-The parser and the geometry do not decide what a map means. They read it. The importer decides what a floor is. That is why the tests can check what was read without a scene tree.
+The parser and the geometry do not decide what a map means. They read it. The importer decides what a floor is. The tests can check what was read without a scene tree.
 
 ## The Tests
 

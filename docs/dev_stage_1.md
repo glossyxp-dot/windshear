@@ -1,6 +1,6 @@
-# WindShear: Dev Stage 1, the Movement Base
+# dev stage 1, the movement base
 
-**Level 1** of the development stages is where the game stops being documents and starts being something you can move around in. The movement gets its numbers here.
+Level 1 of the development stages is where the game stops being documents and starts being something you can move around in. The movement gets its numbers here.
 
 We have a Godot 4.7.2 project that boots into the first-person view. The movement controller is frame-exact, every number tied to `TECH_SPEC.md` §3. The camera sits on the eye and never leaves. A test suite runs headless in about ten seconds. A discovery harness plays candidate movement techniques against the controller, so we can see what it finds.
 
@@ -146,9 +146,7 @@ godot --headless --path . res://tests/run_all.tscn
 godot --headless --path . --script res://tools/cell_budget_checker.gd
 ```
 
-The runner is a **scene** (`res://tests/run_all.tscn`), not a `--script` main loop. A script main loop does not register the autoload singletons as global identifiers: `WsGame` fails to compile there. A suite that touches the menu cannot be written at all. The runner was a script for two days, and it was a lie about how the game runs.
-
-It exits non-zero when a check fails, so CI is one line.
+The runner is a scene (`res://tests/run_all.tscn`), not a `--script` main loop. A script main loop does not register the autoload singletons as global identifiers: `WsGame` fails to compile there. A suite that touches the menu cannot be written at all. It exits non-zero when a check fails, so CI is one line.
 
 ## 7. Not Here Yet
 

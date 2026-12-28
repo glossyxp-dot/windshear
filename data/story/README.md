@@ -3,9 +3,9 @@ SPDX-FileCopyrightText: 2026 the WINDSHEAR contributors.
 SPDX-License-Identifier: CC-BY-SA-4.0.
 -->
 
-# Official Story Data
+# story
 
-The story is a data layer. It supplies dialogue, per-section beats and ending conditions. It does not touch the world, the movement code or the section grid. That is why an Edition can replace all of it without forking the game.
+The story is a data layer. It supplies dialogue, per-section beats and ending conditions. It does not touch the world, the movement code or the section grid. An Edition can replace all of it without forking the game.
 
 The current story layer has 73 dialogue lines across 10 speakers, plus 19 beat files under `data/story/beats/`. The speakers are Lancer, Ilsa Renn, Warden Saye, THE CONCORD, FIRST RUNNER, CIVIL DEFENSE, Dr Aris Thorne, Sergeant Miller, Henrik Solberg and Talia Korr.
 
@@ -29,7 +29,7 @@ Ilsa Renn is she/her, and she is silent throughout the five Fracture Year preque
 
 Every other character speaks. Warden Saye is she/her. Dr Aris Thorne, Sergeant Miller and Henrik Solberg are he/him. Talia Korr is she/her. Lancer is the only character with no pronouns, anywhere, in any locale.
 
-The full cast registry lives in `data/cast.json`. It records each character's pronouns, the acts they appear in and whether they may speak. Every speaker id used in this directory has to be in that registry — that goes for the dialogue file as well, including every id in it. If one is not, the canon suite fails the build.
+The full cast registry lives in `data/cast.json`. It records each character's pronouns, the acts they appear in and whether they may speak. Every speaker id used in this directory has to be in that registry. That goes for the dialogue file as well, including every id in it. If one is not, the canon suite fails the build.
 
 ## Identifiers
 
@@ -45,15 +45,15 @@ A beat declares its `mode`, either `AMBIENT` or `MAJOR`. It also declares its `t
 
 A section-entry trigger fires when the section becomes active. A frame trigger counts from section entry. An actor-marker trigger waits for that actor to reach that marker. Triggers are evaluated in file order, and only one beat runs at a time.
 
-Before a beat starts, every actor id is resolved against the current section. A missing actor is a content error. The director names it, skips the beat, leaves control and world time alone — freezing the game and only then discovering that the actor is not there. That is the worst possible order of operations.
+Before a beat starts, every actor id is resolved against the current section. A missing actor is a content error. The director names it, skips the beat, leaves control and world time alone.
 
 ## AMBIENT
 
-Normal world time. The player keeps control and can walk out mid-sentence without a penalty. Dialogue is short, in-frame and skippable. This is what most beats should be — the world talking to itself while you run through it.
+Normal world time. The player keeps control and can walk out mid-sentence without a penalty. Dialogue is short, in-frame and skippable. Most beats should be this. The world talks to itself while you run through it.
 
 ## MAJOR
 
-Input locks and world time freezes (`Engine.time_scale = 0`). Scripted actors and their effects run on unscaled time, so they can still move. The camera stays the Lancer rig, locked to Lancer's last position. It never becomes a cutscene camera.
+Input locks and world time freezes (`Engine.time_scale = 0`). Scripted actors and their effects run on unscaled time. They can still move. The camera stays the Lancer rig, locked to Lancer's last position. It never becomes a cutscene camera.
 
 When the script ends, control and normal time come back after a two-frame count. A major beat has to name every actor it animates. The director validates those ids before it locks anything.
 
@@ -61,9 +61,9 @@ When the script ends, control and normal time come back after a two-frame count.
 
 Act 0 is five chapters played as Ilsa Renn, twenty years before the first present-day chapter. Its sections are keyed `P1` to `P5`. A prequel beat file is `P4.12.beat.json`. A prequel section id is `P4.12`.
 
-The prequel has its own rules and its own tone. There is no Concord for the first two chapters — only a war. So the bulletins come from civil defence instead. The Concord arrives in P3 and the canopy closes in P4. By P5 the city is walled and quiet, and the Concord is reading the courier's telemetry.
+The prequel has its own rules and its own tone. There is no Concord for the first two chapters. Only a war. The bulletins come from civil defence instead. The Concord arrives in P3 and the canopy closes in P4. By P5 the city is walled and quiet, and the Concord is reading the courier's telemetry.
 
-That telemetry is the point of P5. Ilsa breaches the wall through an uncalibrated vent and a Grown Seam. She does not know that the route she just ran has become the FIRST RUNNER baseline. That baseline is the movement profile the Concord has been running as a patrol training model for twenty years.
+P5 is the telemetry chapter. Ilsa breaches the wall through an uncalibrated vent and a Grown Seam. She does not know that the route she just ran has become the FIRST RUNNER baseline. That baseline is the movement profile the Concord has been running as a patrol training model for twenty years.
 
 The prequel has its own arsenal too. The P-20 "Courier", V-9 "Vigil" and M98 "Longhorn" are shared with the present day. The M-44 "Seam-Splitter" and the Pneumatic Grapple Spool are prequel only.
 

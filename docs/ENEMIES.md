@@ -1,14 +1,14 @@
-# The Enemy Roster
+# enemies
 
-The roster is data, in `data/enemies.json`, and `tests/test_canon.gd` checks the availability rules against the acts: the main-game threat never turns up in a Fracture Year chapter. The short version is in `GAME_DESIGN.md` §10.
+The roster is data, in `data/enemies.json`, and `tests/test_canon.gd` checks the availability rules against the acts. The main-game threat never turns up in a Fracture Year chapter. The short version is in `GAME_DESIGN.md` §10.
 
 ## The Roster
 
-The Concord does not fight Lancer; it denies the ground, one room at a time. The level closes, the route changes, and the run turns into a question of where you were going to be in two seconds.
+The Concord does not fight Lancer; it denies the ground, one room at a time. The level closes, the route changes.
 
-Every enemy below is built to be readable before you commit to it. Its patrol, charge, arc and wind-up are all visible before they hurt you, because the Concord's whole design assumption is that a threat arrives slowly enough to be avoided.
+Every enemy below is built to be readable before you commit to it. Its patrol, charge, arc and wind-up are all visible before they hurt you. The Concord's whole design assumption is that a threat arrives slowly enough to be avoided.
 
-Eleven enemies, and each one costs a room to build properly. A roster of twenty would have gone in the same time and would have taught the player less, because every silhouette means one thing and only one thing.
+Eleven enemies, and each one costs a room to build properly. A roster of twenty would have gone in the same time and would have taught the player less. Every silhouette means one thing and only one thing.
 
 ## The Fracture Year
 
@@ -16,7 +16,7 @@ Concord military infantry, artillery and synths do not exist in the prequel. The
 
 ### Concord Dartbug — chaser / swarm
 
-Fast, early-generation bio-construct that rushes in packs and stabs for 10 HP. Easily killed with the 9mm pistol or the V-9 "Vigil", and it drops nothing. They come in numbers — a pack is an aim check and a momentum check at the same time.
+Fast, early-generation bio-construct that rushes in packs and stabs for 10 HP. Easily killed with the 9mm pistol or the V-9 "Vigil", and it drops nothing. A pack is an aim check and a momentum check at the same time.
 
 ### Concord Ram — chokepoint anchor / juggernaut
 
@@ -26,9 +26,9 @@ Avoid it completely, lure it into pits or craters, collapse floors under it with
 
 ### Concord Stifler — toxic / hazard
 
-A bloated containment construct grown out of a ruptured Grown Seam. It is slow, and it is obvious, and the fight is not the problem.
+A bloated containment construct grown out of a ruptured Grown Seam. It is slow, and it is obvious.
 
-The problem is what it leaves behind: a caustic coolant pool, 5 HP a second on the floor and the walls, and it kills slide friction. The section after the Stifler is slower and more precise — that one, not the one before it.
+The problem is what it leaves behind: a caustic coolant pool, 5 HP a second on the floor and the walls, and it kills slide friction. The section after the Stifler is slower and more precise.
 
 ## The Present Day, First Half
 
@@ -42,25 +42,25 @@ They drop 9mm magazines, fragmentation grenades, and the occasional field Ration
 
 ### Napalm Mortar — area denier
 
-Arcing incendiary artillery crews locking down high ground, rooftops and cover lanes with lingering fire. The mortar is not the target — the crew is.
+Arcing incendiary artillery crews locking down high ground, rooftops and cover lanes with lingering fire. The mortar is not the target. The crew is.
 
 A killed crew drops an incendiary fuel canister, which can be thrown or shot back as a fire-bomb.
 
 ### Concord Overwatch — sniper / roof watcher
 
-A high-perch marksman with an M98 "Longhorn" carbine and a visible cyan targeting laser. Forty-five HP a hit is most of a health bar, and the laser is the warning — it is always visible.
+A high-perch marksman with an M98 "Longhorn" carbine and a visible cyan targeting laser. Forty-five HP a hit is most of a health bar, and the laser is the warning. It is always visible.
 
 It drops 7.62mm marksman clips and EMP / Signal Scrambler Flares.
 
 ### Concord Diver — chaser / rusher
 
-Pneumatic-legged bio-constructs that fire compressed air from their leg vents, vault gaps and chase Lancer onto rooftops. Twenty HP a strike, and they arrive from above, which breaks the habit of watching the floor.
+Pneumatic-legged bio-constructs that fire compressed air from their leg vents, vault gaps and chase Lancer onto rooftops. Twenty HP a strike, and they arrive from above. That breaks the habit of watching the floor.
 
 A pressurised pneumatic cell drops from one, restoring 15 points of decaying overheal.
 
 ### Concord Jammer — disruptor
 
-A heavy spider-legged tripod projecting a static-air sphere that cancels thermals. The sphere is the problem and the core is the target: the M98 handles it from range, the L-01 from close.
+A heavy spider-legged tripod projecting a static-air sphere that cancels thermals. The sphere is the problem and the core is the target. The M98 handles it from range, the L-01 from close.
 
 It drops a regulator capacitor core, which recharges the L-01 or triggers a brief updraft.
 
@@ -68,7 +68,7 @@ It drops a regulator capacitor core, which recharges the L-01 or triggers a brie
 
 A durable 200 HP post-Concord synth that relocates slowly and digs itself into the ground to anchor. It charges a readable lock-on and fires hyper-fast projectiles, and it is immune to bullets.
 
-It takes explosives — the RPG or the L-01 "Arc-Lance" — or a route it is not watching, which is cheaper.
+It takes explosives — the RPG or the L-01 "Arc-Lance" — or a route it is not watching. That route is cheaper.
 
 It drops a high-energy core that fully restores 100 HP and 150 max overheal, and RPG rockets.
 
@@ -84,7 +84,7 @@ They drop a heavy armour med-injector worth 35 HP, 7.62mm marksman clips, and st
 
 ### Concord C-01 "Scatter" — air-to-ground area denier
 
-A low-altitude defence gunship, directed by an SDO Trooper. It saturates ground lanes, streets and rooftops with cluster napalm that forces Lancer off the floor and onto the walls — wall-jumps.
+A low-altitude defence gunship, directed by an SDO Trooper. It saturates ground lanes, streets and rooftops with cluster napalm that forces Lancer off the floor and onto the walls. Wall-jumps.
 
 It drops nothing. You drive it off by eliminating the directing SDO Trooper, or by hitting it with the RPG or the L-01 "Arc-Lance".
 
@@ -104,6 +104,6 @@ It drops nothing. You drive it off by eliminating the directing SDO Trooper, or 
 | Concord SDO Trooper | heavy armour med-injector (+35 HP), 7.62mm clips, strike targeter beacons |
 | Concord C-01 "Scatter" | nothing |
 
-## Not an Enemy
+## not
 
-The Concord's area denial is not on this list, because it is not a creature. It is a **scheduled gate**. It is a **Quarantine Bulkhead**. It is a **Purge and Sterilization Protocol**. It is an **Interdiction node**. Those live in `GAME_DESIGN.md` §10 and in `docs/CONCORD.md`, and they are the actual antagonist. The creatures are the Concord's hands.
+The Concord's area denial is not on this list. It is not a creature. It is a **scheduled gate**. It is a **Quarantine Bulkhead**. It is a **Purge and Sterilization Protocol**. It is an **Interdiction node**. Those live in `GAME_DESIGN.md` §10 and in `docs/CONCORD.md`, and they are the actual antagonist. The creatures are the Concord's hands.

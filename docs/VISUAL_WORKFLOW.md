@@ -1,4 +1,4 @@
-# The Visual Workflow
+# workflow
 
 Maps come from TrenchBroom. Sections and GUIs come from the editor. Ordinary assets come from Godot's own import dock. The Source-flavoured mechanics come from the **SourceKit** addon. A drop-in with no project settings to fill in.
 
@@ -95,9 +95,9 @@ That is all. The entity I/O bus is a set of static functions found by path: it i
 4. Give the door a `targetname` too.
 5. Press play — it works.
 
-That is the whole Source-style logic model: entities find each other by name, an output is a line from one to the other, and nothing about it needs a script.
+That is the Source-style logic model. Entities find each other by name, an output is a line from one to the other, and nothing about it needs a script.
 
-### The One Seam
+### seam
 
 SourceKit's entities talk to each other through their own bus. A WindShear entity that wants to receive one of those inputs needs three lines of script — a `targetname` export, an `accept_input` method, and a call to register with the bus. `addons/sourcekit/core/source_entity.gd` is the shortest example of what that looks like.
 
@@ -114,7 +114,7 @@ The tools cover the level, the interface, the assets and the entity logic. These
 | the first-person view | the camera framing, the locked mouse and the crosshair. It is built: `world/fps/fps_view.tscn` |
 | the weapons and the enemies | they read the player's state and act on it |
 
-Those are the parts where the game is the game rather than the toolkit — the parts worth your time.
+Those are the parts where the game is the game rather than the toolkit. They are the parts worth your time.
 
 ## The Suite, While You Work
 
@@ -122,4 +122,4 @@ Those are the parts where the game is the game rather than the toolkit — the p
 godot --headless --path . res://tests/run_all.tscn
 ```
 
-It checks the numbers against the spec, the sections against each other and the code against the house style. A vendored addon keeps its own licence and its own notice; `NOTICE` says which one it is.
+It checks the numbers against the spec, the sections against each other and the code against the code policy. A vendored addon keeps its own licence and its own notice; `NOTICE` says which one it is.
