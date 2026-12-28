@@ -152,7 +152,7 @@ Fracture 3 is Wall-Kiss Chain. See `TECH_SPEC.md` §3 for the full ceiling math.
 
 ### Where They Live
 
-The nine are spread across the present-day chapters. No two sit in the same act. Treat this as a guide. A player finds most Fractures by breaking the game.
+The nine are spread across the present-day chapters, and no two sit in the same act. Treat this as a guide rather than a promise; a player finds most Fractures by breaking the game.
 
 | # | name | first reachable | master route |
 | --- | --- | --- | --- |
@@ -181,11 +181,7 @@ Gameplay is fully 3D on the ground plane, and the world is built at full depth a
 
 ### The Camera Never Leaves Lancer. Hard Rule.
 
-No cutscene cameras ever. No dolly-to-face, no over-the-shoulder cinematic, no letterbox cutaways.
-
-Cutscenes are **diegetic in the play space**. Characters walk into frame. Conversations happen with the player in control. Props animate in view.
-
-Camera behaviour never changes: it is first person on the eye, with the mouse locked in the middle of the screen. It never detaches, never cuts and never becomes a separate camera.
+No cutscene cameras ever — no dolly-to-face, no over-the-shoulder cinematic, no letterbox cutaways. Cutscenes are diegetic in the play space: characters walk into frame, conversations happen with the player in control, props animate in view. Camera behaviour never changes: it is first person on the eye, with the mouse locked in the middle of the screen. It never detaches, never cuts and never becomes a separate camera.
 
 ### Two Kinds of Cutscene
 

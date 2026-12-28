@@ -55,24 +55,16 @@ godot --headless --editor --quit-after 20 --path . # import once
 godot --headless --path . res://tests/run_all.tscn # the suite
 ```
 
-The suite runs as a scene (`res://tests/run_all.tscn`). A script main loop does not register the autoload singletons.
-
-The editor looks empty the first time you open it. That is just the import cache building, and it takes a minute. [Authoring by Hand](docs/AUTHORING.md) §1 walks you through it.
+The suite runs as a scene (`res://tests/run_all.tscn`). A script main loop does not register the autoload singletons. The editor looks empty the first time you open it — that is just the import cache building, and it takes a minute. [Authoring by Hand](docs/AUTHORING.md) §1 walks you through it.
 
 ## help
 
-Fracture discoveries are the good ones. Name it, clip it, document it. A shipped Fracture is never removed, only added. If somebody has a route recorded against it, that route has to keep working.
-
-Editions count too. Alternate storylines are data packages, they are open source, and they go in the index.
-
-Performance work matters. The 4 GB ceiling is a hard requirement. The same goes for assist presets, subtitle scaling, remapping and translation.
+Fracture discoveries are the good ones: name it, clip it, document it. A shipped Fracture is never removed, only added, because somebody may have a route recorded against it that has to keep working. Editions count too — alternate storylines are data packages, open source, listed in the index. Performance work matters. The 4 GB ceiling is a hard requirement, and the same goes for assist presets, subtitle scaling, remapping and translation.
 
 ## licence
 
-Code is GPL-2.0-or-later. See [LICENSE](LICENSE). Forks and Editions stay open. Godot is MIT, and the combination is fine.
+Code is GPL-2.0-or-later. See [LICENSE](LICENSE). Forks and Editions stay open — Godot is MIT, and the combination is fine.
 
-Content is CC-BY-SA 4.0. Levels, models, audio, art and the official story can be reused anywhere, commercial work included, as long as derivatives are shared alike.
-
-Editions have to be open source and GPL/CC compatible. That is how they show up in the official index. The manifest carries a licence field, and the index checks it.
+Content is CC-BY-SA 4.0. Levels, models, audio, art and the official story can be reused anywhere, commercial work included, as long as derivatives are shared alike. Editions have to be open source and GPL/CC compatible to show up in the official index. The manifest carries a licence field, and the index checks it.
 
 "WINDSHEAR" and "the Concord" are not licensed. Use them, but don't imply your fork is the official one.
