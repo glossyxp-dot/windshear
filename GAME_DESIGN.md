@@ -1,6 +1,6 @@
 # windshear. dev directions
 
-This is the stage-one build. The game content it names has been taken out. What remains is the menu, the HUD, the rooms and the test maps, a clean base. `START_HERE.md` tells you where the project stands today.
+This is the stage-one build. The game content it names has been taken out. What is left is the tooling, the canon data and the first-person view, with the movement system running inside it. `START_HERE.md` tells you where the project stands today.
 
 Twenty years ago, the Longhorn Biological Facility made a hypersmart organism that took over the world. Today, Lancer Ivanov is going to punch through the sky-canopy and set the wind free.
 
@@ -54,7 +54,7 @@ The Concord's sensors read speed in the same unit the rest of the game uses. Fou
 
 ### Why Lancer
 
-Lancer Ivanov is a scientist in his twenties or thirties. He probed the Concord's intelligence and checked for sentience. Now he tries to free the world from his own mistake. Lancer never speaks. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
+Lancer Ivanov is a scientist. Lancer probed the Concord's intelligence and checked for sentience. Now Lancer tries to free the world from a mistake Lancer made. Lancer never speaks. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
 
 A siege organism is built to stop factions coordinating. A scientist reconnecting isolated populations looks like a command network forming.
 

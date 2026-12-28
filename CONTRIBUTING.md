@@ -60,23 +60,6 @@ The per-cell numbers are checked by `tools/cell_budget_checker.gd`, and the fram
 
 The map is drawn in TrenchBroom. Sections, points and GUIs are made in the editor. Assets are imported in the Godot dock. Code is maintenance. It keeps the numbers honest and keeps the designers safe.
 
-## voice
-
-The docs and the code comments are written in one voice. Match it.
-
-- Direct address. Talk to the reader and use "you".
-- Contractions keep their apostrophes. `it's`, `doesn't`, `can't`, `won't`, `I'm`, `that's`.
-- Enthusiastic. Ask questions. Use exclamation points. Have an opinion. "believe it or not", "in my opinion".
-- Explain instead of lecturing. Walk the reader through it the way you would show them something you built.
-- Keep proper nouns capitalised. `Lancer`, `Godot`, `WindShear`, `Concord`. Keep literals too. `GPL-2.0-or-later`, `CC-BY-SA 4.0`, `4 GB`, `ws_tuning.gd`.
-- No signposting. No "it is important to note that", no "the following table shows", no "in this section we will". State the fact and move on.
-- No hedging. No `basically`, `essentially`, `arguably`, `in a sense`. If it is true, say it is true. If it is not settled, say it is not settled.
-- Keep the opinion that is already there. That is what makes the repo sound like a person, so do not flatten it into corporate prose.
-- Keep every fact. Numbers, units, paths, identifiers, class names, URLs, enum names, key bindings, licence identifiers, canonical names. They do not change. You are changing the voice, not the meaning.
-- Keep the shape. Same headings in the same order at the same level, same tables, same rows, same columns. No new sections, no removed sections, no new examples.
-
-In a `.gd` file, only the comments change. Not one line of code, not an identifier, not a string literal, not a number. The licence block at the top keeps its exact bytes.
-
 ## before
 
 - [ ] You have read `GAME_DESIGN.md`. It is the spec, not a mood board.
