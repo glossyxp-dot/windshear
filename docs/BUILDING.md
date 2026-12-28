@@ -82,7 +82,7 @@ The base of a section is drawn in TrenchBroom. The floor, the walls, the platfor
 
 TrenchBroom is a drawing tool here. The textures, the screens, the GUI and the story all stay in Godot.
 
-It is installed at `~/Applications/TrenchBroom.AppImage`, and the WindShear game is installed beside it:
+Install the TrenchBroom AppImage alongside the WindShear game:
 
 ```bash
 mkdir -p ~/.TrenchBroom/games

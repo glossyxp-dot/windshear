@@ -6,7 +6,7 @@ Twenty years ago the sky came apart in a global war. High command dropped someth
 
 Lancer never speaks.
 
-The mouse is the camera. It also does the two triggers. Everything else lives on the keyboard. `W` and `S` walk, `A` and `D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. Movement is camera-relative.
+The mouse is the camera. It also does the two triggers, and the wheel cycles weapons. Everything else lives on the keyboard. `W` and `S` walk, `A` and `D` strafe, `Ctrl` slides, `Space` jumps, `Q` grabs a ledge, `E` interacts, `F` throws the filament. Movement is camera-relative.
 
 Everything is open source, code and content alike. An Edition is a folder of JSON.
 
@@ -34,16 +34,16 @@ Everything is open source, code and content alike. An Edition is a folder of JSO
 | | |
 | --- | --- |
 | Speed and precision | Momentum routes, frame-tight execution, separate time and Precision leaderboards |
-| The pacing | Movement, combat, puzzles, stealth. All on the same route |
-| The arsenal | Seven real weapons, a route for everything a bullet won't do |
-| The antagonist | Human-made, systemic, right about the danger |
+| The pacing | Movement, combat, puzzles, stealth — all on one route |
+| The arsenal | Seven real weapons, each one a route a bullet can't solve |
+| The antagonist | Human-made, systemic, and right about the danger |
 | Camera | First person on the eye, mouse locked in the middle, dot crosshair |
 | Look | Low-poly 3D at 480×270, layered depth, nearest-neighbour upscale |
 | Fractures | Nine deliberate stable nameable bugs, mastery content |
-| Structure | 25 chapters × 12 sections in seven acts, Act 0 is a prequel |
-| Lancer | Lancer Ivanov, no pronouns anywhere, never speaks |
+| Structure | 25 chapters × 12 sections in seven acts, Act 0 is the prequel |
+| Lancer | Lancer Ivanov — no pronouns anywhere, never speaks |
 | Controls | The mouse is the camera and the triggers, the keyboard carries the rest |
-| Speed | Metres per second, on the HUD and in every document |
+| Speed | Metres per second, shown on the HUD and in every document |
 | Memory | 2.5 GB typical, 4 GB hard ceiling |
 | Licence | Code GPL-2.0-or-later, content CC-BY-SA 4.0, Editions stay open source |
 

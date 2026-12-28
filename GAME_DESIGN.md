@@ -76,7 +76,7 @@ The full roster, with pronouns and acts, lives in `data/cast.json`. The canon te
 - **Ilsa Renn** (she/her). The prequel protagonist, Lancer's mentor, and a surviving scientist. She survived the Concord's drop, and she develops Lancer's superhuman modifications, applied in chapter one. She is silent in the prequel, like Lancer. In the present day she talks, and what she says is usually a route.
 - **THE CONCORD.** The siege organism itself. It speaks in containment logs and schedule bulletins, and it is never a face.
 - **Dr Aris Thorne** (he/him). Lead biomechanical containment researcher at the Longhorn Biological Facility in the Fracture Year. He gives Ilsa the facility's master override key during the drop. Twenty years later, Lancer finds his audio logs. And a frail, surviving Thorne inside the expanded Concord Monolith.
-- **Sergeant Miller** (he/him). An exhausted infantry squad leader holding the perimeter around Central Station and the Longhorn Facility. Ilsa runs encryption keys through active warzones while he holds it. Prelude only, chapters P1 to P3.
+- **Sergeant Miller** (he/him). An exhausted infantry squad leader holding the perimeter around Central Station and the Longhorn Facility. Ilsa runs encryption keys through active warzones while he holds it. Prequel only, chapters P1 to P3.
 - **Henrik Solberg** (he/him). An underground block machinist in Quarantine Block 404 and a former Wind Regulator technician. He repairs salvaged rifles and assembles the L-01 Arc-Lance out of regulator parts.
 - **Talia Korr** (she/her). A signal operator for the Free-Band network. She links shortwave transmitters across the block Seam, and she feeds Lancer tactical intel over a one-way earpiece while Lancer stays silent.
 - **CIVIL DEFENSE.** The civil-defence broadcasts of the Fracture Year. A channel carrying Concord military traffic only. Orders to infantry and hardware, never aimed at civilians.
@@ -118,7 +118,7 @@ Every boost comes from a specific, nameable input sequence. The speedrun scene c
 
 ### Precision Layer
 
-Precision is the same run, done cleaner: the same route, fewer inputs, no wasted frames, tighter arcs, no style. The game ranks both leaderboards. time (any route) and precision (no style, no Fractures, no assists).
+Precision is the same run: same route, fewer inputs, no wasted frames, tighter arcs, no style. The game ranks both leaderboards. time (any route) and precision (no style, no Fractures, no assists).
 
 ## 3. scoring
 
@@ -140,13 +140,13 @@ The Concord is old and patched, and it has **cracks**. Some of them ship on purp
 
 | # | name | trigger | effect |
 | --- | --- | --- | --- |
-| 1 | **Seam Skip** | Crossing the seam between two streaming cells during a load frame | zero speed loss, skips a checkpoint |
+| 1 | **Seam Skip** | Crossing a cell-boundary trigger volume within a 2-frame window | zero speed loss, skips a checkpoint |
 | 2 | **Wind Pocket** | leaving a downdraft at the exact frame | 1.6× launch impulse |
 | 3 | **Wall-Kiss Chain** | contacting a wall within 2 frames of a slide start | +0.8 m/s, stacks to ×5 |
 | 4 | **Gate Timing** | Passing a closing Concord gate on the frame it starts to open | gate never re-closes on you |
 | 5 | **Regulator Overdraw** | sliding along a wind regulator's exhaust vent | free acceleration, ignores friction |
 | 6 | **Frame Skip** | jump buffering across a 2-frame landing | skips the landing animation entirely |
-| 7 | **The Long Fall** | falling past a floor's collision LOD switch | passes through one floor, lands below |
+| 7 | **The Long Fall** | falling through a deliberate one-way collision gap at a cell seam | passes through one floor, lands below |
 | 8 | **Cascade** | killing a regulator drone mid-spin | +0.4 s of air control, no friction |
 | 9 | **Sound Skip** | triggering a sound cue on the exact frame of a section transition | cue doesn't play, doesn't interrupt |
 
@@ -347,7 +347,7 @@ The world remembers your last 12 seconds and renders it as a translucent double.
 
 The camera is **first person on the eye**. The mouse walks it around the body. Movement is camera-relative, so the look is also the steering wheel. Turn the view and forward turns with it.
 
-The mouse does the camera and the two triggers. The right stick is the camera on a pad, and nothing on the keyboard touches it. That is deliberate: a keyboard camera and a mouse camera fight each other, and the player only ever wanted one of them. `W` and `S` walk forward and back. `A` and `D` strafe. The defaults are in `docs/CONTROLS.md`, and `tests/test_input_map.gd` fails the build if the scheme ever drifts.
+The mouse does the camera and the two triggers. The wheel cycles weapons. The right stick is the camera on a pad, and nothing on the keyboard touches it. That is deliberate: a keyboard camera and a mouse camera fight each other, and the player only ever wanted one of them. `W` and `S` walk forward and back. `A` and `D` strafe. The defaults are in `docs/CONTROLS.md`, and `tests/test_input_map.gd` fails the build if the scheme ever drifts.
 
 The lens is 110° across the picture, and it stays there. A lens that opens with the speed pulls the room apart every time the player slows down. The speed has to read through the movement and the camera, not through the frame. The pitch stops at 80°, so the world never turns over. The mouse is locked in the middle of the screen while a run is on, and a dot in the middle of the frame is the crosshair.
 
@@ -399,7 +399,7 @@ Free and open source, with the community free to build versions of the game with
 
 ### Position
 
-WindShear is a complete, playable game. It is open source rather than a toolset with an example project. Anyone can change the story without asking anyone.
+WindShear is a complete, playable game. It is open source. Anyone can change the story without asking anyone.
 
 ### Alternate Storylines
 
@@ -496,7 +496,7 @@ Sections are addressed as `chapter.section`, for example `2.07`. The prequel use
 
 Fractures live in `data/fractures.json`. Each one carries an id, a name, a version and a trigger description, along with an effect, a category (speed, precision or routing) and `speedrun_legal`. True in time runs and false in Precision runs. A Fracture is **never removed** once it has shipped, only added, because removing one is a breaking change to the community's routes.
 
-The same rule is why Fracture 3 still says "stacks to ×5": base chain is three, Fracture chain is five.
+Fracture 3 still says "stacks to ×5". See `TECH_SPEC.md` §3 for the ceiling math.
 
 ## appendix c
 

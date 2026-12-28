@@ -38,7 +38,7 @@ The cast, the arsenal, the enemy roster and the player's numbers live in `data/c
 
 `tests/test_canon.gd` reads both and compares them. A new weapon, character or enemy goes in the JSON and gets named in the design document too. The same goes for a change to a number.
 
-**Lancer is the only character with no pronouns.** Ilsa, Talia, Thorne, Miller and Solberg have them. Lancer has none anywhere, in any locale, and Lancer never speaks.
+See `GAME_DESIGN.md` §1 for Lancer's pronoun rules — Lancer is the only pronounless character, and Lancer never speaks.
 
 **Ilsa is silent in the prequel.** The five Fracture Year chapters are played as her. She does not speak in them, the same way Lancer does not. She starts talking again in the present day.
 

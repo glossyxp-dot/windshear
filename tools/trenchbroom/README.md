@@ -28,7 +28,7 @@ cp TrenchBroom.AppImage ~/Applications/
 chmod +x ~/Applications/TrenchBroom.AppImage
 ```
 
-On this machine it is already installed at `~/Applications/TrenchBroom.AppImage`. It has a menu entry in `~/.local/share/applications/trenchbroom.desktop`.
+TrenchBroom is installed as an AppImage. It has a menu entry in your applications menu.
 
 ## Install the WindShear Game
 

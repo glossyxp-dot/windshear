@@ -117,7 +117,7 @@ The base of a section is drawn in TrenchBroom. The floor, the walls, the platfor
 
 TrenchBroom is a drawing tool here. The game's textures are made in Godot, the screens are Godot scenes, and the story is plain JSON. Nothing about the map is textured in TrenchBroom.
 
-It is already installed at `~/Applications/TrenchBroom.AppImage`, and there is a menu entry for it. The WindShear game is installed beside it, and **File → New map** offers **WindShear**, so the entities come out of a list instead of being typed.
+Install the TrenchBroom AppImage alongside the WindShear game. **File → New map** offers **WindShear**, so the entities come out of a list instead of being typed.
 
 The game folder carries **789 generic CC0 placeholder pictures**, so the texture browser has something in it and a material can be picked with the mouse instead of typed. They are free to use and free to change, and they are placeholders: the game's own surfaces are made by hand in Godot. The full list is in `tools/trenchbroom/README.md`.
 

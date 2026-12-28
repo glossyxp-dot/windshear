@@ -93,7 +93,7 @@ The lens is wide. The camera turns on a head pivot at the eye. The camera keeps 
 
 ### Player Controller
 
-The player node runs `addons/windshear/movement/lancer_controller.gd`. It is a custom `CharacterBody3D`, not `SourcePlayer`, because speed platforming needs frame-exact control.
+The player node runs `addons/windshear/movement/lancer_controller.gd`. It is a custom `CharacterBody3D` because speed platforming needs frame-exact control.
 
 The controller reads the camera yaw through one exported property, `camera_yaw_node`, which points at the head. There is no camera rig in the project; the view is built by hand and lives in `world/fps/fps_view.tscn`.
 
@@ -138,7 +138,7 @@ The scheme is fixed, and `tests/test_input_map.gd` enforces it:
 | alt fire | right mouse button |
 | camera | the mouse; the right stick on a pad |
 
-The mouse does the camera and the two triggers. Everything else is on the keyboard. WASD is a normal walk-around cluster, and the walk follows the camera.
+The mouse does the camera and the two triggers. The mouse wheel cycles weapons. Everything else is on the keyboard. WASD is a normal walk-around cluster, and the walk follows the camera.
 
 ### Determinism
 
@@ -192,28 +192,28 @@ A section is a `PackedScene` containing:
 
 ### Story Layer
 
-`story/` is data-only. The engine resolves beats against section ids and actor ids. An Edition swaps the directory, and the game detects it at boot and lists it in the Edition browser.
+`story/` is data-only. The engine resolves beats against section ids and actor ids. An Edition swaps the directory. [Planned] M2: Edition browser lists Editions at boot.
 
 ## 5. Speedrun Systems
 
-| feature | implementation |
-| --- | --- |
-| timer | `SectionTimer` per section; splits on section entry; frame-accurate (60 Hz) |
-| splits UI | overlay, `Tab`, shows per-section times and deltas vs PB |
-| ghost (Recall) | records player transform at 20 Hz into a `PackedFloat32Array`, delta + varint compressed; ~40 KB/minute |
-| ghost playback | sampled and interpolated between keyframes |
-| PB tracking | per-section best times, stored in `user://` (JSON) and exportable as `.wbsplit` |
-| route sharing | route files (`.wbroute`) are plain text: section, entry frame, movement flags |
-| style scoring | event-driven: chains, threads, no-touch; per-section and per-run |
-| Precision mode | flags in the run config: `fractures=false`, `style=false`, `assists=false` |
+| feature | implementation | milestone |
+| --- | --- | --- |
+| timer | `SectionTimer` per section; splits on section entry; frame-accurate (60 Hz) | [Planned] M1 |
+| splits UI | overlay, `Tab`, shows per-section times and deltas vs PB | [Planned] M1 |
+| ghost (Recall) | records player transform at 20 Hz into a `PackedFloat32Array`, delta + varint compressed; ~40 KB/minute | [Planned] M1 |
+| ghost playback | sampled and interpolated between keyframes | [Planned] M1 |
+| PB tracking | per-section best times, stored in `user://` (JSON) and exportable as `.wbsplit` | [Planned] M1 |
+| route sharing | route files (`.wbroute`) are plain text: section, entry frame, movement flags | [Planned] M2 |
+| style scoring | event-driven: chains, threads, no-touch; per-section and per-run | [Planned] M2 |
+| Precision mode | flags in the run config: `fractures=false`, `style=false`, `assists=false` | [Planned] M1 |
 
 ### Leaderboards
 
 **No built-in server.** The game ships with:
 
-- Local PB + ghost storage.
-- Export/import of `.wbsplit` / `.wbroute` files.
-- A documented HTTP format so the community can run their own board. The game can POST to a configurable URL. Opt-in, with no telemetry by default.
+- Local PB + ghost storage. [Planned] M1
+- Export/import of `.wbsplit` / `.wbroute` files. [Planned] M2
+- A documented HTTP format so the community can run their own board. The game can POST to a configurable URL. Opt-in, with no telemetry by default. [Planned] M4
 
 The game is free, with no server component. Forks are welcome.
 
@@ -276,7 +276,7 @@ enum BeatMode { AMBIENT, MAJOR }
 | item | value |
 | --- | --- |
 | engine | Godot **4.7.2** |
-| Linux binary used in CI / on Arch | `godot 4.7.2.stable.arch_linux.ed1daf0bf` (`pacman -S godot`) |
+| Linux binary used in CI | Godot 4.7.2, pinned in the repo |
 | Renderer | Compatibility (opengl) |
 | export templates | 4.7.2.stable, pinned in the repo |
 | physics | Jolt, fixed 60 Hz tick |
