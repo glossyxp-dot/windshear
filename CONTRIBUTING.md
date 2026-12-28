@@ -42,7 +42,7 @@ The cast, the arsenal, the enemy roster and the player's numbers live in `data/c
 
 **Ilsa is silent in the prequel.** The five Fracture Year chapters are played as her. She does not speak in them, the same way Lancer does not. She starts talking again in the present day.
 
-The prequel also has its own roster. Concord military infantry, artillery and synths do not exist in 2004. Only the early bio-constructs. The test fails if a main-game enemy is named in a prequel chapter. The present-day roster is the one you have open.
+The prequel also has its own roster. Concord military infantry, artillery and synths do not exist in 2006. Only the early bio-constructs. The test fails if a main-game enemy is named in a prequel chapter. The present-day roster is the one you have open.
 
 ## performance
 

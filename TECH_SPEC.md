@@ -128,9 +128,9 @@ The scheme is fixed, and `tests/test_input_map.gd` enforces it:
 
 | | |
 | --- | --- |
-| move | `A` `D` |
-| slide | `Ctrl`, or `S` |
-| jump | `Space`, or `W` |
+| move | `W` `A` `S` `D` |
+| slide | `Ctrl` |
+| jump | `Space` |
 | ledge grab | `Q` |
 | interact | `E` |
 | Filament | `F` |

@@ -89,6 +89,8 @@ The full roster, with pronouns and acts, lives in `data/cast.json`. The canon te
 
 **UNDER REGULATION.** Lancer leaves the canopy core intact and walks back down into the overcast, walled-in city to run safe, scheduled laps forever.
 
+**THE SECOND FRACTURE.** Lancer makes no final choice. Every systemic crack in The Concord's containment logic is exploited in one continuous run, short-circuiting the area-denial grid. The system can never seal a sector wall or close the sky again. The war-organism lives on as a hollowed-out monument beneath an open sky.
+
 ## 2. movement
 
 Gameplay happens on X/z, with Y for height. Movement is camera-relative. `W` walks away from the camera, `S` walks back, `A` and `D` strafe. Speed reads off the horizontal vector. Precision reads off the jump arc.
@@ -312,7 +314,7 @@ The overheal is the game's second risk curve. A Ram shattered at 100 m/s is wort
 | utility | when | what it does |
 | --- | --- | --- |
 | **mission supply container** | main game | dead-drop tubes for drives and relays, built into alleys and stations |
-| **concord standard medical device** | both halves | dispenses a medkit worth 25 HP. Unlocked in 2004. Cracked open with a cipher key or gunfire in the present day, and gunfire sets off a local patrol chime |
+| **concord standard medical device** | both halves | dispenses a medkit worth 25 HP. Unlocked in 2006. Cracked open with a cipher key or gunfire in the present day, and gunfire sets off a local patrol chime |
 | **Pressure Valves** | main game | heavy wheel-valves on wind Regulators and Ventworks pipes that vent scalding steam onto patrols or open a high-velocity thermal |
 | **Coolant & Fuel Barrels** | both halves | pressurised steel drums that detonate when shot or kicked into a hazard, damaging Warp Synths or collapsing walkways |
 | **area locker** | main game | exposed junction boxes that override local area denial for 15 seconds when keyed |
@@ -458,7 +460,7 @@ Vertex-coloured low-poly models, with no per-pixel textures where you can avoid 
 
 **Ambient scenes** run in real time and the player is free to leave. Most of the story is ambient. **Major beats** freeze Lancer, stop world time, play the scene in-frame and resume control. There are 8 to 12 of them in the whole game.
 
-The Concord "speaks" through the world itself: containment bulletins on street displays, PA announcements, schedule boards. Diegetic, and no cutscenes.
+The Concord "speaks" through the world itself: containment bulletins on street displays, PA announcements, schedule boards — diegetic, with no cutscenes.
 
 **Dialogue** is short, in-frame, subtitled and skippable. There is no voice acting budget, so the game uses stylised "tuner" chirps and text.
 

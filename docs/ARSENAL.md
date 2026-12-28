@@ -28,7 +28,7 @@ The M-44 is a prequel weapon. The modern Concord grew past demolition charges. B
 
 ### 9mm pistol — service pistol, 9mm
 
-The standard-issue 2004 dispatch sidearm. Lightweight and accurate. It is the gun every carrier carries.
+The standard-issue 2006 dispatch sidearm. Lightweight and accurate. It is the gun every carrier carries.
 
 It works on Dartbugs, switches, valves and anything unarmoured; it does not work on chitin. Nine millimetre ammunition is shared with the V-9, so the two guns never compete for the same belt.
 
@@ -46,7 +46,7 @@ It is for long sightlines: a Napalm Mortar crew on a roof, an Overwatch marksman
 
 ### M-44 "Seam-Splitter" — breaching charge, prequel only
 
-A magnetic 2004 demolition brick. It opens collapsed concrete and welded airlocks, and it drops a weakened floor out from under a charging Concord Ram.
+A magnetic 2006 demolition brick. It opens collapsed concrete and welded airlocks, and it drops a weakened floor out from under a charging Concord Ram.
 
 Ilsa carries these; Lancer cannot. The Concord's grown shell does not take the charge.
 
@@ -56,7 +56,7 @@ A sawed-off pump-action breach shotgun loaded with hardened steel flechettes. It
 
 ### RPG — anti-tank rocket launcher, present day
 
-A heavy 2033 rocket launcher. It is the only thing in the ordinary arsenal that cracks a 200 HP Warp Synth, and it also cracks a reinforced barricade.
+A heavy 2026 rocket launcher. It is the only thing in the ordinary arsenal that cracks a 200 HP Warp Synth, and it also cracks a reinforced barricade.
 
 It is also the loudest thing Lancer can carry, and the Concord logs the noise. The Warp Synth does not care about the noise. The rest of the level does.
 
@@ -82,7 +82,7 @@ These are built into the level, not carried. They are the Concord's own infrastr
 
 **mission supply container.** Rusted vacuum tubes built into alleys and stations. Lancer deposits drives and relays mid-run, and a container in a chute is a container in another block. The chute decides how fast.
 
-**concord standard medical device.** A wall-mounted stainless-steel unit that dispenses a medkit worth 25 HP. It was unlocked in 2004; in the present day it has to be cracked open with a cipher key, or gunfire does it. Gunfire sets off a local patrol chime, so the medication costs you a patrol.
+**concord standard medical device.** A wall-mounted stainless-steel unit that dispenses a medkit worth 25 HP. It was unlocked in 2006; in the present day it has to be cracked open with a cipher key, or gunfire does it. Gunfire sets off a local patrol chime, so the medication costs you a patrol.
 
 **Pressure Valves.** Heavy industrial wheel-valves on wind Regulators and Ventworks pipes. They vent scalding steam onto patrols, or open a high-velocity thermal. A valve is a weapon that nobody thinks to shoot back.
 
