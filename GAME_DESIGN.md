@@ -10,7 +10,7 @@ Speed is not everything. A section might want movement, combat, puzzles or steal
 
 The Concord was made by people. High command dropped this war organism to stop a war. It worked. Now the world is caged under it.
 
-Lancer doesn't talk. Camera stays on Lancer, always, even in cutscenes. No separate film stuff.
+Lancer doesn't talk. Camera stays on Lancer, always, even in cutscenes. There is no separate film stuff.
 
 Low-poly 3D at 480×270. It looks like a diorama, with layered architecture, fog and big silhouettes.
 
@@ -52,7 +52,7 @@ The Concord's sensors read speed in the same unit the rest of the game uses. Fou
 
 ### Why Lancer
 
-Lancer Ivanov is a scientist. Lancer probed the Concord's intelligence and checked for sentience. Now Lancer tries to free the world from a mistake Lancer made. Lancer never speaks. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
+Lancer Ivanov is a scientist. Lancer probed the Concord's intelligence and checked for sentience. Now Lancer tries to free the world from a mistake Lancer made.
 
 A siege organism is built to stop factions coordinating. A scientist reconnecting isolated populations looks like a command network forming.
 
@@ -72,7 +72,7 @@ The game never answers that question.
 
 The full roster, with pronouns and acts, lives in `data/cast.json`. The canon test checks that every speaker in the dialogue file is on that list, and that only Lancer is silent and pronounless.
 
-- **Lancer Ivanov** (no pronouns). A scientist. Lancer never speaks. No pronouns in dialogue. No gendered voice direction. No gendered framing anywhere, in any locale.
+- **Lancer Ivanov** (no pronouns). A scientist who never speaks. No pronouns in dialogue, no gendered voice direction, no gendered framing anywhere in any locale.
 - **Ilsa Renn** (she/her). The prequel protagonist, Lancer's mentor, and a surviving scientist. She survived the Concord's drop, and she develops Lancer's superhuman modifications, applied in chapter one. She is silent in the prequel, like Lancer. In the present day she talks, and what she says is usually a route.
 - **THE CONCORD.** The siege organism itself. It speaks in containment logs and schedule bulletins, and it is never a face.
 - **Dr Aris Thorne** (he/him). Lead biomechanical containment researcher at the Longhorn Biological Facility in the Fracture Year. He gives Ilsa the facility's master override key during the drop. Twenty years later, Lancer finds his audio logs. And a frail, surviving Thorne inside the expanded Concord Monolith.
@@ -238,17 +238,17 @@ Every chapter opens in frame, with the camera on the player, and then lets loose
 | **P3** | **CONTAINMENT PROTOCOL** | 0 | the seed-cores land and the city starts growing walls in the street; Dr. Aris Thorne throws you the master override key | shifting geometry, escaping bulkheads, the first Rams |
 | **P4** | **THE SKY CLOSES** | 0 | the canopy closes like an iris | exterior climb, sealing airlocks |
 | **P5** | **ZERO CASUALTIES** | 0 | silence, a walled neighbourhood, and a PA saying the war is over | stealth, route-finding |
-| **1** | **THE LATTICE** | I | a ration tram through block 404, and Ilsa putting an off-manifest drive in your bag | traversal, patrol rhythms, mission supply container; Wall-Kiss Chain (F3), Gate Timing (F5) |
+| **1** | **THE LATTICE** | I | a ration tram through block 404, and Ilsa putting an off-manifest drive in your bag | traversal, patrol rhythms, mission supply container; Wall-Kiss Chain (F3), Gate Timing (F4) |
 | **2** | **CUSTOMS ROW** | I | checkpoint infiltration with a scanner arm sweeping your bag | pressure plates, area locker |
 | **3** | **NIGHT SEAL** | I | dusk. floodlights go out sector by sector and the bulkheads come down | alley ambushes with the K-12, slipping under doors |
 | **4** | **THE LOOP** | I | midnight in the lower tier, three neighbourhood reps around a shortwave set in Solberg's workshop | multi-route navigation, Overwatch evasion, escapes |
-| **5** | **VENTWORKS** | II | a storm grate, fifty feet, and house-sized turbines pulling air down from the scrubbers | vertical platforming, pressure Valve puzzles; Wind Pocket (F2), Regulator Overdraw (F6) |
-| **6** | **HOT PLENUM** | II | heat exchangers boiling under the grid, steam on timers | hazard timing, overpressure gates, Stiflers; The Long Fall (F9) |
-| **7** | **THE REGULATOR BELT** | II | six regulators in a row and a PA announcing a sweep | turbine sabotage, Jammers, riding exhaust; Cascade (F10) |
-| **8** | **SPINE BASEMENT** | II | ankle-deep water under the Spire, where the pillars are warm and no longer concrete | organic terrain, tendrils, Dartbug nests; Frame Skip (F8) |
+| **5** | **VENTWORKS** | II | a storm grate, fifty feet, and house-sized turbines pulling air down from the scrubbers | vertical platforming, pressure Valve puzzles; Wind Pocket (F2), Regulator Overdraw (F5) |
+| **6** | **HOT PLENUM** | II | heat exchangers boiling under the grid, steam on timers | hazard timing, overpressure gates, Stiflers; The Long Fall (F7) |
+| **7** | **THE REGULATOR BELT** | II | six regulators in a row and a PA announcing a sweep | turbine sabotage, Jammers, riding exhaust; Cascade (F8) |
+| **8** | **SPINE BASEMENT** | II | ankle-deep water under the Spire, where the pillars are warm and no longer concrete | organic terrain, tendrils, Dartbug nests; Frame Skip (F6) |
 | **9** | **THE QUIET LINE** | III | a trestle over the dead zone, capsules gliding on high-tension cables | Overwatch nests; Seam Skip (F1) |
 | **10** | **CARGO SPINE** | III | cranes loading sealed containers and a relay crate too heavy to pocket | Cargo slings, physics escort, the first C-01 Scatter strike |
-| **11** | **THE LONG FREIGHT** | III | the roof of an accelerating armoured train, into a canyon of interdiction nodes | moving-train combat, Warp Synths, RPG rockets; Sound Skip (F11) |
+| **11** | **THE LONG FREIGHT** | III | the roof of an accelerating armoured train, into a canyon of interdiction nodes | moving-train combat, Warp Synths, RPG rockets; Sound Skip (F9) |
 | **12** | **BLOCK SEAM** | III | a thousand-foot living sea-wall, and every siren on it going off at once | Bulkhead puzzles, SDO troopers, delivering the relay across the divide |
 | **13** | **THE FRACTURE YARD** | IV | the rail-yard from the prequel, frozen in time, with the Monolith cube standing over it | ruin exploration, Rams at 100 m/s |
 | **14** | **THE MONOLITH** | IV | inside the swallowed Longhorn facility, and an elderly Thorne tapping on the glass of an observation bunker | lab labyrinth, SDO troopers, Jammers, Warp Synths, the Arc-Lance |
@@ -279,7 +279,7 @@ Run, slide, jump, wall-jump, ledge grab, air control and speed.
 
 ### Wind
 
-**Thermals** are updrafts. Hold the direction to climb, and the exit timing is pure precision. **Crosswinds** push laterally and read from the particle direction. **Regulation fields** are Concord zones that cancel wind. Movement is normal in them, which is what makes them eerie and slow. **Wind regulators** are the Concord's machines: kill one to kill the wind in a zone, or ride the exhaust (F6 Overdraw).
+**Thermals** are updrafts. Hold the direction to climb, and the exit timing is pure precision. **Crosswinds** push laterally and read from the particle direction. **Regulation fields** are Concord zones that cancel wind. Movement is normal in them, which is what makes them eerie and slow. **Wind regulators** are the Concord's machines: kill one to kill the wind in a zone, or ride the exhaust (F5 Overdraw).
 
 ### Combat
 
@@ -397,11 +397,11 @@ The escalation runs with the acts. Act I gives you one scheduled gate per sectio
 
 ## 11. open
 
-Free and open source, with the community free to build versions of the game with different storylines. Not an SDK.
+Free and open source, with the community free to build versions of the game with different storylines.
 
 ### Position
 
-WindShear is a **complete, playable game**, and it is open source. Not a toolset with an example project. The engine code is in the repo. So are the levels, the art, the audio and the official story. Anyone can change the story without asking anyone.
+WindShear is a complete, playable game, and it is open source. Not a toolset with an example project. The engine code is in the repo, along with the levels, the art, the audio and the official story. Anyone can change the story without asking anyone.
 
 ### Alternate Storylines
 
@@ -413,15 +413,9 @@ Distribution is an **Edition browser** inside the game. It scans `user://edition
 
 ### Licensing
 
-| asset class | license | rationale |
-| --- | --- | --- |
-| game code | **GPL-2.0-or-later** | anyone who ships a version built on this code must also ship its source under the same terms. Godot is MIT → compatible. |
-| game content (levels, models, audio, art) | **CC-BY-SA 4.0** | reusable in other games, commercial included; derivatives share alike. |
-| official story layer | **CC-BY-SA 4.0** | alternate storylines inherit share-alike. |
-| community Editions | **must be open source** and gpl-cc-compatible to be published to the official index | the index validates the declared license. Code in an Edition is GPL by inheritance; pure-data Editions are bound by the share-alike on the story assets they reuse. |
-| trademarks ("WINDSHEAR", "the Concord") | not licensed; nominative use allowed | do not let forks become official |
+Code is GPL-2.0-or-later, content is CC-BY-SA 4.0. See `CONTRIBUTING.md` §licence and `TECH_SPEC.md` §10 for the full policy.
 
-The game is **free forever**: no monetisation, no ads, no telemetry. There is an optional donation link and nothing else.
+The game is free forever: no monetisation, no ads, no telemetry. There is an optional donation link and nothing else.
 
 Shipping a build means shipping the source with it. The public repo plus the release tag satisfies GPL §3, so no separate source tarball is needed. There is no DRM, no activation and no always-online check, and there is no proprietary-linking exception either. If closed-source commercial games are wanted one day, that is a deliberate policy reversal.
 
@@ -495,16 +489,6 @@ Art pass, audio, onboarding, menus, localization scaffolding. The gate is a publ
 ### Milestone 4 — Community Era (ongoing)
 
 Edition index, community maps, seasonal Fracture events (new Fractures added, never removed).
-
-## 15. questions
-
-1. **The Concord's endgame.** Does Lancer destroy it, reform it or outrun it? The three endings cover the range of it, but the middle-act reveal still needs locking.
-2. **The team.** Lancer runs for people now: Ilsa, Solberg, Talia and the Free-Band network. What is the network called in the fiction? What happens to it when the Concord starts asking questions?
-3. **Solberg and the Arc-Lance.** He assembles the L-01 out of regulator parts. The prototype itself is in the Monolith in Act IV. Does he meet Lancer again between the yard and the Monolith, or does Lancer carry the prototype alone?
-4. **Fracture disclosure.** Ship with nothing documented, so it is a pure hunt, or seed one per chapter? I would seed 3 and let the other 6 be found.
-5. **Edition scope.** How much of the 25×12 grid can an Edition rewrite before it stops being WindShear?
-6. **Wind in Chapter 1.** Introduce wind late, in Chapter 5, so it lands by contrast, or front-load it?
-7. **The prequel's length.** Five chapters is twenty-four hours of game time before the present day starts. Is that the right size for a prologue, or should the prequel be a cut-down version of the same chapters?
 
 ## appendix a
 

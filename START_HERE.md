@@ -6,7 +6,7 @@ The project is a clean base. The game content was taken out on purpose: the menu
 
 ## Run It
 
-You want Godot 4.7.2, the same build CI uses. Not 4.6, not 4.8.
+You want Godot 4.7.2, the same build CI uses, not 4.6 or 4.8.
 
 ```bash
 git clone https://github.com/glossyxp-dot/windshear.git
