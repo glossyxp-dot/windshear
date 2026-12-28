@@ -40,7 +40,7 @@ Everything is open source, code and content alike. An Edition is a folder of JSO
 | Camera | First person on the eye, mouse locked in the middle, dot crosshair |
 | Look | Low-poly 3D at 480×270, layered depth, nearest-neighbour upscale |
 | Fractures | Nine deliberate stable nameable bugs, mastery content |
-| Structure | 25 chapters × 12 sections in seven acts, Act One is a prequel |
+| Structure | 25 chapters × 12 sections in seven acts, Act 0 is a prequel |
 | Lancer | Lancer Ivanov, no pronouns anywhere, never speaks |
 | Controls | The mouse is the camera and the triggers, the keyboard carries the rest |
 | Speed | Metres per second, on the HUD and in every document |

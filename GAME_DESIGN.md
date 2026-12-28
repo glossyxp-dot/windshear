@@ -401,7 +401,7 @@ Free and open source, with the community free to build versions of the game with
 
 ### Position
 
-WindShear is a complete, playable game, and it is open source. Not a toolset with an example project. The engine code is in the repo, along with the levels, the art, the audio and the official story. Anyone can change the story without asking anyone.
+WindShear is a complete, playable game. It is open source, not a toolset with an example project. Anyone can change the story without asking anyone.
 
 ### Alternate Storylines
 
