@@ -6,7 +6,7 @@ The project is a clean base. The game content was taken out on purpose: the menu
 
 ## Run It
 
-You want **Godot 4.7.2**, the same build CI uses — not 4.6, not 4.8.
+You want Godot 4.7.2, the same build CI uses. Not 4.6, not 4.8.
 
 ```bash
 git clone https://github.com/glossyxp-dot/windshear.git
@@ -51,7 +51,7 @@ Everything else. The code for the game itself is not written yet.
 1. **Debug the first-person view.** It is built and it is the main scene, so **F5** goes straight into it. `docs/FPS_VIEW.md` says how it is put together: the camera on the eye, the mouse locked in the middle, a dot for the crosshair, a 110° lens. Check it, change what you do not like. The lens is a number in the Inspector; the pitch clamp is a number on the head.
 2. **Build the movement sandbox.** Type `SB.01` in the level tools panel, press **create sandbox scene**, and lay the room out with the pieces in `world/kit/`. `data/sandboxes/README.md` has the flow. Then run, strafe, slide, jump, wall-jump. The numbers are settled and pinned by `TECH_SPEC.md` §3, and the research behind them is in `docs/MOVEMENT_RESEARCH.md`.
 3. **Draw a map in TrenchBroom.** It is installed at `~/Applications/TrenchBroom.AppImage`, with the WindShear game installed beside it. **File → New map** offers **WindShear**. Draw the base of a section, save it in `maps/`. The converter turns it into a section and the game runs it. The game folder has 789 generic CC0 placeholder pictures, and the material can be picked with the mouse. `tools/trenchbroom/README.md` has the names and the commands; `docs/AUTHORING.md` has the four steps.
-4. **Make the interface.** There is no menu and no HUD yet — `ui/kit/` went out with the rest of the interface. `docs/AUTHORING.md` says how the theme, which is the pieces, worked.
+4. **Make the interface.** There is no menu and no HUD yet. `ui/kit/` went out with the rest of the interface.
 5. **Install the export templates** for 4.7.2. You cannot export without them.
 6. **Build level 2.** `2.01` is the first section that has to be fun.
 7. **Do the art** by hand in the editor. `docs/AUTHORING.md` covers the materials, the theme, the fonts and the resolution.
@@ -78,7 +78,7 @@ Everything else. The code for the game itself is not written yet.
 | tick | 60 Hz fixed, `max_physics_steps_per_frame` 4 |
 | ground plane | gameplay on X/z, Y for height. Movement is camera-relative; `W`/`S` walk, `A`/`D` strafe |
 
-`tests/test_tuning.gd` asserts all of that against `TECH_SPEC.md` §3. Change one without the other and the build fails — that is the deal.
+`tests/test_tuning.gd` asserts all of that against `TECH_SPEC.md` §3. Change one without the other and the build fails. That is the deal.
 
 One more rule: no `randf()` in gameplay logic. Section randomness comes from a seeded `RandomNumberGenerator` per section, so ghosts and replays match. It is a small rule to write down, and it is also the rule that decides whether a leaderboard means anything. So it stays written down.
 
