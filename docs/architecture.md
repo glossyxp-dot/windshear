@@ -135,7 +135,7 @@ Two decisions in it are worth knowing about.
 
 The **positions are relative to the section root**, not to the world. The section is placed in the world when it loads, and a position in world space would be applied twice. The point walks up its parents by hand because `global_transform` cannot be read on a scene that is not in the tree, and the exporter reads scenes that are not in one.
 
-The **points are sorted by where they sit in the scene**. The order points come out of the scene tree is not a promise, and a data file that reshuffles itself every export is a file nobody reviews.
+The **points are sorted by where they sit in the scene**. The order points come out of the scene tree is not guaranteed, and a data file that reshuffles itself every export is a file nobody reviews.
 
 The game loads the scene, and the JSON is the mirror the tests compare against. A changed scene that has not been exported fails the build instead of shipping data nobody looked at.
 
@@ -237,7 +237,7 @@ The official index refuses to list an Edition unless it declares an open licence
 
 The look of WindShear is a **low pixel density**. The picture is drawn into a 480×270 buffer and blown up with nearest-neighbour filtering, so every pixel of the game is a big square block.
 
-That is the whole effect. It is not an emulation of a 1990s console: there is no vertex wobble, no swimming texture, no five-bit colour and no dither. The shader is a plain lit surface, and the chunkiness comes from the buffer.
+That is the whole effect. No vertex wobble, no swimming texture, no five-bit colour and no dither. The shader is a plain lit surface, and the chunkiness comes from the buffer.
 
 ### Where the Density Lives
 
@@ -313,7 +313,7 @@ It has to call `ProjectSettings.save()` so Godot will serialise the input events
 
 ## 8. Deliberate, and It Looks Wrong
 
-The test runner is a scene, not a script. A `--script` main loop does not register the autoload singletons as global identifiers, so `WsGame` will not compile there. See `docs/testing.md` §5.
+The test runner is a scene (`res://tests/run_all.tscn`). See `docs/testing.md` §5.
 
 The autoload has no `class_name`. A global class with the same name would shadow it.
 

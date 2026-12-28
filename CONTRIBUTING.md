@@ -30,7 +30,7 @@ If you find a new one, name it. Give the exact inputs, frame numbers if you have
 
 **A shipped Fracture is never removed or altered. Only added.** Somebody has a route recorded against version 1 of it, and that route has to keep working. Leaving a weird bit of physics in the game is a smaller sin than breaking everybody's splits.
 
-The `wall_kiss_chain` Fracture still says "stacks to ×5" in the registry. That rule is why the base chain is three wall-jumps.
+The `wall_kiss_chain` Fracture extends the chain to five (see `TECH_SPEC.md` §3).
 
 ## canon
 
@@ -42,7 +42,7 @@ The cast, the arsenal, the enemy roster and the player's numbers live in `data/c
 
 **Ilsa is silent in the prequel.** The five Fracture Year chapters are played as her. She does not speak in them, the same way Lancer does not. She starts talking again in the present day.
 
-The prequel also has its own roster. Concord military infantry, artillery and synths do not exist in 20XX. Only the early bio-constructs. The test fails if a main-game enemy is named in a prequel chapter. The present-day roster is the one you have open.
+The prequel also has its own roster. Concord military infantry, artillery and synths do not exist in 2004. Only the early bio-constructs. The test fails if a main-game enemy is named in a prequel chapter. The present-day roster is the one you have open.
 
 ## performance
 
@@ -58,11 +58,11 @@ The per-cell numbers are checked by `tools/cell_budget_checker.gd`, and the fram
 
 ## clicking
 
-The map is drawn in TrenchBroom. Sections, points and GUIs are made in the editor. Assets are imported in the Godot dock. Code is maintenance. It keeps the numbers honest and keeps the designers safe.
+The map is drawn in TrenchBroom. Sections, points and GUIs are made in the editor. Assets are imported in the Godot dock. Code keeps the numbers honest.
 
 ## before
 
-- [ ] You have read `GAME_DESIGN.md`. It is the spec, not a mood board.
+- [ ] You have read `GAME_DESIGN.md`. It is the spec.
 - [ ] New mechanics fit the existing verbs. Run, slide, jump, wall-jump, filament, wind. A new core verb is a design conversation before it is a PR.
 - [ ] The camera never leaves Lancer. Major beats freeze the player and the world, and the framing stays composed because the camera is Lancer's.
 - [ ] 60 Hz determinism holds. No `randf()` in gameplay logic. Use the section-seeded generator so ghosts and replays match.

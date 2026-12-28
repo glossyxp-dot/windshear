@@ -103,7 +103,7 @@ The gamepad has its own layout:
 | primary fire | right trigger |
 | alt fire | left trigger |
 
-The wall-jump is not a separate button: slide into a wall and press jump while the touch is armed. The base chain is three wall-jumps and tops out at 16.4 m/s, and the shipped `wall_kiss_chain` Fracture takes the chain to five and the ceiling to 18.0 m/s.
+The wall-jump is slide into a wall and press jump while the touch is armed. Ceiling and chain length are in `TECH_SPEC.md` §3.
 
 The full control table is in `docs/CONTROLS.md`.
 
@@ -113,9 +113,9 @@ The full control table is in `docs/CONTROLS.md`.
 
 ## map
 
-The base of a section is drawn in **TrenchBroom** — the floor, the walls, the platforms, the slopes and the points. It is the modern Hammer: a 2D grid and a 3D view side by side, brushes you pull out of the room, point entities you drop in, and a text `.map` file you can read in a diff.
+The base of a section is drawn in TrenchBroom. The floor, the walls, the platforms, the slopes and the points. It is the modern Hammer: a 2D grid and a 3D view side by side, brushes you pull out of the room, point entities you drop in, and a text `.map` file you can read in a diff.
 
-TrenchBroom is a drawing tool here, not a level editor for the whole game. The game's **textures** are made in Godot, the **screens** are Godot scenes, and the **story** is plain JSON. Nothing about the map is textured in TrenchBroom.
+TrenchBroom is a drawing tool here. The game's textures are made in Godot, the screens are Godot scenes, and the story is plain JSON. Nothing about the map is textured in TrenchBroom.
 
 It is already installed at `~/Applications/TrenchBroom.AppImage`, and there is a menu entry for it. The WindShear game is installed beside it, and **File → New map** offers **WindShear**, so the entities come out of a list instead of being typed.
 
@@ -251,7 +251,7 @@ A pause menu is a canvas layer with **process mode** set to **always**, and the 
 
 The look of the game is a **low pixel density**. The picture is drawn into a 480×270 buffer and blown up with nearest-neighbour filtering, so every pixel is a big square block.
 
-It is not a console emulation. There is no vertex wobble, no swimming texture, no five-bit colour and no dither. Those were tried and taken out again: the wobble bent the walls, and the colour depth made the dark walls disappear into the sky.
+No vertex wobble, no swimming texture, no five-bit colour and no dither. Those were tried and taken out again: the wobble bent the walls, and the colour depth made the dark walls disappear into the sky.
 
 You do not have to do anything to it. The numbers live in `addons/windshear/render/ws_pixel_density.gd`, the project settings say the same thing, and the game pins the window to the buffer when it boots. An editor that rewrites the settings cannot change the look behind your back.
 
@@ -290,7 +290,7 @@ To dress a surface, select a `MeshInstance3D` in the scene, go to *Inspector →
 
 To make a new one, right-click `assets/materials/` in the FileSystem dock, choose *new resource…* → *ShaderMaterial*, point its shader at `ws_surface.gdshader`, and save it in the same folder. It turns up in *quick load*, like the others.
 
-The part that matters: a material is a **file**, not an inline block buried in the scene. A file can be reused, edited once and updated everywhere, and it survives a scene rewrite. The test suite checks that every surface points at a file under `assets/` using the surface shader. A stray inline material fails CI.
+A material is a file, not an inline block buried in the scene. A file can be reused, edited once and updated everywhere. It survives a scene rewrite. The test suite checks that every surface points at a file under `assets/` using the surface shader.
 
 ## light
 
@@ -302,7 +302,7 @@ You do not light a map. The first-person view lights it for you, the same way in
 | the fill light | the ambient colour of `assets/environments/section_light.tres`, what keeps a wall turned away from the sun from being black |
 | the sky | the background colour of the same file |
 
-If a surface you drew comes out black, it is not the material: it is a surface that turned away from the sun, and the fill light is what gives it its shape. Change the environment file and every section changes with it.
+If a surface you drew comes out black, it is a surface that turned away from the sun. The fill light is what gives it its shape. Change the environment file and every section changes with it.
 
 A room made of one material has no depth in it, so the mapper's converter gives each shape a material of its own: the floor wears the deep material, the walls wear charcoal, and the things you stand on wear the bright surface. Say the material in the brush name when you want a different one — `floor_glow` is a floor that glows.
 
@@ -314,7 +314,7 @@ In *project settings → display → window*:
 | --- | --- | --- |
 | viewport width / height | 480 / 270 | the internal buffer. Every pixel of the game is one of these |
 | window width / height override | 960 / 540 | exactly 2× the buffer |
-| stretch mode | `canvas_items` | scales the canvas, not the 3D buffer |
+| stretch mode | `canvas_items` | scales the canvas |
 | stretch aspect | `keep` | no stretching, letterboxed instead |
 
 960×540 is 2× 480×270, so every internal pixel lands on a clean 2×2 block. 1440×810 (3×) and 1920×1080 (4×) behave the same way. 1280×720 does not — it is 2.67×, so the last row and column get squeezed unevenly. If you want a bigger window, pick a multiple.

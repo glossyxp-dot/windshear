@@ -78,9 +78,9 @@ This is built — a section is made in the editor without touching a script.
 
 ### Drawing the Base in TrenchBroom
 
-The base of a section is drawn in **TrenchBroom** — the floor, the walls, the platforms, the slopes and the points. That is the modern Hammer, a 2D grid and a 3D view side by side, writing a text `.map` file that a program can read, a test can check, and a reviewer can read in a diff.
+The base of a section is drawn in TrenchBroom. The floor, the walls, the platforms, the slopes and the points. That is the modern Hammer: a 2D grid and a 3D view side by side, writing a text `.map` file that a program can read, a test can check, and a reviewer can read in a diff.
 
-TrenchBroom is a drawing tool here, not a level editor for the whole game. The textures, the screens, the GUI and the story all stay in Godot.
+TrenchBroom is a drawing tool here. The textures, the screens, the GUI and the story all stay in Godot.
 
 It is installed at `~/Applications/TrenchBroom.AppImage`, and the WindShear game is installed beside it:
 

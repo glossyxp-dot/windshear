@@ -15,9 +15,7 @@ Godot 4.7.2, Compatibility renderer, low-resolution 3D. The gameplay is full 3D 
 | fog | aggressive, per-layer | depth cueing and hides draw distance |
 | surface shader | a plain lit surface: colour, texture, glow | the look is the buffer, not the shader |
 
-The picture is drawn into a 480×270 buffer and blown up nearest-neighbour, so every pixel of the game is a big square block.
-
-It is not a console emulation. No vertex snapping, no affine warping, no five-bit colour, no ordered dither. The shader is now a plain lit surface with no vertex stage.
+The picture is drawn into a 480×270 buffer and blown up nearest-neighbour, so every pixel of the game is a big square block. No vertex snapping, no affine warping, no five-bit colour, no ordered dither. The shader is a plain lit surface with no vertex stage.
 
 The numbers live in `addons/windshear/render/ws_pixel_density.gd`, and `tests/test_surface.gd` asserts the same values against the project's own display settings. The window is pinned to the buffer at boot:
 
@@ -120,7 +118,7 @@ The **16.4 m/s ceiling** is a hard horizontal speed limit on the boost: 14.0 (ru
 
 The shipped `wall_kiss_chain` Fracture is what the old 18.0 m/s belongs to. Its registry text says "stacks to ×5". The Fracture raises the cap to five and the ceiling to 18.0 m/s (14.0 + 5 × 0.8), and the controller exposes `enable_wall_kiss_chain_fracture()` for it.
 
-The base number moved down, not the Fracture moving up. The cap was three all along in the design, and the shipped registry text was the only place saying five.
+The cap was three all along in the design. The shipped registry text was the only place saying five.
 
 ### Input Map
 
@@ -308,20 +306,7 @@ windshear/.
 
 ### Licensing Summary
 
-| part | license | effect |
-| --- | --- | --- |
-| game code | **GPL-2.0-or-later** | anyone who ships a version built on this code must also ship its source under the same terms. Godot 4.7 is MIT → compatible. |
-| content (levels, models, audio, art) | **CC-BY-SA 4.0** | reusable in other games, commercial included; derivatives share alike. |
-| official story layer | **CC-BY-SA 4.0** | alternate storylines inherit share-alike. |
-| community Editions | **open source required** for the official index | code is GPL by inheritance; data-only Editions are bound by the share-alike on reused assets. |
-
-### What GPL Means
-
-- **Source conveyance.** The public repo + release tag *is* the corresponding source for every build (§3). No extra source archive needed.
-- **No restrictions on running.** No DRM, no activation, no mandatory online check, no phone-home. Those would violate the license.
-- **No proprietary-linking exception.** Closed-source games cannot link the engine, and that is intentional: it is the mechanism that keeps community versions open.
-- **Contributions.** Every PR lands under GPL-2.0-or-later (see `CONTRIBUTING.md`). Asset PRs land under CC-BY-SA 4.0.
-- **Third-party code.** Everything vendored goes in `NOTICE` with its own license and must be GPL-2.0-compatible. Godot (MIT), GUT/GdUnit (MIT). Any CC0 art must be listed.
+Code GPL-2.0-or-later, content CC-BY-SA 4.0, Editions open source. See `CONTRIBUTING.md` §licence for the full policy.
 
 ### Edition Format
 

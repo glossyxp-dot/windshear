@@ -60,23 +60,23 @@ The mouse handles the camera and both triggers. It is already in your hand, poin
     turnaround          14.00    14.00      0      0      0     0.00.
 ```
 
-The plain run hits 14.00 m/s — exactly the run speed.
+The plain run hits 14.00 m/s. Exactly the run speed.
 
-The bunny hop jumps on every landing, 19 times, and reaches 14.27 m/s. That's zero point two seven above a plain run, so it's not a speed exploit: it's the air cap being spent a little at a time, which is the whole point of the cap.
+The bunny hop jumps on every landing, 19 times, and reaches 14.27 m/s. That is zero point two seven above a plain run. It is not a speed exploit. The air cap is being spent a little at a time, which is the whole point of the cap.
 
 The slide-hop reaches 14.43 m/s. Sliding into a jump costs a little speed, buys a little height, and the net is a small gain.
 
-The air flick runs right then pulls left in the air. It peaks at 14.00 and ends at 3.60 — you can steer, but you can't cheat.
+The air flick runs right then pulls left in the air. It peaks at 14.00 and ends at 3.60. You can steer. You cannot cheat.
 
-The base wall-jump chain reaches 16.40 m/s. It's capped at three, and each wall-jump adds 0.8 m/s: 14.0 + 3 × 0.8 = 16.4. A turnaround comes back to 14.00. The turn costs nothing in the long run — it costs frames, and frames are the currency of this game.
+The base wall-jump chain reaches 16.40 m/s. It is capped at three. Each wall-jump adds 0.8 m/s: 14.0 + 3 × 0.8 = 16.4. A turnaround comes back to 14.00. The turn costs nothing in the long run. It costs frames. Frames are the currency of this game.
 
 The suite asserts four invariants for every technique: speed under the ceiling, depth finite, air cap holds, wall-jump chain cap holds. It also checks this:
 
 > Bunny hopping is not a speed exploit.
 
-If that assertion fails, somebody changed the physics on purpose. The change has to be argued for, not assumed.
+If that assertion fails, somebody changed the physics on purpose. The change has to be argued for.
 
-## 4. The Wall-Jump Ceiling, a Bug That Was Found
+## 4. The Wall-Jump Ceiling
 
 The wall-jump is a WindShear verb. The movement research calls the chain a wall-kiss and the code keeps that name; the player-facing word is wall-jump. A slide opens a two-frame window touching a wall. Inside that window arms the jump. Jumping while armed gives +0.8 m/s. In the base game the chain is three wall-jumps long.
 
@@ -86,13 +86,13 @@ The first version had a chain cap but no speed ceiling. The discovery harness re
     wall-kiss chain     26.00    26.00     15      0      5     0.00.
 ```
 
-26 m/s — nearly twice the run speed, from holding a button against a wall. Each kiss added 0.8 m/s, each kiss retriggered the next, and nothing stopped it except touching the ground and starting over. A route along a wall at 26 m/s was not a technique. It was a different movement game stacked on the first one, and it made every other speed number meaningless. The greybox has a guide wall at z = -0.5 so this would be found early.
+26 m/s. Nearly twice the run speed, from holding a button against a wall. Each kiss added 0.8 m/s. Each kiss retriggered the next. Nothing stopped it except touching the ground and starting over. A route along a wall at 26 m/s was not a technique. It was a different movement game stacked on the first one. It made every other speed number meaningless. The greybox has a guide wall at z = -0.5 so this would be found early.
 
-The fix: a **hard horizontal speed ceiling of 16.4 m/s** for the base chain, with a base cap of three. Three boosts still hit exactly 16.40 m/s, so the mechanic keeps its full value — it just can't be farmed into a bigger number.
+The fix: a hard horizontal speed ceiling of 16.4 m/s for the base chain, with a base cap of three. Three boosts still hit exactly 16.40 m/s. The mechanic keeps its full value. It just cannot be farmed into a bigger number.
 
-The shipped `wall_kiss_chain` Fracture extends the chain to five and the ceiling to **18.0 m/s**. Its registry text says "stacks to ×5", and registry text never changes once shipped. `enable_wall_kiss_chain_fracture()` applies it.
+The shipped `wall_kiss_chain` Fracture extends the chain to five (see `TECH_SPEC.md` §3).
 
-The exploit was not designed in. Nothing in the code said "chain infinitely." It followed from an uncapped boost, and the harness found it by playing the technique and printing the number. The fix was a ceiling, not a removal. The technique still works and still rewards the player who sets it up. It just can't be farmed.
+The exploit was not designed in. Nothing in the code said "chain infinitely." It followed from an uncapped boost. The harness found it by playing the technique and printing the number. The fix was a ceiling. The technique still works and still rewards the player who sets it up. It just cannot be farmed.
 
 Sometimes the distance between a good speedrun technique and a movement exploit is one missing clamp. The only way to know which one you have is to go and look. That's the rule in `docs/MOVEMENT_RESEARCH.md` §16.2.
 
@@ -127,7 +127,7 @@ The speed-meter suite covers the current reading, peak, reset and units. It read
 
 The world-data suite keeps the 25×12 grid, prequel, gate schedule, Fracture registry, endings and beats together. The canon suite covers the cast, silence, arsenal and enemy roster, plus the numbers and the documents that have to agree with them. The TrenchBroom suite reads hand-written map fixtures, works out the shape of the brushes, turns map units into metres, places the points with the ids the trigger and the schedule expect, lays a ramp along a slope, and checks the converter never writes over a section that is already there. The surface suite checks that the shader is a plain lit surface: none of the old console emulation is left in it, and the four mapmaking materials use it. The pixel density still says what the technical specification says.
 
-The first-person suite holds the two rules that are easy to break by accident. The camera sits on the node that turns, so the view is first person and not an orbit. The pitch stops at 80 degrees, so the world never turns over. It also holds the capsule and the 1.7 m eye, the 110-degree lens across the picture, the crosshair and the mouse capture.
+The first-person suite holds the two rules that are easy to break by accident. The camera sits on the node that turns, so the view is first person. The pitch stops at 80 degrees, so the world never turns over. It also holds the capsule and the 1.7 m eye, the 110-degree lens across the picture, the crosshair and the mouse capture.
 
 The movement suite matters most to the game: a one-frame error in the coyote window is invisible in a screenshot and ruins every recorded route, so it is asserted to the frame.
 
@@ -146,7 +146,7 @@ godot --headless --path . res://tests/run_all.tscn
 godot --headless --path . --script res://tools/cell_budget_checker.gd
 ```
 
-The runner is a scene (`res://tests/run_all.tscn`), not a `--script` main loop. A script main loop does not register the autoload singletons as global identifiers: `WsGame` fails to compile there. A suite that touches the menu cannot be written at all. It exits non-zero when a check fails, so CI is one line.
+The runner is a scene (`res://tests/run_all.tscn`). See `docs/testing.md` §5.
 
 ## 7. Not Here Yet
 

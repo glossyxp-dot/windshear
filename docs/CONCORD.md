@@ -119,7 +119,7 @@ Gates per section go up with the acts, and the schedule slows down as it goes. T
 Three rules hold it together so the argument cannot drift into a straight fight:
 
 1. The Concord is human-made — even the parts that grew.
-2. Both sides have killed people. The Concord's record is not clean, and the endings only work if it is not.
+2. Both sides have killed people. The Concord's record is not clean. The endings only work if it is not.
 3. Lancer does not fight it. Lancer crosses it.
 
-Break one of those and it is not a balance patch. It is a different game.
+Break one of those and it is a different game.

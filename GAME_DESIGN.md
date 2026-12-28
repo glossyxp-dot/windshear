@@ -6,19 +6,17 @@ Twenty years ago, the Longhorn Biological Facility made a hypersmart organism th
 
 ## 0. pillars
 
-Speed's not everything. You've got movement, combat, puzzles, stealth. A section might want one and punish you for using another.
+Speed is not everything. A section might want movement, combat, puzzles or stealth, and punish you for using the wrong one.
 
-The Concord was made by people. It's a war organism that high command dropped to stop a war. It worked. Now the world's caged under it.
+The Concord was made by people. High command dropped this war organism to stop a war. It worked. Now the world is caged under it.
 
-Lancer doesn't talk.
+Lancer doesn't talk. Camera stays on Lancer, always, even in cutscenes. No separate film stuff.
 
-Camera stays on Lancer. Always. Even in cutscenes. No separate film stuff.
+Low-poly 3D at 480×270. It looks like a diorama, with layered architecture, fog and big silhouettes.
 
-Low-poly 3D at 480×270. Looks like a diorama. Layered architecture, fog, big silhouettes.
+Some cracks ship on purpose. Concord is old and patched. If you're good you can find them and use them.
 
-Some cracks ship on purpose. Concord's old. Patched. If you're good you can find them and use them.
-
-Everything's open. Code, assets, level format. Make your own storyline without asking anyone.
+Everything is open: code, assets, level format. Make your own storyline without asking anyone.
 
 ## 1. concord
 
@@ -82,8 +80,8 @@ The full roster, with pronouns and acts, lives in `data/cast.json`. The canon te
 - **Henrik Solberg** (he/him). An underground block machinist in Quarantine Block 404 and a former Wind Regulator technician. He repairs salvaged rifles and assembles the L-01 Arc-Lance out of regulator parts.
 - **Talia Korr** (she/her). A signal operator for the Free-Band network. She links shortwave transmitters across the block Seam, and she feeds Lancer tactical intel over a one-way earpiece while Lancer stays silent.
 - **CIVIL DEFENSE.** The civil-defence broadcasts of the Fracture Year. A channel carrying Concord military traffic only. Orders to infantry and hardware, never aimed at civilians.
-- **Warden Saye** (she/her). Cut. Too close to a familiar type. Nobody fills her slot.
-- **FIRST RUNNER**. Cut. No couriers, no designation.
+
+**Cut.** Warden Saye (she/her). FIRST RUNNER. Neither has a role in the shipped game.
 
 ### Endings
 
@@ -106,20 +104,6 @@ Gameplay happens on X/z, with Y for height. Movement is camera-relative. `W` wal
 | ledge grab | `Q` at a ledge | 0.15 s snap, generous corner correction |
 | air control | `W` `A` `S` `D` in air | strong but not total; air-strafe mini-accel (precision tech) |
 
-The player walks in whatever direction the camera faces. `W` always means "forward from where I'm looking", not "forward in world space". Top speed is 14 metres per second. Acceleration is quick and snappy. Momentum is not preserved on turnaround: run east at full speed, spin to face west, and you stop, then run west. It keeps the movement predictable.
-
-Slide is triggered by holding `Ctrl` while running. It lowers the profile so the player fits through gaps too small to walk through. It preserves speed, so sliding is never a penalty. It is cancellable: jump out of it at any time. It has a friction ramp, so holding it too long gradually slows the slide down. Slide is the bridge between running and jumping, and the setup for most advanced techniques.
-
-Jump is triggered by `Space`. Jump height is variable: tap for a short hop, hold for a full jump. Coyote time is 8 frames: jump after running off a ledge, while already falling. Input buffer is 10 frames: press `Space` just before landing and the jump triggers the moment your feet touch the ground. Both exist so the player never loses a jump to one frame of bad timing. Double jump works in the air, a second chance to correct a mistake or extend a jump.
-
-Wall contact happens automatically when the player runs into a wall. The player slides along the surface, preserving speed. This is the setup for the wall-jump chain: three jumps long in the base game. Each jump adds speed, and chaining them is one of the fastest ways to move through the game. The wall-jump is armed by a slide. Slide into the wall, jump while the touch is still active. It is the core of the movement system's depth.
-
-Ledge grab is triggered by `Q` near a ledge. It snaps the player to the ledge in 0.15 seconds with generous corner correction. No pixel-perfect precision required. It is a recovery tool. A way to avoid falling because a jump was one pixel off, and a way to reach areas that would otherwise be unreachable.
-
-Air control lets the player steer while in the air using `W` `A` `S` `D`. It is strong but not total. The player cannot completely override momentum, but can make meaningful adjustments. The **air-strafe mini-accel** is a precision technique. Skilled players time air input to squeeze extra speed out of a jump. It separates a good player from a great one. A beginner jumps and hopes. A great player threads gaps that should not be possible.
-
-The mouse is the camera. It also does the two triggers. Everything else is WASD, a normal walk-around cluster. The walk follows the camera, so turning the view turns the route. The full scheme lives in `docs/CONTROLS.md`.
-
 ### Techniques
 
 Every boost comes from a specific, nameable input sequence. The speedrun scene calls these **moves**:
@@ -130,19 +114,9 @@ Every boost comes from a specific, nameable input sequence. The speedrun scene c
 - **Thread.** Passing through a gap with less than 0.8 m of clearance without touching it. Style points and a little speed on exit.
 - **Fracture dash.** The deliberate bugs (§4).
 
-Slide then jump at the end of the slide. The slide preserves speed; the jump converts it into height and distance. Faster than running and jumping separately. Slide-hop is the bread-and-butter combo. Reliable, repeatable, the foundation for more advanced techniques.
-
-Slide into a wall, jump while the touch is armed. Each jump adds 0.8 m/s. Chain them: three in the base game, five with `wall_kiss_chain`. The fastest way to move through the game, and the hardest to master. Time the jump perfectly, hit the wall at the right angle, chain without losing momentum. A skilled player runs a chain across a level. A beginner cannot get the first jump.
-
-Pick up an Overcharge cell: 12 seconds of +18% speed, timer visible. Overdrive is risk/reward. Use it now in a tricky section, or save it for the final sprint. The timer forces the calculation: is the boost worth using right now?
-
-Pass through a gap with less than 0.8 m of clearance without touching the walls. Style points and a little speed bonus on exit. The thread is the ultimate test of control: pixel-perfect, maintaining speed through a gap barely wider than the player. A good player hits the gap. A great player hits it repeatedly at full speed without touching the walls.
-
-Fractures are stable, nameable glitches shipped on purpose: not accidents, features. A Fracture dash uses one to move faster or reach areas that would not normally be possible. It is the game's depth expressed: a player finds a crack in the system and uses it to break the game open.
-
 ### Precision Layer
 
-Precision is not a mini-game. It is the *same* run, done cleaner: the same route, fewer inputs, no wasted frames, tighter arcs, and no style. The game ranks both leaderboards. **time** (any route) and **precision** (no style, no Fractures, no assists).
+Precision is the same run, done cleaner: the same route, fewer inputs, no wasted frames, tighter arcs, no style. The game ranks both leaderboards. time (any route) and precision (no style, no Fractures, no assists).
 
 ## 3. scoring
 
@@ -174,11 +148,11 @@ The Concord is old and patched, and it has **cracks**. Some of them ship on purp
 | 8 | **Cascade** | killing a regulator drone mid-spin | +0.4 s of air control, no friction |
 | 9 | **Sound Skip** | triggering a sound cue on the exact frame of a section transition | cue doesn't play, doesn't interrupt |
 
-Fracture 3 deserves a note. The base wall-jump chain is three and tops out at 16.4 m/s. The Fracture takes the chain to five and the ceiling to 18.0 m/s. The registry text above is the shipped wording, and it does not change. `addons/windshear/movement/lancer_controller.gd` has `enable_wall_kiss_chain_fracture()` for it.
+Fracture 3 is Wall-Kiss Chain. See `TECH_SPEC.md` §3 for the full ceiling math.
 
 ### Where They Live
 
-The nine are spread across the present-day chapters. No two sit in the same act. Treat this as a guide, not a promise. A player is meant to find most of them by breaking the game, not by reading a list.
+The nine are spread across the present-day chapters. No two sit in the same act. Treat this as a guide. A player finds most Fractures by breaking the game.
 
 | # | name | first reachable | master route |
 | --- | --- | --- | --- |
@@ -309,7 +283,7 @@ Run, slide, jump, wall-jump, ledge grab, air control and speed.
 
 ### Combat
 
-The game has guns, and they are not the point. They are the second verb. What stops the movement verbs from carrying every section on their own. The full table is in `docs/ARSENAL.md`, and the roster of what you can shoot is in `docs/ENEMIES.md`.
+The game has guns. They are the second verb, after movement. The full table is in `docs/ARSENAL.md`, and the roster of what you can shoot is in `docs/ENEMIES.md`.
 
 Seven weapons. Ilsa and Lancer share the 9mm pistol, the V-9 "Vigil" and the M98 "Longhorn". The M-44 "Seam-Splitter" is prequel only. The K-12 "Key", the RPG and the L-01 "Arc-Lance" are Lancer's.
 
@@ -342,7 +316,7 @@ The overheal is the game's second risk curve. A Ram shattered at 100 m/s is wort
 | utility | when | what it does |
 | --- | --- | --- |
 | **mission supply container** | main game | dead-drop tubes for drives and relays, built into alleys and stations |
-| **concord standard medical device** | both halves | dispenses a medkit worth 25 HP. Unlocked in 20XX. Cracked open with a cipher key or gunfire in the present day, and gunfire sets off a local patrol chime |
+| **concord standard medical device** | both halves | dispenses a medkit worth 25 HP. Unlocked in 2004. Cracked open with a cipher key or gunfire in the present day, and gunfire sets off a local patrol chime |
 | **Pressure Valves** | main game | heavy wheel-valves on wind Regulators and Ventworks pipes that vent scalding steam onto patrols or open a high-velocity thermal |
 | **Coolant & Fuel Barrels** | both halves | pressurised steel drums that detonate when shot or kicked into a hazard, damaging Warp Synths or collapsing walkways |
 | **area locker** | main game | exposed junction boxes that override local area denial for 15 seconds when keyed |
@@ -449,7 +423,7 @@ Distribution is an **Edition browser** inside the game. It scans `user://edition
 
 The game is **free forever**: no monetisation, no ads, no telemetry. There is an optional donation link and nothing else.
 
-Shipping a build means shipping the source with it. The public repo plus the release tag satisfies GPL §3, so no separate source tarball is needed. There is no DRM, no activation and no always-online check, and there is no proprietary-linking exception either. That would be LGPL-style. If closed-source commercial games are wanted one day, that is a deliberate policy reversal, not an oversight.
+Shipping a build means shipping the source with it. The public repo plus the release tag satisfies GPL §3, so no separate source tarball is needed. There is no DRM, no activation and no always-online check, and there is no proprietary-linking exception either. If closed-source commercial games are wanted one day, that is a deliberate policy reversal.
 
 The point of the copyleft, in practice, is that "other people have to open-source their version too." It is enforceable for code under the GPL, and for the assets and story they reuse under CC-BY-SA. A version written from scratch against the *idea* of WindShear is legally their own: it has no code and no assets.
 
@@ -482,7 +456,7 @@ Reference hardware: 8 GB RAM, a GTX 950 or integrated Vega 8, 4-core CPU. It has
 
 ### Low-Poly
 
-Vertex-coloured low-poly models, with no per-pixel textures where you can avoid them. Flat lighting, heavy fog, hard silhouettes. The picture itself is drawn into a 480×270 buffer and blown up with nearest-neighbour filtering, so every pixel is a big square block. The look is the low pixel density, not a console emulation.
+Vertex-coloured low-poly models, with no per-pixel textures where you can avoid them. Flat lighting, heavy fog, hard silhouettes. The picture is drawn into a 480×270 buffer and blown up nearest-neighbour, so every pixel is a big square block. The look is the low pixel density.
 
 ## 13. story
 

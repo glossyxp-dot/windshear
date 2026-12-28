@@ -16,7 +16,7 @@
 | alt fire | right mouse button |
 | camera | the mouse |
 
-The wall-jump chain is three long. Slide into a wall, press jump while the touch is still armed, and you get a boost and a launch. Do it three times in a row and the chain is done. The `wall_kiss_chain` Fracture takes it to five, and that is where the old 18.0 m/s ceiling went.
+The wall-jump chain is three long. Ceiling and the `wall_kiss_chain` Fracture are in `TECH_SPEC.md` §3.
 
 ## The Mouse
 

@@ -67,7 +67,7 @@ P5 is the telemetry chapter. Ilsa breaches the wall through an uncalibrated vent
 
 The prequel has its own arsenal too. The P-20 "Courier", V-9 "Vigil" and M98 "Longhorn" are shared with the present day. The M-44 "Seam-Splitter" and the Pneumatic Grapple Spool are prequel only.
 
-Its roster is separate as well. Concord military infantry, artillery and synths do not exist in 20XX. The only Concord constructs are the early bio-constructs.
+Its roster is separate as well. Concord military infantry, artillery and synths do not exist in 2004. The only Concord constructs are the early bio-constructs.
 
 ## Endings
 
