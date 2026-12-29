@@ -1,0 +1,194 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/kit/ws_section.gd" id="1_fdtdx"]
+[ext_resource type="Script" path="res://world/kit/ws_kit_room.gd" id="2_uj803"]
+[ext_resource type="Script" path="res://world/kit/ws_kit_point.gd" id="3_pm3xh"]
+[ext_resource type="Script" path="res://world/kit/ws_kit_block.gd" id="4_uj803"]
+
+[node name="sSB_01" type="Node3D" unique_id=753095901]
+script = ExtResource("1_fdtdx")
+section_id = "SB.01"
+display_name = "The Movement Room"
+objective = "RUN THE ROOM"
+
+[node name="Room" type="Node3D" parent="." unique_id=1562185307]
+script = ExtResource("2_uj803")
+room_size = Vector3(32, 16, 64)
+
+[node name="SectionTrigger" type="Node3D" parent="." unique_id=962704726]
+script = ExtResource("3_pm3xh")
+kind = 0
+point_id = "SB.01.trigger"
+section_id = "SB.01"
+start_checkpoint_id = "SB.01.start"
+end_checkpoint_id = "SB.01.end"
+split_marker_id = "SB.01.split"
+
+[node name="StartCheckpoint" type="Node3D" parent="." unique_id=354252840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26)
+script = ExtResource("3_pm3xh")
+point_id = "SB.01.start"
+section_id = "SB.01"
+
+[node name="EndCheckpoint" type="Node3D" parent="." unique_id=718493293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+script = ExtResource("3_pm3xh")
+point_id = "SB.01.end"
+section_id = "SB.01"
+
+[node name="SplitMarker" type="Node3D" parent="." unique_id=284418427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26)
+script = ExtResource("3_pm3xh")
+kind = 8
+point_id = "SB.01.split"
+section_id = "SB.01"
+
+[node name="CorridorWallWest" type="Node3D" parent="." unique_id=839334575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 4, -4)
+script = ExtResource("4_uj803")
+shape = 1
+size = Vector3(0.4, 8, 36)
+ramp_rise = 0.0
+
+[node name="CorridorWallEast" type="Node3D" parent="." unique_id=789943223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 4, -4)
+script = ExtResource("4_uj803")
+shape = 1
+size = Vector3(0.4, 8, 36)
+ramp_rise = 0.0
+
+[node name="StartLine" type="Node3D" parent="." unique_id=1750942784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 21)
+script = ExtResource("4_uj803")
+size = Vector3(4, 0.05, 0.2)
+ramp_rise = 0.0
+palette = 3
+solid = false
+
+[node name="RampLine" type="Node3D" parent="." unique_id=2078312107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.02, 15.5)
+script = ExtResource("4_uj803")
+size = Vector3(6, 0.05, 0.15)
+ramp_rise = 0.0
+palette = 3
+solid = false
+
+[node name="LaneMark01" type="Node3D" parent="." unique_id=1458866525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 16)
+script = ExtResource("4_uj803")
+size = Vector3(3.8, 0.05, 0.1)
+ramp_rise = 0.0
+palette = 3
+solid = false
+
+[node name="LaneMark02" type="Node3D" parent="." unique_id=403422069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 10)
+script = ExtResource("4_uj803")
+size = Vector3(3.8, 0.05, 0.1)
+ramp_rise = 0.0
+palette = 3
+solid = false
+
+[node name="LaneMark03" type="Node3D" parent="." unique_id=1287951851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 4)
+script = ExtResource("4_uj803")
+size = Vector3(3.8, 0.05, 0.1)
+ramp_rise = 0.0
+palette = 3
+solid = false
+
+[node name="LaneMark04" type="Node3D" parent="." unique_id=1976033800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -2)
+script = ExtResource("4_uj803")
+size = Vector3(3.8, 0.05, 0.1)
+ramp_rise = 0.0
+palette = 3
+solid = false
+
+[node name="LaneMark05" type="Node3D" parent="." unique_id=1989836869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -8)
+script = ExtResource("4_uj803")
+size = Vector3(3.8, 0.05, 0.1)
+ramp_rise = 0.0
+palette = 3
+solid = false
+
+[node name="LaneMark06" type="Node3D" parent="." unique_id=694380494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -14)
+script = ExtResource("4_uj803")
+size = Vector3(3.8, 0.05, 0.1)
+ramp_rise = 0.0
+palette = 3
+solid = false
+
+[node name="LaneMark07" type="Node3D" parent="." unique_id=1629717285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -20)
+script = ExtResource("4_uj803")
+size = Vector3(3.8, 0.05, 0.1)
+ramp_rise = 0.0
+palette = 3
+solid = false
+
+[node name="FinishLine" type="Node3D" parent="." unique_id=589696454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -25)
+script = ExtResource("4_uj803")
+size = Vector3(8, 0.05, 0.2)
+ramp_rise = 0.0
+palette = 3
+solid = false
+
+[node name="Ramp" type="Node3D" parent="." unique_id=999393005]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10, 0, 14)
+script = ExtResource("4_uj803")
+shape = 3
+size = Vector3(6, 0.5, 10)
+ramp_rise = 3.5
+
+[node name="HighPlatform" type="Node3D" parent="." unique_id=1004052363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.25, 0)
+script = ExtResource("4_uj803")
+shape = 2
+size = Vector3(6, 0.5, 8)
+ramp_rise = 0.0
+
+[node name="GapPlatform" type="Node3D" parent="." unique_id=1893748193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.25, -13)
+script = ExtResource("4_uj803")
+shape = 2
+size = Vector3(5, 0.5, 6)
+ramp_rise = 0.0
+
+[node name="LowPlatform" type="Node3D" parent="." unique_id=752959585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.75, -25)
+script = ExtResource("4_uj803")
+shape = 2
+size = Vector3(6, 0.5, 6)
+ramp_rise = 0.0
+
+[node name="StepOne" type="Node3D" parent="." unique_id=462150110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.35, 16)
+script = ExtResource("4_uj803")
+shape = 2
+size = Vector3(5, 0.5, 5)
+ramp_rise = 0.0
+
+[node name="StepTwo" type="Node3D" parent="." unique_id=999028423]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.95, 9)
+script = ExtResource("4_uj803")
+shape = 2
+size = Vector3(5, 0.5, 5)
+ramp_rise = 0.0
+
+[node name="StepThree" type="Node3D" parent="." unique_id=1438213959]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 4.55, 2)
+script = ExtResource("4_uj803")
+shape = 2
+size = Vector3(5, 0.5, 5)
+ramp_rise = 0.0
+
+[node name="HighLedge" type="Node3D" parent="." unique_id=412360060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 4.55, -10)
+script = ExtResource("4_uj803")
+shape = 2
+size = Vector3(5, 0.5, 11)
+ramp_rise = 0.0

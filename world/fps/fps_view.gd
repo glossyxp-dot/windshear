@@ -18,6 +18,9 @@ extends Node3D
 const Tuning := preload("res://addons/windshear/core/ws_tuning.gd")
 const Controller := preload("res://addons/windshear/movement/lancer_controller.gd")
 
+## fired when the player is put back on the start checkpoint.
+signal respawned
+
 ## the lens in degrees, counted across the picture the way the old games
 ## counted it. the camera keeps the width, so the walls stand up straight.
 ## the lens stays where it is put: the view does not open with the speed.
@@ -41,6 +44,14 @@ func _start_the_section() -> void:
 	if manager == null:
 		return
 	manager.call("load_section", section_id)
+	respawn_at_start()
+
+
+## puts the player back on the start checkpoint of the running section.
+func respawn_at_start() -> void:
+	var manager := get_node_or_null("/root/WsSections")
+	if manager == null:
+		return
 	var start_id := str(manager.get("start_checkpoint_id"))
 	if start_id.is_empty():
 		return
@@ -48,8 +59,9 @@ func _start_the_section() -> void:
 	var player := _player as Controller
 	if player != null:
 		player.respawn(place + Vector3(0.0, _feet_to_origin(), 0.0))
-		return
-	_player.global_position = place + Vector3(0.0, _feet_to_origin(), 0.0)
+	else:
+		_player.global_position = place + Vector3(0.0, _feet_to_origin(), 0.0)
+	respawned.emit()
 
 
 ## half the capsule.
@@ -68,6 +80,10 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		_release_mouse()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("reset_to_checkpoint"):
+		respawn_at_start()
 		get_viewport().set_input_as_handled()
 		return
 	var button := event as InputEventMouseButton

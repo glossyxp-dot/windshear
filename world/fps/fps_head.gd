@@ -115,6 +115,9 @@ func look_basis() -> Basis:
 func mouse_sensitivity() -> float:
 	if mouse_sensitivity_override > 0.0:
 		return mouse_sensitivity_override
+	var tweak := get_node_or_null("/root/WsTweak")
+	if tweak != null and bool(tweak.call("is_overridden", "camera_mouse_sensitivity")):
+		return float(tweak.call("value", "camera_mouse_sensitivity"))
 	if _game != null:
 		return float(_game.get("mouse_sensitivity"))
 	return Tuning.CAMERA_MOUSE_SENSITIVITY

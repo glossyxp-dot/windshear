@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# WindShear — the studio launcher.
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# one command for the loop: open the sandbox, play it, run the tests.
+# set GODOT=/path/to/godot to use a binary that is not on PATH.
+
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+
+GODOT="${GODOT:-godot}"
+
+usage() {
+	cat <<'EOF'
+usage: ./studio.sh [command]
+
+  edit     open the SB.01 sandbox scene in the Godot editor (default)
+  play     run the studio view in SB.01 with the speed HUD and the tuning panel
+  studio   open studio/studio.tscn in the Godot editor
+  test     run the headless test suite
+  export   write the section data from the scenes
+  check    check the section data against the scenes
+
+in play:
+  WASD move, Ctrl slide, Space jump, mouse look
+  R        back to the start checkpoint
+  P        open or close the movement panel (live knobs, save, load, reset)
+  Esc      give the mouse back, click the room to take it again
+EOF
+}
+
+ensure_import() {
+	if [ ! -d ".godot" ]; then
+		echo "first run: importing the project, this takes a minute"
+		"$GODOT" --headless --editor --quit-after 20 --path . >/dev/null 2>&1 || true
+	fi
+}
+
+command="${1:-edit}"
+
+case "$command" in
+	edit)
+		ensure_import
+		exec "$GODOT" --path . --editor res://data/sandboxes/sSB_01.tscn
+		;;
+	play)
+		ensure_import
+		exec "$GODOT" --path . res://studio/studio.tscn
+		;;
+	studio)
+		ensure_import
+		exec "$GODOT" --path . --editor res://studio/studio.tscn
+		;;
+	test)
+		ensure_import
+		exec "$GODOT" --headless --path . res://tests/run_all.tscn
+		;;
+	export)
+		exec "$GODOT" --headless --path . --script res://tools/export_sections.gd -- --export
+		;;
+	check)
+		exec "$GODOT" --headless --path . --script res://tools/export_sections.gd -- --check
+		;;
+	help|-h|--help)
+		usage
+		;;
+	*)
+		echo "unknown command: $command"
+		usage
+		exit 1
+		;;
+esac

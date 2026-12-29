@@ -1,0 +1,112 @@
+{
+	"_meta": {
+		"description": "The compiled data of one section: the points in it and the timing of every gate.",
+		"generator": "addons/level_tools/ws_section_exporter.gd",
+		"license": "CC-BY-SA-4.0",
+		"schema": "windshear.section.v1",
+		"source": "res://data/sandboxes/sSB_01.tscn",
+		"spdx": "CC-BY-SA-4.0",
+		"spdx_file_copyright_text": "2026 the WINDSHEAR contributors",
+		"tick_rate": 60
+	},
+	"section": {
+		"authored": true,
+		"chapter": "",
+		"difficulty": 0,
+		"display_name": "The Movement Room",
+		"gates": [],
+		"id": "SB.01",
+		"metadata": {
+			"difficulty": 0,
+			"display_name": "The Movement Room",
+			"objective": "RUN THE ROOM",
+			"par_time_frames": 0,
+			"section_id": "SB.01"
+		},
+		"objective": "RUN THE ROOM",
+		"par_time_frames": 0,
+		"points": [
+			{
+				"id": "SB.01.end",
+				"kind": "checkpoint",
+				"node": "EndCheckpoint",
+				"section_id": "SB.01",
+				"transform": {
+					"position": [
+						0.0,
+						0.0,
+						-28.0
+					],
+					"rotation_y_degrees": 0.0,
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					]
+				}
+			},
+			{
+				"end_checkpoint_id": "SB.01.end",
+				"id": "SB.01.trigger",
+				"kind": "section_trigger",
+				"node": "SectionTrigger",
+				"section_id": "SB.01",
+				"split_marker_id": "SB.01.split",
+				"start_checkpoint_id": "SB.01.start",
+				"transform": {
+					"position": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"rotation_y_degrees": 0.0,
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					]
+				}
+			},
+			{
+				"id": "SB.01.split",
+				"kind": "split_marker",
+				"node": "SplitMarker",
+				"section_id": "SB.01",
+				"transform": {
+					"position": [
+						0.0,
+						0.0,
+						26.0
+					],
+					"rotation_y_degrees": 0.0,
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					]
+				}
+			},
+			{
+				"id": "SB.01.start",
+				"kind": "checkpoint",
+				"node": "StartCheckpoint",
+				"section_id": "SB.01",
+				"transform": {
+					"position": [
+						0.0,
+						0.0,
+						26.0
+					],
+					"rotation_y_degrees": 0.0,
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					]
+				}
+			}
+		],
+		"scene_path": "res://data/sandboxes/sSB_01.tscn"
+	},
+	"version": 1
+}

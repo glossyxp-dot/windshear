@@ -60,6 +60,14 @@ var _input := LancerInputState.new()
 var _was_on_floor := true
 
 
+func _ready() -> void:
+	# the workbench moves the live overrides. the controller reads the same
+	# dictionary, so a slider is felt on the next frame.
+	var tweak := get_node_or_null("/root/WsTweak")
+	if tweak != null:
+		overrides = tweak.get("overrides")
+
+
 func _physics_process(delta: float) -> void:
 	_gather_input()
 	simulate(delta, _input)

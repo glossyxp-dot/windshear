@@ -8,6 +8,14 @@
 		"spdx_file_copyright_text": "2026 the WINDSHEAR contributors",
 		"status": "active"
 	},
-	"sandboxes": [],
+	"sandboxes": [
+		{
+			"difficulty": 0,
+			"display_name": "The Movement Room",
+			"id": "SB.01",
+			"par_time_frames": 0,
+			"scene_path": "res://data/sandboxes/sSB_01.tscn"
+		}
+	],
 	"version": 1
 }
