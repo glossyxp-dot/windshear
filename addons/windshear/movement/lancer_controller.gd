@@ -214,8 +214,10 @@ func _update_ladder(delta: float) -> void:
 	if feet > ladder_top - 0.45:
 		var wish := _wish_direction(_input)
 		if wish != Vector3.ZERO:
-			velocity.x = maxf(velocity.x, wish.x * climb_speed)
-			velocity.z = maxf(velocity.z, wish.z * climb_speed)
+			if absf(wish.x) > 0.01:
+				velocity.x = wish.x * climb_speed
+			if absf(wish.z) > 0.01:
+				velocity.z = wish.z * climb_speed
 	else:
 		velocity.x *= 0.85
 		velocity.z *= 0.85
