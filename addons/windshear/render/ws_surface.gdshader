@@ -37,6 +37,9 @@ uniform bool use_albedo_texture = false;
 uniform bool texture_world_space = false;
 // metres of world per texture repeat. only read when texture_world_space is on.
 uniform vec3 texture_scale = vec3(1.0, 1.0, 1.0);
+// texture repeat and offset for mesh UVs. only read without world space.
+uniform vec2 texture_uv_scale = vec2(1.0, 1.0);
+uniform vec2 texture_uv_offset = vec2(0.0, 0.0);
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_energy = 0.0;
 
@@ -54,7 +57,7 @@ void fragment() {
 			vec4 yz = texture(albedo_texture, s.yz) * weights.x;
 			sampled = xy + xz + yz;
 		} else {
-			sampled = texture(albedo_texture, UV);
+			sampled = texture(albedo_texture, UV * texture_uv_scale + texture_uv_offset);
 		}
 	}
 

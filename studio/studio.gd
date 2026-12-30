@@ -71,6 +71,16 @@ const PlayerController := preload("res://addons/windshear/movement/lancer_contro
 const StudioTheme := preload("res://studio/studio_theme.gd")
 ## the studio-only camera rig: action offsets and user-authored bobbing.
 const CameraFX := preload("res://studio/camera_fx.gd")
+## the kit nodes the live map tools pick and edit.
+const KitBlock := preload("res://world/kit/ws_kit_block.gd")
+const KitProp := preload("res://world/kit/ws_kit_prop.gd")
+const KitTerrain := preload("res://world/kit/ws_kit_terrain.gd")
+const KitParticles := preload("res://world/kit/ws_kit_particles.gd")
+
+## the particle effects the live map tab can drop.
+const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire"]
+## the texture formats the studio can copy into the project.
+const TEXTURE_EXTENSIONS := ["jpg", "jpeg", "png", "webp"]
 
 ## the width of the movement panel, in studio units.
 const PANEL_WIDTH := 228.0
@@ -150,6 +160,13 @@ var _bob_edits: Dictionary = {}
 var _group_rows: Dictionary = {}
 var _group_tabs: Dictionary = {}
 var _active_group := ""
+var _dialog_action := "import_map"
+var _map_target: Node3D = null
+var _map_target_label: Label
+var _map_tile_edit: LineEdit
+var _map_tint_edit: LineEdit
+var _studio_fx_opt: OptionButton
+var _studio_fx: Array = []
 
 
 func _ready() -> void:
@@ -439,6 +456,20 @@ func _build_panel() -> void:
 				group_rows.add_child(_make_bob_row("y", "bob y"))
 				group_rows.add_child(_make_bob_row("roll", "bob rotate"))
 
+		_build_map_group(rows_root)
+		var map_tab := Button.new()
+		map_tab.text = "map"
+		map_tab.tooltip_text = "live map tools: pick a piece, edit its texture and add particles"
+		map_tab.theme_type_variation = "StudioTab"
+		map_tab.toggle_mode = true
+		map_tab.button_group = tab_group
+		map_tab.focus_mode = Control.FOCUS_NONE
+		map_tab.custom_minimum_size = Vector2(0.0, TAB_HEIGHT)
+		map_tab.button_pressed = _active_group == "map"
+		map_tab.pressed.connect(_on_group_tab.bind("map"))
+		tabs.add_child(map_tab)
+		_group_tabs["map"] = map_tab
+
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 2)
 	column.add_child(buttons)
@@ -475,6 +506,109 @@ func _build_panel() -> void:
 	column.add_child(_status_label)
 
 
+## the live map tab: pick a piece in the running room, edit its texture and
+## drop particle effects into the map while it plays.
+func _build_map_group(rows_root: VBoxContainer) -> void:
+	var group_rows := VBoxContainer.new()
+	group_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	group_rows.add_theme_constant_override("separation", 2)
+	group_rows.visible = _active_group == "map"
+	rows_root.add_child(group_rows)
+	_group_rows["map"] = group_rows
+
+	_map_target_label = _make_label("target: none", PANEL_FONT)
+	_map_target_label.clip_text = true
+	group_rows.add_child(_map_target_label)
+	group_rows.add_child(_make_label("look at a block, model or terrain, then pick", STAT_FONT))
+
+	var pick_row := HBoxContainer.new()
+	pick_row.add_theme_constant_override("separation", 2)
+	group_rows.add_child(pick_row)
+	var pick_button := _make_panel_button("pick target")
+	pick_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pick_button.tooltip_text = "select the piece under the crosshair"
+	pick_button.pressed.connect(_pick_map_target)
+	pick_row.add_child(pick_button)
+	var texture_button := _make_panel_button("texture...")
+	texture_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texture_button.pressed.connect(_open_texture_dialog)
+	pick_row.add_child(texture_button)
+	var clear_texture_button := _make_panel_button("clear")
+	clear_texture_button.tooltip_text = "remove the override texture from the target"
+	clear_texture_button.pressed.connect(_clear_map_texture)
+	pick_row.add_child(clear_texture_button)
+
+	var tile_row := HBoxContainer.new()
+	group_rows.add_child(tile_row)
+	var tile_label := _make_label("tile", PANEL_FONT)
+	tile_label.custom_minimum_size = Vector2(KNOB_LABEL_WIDTH, 0.0)
+	tile_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tile_row.add_child(tile_label)
+	_map_tile_edit = _make_map_field(tile_row, "1.00")
+	var tint_label := _make_label("tint", PANEL_FONT)
+	tint_label.custom_minimum_size = Vector2(KNOB_LABEL_WIDTH, 0.0)
+	tint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tile_row.add_child(tint_label)
+	_map_tint_edit = _make_map_field(tile_row, "ffffff")
+	var apply_texture_button := _make_panel_button("apply texture look")
+	apply_texture_button.pressed.connect(_apply_map_texture_look)
+	group_rows.add_child(apply_texture_button)
+
+	group_rows.add_child(_make_label("particles", TITLE_FONT))
+	var fx_row := HBoxContainer.new()
+	fx_row.add_theme_constant_override("separation", 2)
+	group_rows.add_child(fx_row)
+	var fx_label := _make_label("effect", PANEL_FONT)
+	fx_label.custom_minimum_size = Vector2(KNOB_LABEL_WIDTH, 0.0)
+	fx_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	fx_row.add_child(fx_label)
+	_studio_fx_opt = OptionButton.new()
+	_studio_fx_opt.focus_mode = Control.FOCUS_NONE
+	_studio_fx_opt.custom_minimum_size = Vector2(0.0, BUTTON_HEIGHT)
+	_studio_fx_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_studio_fx_opt.add_theme_font_size_override("font_size", PANEL_FONT)
+	for effect_name in FX_EFFECTS:
+		_studio_fx_opt.add_item(str(effect_name))
+	fx_row.add_child(_studio_fx_opt)
+	var fx_buttons := HBoxContainer.new()
+	fx_buttons.add_theme_constant_override("separation", 2)
+	group_rows.add_child(fx_buttons)
+	var add_fx_button := _make_panel_button("add particles")
+	add_fx_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_fx_button.pressed.connect(_add_studio_particles)
+	fx_buttons.add_child(add_fx_button)
+	var clear_fx_button := _make_panel_button("clear fx")
+	clear_fx_button.pressed.connect(_clear_studio_particles)
+	fx_buttons.add_child(clear_fx_button)
+
+
+## one small value field in the map tab.
+func _make_map_field(parent: Control, text: String) -> LineEdit:
+	var field := PanelContainer.new()
+	field.theme_type_variation = "StudioField"
+	field.custom_minimum_size = Vector2(42.0, FIELD_HEIGHT)
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.mouse_filter = Control.MOUSE_FILTER_STOP
+	parent.add_child(field)
+	var edit := LineEdit.new()
+	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	edit.caret_blink = true
+	edit.select_all_on_focus = true
+	edit.context_menu_enabled = false
+	edit.text = text
+	edit.add_theme_font_size_override("font_size", PANEL_FONT)
+	edit.add_theme_color_override("font_color", Color.WHITE)
+	edit.add_theme_color_override("font_selected_color", Color.BLACK)
+	edit.add_theme_color_override("selection_color", Color(1.0, 1.0, 1.0, 0.35))
+	edit.add_theme_color_override("caret_color", Color.WHITE)
+	edit.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	edit.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	edit.add_theme_stylebox_override("read_only", StyleBoxEmpty.new())
+	edit.add_theme_constant_override("minimum_character_width", 0)
+	field.add_child(edit)
+	return edit
+
+
 func _make_panel_button(text: String, font_size: int = PANEL_FONT) -> Button:
 	var button := Button.new()
 	button.text = text
@@ -499,7 +633,7 @@ func _build_file_dialog() -> void:
 	else:
 		_file_dialog.current_dir = ProjectSettings.globalize_path("res://")
 	add_child(_file_dialog)
-	_file_dialog.file_selected.connect(_on_map_file_selected)
+	_file_dialog.file_selected.connect(_on_dialog_file_selected)
 	_file_dialog.theme = _build_dialog_theme()
 
 
@@ -529,9 +663,32 @@ func _build_dialog_theme() -> Theme:
 func _open_import_map_dialog() -> void:
 	if _file_dialog == null:
 		return
+	_dialog_action = "import_map"
 	_file_dialog.title = "import map"
 	_file_dialog.filters = PackedStringArray(["*.tscn, *.scn ; godot maps"])
+	_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	_file_dialog.popup_centered_ratio(0.8)
+
+
+## opens the texture picker for the live map target.
+func _open_texture_dialog() -> void:
+	if _file_dialog == null:
+		return
+	_dialog_action = "texture"
+	_file_dialog.title = "set texture"
+	_file_dialog.filters = PackedStringArray([
+		"*.jpg, *.jpeg, *.png, *.webp ; textures",
+	])
+	_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	_file_dialog.popup_centered_ratio(0.8)
+
+
+## the file picker answered for whichever action opened it.
+func _on_dialog_file_selected(path: String) -> void:
+	if _dialog_action == "texture":
+		_apply_map_texture_file(path)
+	else:
+		_on_map_file_selected(path)
 
 
 func _on_import_map_pressed() -> void:
@@ -541,6 +698,207 @@ func _on_import_map_pressed() -> void:
 ## the file picker answered with a scene file.
 func _on_map_file_selected(path: String) -> void:
 	_import_map_file(path)
+
+
+## true when the current live map target is still in the tree.
+func _has_map_target() -> bool:
+	return _map_target != null and is_instance_valid(_map_target)
+
+
+## clears the live map target and its label.
+func _forget_map_target() -> void:
+	_map_target = null
+	_refresh_map_target_label()
+
+
+## updates the selected live map target label.
+func _refresh_map_target_label() -> void:
+	if _map_target_label == null:
+		return
+	if _has_map_target():
+		_map_target_label.text = "target: %s" % str(_map_target.name)
+	else:
+		_map_target_label.text = "target: none"
+
+
+## picks the piece under the crosshair in the running map.
+func _pick_map_target() -> void:
+	if _camera == null:
+		_refresh_status("no camera")
+		return
+	var center := get_viewport().get_visible_rect().size * 0.5
+	var from := _camera.project_ray_origin(center)
+	var direction := _camera.project_ray_normal(center)
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return
+	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 500.0)
+	query.collision_mask = 1
+	query.collide_with_areas = false
+	var hit := space.intersect_ray(query)
+	if hit.is_empty():
+		_refresh_status("nothing under the crosshair")
+		return
+	var collider: Node = hit["collider"] as Node
+	var node := collider
+	while node != null:
+		if node is KitBlock or node is KitProp or node is KitTerrain:
+			_map_target = node as Node3D
+			_refresh_map_target_label()
+			_refresh_status("target " + str(node.name))
+			return
+		node = node.get_parent()
+	_refresh_status("that is not a textured piece")
+
+
+## copies a texture file into the project and returns its res:// path.
+func _copy_texture_into_project(source: String) -> String:
+	var ext := source.get_extension().to_lower()
+	if not TEXTURE_EXTENSIONS.has(ext):
+		return ""
+	var abs_source := ProjectSettings.globalize_path(source)
+	if not FileAccess.file_exists(abs_source):
+		abs_source = source
+	if not FileAccess.file_exists(abs_source):
+		return ""
+	var dir_abs := ProjectSettings.globalize_path("res://assets/textures")
+	DirAccess.make_dir_recursive_absolute(dir_abs)
+	var target_abs := dir_abs.path_join(source.get_file())
+	var dest := "res://assets/textures/" + source.get_file()
+	if abs_source == target_abs:
+		return dest
+	if FileAccess.file_exists(target_abs):
+		DirAccess.remove_absolute(target_abs)
+	if DirAccess.copy_absolute(abs_source, target_abs) != OK:
+		return ""
+	return dest
+
+
+## puts a texture on the live map target.
+func _apply_map_texture_file(source: String) -> void:
+	if not _has_map_target():
+		_refresh_status("pick a piece first")
+		return
+	var ext := source.get_extension().to_lower()
+	if not TEXTURE_EXTENSIONS.has(ext):
+		_refresh_status("texture must be .jpg, .png or .webp")
+		return
+	var dest := _copy_texture_into_project(source)
+	if dest.is_empty():
+		_refresh_status("could not read " + source.get_file())
+		return
+	if _map_target is KitBlock:
+		(_map_target as KitBlock).texture_path = dest
+	elif _map_target is KitProp:
+		(_map_target as KitProp).texture_path = dest
+	elif _map_target is KitTerrain:
+		(_map_target as KitTerrain).texture_path = dest
+	elif _map_target is KitParticles:
+		(_map_target as KitParticles).texture_path = dest
+	_refresh_status("texture " + dest.get_file())
+
+
+## removes the texture override from the live map target.
+func _clear_map_texture() -> void:
+	if not _has_map_target():
+		_refresh_status("pick a piece first")
+		return
+	if _map_target is KitBlock:
+		(_map_target as KitBlock).texture_path = ""
+	elif _map_target is KitProp:
+		(_map_target as KitProp).texture_path = ""
+	elif _map_target is KitTerrain:
+		(_map_target as KitTerrain).texture_path = ""
+	elif _map_target is KitParticles:
+		(_map_target as KitParticles).texture_path = ""
+	_refresh_status("cleared the texture")
+
+
+## parses a colour typed as hex or a name.
+func _parse_studio_color(text: String, fallback: Color) -> Color:
+	var clean := text.strip_edges()
+	if clean.is_empty():
+		return fallback
+	if not clean.begins_with("#"):
+		clean = "#" + clean
+	if not Color.html_is_valid(clean):
+		return fallback
+	return Color.html(clean)
+
+
+## applies the tile and tint fields to the live map target.
+func _apply_map_texture_look() -> void:
+	if not _has_map_target():
+		_refresh_status("pick a piece first")
+		return
+	var tile := 1.0
+	if _map_tile_edit != null and _map_tile_edit.text.strip_edges().is_valid_float():
+		tile = clampf(float(_map_tile_edit.text.strip_edges()), 0.01, 64.0)
+	if _map_target is KitBlock:
+		var block: KitBlock = _map_target as KitBlock
+		block.texture_tiling = tile
+		if _map_tint_edit != null:
+			block.texture_tint = _parse_studio_color(_map_tint_edit.text,
+				block.texture_tint)
+	elif _map_target is KitProp:
+		var prop: KitProp = _map_target as KitProp
+		prop.texture_tiling = tile
+		if _map_tint_edit != null:
+			prop.texture_tint = _parse_studio_color(_map_tint_edit.text,
+				prop.texture_tint)
+	elif _map_target is KitTerrain:
+		var terrain: KitTerrain = _map_target as KitTerrain
+		terrain.texture_tiling = tile
+		if _map_tint_edit != null:
+			terrain.texture_tint = _parse_studio_color(_map_tint_edit.text,
+				terrain.texture_tint)
+	else:
+		_refresh_status("this target has no texture scale")
+		return
+	_refresh_status("applied texture look")
+
+
+## drops a particle effect in the running map at the target or the player.
+func _add_studio_particles() -> void:
+	var manager := get_node_or_null("/root/WsSections")
+	var section: Node = null
+	if manager != null:
+		section = manager.get("current_section") as Node
+	if section == null:
+		section = get_node_or_null("Player") as Node
+	if section == null:
+		_refresh_status("no map to add particles to")
+		return
+	var fx := KitParticles.new()
+	fx.name = "StudioParticles_%02d" % (_studio_fx.size() + 1)
+	if _studio_fx_opt != null:
+		fx.set("effect", _studio_fx_opt.selected)
+	if _has_map_target():
+		fx.position = _map_target.global_position
+		fx.position.y += 0.3
+	else:
+		fx.position = (_player as Node3D).global_position + Vector3(0.0, 0.5, 0.0)
+	section.add_child(fx)
+	_studio_fx.append(fx)
+	var effect_index := 0
+	if _studio_fx_opt != null:
+		effect_index = _studio_fx_opt.selected
+	_refresh_status("added %s particles" % str(FX_EFFECTS[effect_index]))
+
+
+## removes every particle effect the studio dropped into the map.
+func _clear_studio_particles() -> void:
+	var removed := 0
+	for raw_fx in _studio_fx:
+		var fx := raw_fx as Node
+		if fx != null and is_instance_valid(fx):
+			var parent := fx.get_parent()
+			if parent != null:
+				parent.remove_child(fx)
+			fx.queue_free()
+			removed += 1
+	_studio_fx.clear()
+	_refresh_status("cleared %d particle effects" % removed)
 
 
 ## loads one Godot scene from disk as the map being played.
@@ -555,6 +913,8 @@ func _import_map_file(path: String) -> bool:
 	if not bool(manager.call("load_scene_path", path, "")):
 		_refresh_status("could not import " + path.get_file())
 		return false
+	_studio_fx.clear()
+	_forget_map_target()
 	respawn_at_start()
 	_refresh_section_labels()
 	_refresh_hud()
@@ -570,6 +930,8 @@ func _on_load_sandbox_pressed() -> void:
 	if not bool(manager.call("load_section", "SB.01")):
 		_refresh_status("could not load SB.01")
 		return
+	_studio_fx.clear()
+	_forget_map_target()
 	respawn_at_start()
 	_refresh_section_labels()
 	_refresh_hud()

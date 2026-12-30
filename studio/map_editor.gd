@@ -32,8 +32,12 @@ extends Node3D
 const KitBlock := preload("res://world/kit/ws_kit_block.gd")
 const KitProp := preload("res://world/kit/ws_kit_prop.gd")
 const KitPoint := preload("res://world/kit/ws_kit_point.gd")
+const KitParticles := preload("res://world/kit/ws_kit_particles.gd")
+const KitTerrain := preload("res://world/kit/ws_kit_terrain.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
+## the section root script, used by the new scene command.
+const SectionScript := preload("res://world/kit/ws_section.gd")
 ## the studio theme.
 const StudioTheme := preload("res://studio/studio_theme.gd")
 
@@ -70,15 +74,46 @@ const LABEL_WIDTH := 36.0
 const ARROW_ZONE_WIDTH := 14.0
 ## how far one click on a value field's arrow moves the number.
 const FIELD_STEP := 0.25
+## how far one click on a rotation field's arrow turns the piece, in degrees.
+const ROT_STEP := 5.0
+## how many undo snapshots are kept.
+const UNDO_LIMIT := 24
 
 ## the panel tabs, in the order they sit on the top edge.
-const TAB_GROUPS := ["piece", "block", "model", "point"]
+const TAB_GROUPS := ["piece", "block", "model", "fx", "terrain", "point", "scene"]
+
+## the particle effects in the order the dropdown shows them.
+const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire"]
+
+## the terrain brush modes in the order the dropdown shows them.
+const BRUSH_MODES := ["raise", "lower", "smooth", "flatten"]
 
 ## the point kinds in the order the dropdown shows them.
 const POINT_KINDS := [
 	"section trigger", "regulation gate", "checkpoint", "wind volume",
 	"hazard volume", "filament anchor", "parcel", "spawn", "split marker",
 ]
+
+## the block shapes in the order the dropdown shows them.
+const BLOCK_SHAPES := ["floor", "wall", "platform", "ramp"]
+
+## the block materials in the order the dropdown shows them.
+const BLOCK_PALETTES := ["surface", "deep", "charcoal", "glow"]
+
+## the point properties that belong to each kind, in the same order as
+## POINT_KINDS. the selected point's panel shows only these.
+const POINT_KIND_PROPERTIES := {
+	0: ["start_checkpoint_id", "end_checkpoint_id", "split_marker_id"],
+	1: ["gate_state", "cycle_period_frames", "phase_offset_frames",
+		"gate_width", "gate_height"],
+	2: [],
+	3: ["wind_kind", "wind_strength_mps", "wind_direction_degrees"],
+	4: ["hazard_kind", "hazard_damage_per_second"],
+	5: ["anchor_type"],
+	6: [],
+	7: [],
+	8: [],
+}
 
 var _camera: Camera3D
 var _world: Node3D
@@ -111,6 +146,59 @@ var _counter := 0
 var _group_rows: Dictionary = {}
 var _group_tabs: Dictionary = {}
 var _active_group := "piece"
+var _undo_stack: Array = []
+var _redo_stack: Array = []
+var _dirty := false
+var _snap_enabled := true
+var _snap_step := 0.5
+var _rot_edits := {}
+var _block_palette_opt: OptionButton
+var _block_solid_btn: Button
+var _snap_btn: Button
+var _snap_step_edit: LineEdit
+var _piece_shape_opt: OptionButton
+var _piece_palette_opt: OptionButton
+var _piece_solid_btn: Button
+var _piece_ramp_edit: LineEdit
+var _piece_scale_edit: LineEdit
+var _piece_visible_btn: Button
+var _piece_kind_opt: OptionButton
+var _piece_id_edit: LineEdit
+var _piece_section_edit: LineEdit
+var _piece_note_edit: LineEdit
+var _piece_block_rows: Array = []
+var _piece_prop_rows: Array = []
+var _piece_point_common_rows: Array = []
+var _piece_point_rows: Array = []
+var _point_fields: Dictionary = {}
+var _point_rows: Dictionary = {}
+var _scene_id_edit: LineEdit
+var _scene_name_edit: LineEdit
+var _scene_objective_edit: LineEdit
+var _piece_texture_rows: Array = []
+var _piece_tile_edit: LineEdit
+var _piece_tint_edit: LineEdit
+var _piece_particle_rows: Array = []
+var _piece_effect_opt: OptionButton
+var _piece_amount_edit: LineEdit
+var _piece_life_edit: LineEdit
+var _piece_speed_edit: LineEdit
+var _piece_psize_edit: LineEdit
+var _piece_radius_edit: LineEdit
+var _piece_color_edit: LineEdit
+var _piece_emit_btn: Button
+var _fx_effect_opt: OptionButton
+var _terrain_size_edits: Array = []
+var _terrain_cells_edit: LineEdit
+var _brush_radius_edit: LineEdit
+var _brush_strength_edit: LineEdit
+var _brush_mode_opt: OptionButton
+var _sculpt_btn: Button
+var _sculpt_enabled := false
+var _sculpt_active := false
+var _brush_radius := 2.0
+var _brush_strength := 0.08
+var _brush_mode := 0
 
 
 func _ready() -> void:
@@ -120,14 +208,15 @@ func _ready() -> void:
 	_build_gizmo()
 	var args := OS.get_cmdline_user_args()
 	var first_scene := DEFAULT_SCENE
-	if args.size() > 0 and ResourceLoader.exists(args[0]):
-		first_scene = args[0]
+	if args.size() > 0 and not str(args[0]).is_empty():
+		first_scene = _resolve_scene_path(str(args[0]))
 	_build_markers()
 	_load_scene(first_scene)
 	_build_file_dialog()
 	_build_ui()
 	if _file_dialog != null and _theme != null:
 		_file_dialog.theme = _build_dialog_theme()
+	_sync_scene_meta()
 	_update_selection_ui()
 	_set_status("editing " + _scene_path.get_file())
 
@@ -208,9 +297,9 @@ func _refresh_point_markers() -> void:
 	if _world == null:
 		return
 	for child in _world.get_children():
-		if not (child is KitPoint):
+		if not (child is KitPoint) and not (child is KitParticles):
 			continue
-		var node := child as KitPoint
+		var node := child as Node3D
 		var marker := MeshInstance3D.new()
 		marker.mesh = _marker_mesh
 		marker.material_override = _marker_material
@@ -233,22 +322,72 @@ func _build_file_dialog() -> void:
 	_file_dialog.file_selected.connect(_on_file_selected)
 
 
-## loads a section scene into the editor.
-func _load_scene(path: String) -> void:
-	var packed: PackedScene = load(path)
+## turns a user-supplied scene path into one Godot can open.
+##
+## accepts a res:// path, a path relative to the project or an absolute file
+## path. a file inside the project is localised back to res:// so the saved
+## scene keeps a portable path.
+func _resolve_scene_path(path: String) -> String:
+	var raw := path.strip_edges()
+	if raw.is_empty():
+		return DEFAULT_SCENE
+	if raw.begins_with("res://") or raw.begins_with("user://"):
+		return raw
+	if raw.is_absolute_path():
+		return ProjectSettings.localize_path(raw.simplify_path())
+	if raw.begins_with("./") or raw.begins_with("../"):
+		var cwd_abs := OS.get_environment("PWD").path_join(raw).simplify_path()
+		if FileAccess.file_exists(cwd_abs):
+			return ProjectSettings.localize_path(cwd_abs)
+	var project_abs := ProjectSettings.globalize_path("res://").path_join(raw).simplify_path()
+	if FileAccess.file_exists(project_abs):
+		return ProjectSettings.localize_path(project_abs)
+	if ResourceLoader.exists(raw):
+		return raw
+	return "res://" + raw.trim_prefix("/")
+
+
+## loads a section scene into the editor. returns false and leaves the current
+## room alone when the file cannot be opened.
+func _load_scene(path: String) -> bool:
+	var resolved := _resolve_scene_path(path)
+	if not FileAccess.file_exists(resolved) and not ResourceLoader.exists(resolved):
+		_set_status("could not find " + resolved.get_file())
+		return false
+	var resource: Resource = ResourceLoader.load(resolved, "PackedScene",
+		ResourceLoader.CACHE_MODE_IGNORE)
+	var packed: PackedScene = resource as PackedScene
 	if packed == null:
-		return
+		_set_status("could not open " + resolved.get_file())
+		return false
+	var replacement := packed.instantiate() as Node3D
+	if replacement == null:
+		_set_status("could not open " + resolved.get_file())
+		return false
 	if _world != null:
+		remove_child(_world)
 		_world.queue_free()
 		_world = null
 	_selected = null
-	_world = packed.instantiate() as Node3D
+	_world = replacement
 	add_child(_world)
-	_scene_path = path
+	_scene_path = resolved
+	_dirty = false
+	_undo_stack.clear()
+	_redo_stack.clear()
+	_marker_resize_after_load()
 	_select(null)
 	if _scene_label != null:
-		_scene_label.text = path.get_file()
-	_set_status("editing " + path.get_file())
+		_scene_label.text = resolved.get_file()
+	_sync_scene_meta()
+	_set_status("editing " + resolved.get_file())
+	return true
+
+
+## the markers were built before the first scene loaded; give them a clean list.
+func _marker_resize_after_load() -> void:
+	if _markers_root != null:
+		_refresh_point_markers()
 
 
 ## the studio-style layer: readout top left, hint strip along the bottom and
@@ -418,7 +557,10 @@ func _build_panel(root: Control) -> void:
 	_build_piece_group(_group_rows["piece"] as VBoxContainer)
 	_build_block_group(_group_rows["block"] as VBoxContainer)
 	_build_model_group(_group_rows["model"] as VBoxContainer)
+	_build_fx_group(_group_rows["fx"] as VBoxContainer)
+	_build_terrain_group(_group_rows["terrain"] as VBoxContainer)
 	_build_point_group(_group_rows["point"] as VBoxContainer)
+	_build_scene_group(_group_rows["scene"] as VBoxContainer)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 2)
@@ -439,7 +581,8 @@ func _build_panel(root: Control) -> void:
 	column.add_child(_status)
 
 
-## the selected piece tab: its transform, apply and delete.
+## the selected piece tab: its transform, properties, apply, duplicate and
+## delete.
 func _build_piece_group(col: VBoxContainer) -> void:
 	var top_row := HBoxContainer.new()
 	top_row.add_theme_constant_override("separation", 2)
@@ -454,8 +597,85 @@ func _build_piece_group(col: VBoxContainer) -> void:
 
 	col.add_child(_labeled_row("pos",
 		_make_triple(_transform_edits, "pos", 0.0, FIELD_STEP)))
+	col.add_child(_labeled_row("rot",
+		_make_triple(_rot_edits, "rot", 0.0, ROT_STEP)))
 	col.add_child(_labeled_row("size",
 		_make_triple(_transform_edits, "size", 1.0, FIELD_STEP)))
+
+	_piece_shape_opt = _make_option(BLOCK_SHAPES)
+	var shape_row := _labeled_row("shape", _piece_shape_opt)
+	col.add_child(shape_row)
+	_piece_block_rows.append(shape_row)
+	_piece_palette_opt = _make_option(BLOCK_PALETTES)
+	var palette_row := _labeled_row("palette", _piece_palette_opt)
+	col.add_child(palette_row)
+	_piece_block_rows.append(palette_row)
+	_piece_ramp_edit = _labeled_field_row(col, "rise", "0.00", FIELD_STEP)
+	_piece_block_rows.append(_piece_ramp_edit.get_parent() as Control)
+	_piece_solid_btn = _labeled_toggle_row(col, "solid")
+	var solid_row := _piece_solid_btn.get_parent() as Control
+	_piece_block_rows.append(solid_row)
+	_piece_prop_rows.append(solid_row)
+
+	_piece_scale_edit = _labeled_field_row(col, "scale", "1.00", FIELD_STEP)
+	_piece_prop_rows.append(_piece_scale_edit.get_parent() as Control)
+	_piece_visible_btn = _labeled_toggle_row(col, "visible")
+	_piece_prop_rows.append(_piece_visible_btn.get_parent() as Control)
+
+	_piece_kind_opt = _make_option(POINT_KINDS)
+	var kind_row := _labeled_row("kind", _piece_kind_opt)
+	col.add_child(kind_row)
+	_piece_point_common_rows.append(kind_row)
+	_piece_id_edit = _labeled_field_row(col, "id", "", 0.0)
+	_piece_point_common_rows.append(_piece_id_edit.get_parent() as Control)
+	_piece_section_edit = _labeled_field_row(col, "section", "", 0.0)
+	_piece_point_common_rows.append(_piece_section_edit.get_parent() as Control)
+	_piece_note_edit = _labeled_field_row(col, "note", "", 0.0)
+	_piece_point_common_rows.append(_piece_note_edit.get_parent() as Control)
+
+	# the point rows only matter for the selected point's kind.
+	_add_point_row(col, "start_checkpoint_id", "start id", "", 0.0)
+	_add_point_row(col, "end_checkpoint_id", "end id", "", 0.0)
+	_add_point_row(col, "split_marker_id", "split id", "", 0.0)
+	_add_point_row(col, "gate_state", "gate", "open", 0.0)
+	_add_point_row(col, "cycle_period_frames", "period", "0", 1.0)
+	_add_point_row(col, "phase_offset_frames", "phase", "0", 1.0)
+	_add_point_row(col, "gate_width", "width", "4.00", FIELD_STEP)
+	_add_point_row(col, "gate_height", "height", "3.00", FIELD_STEP)
+	_add_point_row(col, "wind_kind", "wind", "thermal", 0.0)
+	_add_point_row(col, "wind_strength_mps", "strength", "0.00", FIELD_STEP)
+	_add_point_row(col, "wind_direction_degrees", "heading", "0.00", ROT_STEP)
+	_add_point_row(col, "hazard_kind", "hazard", "fall", 0.0)
+	_add_point_row(col, "hazard_damage_per_second", "damage", "0.00", FIELD_STEP)
+	_add_point_row(col, "anchor_type", "anchor", "zip", 0.0)
+
+	# texture controls shared by blocks, models and terrains.
+	_piece_tile_edit = _labeled_field_row(col, "tile", "1.00", FIELD_STEP)
+	_piece_texture_rows.append(_piece_tile_edit.get_parent() as Control)
+	_piece_tint_edit = _labeled_field_row(col, "tint", "ffffff", 0.0)
+	_piece_texture_rows.append(_piece_tint_edit.get_parent() as Control)
+
+	# particle emitter controls, shown only when a particle node is selected.
+	_piece_effect_opt = _make_option(FX_EFFECTS)
+	var fx_effect_row := _labeled_row("effect", _piece_effect_opt)
+	col.add_child(fx_effect_row)
+	_piece_particle_rows.append(fx_effect_row)
+	_piece_amount_edit = _labeled_field_row(col, "amount", "24", 1.0)
+	_piece_particle_rows.append(_piece_amount_edit.get_parent() as Control)
+	_piece_life_edit = _labeled_field_row(col, "life", "1.40", FIELD_STEP)
+	_piece_particle_rows.append(_piece_life_edit.get_parent() as Control)
+	_piece_speed_edit = _labeled_field_row(col, "speed", "0.60", FIELD_STEP)
+	_piece_particle_rows.append(_piece_speed_edit.get_parent() as Control)
+	_piece_psize_edit = _labeled_field_row(col, "psize", "0.12", FIELD_STEP)
+	_piece_particle_rows.append(_piece_psize_edit.get_parent() as Control)
+	_piece_radius_edit = _labeled_field_row(col, "radius", "0.30", FIELD_STEP)
+	_piece_particle_rows.append(_piece_radius_edit.get_parent() as Control)
+	_piece_color_edit = _labeled_field_row(col, "color", "bfbfb8", 0.0)
+	_piece_particle_rows.append(_piece_color_edit.get_parent() as Control)
+	_piece_emit_btn = _labeled_toggle_row(col, "emitting")
+	_piece_emit_btn.button_pressed = true
+	_piece_emit_btn.text = "on"
+	_piece_particle_rows.append(_piece_emit_btn.get_parent() as Control)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 2)
@@ -464,17 +684,30 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	apply_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	apply_button.pressed.connect(_apply_transform)
 	buttons.add_child(apply_button)
+	var duplicate_button := _button("copy")
+	duplicate_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	duplicate_button.tooltip_text = "duplicate the selected piece (Ctrl+D)"
+	duplicate_button.pressed.connect(_duplicate_selected)
+	buttons.add_child(duplicate_button)
 	var delete_button := _button("delete")
 	delete_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	delete_button.pressed.connect(_delete_selected)
 	buttons.add_child(delete_button)
+	col.add_child(_note_label(
+		"arrows nudge, F focus, Home frame all, Ctrl+Z undo, Ctrl+Y redo, "
+		+ "Del remove, Ctrl+S save"))
 
 
 ## the block tab: pick a shape and drop a new box in the room.
 func _build_block_group(col: VBoxContainer) -> void:
-	_block_shape_opt = _make_option(["floor", "wall", "platform", "ramp"])
+	_block_shape_opt = _make_option(BLOCK_SHAPES)
 	_block_shape_opt.selected = 2
 	col.add_child(_labeled_row("shape", _block_shape_opt))
+	_block_palette_opt = _make_option(BLOCK_PALETTES)
+	col.add_child(_labeled_row("palette", _block_palette_opt))
+	_block_solid_btn = _labeled_toggle_row(col, "solid")
+	_block_solid_btn.button_pressed = true
+	_block_solid_btn.text = "on"
 	col.add_child(_labeled_row("size",
 		_make_list_triple(_block_size_edits, [4.0, 0.5, 4.0], FIELD_STEP)))
 	col.add_child(_labeled_row("pos",
@@ -482,12 +715,42 @@ func _build_block_group(col: VBoxContainer) -> void:
 	col.add_child(_button("add block", _add_block))
 
 
-## the model tab: import a model and override a texture.
+## the model tab: import a model, override a texture or clear it.
 func _build_model_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label("glb, gltf or obj; their textures come along"))
 	col.add_child(_button("import model...", _open_import_dialog))
 	col.add_child(_note_label("put a new texture on the selected block or model"))
 	col.add_child(_button("set texture...", _open_texture_dialog))
+	col.add_child(_button("clear texture", _clear_texture))
+
+
+## the fx tab: drop a particle effect in the room.
+func _build_fx_group(col: VBoxContainer) -> void:
+	_fx_effect_opt = _make_option(FX_EFFECTS)
+	col.add_child(_labeled_row("effect", _fx_effect_opt))
+	col.add_child(_button("add particles", _add_particles))
+	col.add_child(_note_label(
+		"drops at the last picked spot; select it to tune the effect"))
+	col.add_child(_note_label(
+		"dust, sparks, wind, smoke and fire are built in"))
+
+
+## the terrain tab: drop a sculptable height field and shape it with a brush.
+func _build_terrain_group(col: VBoxContainer) -> void:
+	col.add_child(_labeled_row("size",
+		_make_list_triple(_terrain_size_edits, [16.0, 4.0, 16.0], FIELD_STEP)))
+	_terrain_cells_edit = _labeled_field_row(col, "cells", "16", 1.0)
+	col.add_child(_button("add terrain", _add_terrain))
+	_brush_radius_edit = _labeled_field_row(col, "radius", "2.00", FIELD_STEP)
+	_brush_strength_edit = _labeled_field_row(col, "strength", "0.08", 0.01)
+	_brush_mode_opt = _make_option(BRUSH_MODES)
+	col.add_child(_labeled_row("brush", _brush_mode_opt))
+	_sculpt_btn = _button("sculpt off")
+	_sculpt_btn.toggle_mode = true
+	_sculpt_btn.pressed.connect(_on_sculpt_toggled)
+	col.add_child(_sculpt_btn)
+	col.add_child(_note_label(
+		"select a terrain, turn sculpt on and drag on it with the left mouse"))
 
 
 ## the point tab: add a trigger or any other section point.
@@ -503,6 +766,100 @@ func _build_point_group(col: VBoxContainer) -> void:
 	_id_edit = _add_field(id_row, "", 0.0)
 	col.add_child(_button("add point", _add_point))
 	col.add_child(_note_label("drops at the last picked spot"))
+	col.add_child(_note_label(
+		"select a point to edit its id and its own fields in the piece tab"))
+
+
+## the scene tab: open, create and save scenes, edit the section root, and
+## choose the grid step used by the keyboard nudge.
+func _build_scene_group(col: VBoxContainer) -> void:
+	var file_row := HBoxContainer.new()
+	file_row.add_theme_constant_override("separation", 2)
+	col.add_child(file_row)
+	var open_button := _button("open...")
+	open_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	open_button.pressed.connect(_open_scene_dialog)
+	file_row.add_child(open_button)
+	var new_button := _button("new")
+	new_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	new_button.pressed.connect(_new_scene)
+	file_row.add_child(new_button)
+	var save_as_button := _button("save as...")
+	save_as_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	save_as_button.pressed.connect(_open_save_as_dialog)
+	file_row.add_child(save_as_button)
+
+	col.add_child(_button("reload from disk", _reload_scene))
+	_scene_id_edit = _labeled_field_row(col, "section", "", 0.0)
+	_scene_name_edit = _labeled_field_row(col, "name", "", 0.0)
+	_scene_objective_edit = _labeled_field_row(col, "objective", "", 0.0)
+	col.add_child(_button("apply metadata", _apply_scene_meta))
+	col.add_child(_note_label("metadata lives on the section root"))
+
+	var snap_row := HBoxContainer.new()
+	snap_row.add_theme_constant_override("separation", 2)
+	snap_row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
+	col.add_child(snap_row)
+	snap_row.add_child(_row_label("snap"))
+	_snap_step_edit = _add_field(snap_row, "%.2f" % _snap_step, FIELD_STEP)
+	_snap_step_edit.text_submitted.connect(_on_snap_step_submitted)
+	_snap_step_edit.focus_exited.connect(_commit_snap_step)
+	_snap_btn = _button("on")
+	_snap_btn.toggle_mode = true
+	_snap_btn.button_pressed = true
+	_snap_btn.custom_minimum_size = Vector2(30.0, BUTTON_HEIGHT)
+	_snap_btn.pressed.connect(_on_snap_toggled)
+	snap_row.add_child(_snap_btn)
+	col.add_child(_note_label("snap applies to nudges and arrow steps"))
+
+
+## a row with a name and an editable value field; returns the text box.
+func _labeled_field_row(col: VBoxContainer, label: String, text: String,
+		step: float) -> LineEdit:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
+	var edit := _add_field(row, text, step)
+	row.add_child(_row_label(label))
+	row.move_child(row.get_child(row.get_child_count() - 1), 0)
+	col.add_child(row)
+	return edit
+
+
+## a row with a name and a small on/off toggle button; returns the button.
+func _labeled_toggle_row(col: VBoxContainer, label: String) -> Button:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
+	row.add_child(_row_label(label))
+	var button := _button("off")
+	button.toggle_mode = true
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.toggled.connect(_on_toggle_text.bind(button))
+	row.add_child(button)
+	col.add_child(row)
+	return button
+
+
+## keeps a toggle button's caption in step with its state.
+func _on_toggle_text(pressed: bool, button: Button) -> void:
+	button.text = "on" if pressed else "off"
+
+
+## adds a labelled point property field to the piece tab.
+func _add_point_row(col: VBoxContainer, property_name: String, label: String,
+		text: String, step: float) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
+	var edit := _add_field(row, text, step)
+	row.add_child(_row_label(label))
+	row.move_child(row.get_child(row.get_child_count() - 1), 0)
+	row.visible = false
+	col.add_child(row)
+	_point_fields[property_name] = edit
+	_point_rows[property_name] = row
+	_piece_point_rows.append(row)
 
 
 ## switches the panel to one tab.
@@ -680,15 +1037,16 @@ func _parse_list_edit(store: Array, index: int, fallback: float) -> float:
 ## shows the selected piece's name and transform in the readout and panel, and
 ## refreshes the room counts and the scene name.
 func _update_selection_ui() -> void:
+	var has_selection := _selected != null and is_instance_valid(_selected)
 	var selected_name := "none"
-	if _selected != null:
+	if has_selection:
 		selected_name = str(_selected.name)
 	if _selected_label != null:
 		_selected_label.text = "selected: %s" % selected_name
 	if _piece_label != null:
 		_piece_label.text = selected_name
 	if _scene_label != null:
-		_scene_label.text = _scene_path.get_file()
+		_scene_label.text = _scene_path.get_file() + (" *" if _dirty else "")
 	if _hud_title != null:
 		_hud_title.text = _scene_path.get_file()
 	if _hud_stats != null:
@@ -706,23 +1064,119 @@ func _update_selection_ui() -> void:
 		_hud_stats.text = "%d blocks  %d models  %d points" % [blocks, props, points]
 	var pos := Vector3.ZERO
 	var size := Vector3.ZERO
-	if _selected != null:
+	var rot := Vector3.ZERO
+	if has_selection:
 		pos = _selected.global_position
+		rot = _selected.rotation_degrees
 		if _selected is KitBlock:
 			var block: KitBlock = _selected as KitBlock
 			size = block.size
 		elif _selected is KitProp:
 			var prop: KitProp = _selected as KitProp
 			size = prop.collision_size
+		elif _selected is KitTerrain:
+			size = (_selected as KitTerrain).size
 	var axes := ["x", "y", "z"]
 	for i in 3:
 		var axis: String = axes[i]
 		var pos_edit: LineEdit = _transform_edits.get("pos_" + axis)
 		var size_edit: LineEdit = _transform_edits.get("size_" + axis)
+		var rot_edit: LineEdit = _rot_edits.get("rot_" + axis)
 		if pos_edit != null:
-			pos_edit.text = ("%.2f" % pos[i]) if _selected != null else ""
+			pos_edit.text = ("%.2f" % pos[i]) if has_selection else ""
 		if size_edit != null:
-			size_edit.text = ("%.2f" % size[i]) if _selected != null else ""
+			size_edit.text = ("%.2f" % size[i]) if has_selection else ""
+		if rot_edit != null:
+			rot_edit.text = ("%.2f" % rot[i]) if has_selection else ""
+
+	var is_block := has_selection and _selected is KitBlock
+	var is_prop := has_selection and _selected is KitProp
+	var is_point := has_selection and _selected is KitPoint
+	var is_particles := has_selection and _selected is KitParticles
+	var is_terrain := has_selection and _selected is KitTerrain
+	for row in _piece_block_rows:
+		(row as Control).visible = is_block
+	for row in _piece_prop_rows:
+		(row as Control).visible = is_prop or is_block
+	for row in _piece_point_common_rows:
+		(row as Control).visible = is_point
+	for row in _piece_point_rows:
+		(row as Control).visible = false
+	for row in _piece_texture_rows:
+		(row as Control).visible = is_block or is_prop or is_terrain
+	for row in _piece_particle_rows:
+		(row as Control).visible = is_particles
+
+	if is_block:
+		var block: KitBlock = _selected as KitBlock
+		_piece_shape_opt.selected = int(block.shape)
+		_piece_palette_opt.selected = int(block.palette)
+		_piece_ramp_edit.text = "%.2f" % block.ramp_rise
+		_piece_solid_btn.set_pressed_no_signal(block.solid)
+		_piece_solid_btn.text = "on" if block.solid else "off"
+		_piece_tile_edit.text = "%.2f" % block.texture_tiling
+		_piece_tint_edit.text = block.texture_tint.to_html(false)
+	elif is_prop:
+		var prop: KitProp = _selected as KitProp
+		_piece_scale_edit.text = "%.2f" % prop.model_scale.x
+		_piece_visible_btn.set_pressed_no_signal(prop.visible_model)
+		_piece_visible_btn.text = "on" if prop.visible_model else "off"
+		_piece_solid_btn.set_pressed_no_signal(prop.solid)
+		_piece_solid_btn.text = "on" if prop.solid else "off"
+		_piece_tile_edit.text = "%.2f" % prop.texture_tiling
+		_piece_tint_edit.text = prop.texture_tint.to_html(false)
+	elif is_terrain:
+		var terrain: KitTerrain = _selected as KitTerrain
+		_piece_tile_edit.text = "%.2f" % terrain.texture_tiling
+		_piece_tint_edit.text = terrain.texture_tint.to_html(false)
+	elif is_particles:
+		var particles: KitParticles = _selected as KitParticles
+		_piece_effect_opt.selected = int(particles.effect)
+		_piece_amount_edit.text = str(particles.amount)
+		_piece_life_edit.text = "%.2f" % particles.lifetime
+		_piece_speed_edit.text = "%.2f" % particles.speed
+		_piece_psize_edit.text = "%.2f" % particles.size
+		_piece_radius_edit.text = "%.2f" % particles.emission_radius
+		_piece_color_edit.text = particles.color.to_html(false)
+		_piece_emit_btn.set_pressed_no_signal(particles.emitting)
+		_piece_emit_btn.text = "on" if particles.emitting else "off"
+	elif is_point:
+		var point: KitPoint = _selected as KitPoint
+		_piece_kind_opt.selected = int(point.kind)
+		_piece_id_edit.text = point.point_id
+		_piece_section_edit.text = point.section_id
+		_piece_note_edit.text = point.note
+		_fill_point_fields(point)
+		_sync_point_rows(int(point.kind))
+	else:
+		_piece_id_edit.text = ""
+		_piece_section_edit.text = ""
+		_piece_note_edit.text = ""
+
+
+## fills the selected point's kind-specific fields from the node.
+func _fill_point_fields(point: KitPoint) -> void:
+	for raw_name in _point_fields.keys():
+		var property_name := str(raw_name)
+		var edit: LineEdit = _point_fields[raw_name] as LineEdit
+		if edit == null:
+			continue
+		var value: Variant = point.get(property_name)
+		if typeof(value) == TYPE_INT:
+			edit.text = str(int(value))
+		elif typeof(value) == TYPE_FLOAT:
+			edit.text = "%.2f" % float(value)
+		else:
+			edit.text = str(value)
+
+
+## shows only the point rows that belong to the given kind.
+func _sync_point_rows(kind: int) -> void:
+	var allowed: Array = POINT_KIND_PROPERTIES.get(kind, [])
+	for raw_name in _point_rows.keys():
+		var row: Control = _point_rows[raw_name] as Control
+		if row != null:
+			row.visible = allowed.has(str(raw_name))
 
 
 ## puts a message in the panel status line.
@@ -734,11 +1188,14 @@ func _set_status(message: String) -> void:
 
 ## selects a piece, or clears the selection when given null.
 func _select(node: Node3D) -> void:
+	if node != null and not is_instance_valid(node):
+		node = null
 	_selected = node
 	if _gizmo != null:
 		_gizmo.visible = node != null
 	_update_selection_ui()
 	_refresh_point_markers()
+	_update_gizmo()
 
 
 ## keeps the highlight box around the selected piece.
@@ -756,8 +1213,196 @@ func _update_gizmo() -> void:
 	elif _selected is KitProp:
 		var prop: KitProp = _selected as KitProp
 		size = prop.collision_size.max(Vector3(0.5, 0.5, 0.5))
-	_gizmo.global_position = _selected.global_position
-	_gizmo.scale = size * 1.04
+	elif _selected is KitTerrain:
+		size = (_selected as KitTerrain).size
+	elif _selected is KitParticles:
+		size = Vector3(0.6, 0.6, 0.6)
+	_gizmo.global_transform = Transform3D(
+		_selected.global_transform.basis.orthonormalized().scaled(size * 1.04),
+		_selected.global_position)
+
+
+## marks the scene as changed since the last save.
+func _mark_dirty() -> void:
+	_dirty = true
+	if _scene_label != null:
+		_scene_label.text = _scene_path.get_file() + " *"
+
+
+## the step a nudge moves by, in metres.
+func _snap_amount() -> float:
+	if _snap_enabled:
+		return maxf(_snap_step, 0.01)
+	return FIELD_STEP
+
+
+## records the current world on the undo stack. call before a mutation.
+func _push_undo() -> void:
+	var entry := _snapshot_entry()
+	if entry.is_empty():
+		return
+	_undo_stack.append(entry)
+	while _undo_stack.size() > UNDO_LIMIT:
+		_undo_stack.pop_front()
+	_redo_stack.clear()
+
+
+## the current world and selection as an undo entry.
+func _snapshot_entry() -> Dictionary:
+	if _world == null or not is_instance_valid(_world):
+		return {}
+	var packed := PackedScene.new()
+	if packed.pack(_world) != OK:
+		return {}
+	var selected_path := ""
+	if _selected != null and is_instance_valid(_selected) \
+			and _world.is_ancestor_of(_selected):
+		selected_path = str(_world.get_path_to(_selected))
+	return {"scene": packed, "selected": selected_path}
+
+
+## undoes the last edit, if there is one.
+func _undo() -> void:
+	if _undo_stack.is_empty():
+		_set_status("nothing to undo")
+		return
+	var current := _snapshot_entry()
+	var entry: Dictionary = _undo_stack.pop_back()
+	if not current.is_empty():
+		_redo_stack.append(current)
+		while _redo_stack.size() > UNDO_LIMIT:
+			_redo_stack.pop_front()
+	if _restore_entry(entry):
+		_mark_dirty()
+		_set_status("undo")
+	else:
+		_undo_stack.append(entry)
+		_set_status("could not undo")
+
+
+## redoes the last undone edit, if there is one.
+func _redo() -> void:
+	if _redo_stack.is_empty():
+		_set_status("nothing to redo")
+		return
+	var current := _snapshot_entry()
+	var entry: Dictionary = _redo_stack.pop_back()
+	if not current.is_empty():
+		_undo_stack.append(current)
+		while _undo_stack.size() > UNDO_LIMIT:
+			_undo_stack.pop_front()
+	if _restore_entry(entry):
+		_mark_dirty()
+		_set_status("redo")
+	else:
+		_redo_stack.append(entry)
+		_set_status("could not redo")
+
+
+## puts a snapshot back on screen and restores its selection.
+func _restore_entry(entry: Dictionary) -> bool:
+	var packed: PackedScene = entry.get("scene") as PackedScene
+	if packed == null:
+		return false
+	var replacement := packed.instantiate() as Node3D
+	if replacement == null:
+		return false
+	if _world != null:
+		remove_child(_world)
+		_world.queue_free()
+		_world = null
+	_selected = null
+	_world = replacement
+	add_child(_world)
+	var selected_path := str(entry.get("selected", ""))
+	var restored: Node3D = null
+	if not selected_path.is_empty():
+		restored = _world.get_node_or_null(selected_path) as Node3D
+	_select(restored)
+	return true
+
+
+## moves the selected piece by one grid step along a world axis.
+func _nudge(direction: Vector3) -> void:
+	if _selected == null or not is_instance_valid(_selected):
+		return
+	var moved := _selected.global_position + direction * _snap_amount()
+	if _snap_enabled:
+		var step := Vector3.ONE * maxf(_snap_step, 0.01)
+		moved = moved.snapped(step)
+	_push_undo()
+	_selected.global_position = moved
+	_mark_dirty()
+	_update_selection_ui()
+	_refresh_point_markers()
+	_set_status("moved " + str(_selected.name) + " to " + str(moved))
+
+
+## puts the editor camera in front of the selected piece.
+func _focus_selected() -> void:
+	if _selected == null or not is_instance_valid(_selected):
+		_set_status("select a piece first")
+		return
+	_focus_point(_selected.global_position, _piece_radius(_selected))
+	_set_status("focused " + str(_selected.name))
+
+
+## the rough radius of a piece, for framing the camera.
+func _piece_radius(piece: Node3D) -> float:
+	if piece is KitBlock:
+		return (piece as KitBlock).size.length() * 0.5
+	if piece is KitProp:
+		return (piece as KitProp).collision_size.length() * 0.5
+	if piece is KitTerrain:
+		return (piece as KitTerrain).size.length() * 0.5
+	return 1.0
+
+
+## points the current camera direction at a sphere around a target.
+func _focus_point(target: Vector3, radius: float) -> void:
+	if _camera == null:
+		return
+	var forward := -_camera.global_transform.basis.z
+	var distance := clampf(radius * 2.5, 3.0, 120.0)
+	_camera.global_position = target - forward * distance
+
+
+## frames every piece in the room.
+func _frame_all() -> void:
+	if _world == null or _camera == null:
+		return
+	var has_any := false
+	var low := Vector3.ZERO
+	var high := Vector3.ZERO
+	for child in _world.get_children():
+		if not (child is Node3D):
+			continue
+		var piece := child as Node3D
+		var center := piece.global_position
+		var half := Vector3.ZERO
+		if piece is KitBlock:
+			half = (piece as KitBlock).size * 0.5
+		elif piece is KitProp:
+			half = (piece as KitProp).collision_size * 0.5
+		elif piece is KitTerrain:
+			half = (piece as KitTerrain).size * 0.5
+		var piece_low := center - half
+		var piece_high := center + half
+		if not has_any:
+			has_any = true
+			low = piece_low
+			high = piece_high
+		else:
+			low = Vector3(minf(low.x, piece_low.x), minf(low.y, piece_low.y),
+				minf(low.z, piece_low.z))
+			high = Vector3(maxf(high.x, piece_high.x), maxf(high.y, piece_high.y),
+				maxf(high.z, piece_high.z))
+	if not has_any:
+		_set_status("the room is empty")
+		return
+	var center := (low + high) * 0.5
+	_focus_point(center, (high - low).length() * 0.5)
+	_set_status("framed the room")
 
 
 ## a fresh node name inside the edited scene.
@@ -816,46 +1461,266 @@ func _copy_relative(source: String, target_dir: String, rel: String) -> String:
 	return target
 
 
-## writes the current transform fields onto the selected piece.
+## writes the current transform and piece property fields onto the selected
+## piece.
 func _apply_transform() -> void:
-	if _selected == null:
+	if _selected == null or not is_instance_valid(_selected):
 		_set_status("select a piece first")
 		return
+	_push_undo()
 	var pos := Vector3(
 		_parse_edit(_transform_edits.get("pos_x") as LineEdit, 0.0),
 		_parse_edit(_transform_edits.get("pos_y") as LineEdit, 0.0),
 		_parse_edit(_transform_edits.get("pos_z") as LineEdit, 0.0))
 	_selected.global_position = pos
+	_selected.rotation_degrees = Vector3(
+		_parse_edit(_rot_edits.get("rot_x") as LineEdit, 0.0),
+		_parse_edit(_rot_edits.get("rot_y") as LineEdit, 0.0),
+		_parse_edit(_rot_edits.get("rot_z") as LineEdit, 0.0))
 	if _selected is KitBlock:
 		var block: KitBlock = _selected as KitBlock
+		block.set("shape", _piece_shape_opt.selected)
+		block.set("palette", _piece_palette_opt.selected)
+		block.ramp_rise = maxf(_parse_edit(_piece_ramp_edit, 0.0), 0.0)
+		block.solid = _piece_solid_btn.button_pressed
+		block.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 1.0), 0.01)
+		block.texture_tint = _parse_color_edit(_piece_tint_edit, block.texture_tint)
 		block.size = Vector3(
 			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 1.0), 0.05),
 			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 1.0), 0.05),
 			maxf(_parse_edit(_transform_edits.get("size_z") as LineEdit, 1.0), 0.05))
 	elif _selected is KitProp:
 		var prop: KitProp = _selected as KitProp
+		prop.model_scale = Vector3.ONE * maxf(
+			_parse_edit(_piece_scale_edit, 1.0), 0.01)
+		prop.visible_model = _piece_visible_btn.button_pressed
+		prop.solid = _piece_solid_btn.button_pressed
+		prop.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 1.0), 0.01)
+		prop.texture_tint = _parse_color_edit(_piece_tint_edit, prop.texture_tint)
 		prop.collision_size = Vector3(
 			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 1.0), 0.05),
 			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 1.0), 0.05),
 			maxf(_parse_edit(_transform_edits.get("size_z") as LineEdit, 1.0), 0.05))
+	elif _selected is KitTerrain:
+		var terrain: KitTerrain = _selected as KitTerrain
+		terrain.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 1.0), 0.01)
+		terrain.texture_tint = _parse_color_edit(_piece_tint_edit, terrain.texture_tint)
+		terrain.size = Vector3(
+			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 16.0), 0.5),
+			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 4.0), 0.1),
+			maxf(_parse_edit(_transform_edits.get("size_z") as LineEdit, 16.0), 0.5))
+	elif _selected is KitParticles:
+		var particles: KitParticles = _selected as KitParticles
+		particles.set("effect", _piece_effect_opt.selected)
+		particles.amount = maxi(int(round(_parse_edit(_piece_amount_edit, 24.0))), 1)
+		particles.lifetime = maxf(_parse_edit(_piece_life_edit, 1.4), 0.05)
+		particles.speed = maxf(_parse_edit(_piece_speed_edit, 0.6), 0.0)
+		particles.size = maxf(_parse_edit(_piece_psize_edit, 0.12), 0.005)
+		particles.emission_radius = maxf(_parse_edit(_piece_radius_edit, 0.3), 0.0)
+		particles.color = _parse_color_edit(_piece_color_edit, particles.color)
+		particles.emitting = _piece_emit_btn.button_pressed
+	elif _selected is KitPoint:
+		var point: KitPoint = _selected as KitPoint
+		point.set("kind", _piece_kind_opt.selected)
+		point.point_id = _piece_id_edit.text.strip_edges()
+		point.section_id = _piece_section_edit.text.strip_edges()
+		point.note = _piece_note_edit.text
+		var allowed: Array = POINT_KIND_PROPERTIES.get(_piece_kind_opt.selected, [])
+		for raw_name in allowed:
+			_apply_point_field(point, str(raw_name))
+	_mark_dirty()
 	_update_selection_ui()
 	_refresh_point_markers()
 	_set_status("applied transform")
 
 
+## reads a hex colour out of a text field, or returns the fallback.
+func _parse_color_edit(edit: LineEdit, fallback: Color) -> Color:
+	if edit == null:
+		return fallback
+	var text := edit.text.strip_edges()
+	if text.is_empty():
+		return fallback
+	if not text.begins_with("#"):
+		text = "#" + text
+	if not Color.html_is_valid(text):
+		return fallback
+	return Color.html(text)
+
+
+## writes one point property field onto the point, keeping its type.
+func _apply_point_field(point: KitPoint, property_name: String) -> void:
+	var edit: LineEdit = _point_fields.get(property_name) as LineEdit
+	if edit == null:
+		return
+	var text := edit.text.strip_edges()
+	var old: Variant = point.get(property_name)
+	if typeof(old) == TYPE_INT:
+		if text.is_valid_float():
+			point.set(property_name, int(round(float(text))))
+	elif typeof(old) == TYPE_FLOAT:
+		if text.is_valid_float():
+			point.set(property_name, float(text))
+	else:
+		point.set(property_name, text)
+
+
 ## deletes the selected piece from the edited scene.
 func _delete_selected() -> void:
-	if _selected == null:
+	if _selected == null or not is_instance_valid(_selected):
 		_set_status("select a piece first")
 		return
 	if _selected == _world:
 		return
+	_push_undo()
 	var parent := _selected.get_parent()
 	if parent != null:
 		parent.remove_child(_selected)
 		_selected.queue_free()
 	_select(null)
+	_mark_dirty()
 	_set_status("deleted")
+
+
+## duplicates the selected piece, its transform and every property it carries.
+func _duplicate_selected() -> void:
+	if _selected == null or not is_instance_valid(_selected):
+		_set_status("select a piece first")
+		return
+	if _world == null:
+		return
+	var copy: Node3D = null
+	if _selected is KitBlock:
+		var block: KitBlock = _selected as KitBlock
+		var new_block := KitBlock.new()
+		new_block.name = _unique_name("Block")
+		new_block.set("shape", int(block.shape))
+		new_block.set("palette", int(block.palette))
+		new_block.size = block.size
+		new_block.ramp_rise = block.ramp_rise
+		new_block.texture_path = block.texture_path
+		new_block.solid = block.solid
+		copy = new_block
+	elif _selected is KitProp:
+		var prop: KitProp = _selected as KitProp
+		var new_prop := KitProp.new()
+		new_prop.name = _unique_name("Model")
+		new_prop.model_path = prop.model_path
+		new_prop.model_scale = prop.model_scale
+		new_prop.solid = prop.solid
+		new_prop.collision_size = prop.collision_size
+		new_prop.visible_model = prop.visible_model
+		new_prop.texture_path = prop.texture_path
+		copy = new_prop
+	elif _selected is KitPoint:
+		var point: KitPoint = _selected as KitPoint
+		var new_point := KitPoint.new()
+		new_point.name = _unique_name("Point")
+		_copy_point_fields(point, new_point)
+		copy = new_point
+	elif _selected is KitParticles:
+		var particles: KitParticles = _selected as KitParticles
+		var new_particles := KitParticles.new()
+		new_particles.name = _unique_name("Particles")
+		new_particles.set("effect", int(particles.effect))
+		new_particles.amount = particles.amount
+		new_particles.lifetime = particles.lifetime
+		new_particles.speed = particles.speed
+		new_particles.size = particles.size
+		new_particles.emission_radius = particles.emission_radius
+		new_particles.color = particles.color
+		new_particles.texture_path = particles.texture_path
+		new_particles.emitting = particles.emitting
+		new_particles.gravity = particles.gravity
+		copy = new_particles
+	elif _selected is KitTerrain:
+		var terrain: KitTerrain = _selected as KitTerrain
+		var new_terrain := KitTerrain.new()
+		new_terrain.name = _unique_name("Terrain")
+		new_terrain.resolution = terrain.resolution
+		new_terrain.size = terrain.size
+		new_terrain.heights = terrain.heights.duplicate()
+		new_terrain.palette = terrain.palette
+		new_terrain.texture_path = terrain.texture_path
+		new_terrain.texture_tiling = terrain.texture_tiling
+		new_terrain.texture_tint = terrain.texture_tint
+		new_terrain.solid = terrain.solid
+		copy = new_terrain
+	if copy == null:
+		_set_status("this piece cannot be copied")
+		return
+	copy.transform = _selected.transform
+	copy.position.x += _snap_amount()
+	_push_undo()
+	_world.add_child(copy)
+	copy.owner = _world
+	_select(copy)
+	_mark_dirty()
+	_set_status("duplicated " + str(copy.name))
+
+
+## copies every designer-authored property of one point onto another.
+func _copy_point_fields(source: KitPoint, target: KitPoint) -> void:
+	target.set("kind", int(source.kind))
+	target.point_id = source.point_id
+	target.section_id = source.section_id
+	target.note = source.note
+	target.start_checkpoint_id = source.start_checkpoint_id
+	target.end_checkpoint_id = source.end_checkpoint_id
+	target.split_marker_id = source.split_marker_id
+	target.gate_state = source.gate_state
+	target.cycle_period_frames = source.cycle_period_frames
+	target.phase_offset_frames = source.phase_offset_frames
+	target.gate_width = source.gate_width
+	target.gate_height = source.gate_height
+	target.wind_kind = source.wind_kind
+	target.wind_strength_mps = source.wind_strength_mps
+	target.wind_direction_degrees = source.wind_direction_degrees
+	target.hazard_kind = source.hazard_kind
+	target.hazard_damage_per_second = source.hazard_damage_per_second
+	target.anchor_type = source.anchor_type
+
+
+## writes the scene tab's section metadata onto the world root.
+func _apply_scene_meta() -> void:
+	if _world == null:
+		return
+	var changed := false
+	var wanted := {
+		"section_id": _scene_id_edit.text.strip_edges(),
+		"display_name": _scene_name_edit.text.strip_edges(),
+		"objective": _scene_objective_edit.text.strip_edges(),
+	}
+	for property_name in wanted.keys():
+		if not (str(property_name) in _world):
+			continue
+		var key := str(property_name)
+		if str(_world.get(key)) != str(wanted[key]):
+			changed = true
+	if changed:
+		_push_undo()
+		for property_name in wanted.keys():
+			if str(property_name) in _world:
+				_world.set(str(property_name), str(wanted[property_name]))
+		_mark_dirty()
+		_update_selection_ui()
+		_set_status("applied section metadata")
+	else:
+		_set_status("section metadata is unchanged")
+
+
+## reads the section metadata off the world root into the scene tab.
+func _sync_scene_meta() -> void:
+	if _scene_id_edit == null:
+		return
+	var values := {"section_id": "", "display_name": "", "objective": ""}
+	if _world != null:
+		for property_name in values.keys():
+			if str(property_name) in _world:
+				values[property_name] = str(_world.get(str(property_name)))
+	_scene_id_edit.text = str(values["section_id"])
+	_scene_name_edit.text = str(values["display_name"])
+	_scene_objective_edit.text = str(values["objective"])
 
 
 ## adds a kit block from the panel numbers.
@@ -865,6 +1730,8 @@ func _add_block() -> void:
 	var block := KitBlock.new()
 	block.name = _unique_name("Block")
 	block.set("shape", _block_shape_opt.selected)
+	block.set("palette", _block_palette_opt.selected)
+	block.solid = _block_solid_btn.button_pressed
 	block.size = Vector3(
 		maxf(_parse_list_edit(_block_size_edits, 0, 4.0), 0.05),
 		maxf(_parse_list_edit(_block_size_edits, 1, 0.5), 0.05),
@@ -873,10 +1740,99 @@ func _add_block() -> void:
 		_parse_list_edit(_block_pos_edits, 0, 0.0),
 		_parse_list_edit(_block_pos_edits, 1, 2.0),
 		_parse_list_edit(_block_pos_edits, 2, 0.0))
+	_push_undo()
 	_world.add_child(block)
 	block.owner = _world
 	_select(block)
+	_mark_dirty()
 	_set_status("added " + str(block.name))
+
+
+## adds a particle effect at the last picked spot.
+func _add_particles() -> void:
+	if _world == null:
+		return
+	var particles := KitParticles.new()
+	particles.name = _unique_name("Particles")
+	particles.set("effect", _fx_effect_opt.selected)
+	particles.position = _last_pick
+	_push_undo()
+	_world.add_child(particles)
+	particles.owner = _world
+	_select(particles)
+	_mark_dirty()
+	_set_status("added " + str(particles.name))
+
+
+## adds a sculptable terrain patch at the last picked spot.
+func _add_terrain() -> void:
+	if _world == null:
+		return
+	var terrain := KitTerrain.new()
+	terrain.name = _unique_name("Terrain")
+	terrain.resolution = maxi(int(round(_parse_edit(_terrain_cells_edit, 16.0))), 2)
+	terrain.size = Vector3(
+		maxf(_parse_list_edit(_terrain_size_edits, 0, 16.0), 0.5),
+		maxf(_parse_list_edit(_terrain_size_edits, 1, 4.0), 0.1),
+		maxf(_parse_list_edit(_terrain_size_edits, 2, 16.0), 0.5))
+	terrain.position = _last_pick
+	_push_undo()
+	_world.add_child(terrain)
+	terrain.owner = _world
+	_select(terrain)
+	_mark_dirty()
+	_set_status("added " + str(terrain.name))
+
+
+## reads the brush fields into the live brush settings.
+func _read_brush_fields() -> void:
+	_brush_radius = clampf(_parse_edit(_brush_radius_edit, 2.0), 0.1, 64.0)
+	_brush_strength = clampf(_parse_edit(_brush_strength_edit, 0.08), 0.001, 1.0)
+	if _brush_mode_opt != null:
+		_brush_mode = _brush_mode_opt.selected
+
+
+## switches the sculpt brush on or off.
+func _on_sculpt_toggled() -> void:
+	_sculpt_enabled = _sculpt_btn.button_pressed
+	_sculpt_btn.text = "sculpt on" if _sculpt_enabled else "sculpt off"
+	_sculpt_active = false
+	_set_status("sculpt " + ("on" if _sculpt_enabled else "off"))
+
+
+## applies the sculpt brush at a screen position, when a terrain is selected.
+func _sculpt_at(screen_pos: Vector2) -> bool:
+	if not _sculpt_enabled or _selected == null or not is_instance_valid(_selected):
+		return false
+	if not (_selected is KitTerrain):
+		_set_status("select a terrain to sculpt")
+		return false
+	if _camera == null:
+		return false
+	var terrain := _selected as KitTerrain
+	_read_brush_fields()
+	var from := _camera.project_ray_origin(screen_pos)
+	var direction := _camera.project_ray_normal(screen_pos)
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 500.0)
+	query.collision_mask = 1
+	query.collide_with_areas = false
+	var hit := space.intersect_ray(query)
+	if hit.is_empty():
+		return false
+	var collider: Node = hit["collider"] as Node
+	var node := collider
+	while node != null:
+		if node == terrain:
+			var local_point := terrain.to_local(hit["position"] as Vector3)
+			if terrain.sculpt(local_point, _brush_radius, _brush_strength,
+					_brush_mode):
+				_mark_dirty()
+			return true
+		if node == _world:
+			break
+		node = node.get_parent()
+	return false
 
 
 ## adds a point or trigger at the last picked spot.
@@ -892,9 +1848,11 @@ func _add_point() -> void:
 		point_id = "point_%02d" % _counter
 	point.set("point_id", point_id)
 	point.position = _last_pick
+	_push_undo()
 	_world.add_child(point)
 	point.owner = _world
 	_select(point)
+	_mark_dirty()
 	_set_status("added point %s at %s" % [
 		point_id, str(point.position.snapped(Vector3(0.1, 0.1, 0.1))),
 	])
@@ -931,20 +1889,44 @@ func _open_import_dialog() -> void:
 
 ## opens the file picker for a texture.
 func _open_texture_dialog() -> void:
-	if _selected == null:
+	if _selected == null or not is_instance_valid(_selected):
 		_set_status("select a block or model first")
 		return
 	_open_dialog("texture", "set texture",
 		PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; textures"]))
 
 
+## opens the file picker for a scene to edit.
+func _open_scene_dialog() -> void:
+	var start_dir := ProjectSettings.globalize_path(_scene_path.get_base_dir())
+	if DirAccess.dir_exists_absolute(start_dir):
+		_file_dialog.current_dir = start_dir
+	_open_dialog("open_scene", "open scene",
+		PackedStringArray(["*.tscn, *.scn ; godot scenes"]))
+
+
+## opens the save-as picker for the edited scene.
+func _open_save_as_dialog() -> void:
+	if _world == null or _file_dialog == null:
+		return
+	_dialog_action = "save_scene_as"
+	_file_dialog.title = "save scene as"
+	_file_dialog.filters = PackedStringArray(["*.tscn ; godot scenes"])
+	_file_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	_file_dialog.current_file = _scene_path.get_file()
+	_file_dialog.current_dir = ProjectSettings.globalize_path(_scene_path.get_base_dir())
+	_file_dialog.popup_centered_ratio(0.8)
+
+
 ## pops the file picker for one action.
-func _open_dialog(action: String, title: String, filters: PackedStringArray) -> void:
+func _open_dialog(action: String, title: String, filters: PackedStringArray,
+		file_mode: int = FileDialog.FILE_MODE_OPEN_FILE) -> void:
 	if _file_dialog == null:
 		return
 	_dialog_action = action
 	_file_dialog.title = title
 	_file_dialog.filters = filters
+	_file_dialog.file_mode = file_mode
 	_file_dialog.popup_centered_ratio(0.8)
 
 
@@ -954,6 +1936,11 @@ func _on_file_selected(path: String) -> void:
 		_import_model_file(path)
 	elif _dialog_action == "texture":
 		_apply_texture_file(path)
+	elif _dialog_action == "open_scene":
+		if _load_scene(path):
+			_set_status("editing " + _scene_path.get_file())
+	elif _dialog_action == "save_scene_as":
+		_save_scene_as(path)
 
 
 ## copies a model, and whatever it points at, into the project and puts it in
@@ -981,9 +1968,11 @@ func _import_model_file(source: String) -> void:
 	prop.name = _unique_name("Model")
 	prop.set("model_path", dest)
 	prop.position = _last_pick
+	_push_undo()
 	_world.add_child(prop)
 	prop.owner = _world
 	_select(prop)
+	_mark_dirty()
 	var model: Node = null
 	if prop.get_child_count(true) > 0:
 		model = prop.get_child(0, true)
@@ -1083,36 +2072,144 @@ func _apply_texture_file(source: String) -> void:
 	if ext != "jpg" and ext != "jpeg" and ext != "png" and ext != "webp":
 		_set_status("texture must be .jpg, .png or .webp")
 		return
-	if not (_selected is KitBlock) and not (_selected is KitProp):
+	if not _takes_texture():
 		_set_status("only blocks and models take a texture")
 		return
 	var dest := _copy_into_dir(source, "res://assets/textures")
 	if dest.is_empty():
 		_set_status("could not read " + source.get_file())
 		return
-	if _selected is KitBlock:
-		var block: KitBlock = _selected as KitBlock
-		block.texture_path = dest
-	elif _selected is KitProp:
-		var prop: KitProp = _selected as KitProp
-		prop.texture_path = dest
+	_push_undo()
+	_set_piece_texture(dest)
+	_mark_dirty()
 	_set_status("texture " + dest.get_file())
+
+
+## true when the selected piece can wear a texture.
+func _takes_texture() -> bool:
+	return _selected is KitBlock or _selected is KitProp \
+		or _selected is KitTerrain or _selected is KitParticles
+
+
+## writes a texture path onto the selected piece.
+func _set_piece_texture(path: String) -> void:
+	if _selected is KitBlock:
+		(_selected as KitBlock).texture_path = path
+	elif _selected is KitProp:
+		(_selected as KitProp).texture_path = path
+	elif _selected is KitTerrain:
+		(_selected as KitTerrain).texture_path = path
+	elif _selected is KitParticles:
+		(_selected as KitParticles).texture_path = path
+
+
+## removes the override texture from the selected block or model.
+func _clear_texture() -> void:
+	if _selected == null or not is_instance_valid(_selected):
+		_set_status("select a block or model first")
+		return
+	if not _takes_texture():
+		_set_status("only blocks and models take a texture")
+		return
+	_push_undo()
+	_set_piece_texture("")
+	_mark_dirty()
+	_update_selection_ui()
+	_set_status("cleared the texture")
 
 
 ## saves the edited scene back to disk.
 func _save_scene() -> void:
+	_save_scene_as(_scene_path)
+
+
+## saves the edited scene to a new path and makes it the current scene.
+func _save_scene_as(path: String) -> bool:
 	if _world == null:
-		return
+		return false
+	var target := path.strip_edges()
+	if target.is_empty():
+		_set_status("no save path")
+		return false
+	if not target.begins_with("res://") and not target.begins_with("user://"):
+		if target.is_absolute_path():
+			target = ProjectSettings.localize_path(target.simplify_path())
+		else:
+			target = _resolve_scene_path(target)
+	var ext := target.get_extension().to_lower()
+	if ext != "tscn" and ext != "scn":
+		target += ".tscn"
 	var packed := PackedScene.new()
 	var err := packed.pack(_world)
 	if err != OK:
 		_set_status("could not pack the scene")
-		return
-	var save_err := ResourceSaver.save(packed, _scene_path)
+		return false
+	var save_err := ResourceSaver.save(packed, target)
 	if save_err != OK:
-		_set_status("could not save " + _scene_path)
+		_set_status("could not save " + target.get_file())
+		return false
+	_scene_path = target
+	_dirty = false
+	_update_selection_ui()
+	_set_status("saved " + target.get_file())
+	return true
+
+
+## builds a fresh section scene in memory.
+func _new_scene() -> void:
+	var root := Node3D.new()
+	root.set_script(SectionScript)
+	root.name = "NewSection"
+	if _world != null:
+		remove_child(_world)
+		_world.queue_free()
+		_world = null
+	_selected = null
+	_world = root
+	add_child(_world)
+	_scene_path = "res://data/sandboxes/sNew.tscn"
+	_dirty = true
+	_undo_stack.clear()
+	_redo_stack.clear()
+	_sync_scene_meta()
+	_select(null)
+	_set_status("new scene; save as to name it")
+
+
+## reloads the current scene from disk, discarding unsaved changes.
+func _reload_scene() -> void:
+	if _load_scene(_scene_path):
+		_set_status("reloaded " + _scene_path.get_file())
+
+
+## switches the grid snap on or off.
+func _on_snap_toggled() -> void:
+	if _snap_btn == null:
 		return
-	_set_status("saved " + _scene_path.get_file())
+	_snap_enabled = _snap_btn.button_pressed
+	_snap_btn.text = "on" if _snap_enabled else "off"
+	_set_status("snap " + _snap_btn.text)
+
+
+## keeps the snap step in step with the field.
+func _on_snap_step_submitted(text: String) -> void:
+	var clean := text.strip_edges()
+	if clean.is_valid_float():
+		_snap_step = clampf(float(clean), 0.01, 64.0)
+	if _snap_step_edit != null:
+		_snap_step_edit.text = "%.2f" % _snap_step
+
+
+## saves the snap step when the field loses focus.
+func _commit_snap_step() -> void:
+	if _snap_step_edit != null:
+		_on_snap_step_submitted(_snap_step_edit.text)
+
+
+## true when a text field currently has the keyboard focus.
+func _editing_field() -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	return focus is LineEdit or focus is TextEdit
 
 
 ## saves the scene and writes the section data beside it.
@@ -1169,7 +2266,7 @@ func _pick_at(screen_pos: Vector2) -> void:
 		var collider: Node = hit["collider"] as Node
 		var node := collider
 		while node != null:
-			if node is KitBlock or node is KitProp:
+			if node is KitBlock or node is KitProp or node is KitTerrain:
 				_select(node as Node3D)
 				_set_status("selected " + str(node.name))
 				return
@@ -1177,14 +2274,14 @@ func _pick_at(screen_pos: Vector2) -> void:
 				break
 			node = node.get_parent()
 
-	# no solid piece in front: try the editor's point markers.
-	var nearest: KitPoint = null
+	# no solid piece in front: try the editor's point and fx markers.
+	var nearest: Node3D = null
 	var nearest_px := 12.0
 	if _world != null:
 		for child in _world.get_children():
-			if not (child is KitPoint):
+			if not (child is KitPoint) and not (child is KitParticles):
 				continue
-			var point := child as KitPoint
+			var point := child as Node3D
 			if _camera.is_position_behind(point.global_position):
 				continue
 			var point_ray_distance := from.distance_to(point.global_position)
@@ -1237,19 +2334,98 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo:
+		if _editing_field():
+			if key.physical_keycode == KEY_ESCAPE:
+				get_viewport().gui_release_focus()
+			return
+		if _handle_shortcut(key):
+			get_viewport().set_input_as_handled()
+			return
 	var button := event as InputEventMouseButton
 	if button != null:
 		if button.button_index == MOUSE_BUTTON_RIGHT:
 			_looking = button.pressed
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _looking \
 				else Input.MOUSE_MODE_VISIBLE
+		elif button.button_index == MOUSE_BUTTON_LEFT and _sculpt_enabled \
+				and _selected is KitTerrain and not _looking:
+			if button.pressed:
+				_push_undo()
+				_sculpt_active = _sculpt_at(get_viewport().get_mouse_position())
+			else:
+				_sculpt_active = false
 		elif button.button_index == MOUSE_BUTTON_LEFT and not button.pressed \
 				and not _looking:
 			get_viewport().gui_release_focus()
 			_pick()
 		return
 	var motion := event as InputEventMouseMotion
-	if motion != null and _looking and _camera != null:
-		_yaw = wrapf(_yaw - motion.relative.x * 0.003, -PI, PI)
-		_pitch = clampf(_pitch - motion.relative.y * 0.003, -1.4, 1.4)
-		_camera.global_rotation = Vector3(_pitch, _yaw, 0.0)
+	if motion != null:
+		if _sculpt_active and _sculpt_enabled:
+			_sculpt_at(get_viewport().get_mouse_position())
+		if _looking and _camera != null:
+			_yaw = wrapf(_yaw - motion.relative.x * 0.003, -PI, PI)
+			_pitch = clampf(_pitch - motion.relative.y * 0.003, -1.4, 1.4)
+			_camera.global_rotation = Vector3(_pitch, _yaw, 0.0)
+
+
+## keyboard shortcuts: undo, copy, save, nudge, focus and delete.
+func _handle_shortcut(key: InputEventKey) -> bool:
+	var code := key.physical_keycode
+	if key.ctrl_pressed:
+		match code:
+			KEY_Z:
+				if key.shift_pressed:
+					_redo()
+				else:
+					_undo()
+				return true
+			KEY_Y:
+				_redo()
+				return true
+			KEY_D:
+				_duplicate_selected()
+				return true
+			KEY_S:
+				_save_scene()
+				return true
+		return false
+	match code:
+		KEY_F:
+			_focus_selected()
+			return true
+		KEY_HOME:
+			_frame_all()
+			return true
+		KEY_DELETE, KEY_BACKSPACE:
+			_delete_selected()
+			return true
+		KEY_F5:
+			_save_scene()
+			return true
+		KEY_LEFT:
+			_nudge(Vector3(-1.0, 0.0, 0.0))
+			return true
+		KEY_RIGHT:
+			_nudge(Vector3(1.0, 0.0, 0.0))
+			return true
+		KEY_UP:
+			_nudge(Vector3(0.0, 0.0, -1.0))
+			return true
+		KEY_DOWN:
+			_nudge(Vector3(0.0, 0.0, 1.0))
+			return true
+		KEY_PAGEUP:
+			_nudge(Vector3(0.0, 1.0, 0.0))
+			return true
+		KEY_PAGEDOWN:
+			_nudge(Vector3(0.0, -1.0, 0.0))
+			return true
+		KEY_ESCAPE:
+			if _looking:
+				_looking = false
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				return true
+	return false

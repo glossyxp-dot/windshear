@@ -102,6 +102,18 @@ const PLATFORM_TEXTURE := "res://assets/textures/platform_rock.jpg"
 		texture_path = value
 		_refresh()
 
+## how many times the texture repeats, compared with its default scale.
+@export var texture_tiling := 1.0:
+	set(value):
+		texture_tiling = clampf(value, 0.01, 64.0)
+		_refresh()
+
+## a colour multiplied into the texture.
+@export var texture_tint := Color.WHITE:
+	set(value):
+		texture_tint = value
+		_refresh()
+
 ## whether the player can stand on this piece.
 @export var solid := true:
 	set(value):
@@ -218,8 +230,10 @@ func _build_ramp() -> void:
 ## the world so a stretched block keeps its scale.
 func _material_for(which: Palette) -> ShaderMaterial:
 	if not texture_path.is_empty() and ResourceLoader.exists(texture_path):
-		return Surface.make_textured_material(texture_path, Color.WHITE, true)
+		return Surface.make_textured_material(texture_path, texture_tint, true,
+			texture_tiling)
 	if shape == Shape.PLATFORM and which == Palette.SURFACE \
 			and ResourceLoader.exists(PLATFORM_TEXTURE):
-		return Surface.make_textured_material(PLATFORM_TEXTURE, Color.WHITE, true)
+		return Surface.make_textured_material(PLATFORM_TEXTURE, texture_tint, true,
+			texture_tiling)
 	return MATERIALS[which]

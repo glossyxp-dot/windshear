@@ -80,6 +80,18 @@ const WsSurface := preload("res://addons/windshear/render/ws_surface.gd")
 		texture_path = value
 		_refresh()
 
+## how many times the override texture repeats on the model.
+@export var texture_tiling := 1.0:
+	set(value):
+		texture_tiling = clampf(value, 0.01, 64.0)
+		_refresh()
+
+## a colour multiplied into the override texture.
+@export var texture_tint := Color.WHITE:
+	set(value):
+		texture_tint = value
+		_refresh()
+
 
 func _ready() -> void:
 	_refresh()
@@ -123,7 +135,8 @@ func _refresh() -> void:
 
 ## puts the override texture on every mesh below the model.
 func _apply_texture_override(node: Node) -> void:
-	var material := WsSurface.make_textured_material(texture_path, Color.WHITE, false)
+	var material := WsSurface.make_textured_material(texture_path, texture_tint, false,
+		texture_tiling)
 	_apply_material(node, material)
 
 
