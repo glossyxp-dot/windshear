@@ -210,10 +210,14 @@ var _ladder_speed_edit: LineEdit
 var _vehicle_size_edits: Array = []
 var _vehicle_speed_edit: LineEdit
 var _vehicle_travel_edit: LineEdit
+var _view_layer: CanvasLayer
+var _viewport_container: SubViewportContainer
+var _subviewport: SubViewport
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_build_view()
 	_build_camera()
 	_build_environment()
 	_build_gizmo()
@@ -232,6 +236,53 @@ func _ready() -> void:
 	_set_status("editing " + _scene_path.get_file())
 
 
+## the 3D view sits beside the panel instead of under it.
+##
+## the left part of the screen is a SubViewport that draws the room. the right
+## part is the editor panel, so nothing covers the view the designer is working
+## in.
+func _build_view() -> void:
+	_view_layer = CanvasLayer.new()
+	_view_layer.name = "ViewLayer"
+	_view_layer.layer = 0
+	add_child(_view_layer)
+	_viewport_container = SubViewportContainer.new()
+	_viewport_container.name = "ViewportContainer"
+	_viewport_container.stretch = true
+	_viewport_container.anchor_left = 0.0
+	_viewport_container.anchor_top = 0.0
+	_viewport_container.anchor_right = 1.0
+	_viewport_container.anchor_bottom = 1.0
+	_viewport_container.offset_left = 0.0
+	_viewport_container.offset_top = 0.0
+	_viewport_container.offset_right = -PANEL_WIDTH
+	_viewport_container.offset_bottom = 0.0
+	_viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view_layer.add_child(_viewport_container)
+	_subviewport = SubViewport.new()
+	_subviewport.name = "EditorViewport"
+	_subviewport.own_world_3d = false
+	_subviewport.handle_input_locally = false
+	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_viewport_container.add_child(_subviewport)
+
+
+## the mouse position inside the 3D view.
+func _viewport_mouse() -> Vector2:
+	if _viewport_container != null:
+		return _viewport_container.get_local_mouse_position()
+	return get_viewport().get_mouse_position()
+
+
+## the physics space of the editor's isolated 3D world.
+func _editor_space() -> PhysicsDirectSpaceState3D:
+	if _subviewport != null:
+		var world := _subviewport.find_world_3d()
+		if world != null:
+			return world.direct_space_state
+	return get_world_3d().direct_space_state
+
+
 ## the free-flying editor camera.
 func _build_camera() -> void:
 	_camera = Camera3D.new()
@@ -239,7 +290,7 @@ func _build_camera() -> void:
 	_camera.current = true
 	_camera.fov = 70.0
 	_camera.far = 500.0
-	add_child(_camera)
+	_subviewport.add_child(_camera)
 	_camera.global_position = Vector3(0.0, 6.0, 28.0)
 	_camera.global_rotation = Vector3(_pitch, _yaw, 0.0)
 
@@ -256,7 +307,7 @@ func _build_environment() -> void:
 	sun.light_energy = 0.55
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 60.0
-	add_child(sun)
+	_subviewport.add_child(sun)
 
 	var environment := load("res://assets/environments/section_light.tres") as Environment
 	if environment == null:
@@ -264,7 +315,7 @@ func _build_environment() -> void:
 	var world_environment := WorldEnvironment.new()
 	world_environment.name = "EditorEnvironment"
 	world_environment.environment = environment
-	add_child(world_environment)
+	_subviewport.add_child(world_environment)
 
 
 ## the box that highlights the selected piece.
@@ -278,7 +329,7 @@ func _build_gizmo() -> void:
 	material.albedo_color = Color(0.25, 1.0, 0.45, 0.22)
 	_gizmo.material_override = material
 	_gizmo.visible = false
-	add_child(_gizmo)
+	_subviewport.add_child(_gizmo)
 
 
 ## the editor-only spheres that show where the section points sit.
@@ -289,7 +340,7 @@ func _build_gizmo() -> void:
 func _build_markers() -> void:
 	_markers_root = Node3D.new()
 	_markers_root.name = "PointMarkers"
-	add_child(_markers_root)
+	_subviewport.add_child(_markers_root)
 	_marker_mesh = SphereMesh.new()
 	_marker_mesh.radius = 0.22
 	_marker_mesh.height = 0.44
@@ -377,12 +428,13 @@ func _load_scene(path: String) -> bool:
 		_set_status("could not open " + resolved.get_file())
 		return false
 	if _world != null:
-		remove_child(_world)
+		if _world.get_parent() != null:
+			_world.get_parent().remove_child(_world)
 		_world.queue_free()
 		_world = null
 	_selected = null
 	_world = replacement
-	add_child(_world)
+	_subviewport.add_child(_world)
 	_scene_path = resolved
 	_dirty = false
 	_undo_stack.clear()
@@ -1075,6 +1127,8 @@ func _parse_list_edit(store: Array, index: int, fallback: float) -> float:
 ## shows the selected piece's name and transform in the readout and panel, and
 ## refreshes the room counts and the scene name.
 func _update_selection_ui() -> void:
+	if _piece_label == null:
+		return
 	var has_selection := _selected != null and is_instance_valid(_selected)
 	var selected_name := "none"
 	if has_selection:
@@ -1363,12 +1417,13 @@ func _restore_entry(entry: Dictionary) -> bool:
 	if replacement == null:
 		return false
 	if _world != null:
-		remove_child(_world)
+		if _world.get_parent() != null:
+			_world.get_parent().remove_child(_world)
 		_world.queue_free()
 		_world = null
 	_selected = null
 	_world = replacement
-	add_child(_world)
+	_subviewport.add_child(_world)
 	var selected_path := str(entry.get("selected", ""))
 	var restored: Node3D = null
 	if not selected_path.is_empty():
@@ -1956,7 +2011,7 @@ func _sculpt_at(screen_pos: Vector2) -> bool:
 	_read_brush_fields()
 	var from := _camera.project_ray_origin(screen_pos)
 	var direction := _camera.project_ray_normal(screen_pos)
-	var space := get_world_3d().direct_space_state
+	var space := _editor_space()
 	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 500.0)
 	query.collision_mask = 1
 	query.collide_with_areas = false
@@ -2315,12 +2370,13 @@ func _new_scene() -> void:
 	root.set_script(SectionScript)
 	root.name = "NewSection"
 	if _world != null:
-		remove_child(_world)
+		if _world.get_parent() != null:
+			_world.get_parent().remove_child(_world)
 		_world.queue_free()
 		_world = null
 	_selected = null
 	_world = root
-	add_child(_world)
+	_subviewport.add_child(_world)
 	_scene_path = "res://data/sandboxes/sNew.tscn"
 	_dirty = true
 	_undo_stack.clear()
@@ -2389,16 +2445,18 @@ func _export_json() -> void:
 func _pick() -> void:
 	if _camera == null:
 		return
-	var mouse := get_viewport().get_mouse_position()
+	var mouse := _viewport_mouse()
 	if _viewport_rect().has_point(mouse):
 		_pick_at(mouse)
 		return
-	var center := get_viewport().get_visible_rect().size * 0.5
+	var center := _viewport_container.size * 0.5
 	_pick_at(center)
 
 
-## the part of the viewport the panel does not cover.
+## the part of the screen the 3D view occupies.
 func _viewport_rect() -> Rect2:
+	if _viewport_container != null:
+		return Rect2(Vector2.ZERO, _viewport_container.size)
 	var size := get_viewport().get_visible_rect().size
 	return Rect2(Vector2.ZERO, Vector2(maxf(size.x - PANEL_WIDTH, 1.0), size.y))
 
@@ -2407,7 +2465,7 @@ func _viewport_rect() -> Rect2:
 func _pick_at(screen_pos: Vector2) -> void:
 	var from := _camera.project_ray_origin(screen_pos)
 	var direction := _camera.project_ray_normal(screen_pos)
-	var space := get_world_3d().direct_space_state
+	var space := _editor_space()
 	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 500.0)
 	query.collision_mask = 1
 	query.collide_with_areas = false
@@ -2469,9 +2527,9 @@ func _process(delta: float) -> void:
 		return
 	var move := Vector3.ZERO
 	if Input.is_key_pressed(KEY_W):
-		move.z -= 1.0
-	if Input.is_key_pressed(KEY_S):
 		move.z += 1.0
+	if Input.is_key_pressed(KEY_S):
+		move.z -= 1.0
 	if Input.is_key_pressed(KEY_D):
 		move.x += 1.0
 	if Input.is_key_pressed(KEY_A):
@@ -2509,7 +2567,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				and _selected is KitTerrain and not _looking:
 			if button.pressed:
 				_push_undo()
-				_sculpt_active = _sculpt_at(get_viewport().get_mouse_position())
+				_sculpt_active = _sculpt_at(_viewport_mouse())
 			else:
 				_sculpt_active = false
 		elif button.button_index == MOUSE_BUTTON_LEFT and not button.pressed \
@@ -2520,7 +2578,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
 		if _sculpt_active and _sculpt_enabled:
-			_sculpt_at(get_viewport().get_mouse_position())
+			_sculpt_at(_viewport_mouse())
 		if _looking and _camera != null:
 			_yaw = wrapf(_yaw - motion.relative.x * 0.003, -PI, PI)
 			_pitch = clampf(_pitch - motion.relative.y * 0.003, -1.4, 1.4)

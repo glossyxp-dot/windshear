@@ -127,10 +127,14 @@ var _looking := false
 var _group_rows: Dictionary = {}
 var _group_tabs: Dictionary = {}
 var _active_group := "model"
+var _view_layer: CanvasLayer
+var _viewport_container: SubViewportContainer
+var _subviewport: SubViewport
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_build_view()
 	_build_camera()
 	_build_environment()
 	_build_helpers()
@@ -161,6 +165,33 @@ func _new_weapon_slot() -> Dictionary:
 	}
 
 
+## the 3D view sits beside the panel instead of under it.
+func _build_view() -> void:
+	_view_layer = CanvasLayer.new()
+	_view_layer.name = "ViewLayer"
+	_view_layer.layer = 0
+	add_child(_view_layer)
+	_viewport_container = SubViewportContainer.new()
+	_viewport_container.name = "ViewportContainer"
+	_viewport_container.stretch = true
+	_viewport_container.anchor_left = 0.0
+	_viewport_container.anchor_top = 0.0
+	_viewport_container.anchor_right = 1.0
+	_viewport_container.anchor_bottom = 1.0
+	_viewport_container.offset_left = 0.0
+	_viewport_container.offset_top = 0.0
+	_viewport_container.offset_right = -PANEL_WIDTH
+	_viewport_container.offset_bottom = 0.0
+	_viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view_layer.add_child(_viewport_container)
+	_subviewport = SubViewport.new()
+	_subviewport.name = "CharacterViewport"
+	_subviewport.own_world_3d = false
+	_subviewport.handle_input_locally = false
+	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_viewport_container.add_child(_subviewport)
+
+
 ## the free-flying editor camera.
 func _build_camera() -> void:
 	_camera = Camera3D.new()
@@ -168,7 +199,7 @@ func _build_camera() -> void:
 	_camera.current = true
 	_camera.fov = 70.0
 	_camera.far = 500.0
-	add_child(_camera)
+	_subviewport.add_child(_camera)
 	_camera.global_position = Vector3(0.0, 1.8, 5.0)
 	_camera.global_rotation = Vector3(_pitch, _yaw, 0.0)
 
@@ -179,7 +210,7 @@ func _build_camera() -> void:
 	_preview_cam.far = 500.0
 	_preview_cam.current = false
 	_preview_cam.keep_aspect = Camera3D.KEEP_WIDTH
-	add_child(_preview_cam)
+	_subviewport.add_child(_preview_cam)
 	_apply_camera_transform()
 
 
@@ -191,7 +222,7 @@ func _build_environment() -> void:
 	sun.light_energy = 0.65
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 60.0
-	add_child(sun)
+	_subviewport.add_child(sun)
 
 	var environment := load("res://assets/environments/section_light.tres") as Environment
 	if environment == null:
@@ -199,7 +230,7 @@ func _build_environment() -> void:
 	var world_environment := WorldEnvironment.new()
 	world_environment.name = "EditorEnvironment"
 	world_environment.environment = environment
-	add_child(world_environment)
+	_subviewport.add_child(world_environment)
 
 
 ## editor-only helpers: ground disc, camera marker and the model holder.
@@ -214,7 +245,7 @@ func _build_helpers() -> void:
 	material.roughness = 1.0
 	floor.material_override = material
 	floor.position = Vector3(0.0, -0.01, 0.0)
-	add_child(floor)
+	_subviewport.add_child(floor)
 
 	_camera_marker = MeshInstance3D.new()
 	_camera_marker.name = "FirstPersonMarker"
@@ -225,7 +256,7 @@ func _build_helpers() -> void:
 	cam_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	cam_material.albedo_color = Color(0.2, 1.0, 0.55, 1.0)
 	_camera_marker.material_override = cam_material
-	add_child(_camera_marker)
+	_subviewport.add_child(_camera_marker)
 	_apply_camera_transform()
 
 
@@ -244,7 +275,7 @@ func _build_overlay() -> void:
 	line_material.vertex_color_use_as_albedo = true
 	line_material.no_depth_test = true
 	_overlay.material_override = line_material
-	add_child(_overlay)
+	_subviewport.add_child(_overlay)
 
 	_bone_marker = MeshInstance3D.new()
 	_bone_marker.name = "SelectedBoneMarker"
@@ -256,7 +287,7 @@ func _build_overlay() -> void:
 	marker_material.albedo_color = Color(1.0, 0.85, 0.2, 1.0)
 	_bone_marker.material_override = marker_material
 	_bone_marker.visible = false
-	add_child(_bone_marker)
+	_subviewport.add_child(_bone_marker)
 
 
 func _build_ui() -> void:
@@ -803,11 +834,12 @@ func _load_model(path: String) -> bool:
 		_set_status("could not open " + path.get_file())
 		return false
 	if _model != null and is_instance_valid(_model):
-		remove_child(_model)
+		if _model.get_parent() != null:
+			_model.get_parent().remove_child(_model)
 		_model.queue_free()
 	_model = model
 	_model.name = "Playermodel"
-	add_child(_model)
+	_subviewport.add_child(_model)
 	_model_path = path
 	_skeletons.clear()
 	_anim_players.clear()
@@ -1599,9 +1631,9 @@ func _process(delta: float) -> void:
 		return
 	var move := Vector3.ZERO
 	if Input.is_key_pressed(KEY_W):
-		move.z -= 1.0
-	if Input.is_key_pressed(KEY_S):
 		move.z += 1.0
+	if Input.is_key_pressed(KEY_S):
+		move.z -= 1.0
 	if Input.is_key_pressed(KEY_D):
 		move.x += 1.0
 	if Input.is_key_pressed(KEY_A):
