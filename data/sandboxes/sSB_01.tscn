@@ -51,7 +51,7 @@ size = Vector3(0.4, 8, 36)
 ramp_rise = 0.0
 
 [node name="CorridorWallEast" type="Node3D" parent="." unique_id=789943223]
-transform = Transform3D(0.99292123, 0, 0.11877467, 0, 1, 0, -0.11877467, 0, 0.99292123, 2.2, 4, -4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 4, -4)
 script = ExtResource("4_uj803")
 shape = 1
 size = Vector3(0.4, 8, 36)
