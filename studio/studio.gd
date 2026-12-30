@@ -167,6 +167,8 @@ var _map_tile_edit: LineEdit
 var _map_tint_edit: LineEdit
 var _studio_fx_opt: OptionButton
 var _studio_fx: Array = []
+var _low_pixel_density := true
+var _pixel_btn: Button
 
 
 func _ready() -> void:
@@ -182,6 +184,7 @@ func _ready() -> void:
 	_refresh_section_labels()
 	_refresh_hud()
 	_setup_camera_fx()
+	_apply_pixel_density()
 
 
 ## wires the studio-only camera rig onto the view camera.
@@ -580,6 +583,27 @@ func _build_map_group(rows_root: VBoxContainer) -> void:
 	var clear_fx_button := _make_panel_button("clear fx")
 	clear_fx_button.pressed.connect(_clear_studio_particles)
 	fx_buttons.add_child(clear_fx_button)
+	_pixel_btn = _make_panel_button("pixel density: low", PANEL_FONT)
+	_pixel_btn.pressed.connect(_toggle_pixel_density)
+	group_rows.add_child(_pixel_btn)
+	group_rows.add_child(_make_label("B toggles the chunky low-density buffer", STAT_FONT))
+
+
+## switches the studio 3D view between low and full pixel density.
+func _apply_pixel_density() -> void:
+	if not is_inside_tree():
+		return
+	get_viewport().scaling_3d_scale = 0.5 if _low_pixel_density else 1.0
+
+
+## toggles the low pixel density mode.
+func _toggle_pixel_density() -> void:
+	_low_pixel_density = not _low_pixel_density
+	_apply_pixel_density()
+	if _pixel_btn != null:
+		_pixel_btn.text = "pixel density: low" if _low_pixel_density \
+			else "pixel density: full"
+	_refresh_status("pixel density " + ("low" if _low_pixel_density else "full"))
 
 
 ## one small value field in the map tab.
@@ -1500,6 +1524,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key_event != null and key_event.pressed and not key_event.echo \
 			and key_event.physical_keycode == KEY_P:
 		_set_panel_open(not _panel_open)
+		get_viewport().set_input_as_handled()
+		return
+	if key_event != null and key_event.pressed and not key_event.echo \
+			and key_event.physical_keycode == KEY_B:
+		_toggle_pixel_density()
 		get_viewport().set_input_as_handled()
 		return
 	var button := event as InputEventMouseButton
