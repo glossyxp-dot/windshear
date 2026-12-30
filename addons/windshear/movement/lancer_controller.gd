@@ -79,6 +79,7 @@ var ladder_node: Node3D = null
 var _input := LancerInputState.new()
 var _was_on_floor := true
 var _step_collision := KinematicCollision3D.new()
+var _ladder_cooldown := 0.0
 
 
 func _ready() -> void:
@@ -94,6 +95,7 @@ func _physics_process(delta: float) -> void:
 	simulate(delta, _input)
 	_update_ladder(delta)
 	var wanted_horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	var was_grounded := is_on_floor()
 	var before_move := global_position
 	move_and_slide()
 	if stair_step_enabled and not on_ladder:
@@ -104,6 +106,8 @@ func _physics_process(delta: float) -> void:
 			if _try_stair_step(delta, wanted_horizontal):
 				velocity.x = wanted_horizontal.x
 				velocity.z = wanted_horizontal.z
+		elif was_grounded and not is_on_floor() and velocity.y <= 1.0:
+			_try_stair_down_step()
 
 
 ## climbs a small step when the horizontal move was blocked by a low ledge.
@@ -143,12 +147,34 @@ func _try_stair_step(delta: float, wanted_horizontal: Vector3) -> bool:
 	return true
 
 
+## snaps down a small step when the player walks off the edge of one, so
+## descending stairs uses the same smooth settle as climbing them.
+func _try_stair_down_step() -> bool:
+	var step_height := maxf(stair_step_height, 0.05) + 0.15
+	var down := Vector3.DOWN * step_height
+	if not test_move(global_transform, down, _step_collision):
+		return false
+	if _step_collision.get_normal().dot(Vector3.UP) < cos(floor_max_angle):
+		return false
+	var travel := _step_collision.get_travel()
+	if travel.y >= -0.001:
+		return false
+	var landed := global_position + travel
+	var drop := landed.y - global_position.y
+	global_position = landed
+	velocity.y = 0.0
+	stair_stepped.emit(drop)
+	return true
+
+
 ## looks for a ladder the player is standing in and climbs it.
 ##
 ## a ladder is a plain box volume with its origin at the bottom centre. the
 ## player moves vertically with forward/back while inside it; jumping away
 ## leaves the ladder alone and gravity takes over again.
-func _update_ladder(_delta: float) -> void:
+func _update_ladder(delta: float) -> void:
+	if _ladder_cooldown > 0.0:
+		_ladder_cooldown = maxf(0.0, _ladder_cooldown - delta)
 	var ladder := _ladder_at_player()
 	if ladder == null:
 		on_ladder = false
@@ -159,13 +185,21 @@ func _update_ladder(_delta: float) -> void:
 	var climb_speed := float(ladder.get("climb_speed"))
 	if _input.jump_pressed:
 		velocity.y = _live_value("jump_velocity", Tuning.JUMP_VELOCITY)
+		var push := _wish_direction(_input)
+		if push.length_squared() <= 0.0:
+			push = Vector3(global_position.x - ladder.global_position.x, 0.0,
+				global_position.z - ladder.global_position.z)
+		if push.length_squared() <= 0.0:
+			push = Vector3(0.0, 0.0, 1.0)
+		push = push.normalized()
+		velocity.x = push.x * maxf(_live_value("max_run_speed",
+			Tuning.MAX_RUN_SPEED), 6.0)
+		velocity.z = push.z * maxf(_live_value("max_run_speed",
+			Tuning.MAX_RUN_SPEED), 6.0)
+		_ladder_cooldown = 0.4
 		on_ladder = false
 		ladder_node = null
 		jump_performed.emit()
-		return
-	if _input.jump_held:
-		on_ladder = false
-		ladder_node = null
 		return
 	var vertical := _input.move.y
 	if vertical > 0.1:
@@ -174,14 +208,22 @@ func _update_ladder(_delta: float) -> void:
 		velocity.y = -climb_speed
 	else:
 		velocity.y = 0.0
-	# keep the horizontal drift gentle while hanging on.
-	velocity.x *= 0.4
-	velocity.z *= 0.4
+	var feet := global_position.y - _body_half_height()
+	var ladder_top := ladder.global_position.y + (ladder.get("size") as Vector3).y
+	# near the top the player can walk forward off the ladder onto the landing.
+	if feet > ladder_top - 0.45:
+		var wish := _wish_direction(_input)
+		if wish != Vector3.ZERO:
+			velocity.x = maxf(velocity.x, wish.x * climb_speed)
+			velocity.z = maxf(velocity.z, wish.z * climb_speed)
+	else:
+		velocity.x *= 0.85
+		velocity.z *= 0.85
 
 
 ## the ladder volume the player is currently inside, if any.
 func _ladder_at_player() -> Node3D:
-	if not is_inside_tree():
+	if not is_inside_tree() or _ladder_cooldown > 0.0:
 		return null
 	var feet := global_position.y - _body_half_height()
 	var head := feet + _body_full_height()
