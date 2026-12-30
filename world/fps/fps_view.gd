@@ -25,6 +25,8 @@ signal respawned
 const BASE_BODY_HEIGHT := 1.8
 ## how long the eye takes to sink or rise between standing and crouched.
 const POSTURE_TRANSITION_TIME := 0.18
+## how long the eye takes to catch up after a stair step.
+const STEP_SMOOTH_TIME := 0.11
 ## clearance shaved off the standing probe so a ceiling at the exact height fits.
 const HEADROOM_MARGIN := 0.02
 ## gap kept between the probe's feet and the floor so the floor is not a hit.
@@ -48,6 +50,10 @@ var _eye_height := Tuning.CAMERA_EYE_HEIGHT
 var _eye_from := Tuning.CAMERA_EYE_HEIGHT
 var _eye_to := Tuning.CAMERA_EYE_HEIGHT
 var _eye_time := 1.0
+## the stair step camera offset, eased back to zero after a step.
+var _step_offset := 0.0
+var _step_total := 0.0
+var _step_time := 1.0
 ## the reusable headroom probe: a standing capsule over the player's feet.
 var _ceiling_shape: CapsuleShape3D = null
 var _ceiling_query: PhysicsShapeQueryParameters3D = null
@@ -60,6 +66,10 @@ func _ready() -> void:
 	_view_tweak = get_node_or_null("/root/WsTweak")
 	_camera.fov = field_of_view
 	_prepare_ceiling_probe()
+	if _player is Controller:
+		var controller := _player as Controller
+		if not controller.stair_stepped.is_connected(_on_stair_stepped):
+			controller.stair_stepped.connect(_on_stair_stepped)
 	_capture_mouse()
 	_start_the_section()
 	_update_posture(true)
@@ -67,6 +77,13 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_posture(false, delta)
+
+
+## the body stepped up a stair; let the eye glide up instead of snapping.
+func _on_stair_stepped(height: float) -> void:
+	_step_total += height
+	_step_offset -= height
+	_step_time = 0.0
 
 
 ## builds the shape query used to see whether the player can stand up here.
@@ -169,8 +186,18 @@ func _update_posture(force: bool = false, delta: float = 0.0) -> void:
 		_eye_height = lerpf(_eye_from, _eye_to, eased)
 		if _eye_time >= 1.0:
 			_eye_height = _eye_to
+	if force:
+		_step_offset = 0.0
+		_step_total = 0.0
+		_step_time = 1.0
+	elif _step_time < 1.0:
+		_step_time = minf(1.0, _step_time + delta / STEP_SMOOTH_TIME)
+		var step_eased := _step_time * _step_time * (3.0 - 2.0 * _step_time)
+		_step_offset = lerpf(-_step_total, 0.0, step_eased)
+		if _step_time >= 1.0:
+			_step_offset = 0.0
 	if _head != null:
-		var target_y := _eye_height - height * 0.5
+		var target_y := _eye_height - height * 0.5 + _step_offset
 		if force or not is_equal_approx(_head.position.y, target_y):
 			_head.position.y = target_y
 

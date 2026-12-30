@@ -23,6 +23,7 @@ const LancerInputState := preload("res://addons/windshear/movement/lancer_input.
 
 signal wall_kiss_registered(count: int)
 signal jump_performed()
+signal stair_stepped(height: float)
 
 ## the suite pushes its own frames.
 var live_input := true
@@ -133,8 +134,12 @@ func _try_stair_step(delta: float, wanted_horizontal: Vector3) -> bool:
 	var floor_normal := _step_collision.get_normal()
 	if floor_normal.dot(Vector3.UP) < cos(floor_max_angle):
 		return false
-	global_position = ahead.origin + _step_collision.get_travel()
+	var landed := ahead.origin + _step_collision.get_travel()
+	var step_height_delta := landed.y - global_position.y
+	global_position = landed
 	velocity.y = 0.0
+	if step_height_delta > 0.001:
+		stair_stepped.emit(step_height_delta)
 	return true
 
 
