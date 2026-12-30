@@ -56,10 +56,19 @@ func _ready() -> void:
 	logo.anchor_top = 0.5
 	logo.anchor_right = 0.5
 	logo.anchor_bottom = 0.5
-	logo.offset_left = -62.0
-	logo.offset_top = -76.0
-	logo.offset_right = 62.0
-	logo.offset_bottom = 48.0
+	var box := 124.0
+	var logo_width := box
+	var logo_height := box
+	if texture != null and texture.get_height() > 0:
+		var aspect := float(texture.get_width()) / float(texture.get_height())
+		if aspect >= 1.0:
+			logo_height = box / aspect
+		else:
+			logo_width = box * aspect
+	logo.offset_left = -logo_width * 0.5
+	logo.offset_right = logo_width * 0.5
+	logo.offset_top = -logo_height * 0.5 - 14.0
+	logo.offset_bottom = logo_height * 0.5 - 14.0
 	_card.add_child(logo)
 
 	var title := Label.new()
