@@ -83,6 +83,12 @@ enum Effect {
 		texture_path = value
 		_refresh()
 
+## the particle decal's target resolution in pixels. zero keeps its own size.
+@export var texture_resolution := 0:
+	set(value):
+		texture_resolution = clampi(value, 0, 4096)
+		_refresh()
+
 ## whether the emitter is running.
 @export var emitting := true:
 	set(value):
@@ -168,7 +174,7 @@ func _build_draw_pass() -> Mesh:
 	material.vertex_color_use_as_albedo = true
 	material.albedo_color = color
 	if not texture_path.is_empty():
-		var texture := WsSurface.load_texture_file(texture_path)
+		var texture := WsSurface.load_texture_file(texture_path, texture_resolution)
 		if texture != null:
 			material.albedo_texture = texture
 	quad.material = material

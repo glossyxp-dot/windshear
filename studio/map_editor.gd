@@ -36,6 +36,7 @@ const KitParticles := preload("res://world/kit/ws_kit_particles.gd")
 const KitTerrain := preload("res://world/kit/ws_kit_terrain.gd")
 const KitLadder := preload("res://world/kit/ws_kit_ladder.gd")
 const KitVehicle := preload("res://world/kit/ws_kit_vehicle.gd")
+const KitDecal := preload("res://world/kit/ws_kit_decal.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -84,7 +85,8 @@ const ROT_STEP := 5.0
 const UNDO_LIMIT := 24
 
 ## the panel tabs, in the order they sit on the top edge.
-const TAB_GROUPS := ["piece", "block", "model", "fx", "terrain", "parts", "point", "scene"]
+const TAB_GROUPS := ["piece", "block", "model", "fx", "decal", "terrain",
+	"parts", "point", "scene"]
 
 ## the particle effects in the order the dropdown shows them.
 const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire"]
@@ -224,6 +226,12 @@ var _piece_rigid_btn: Button
 var _piece_mass_edit: LineEdit
 var _piece_ladder_rows: Array = []
 var _piece_climb_edit: LineEdit
+var _piece_decal_rows: Array = []
+var _piece_decal_opacity_edit: LineEdit
+var _decal_size_edits: Array = []
+var _decal_resolution_edit: LineEdit
+var _decal_tiling_edit: LineEdit
+var _decal_opacity_edit: LineEdit
 var _ladder_size_edits: Array = []
 var _ladder_speed_edit: LineEdit
 var _vehicle_size_edits: Array = []
@@ -504,7 +512,7 @@ func _refresh_point_markers() -> void:
 		return
 	for child in _world.get_children():
 		if not (child is KitPoint) and not (child is KitParticles) \
-				and not (child is KitLadder):
+				and not (child is KitLadder) and not (child is KitDecal):
 			continue
 		var node := child as Node3D
 		var marker := MeshInstance3D.new()
@@ -766,6 +774,7 @@ func _build_panel(root: Control) -> void:
 	_build_block_group(_group_rows["block"] as VBoxContainer)
 	_build_model_group(_group_rows["model"] as VBoxContainer)
 	_build_fx_group(_group_rows["fx"] as VBoxContainer)
+	_build_decal_group(_group_rows["decal"] as VBoxContainer)
 	_build_terrain_group(_group_rows["terrain"] as VBoxContainer)
 	_build_parts_group(_group_rows["parts"] as VBoxContainer)
 	_build_point_group(_group_rows["point"] as VBoxContainer)
@@ -879,22 +888,25 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	var fx_effect_row := _labeled_row("effect", _piece_effect_opt)
 	col.add_child(fx_effect_row)
 	_piece_particle_rows.append(fx_effect_row)
-	_piece_amount_edit = _labeled_field_row(col, "amount", "24", 1.0)
+	_piece_amount_edit = _labeled_field_row(col, "density", "24", 1.0)
 	_piece_particle_rows.append(_piece_amount_edit.get_parent() as Control)
-	_piece_life_edit = _labeled_field_row(col, "life", "1.40", FIELD_STEP)
-	_piece_particle_rows.append(_piece_life_edit.get_parent() as Control)
 	_piece_speed_edit = _labeled_field_row(col, "speed", "0.60", FIELD_STEP)
 	_piece_particle_rows.append(_piece_speed_edit.get_parent() as Control)
-	_piece_psize_edit = _labeled_field_row(col, "psize", "0.12", FIELD_STEP)
-	_piece_particle_rows.append(_piece_psize_edit.get_parent() as Control)
-	_piece_radius_edit = _labeled_field_row(col, "radius", "0.30", FIELD_STEP)
+	_piece_radius_edit = _labeled_field_row(col, "reach", "0.30", FIELD_STEP)
 	_piece_particle_rows.append(_piece_radius_edit.get_parent() as Control)
+	_piece_life_edit = _labeled_field_row(col, "length", "1.40", FIELD_STEP)
+	_piece_particle_rows.append(_piece_life_edit.get_parent() as Control)
+	_piece_psize_edit = _labeled_field_row(col, "size", "0.12", FIELD_STEP)
+	_piece_particle_rows.append(_piece_psize_edit.get_parent() as Control)
 	_piece_color_edit = _labeled_field_row(col, "color", "bfbfb8", 0.0)
 	_piece_particle_rows.append(_piece_color_edit.get_parent() as Control)
 	_piece_emit_btn = _labeled_toggle_row(col, "emitting")
 	_piece_emit_btn.button_pressed = true
 	_piece_emit_btn.text = "on"
 	_piece_particle_rows.append(_piece_emit_btn.get_parent() as Control)
+
+	_piece_decal_opacity_edit = _labeled_field_row(col, "opacity", "1.00", 0.05)
+	_piece_decal_rows.append(_piece_decal_opacity_edit.get_parent() as Control)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 2)
@@ -966,10 +978,24 @@ func _build_fx_group(col: VBoxContainer) -> void:
 	_fx_effect_opt = _make_option(FX_EFFECTS)
 	col.add_child(_labeled_row("effect", _fx_effect_opt))
 	col.add_child(_button("add particles", _add_particles))
+	col.add_child(_button("particle decal...", _open_particle_decal_dialog))
 	col.add_child(_note_label(
-		"drops at the last picked spot; select it to tune the effect"))
+		"drops at the last picked spot; select it to tune density, speed, reach and length"))
 	col.add_child(_note_label(
 		"dust, sparks, wind, smoke and fire are built in"))
+
+
+## the decal tab: drop a flat picture on a surface.
+func _build_decal_group(col: VBoxContainer) -> void:
+	col.add_child(_note_label("a flat picture for signs, stains and particle sprites"))
+	col.add_child(_labeled_row("size",
+		_make_list_triple(_decal_size_edits, [2.0, 2.0, 0.0], FIELD_STEP)))
+	_decal_resolution_edit = _labeled_field_row(col, "res", "0", 16.0)
+	_decal_tiling_edit = _labeled_field_row(col, "tile", "1.00", FIELD_STEP)
+	_decal_opacity_edit = _labeled_field_row(col, "opacity", "1.00", 0.05)
+	col.add_child(_button("add decal", _add_decal))
+	col.add_child(_button("decal texture...", _open_decal_texture_dialog))
+	col.add_child(_note_label("select a decal to change its resolution, texture and tint"))
 
 
 ## the terrain tab: drop a sculptable height field and shape it with a brush.
@@ -1320,6 +1346,9 @@ func _update_selection_ui() -> void:
 			size = (_selected as KitLadder).size
 		elif _selected is KitVehicle:
 			size = (_selected as KitVehicle).size
+		elif _selected is KitDecal:
+			var decal_size := (_selected as KitDecal).size
+			size = Vector3(decal_size.x, decal_size.y, 0.0)
 	var axes := ["x", "y", "z"]
 	for i in 3:
 		var axis: String = axes[i]
@@ -1339,6 +1368,7 @@ func _update_selection_ui() -> void:
 	var is_particles := has_selection and _selected is KitParticles
 	var is_terrain := has_selection and _selected is KitTerrain
 	var is_ladder := has_selection and _selected is KitLadder
+	var is_decal := has_selection and _selected is KitDecal
 	for row in _piece_block_rows:
 		(row as Control).visible = is_block
 	for row in _piece_prop_rows:
@@ -1348,11 +1378,13 @@ func _update_selection_ui() -> void:
 	for row in _piece_point_rows:
 		(row as Control).visible = false
 	for row in _piece_texture_rows:
-		(row as Control).visible = is_block or is_prop or is_terrain
+		(row as Control).visible = is_block or is_prop or is_terrain or is_decal
 	for row in _piece_particle_rows:
 		(row as Control).visible = is_particles
 	for row in _piece_ladder_rows:
 		(row as Control).visible = is_ladder
+	for row in _piece_decal_rows:
+		(row as Control).visible = is_decal
 
 	if is_block:
 		var block: KitBlock = _selected as KitBlock
@@ -1385,6 +1417,12 @@ func _update_selection_ui() -> void:
 	elif is_ladder:
 		var ladder: KitLadder = _selected as KitLadder
 		_piece_climb_edit.text = "%.2f" % ladder.climb_speed
+	elif is_decal:
+		var decal: KitDecal = _selected as KitDecal
+		_piece_tile_edit.text = "%.2f" % decal.texture_tiling
+		_piece_tint_edit.text = decal.texture_tint.to_html(false)
+		_piece_resolution_edit.text = str(decal.texture_resolution)
+		_piece_decal_opacity_edit.text = "%.2f" % decal.opacity
 	elif is_particles:
 		var particles: KitParticles = _selected as KitParticles
 		_piece_effect_opt.selected = int(particles.effect)
@@ -1476,6 +1514,9 @@ func _update_gizmo() -> void:
 		size = (_selected as KitLadder).size
 	elif _selected is KitVehicle:
 		size = (_selected as KitVehicle).size
+	elif _selected is KitDecal:
+		var decal_size := (_selected as KitDecal).size
+		size = Vector3(decal_size.x, decal_size.y, 0.2)
 	elif _selected is KitParticles:
 		size = Vector3(0.6, 0.6, 0.6)
 	_gizmo.global_transform = Transform3D(
@@ -1775,6 +1816,8 @@ func _piece_radius(piece: Node3D) -> float:
 		return (piece as KitProp).collision_size.length() * 0.5
 	if piece is KitTerrain:
 		return (piece as KitTerrain).size.length() * 0.5
+	if piece is KitDecal:
+		return (piece as KitDecal).size.length() * 0.5
 	if piece is KitLadder:
 		return (piece as KitLadder).size.length() * 0.5
 	if piece is KitVehicle:
@@ -1810,6 +1853,9 @@ func _frame_all() -> void:
 			half = (piece as KitProp).collision_size * 0.5
 		elif piece is KitTerrain:
 			half = (piece as KitTerrain).size * 0.5
+		elif piece is KitDecal:
+			var decal_half := (piece as KitDecal).size * 0.5
+			half = Vector3(decal_half.x, decal_half.y, 0.1)
 		elif piece is KitLadder:
 			half = (piece as KitLadder).size * 0.5
 		elif piece is KitVehicle:
@@ -1945,6 +1991,16 @@ func _apply_transform() -> void:
 			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 16.0), 0.5),
 			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 4.0), 0.1),
 			maxf(_parse_edit(_transform_edits.get("size_z") as LineEdit, 16.0), 0.5))
+	elif _selected is KitDecal:
+		var decal: KitDecal = _selected as KitDecal
+		decal.size = Vector2(
+			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 2.0), 0.05),
+			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 2.0), 0.05))
+		decal.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 1.0), 0.01)
+		decal.texture_tint = _parse_color_edit(_piece_tint_edit, decal.texture_tint)
+		decal.texture_resolution = clampi(
+			int(round(_parse_edit(_piece_resolution_edit, 0.0))), 0, 4096)
+		decal.opacity = clampf(_parse_edit(_piece_decal_opacity_edit, 1.0), 0.0, 1.0)
 	elif _selected is KitLadder:
 		var ladder: KitLadder = _selected as KitLadder
 		ladder.climb_speed = maxf(_parse_edit(_piece_climb_edit, 4.0), 0.5)
@@ -2106,6 +2162,17 @@ func _duplicate_selected() -> void:
 		new_terrain.texture_resolution = terrain.texture_resolution
 		new_terrain.solid = terrain.solid
 		copy = new_terrain
+	elif _selected is KitDecal:
+		var decal: KitDecal = _selected as KitDecal
+		var new_decal := KitDecal.new()
+		new_decal.name = _unique_name("Decal")
+		new_decal.size = decal.size
+		new_decal.texture_path = decal.texture_path
+		new_decal.texture_resolution = decal.texture_resolution
+		new_decal.texture_tiling = decal.texture_tiling
+		new_decal.texture_tint = decal.texture_tint
+		new_decal.opacity = decal.opacity
+		copy = new_decal
 	elif _selected is KitLadder:
 		var ladder: KitLadder = _selected as KitLadder
 		var new_ladder := KitLadder.new()
@@ -2226,6 +2293,46 @@ func _add_block() -> void:
 	_select(block)
 	_mark_dirty()
 	_set_status("added " + str(block.name))
+
+
+## adds a decal at the last picked spot.
+func _add_decal() -> void:
+	if _world == null:
+		return
+	var decal := KitDecal.new()
+	decal.name = _unique_name("Decal")
+	decal.size = Vector2(
+		maxf(_parse_list_edit(_decal_size_edits, 0, 2.0), 0.05),
+		maxf(_parse_list_edit(_decal_size_edits, 1, 2.0), 0.05))
+	decal.texture_resolution = clampi(
+		int(round(_parse_edit(_decal_resolution_edit, 0.0))), 0, 4096)
+	decal.texture_tiling = maxf(_parse_edit(_decal_tiling_edit, 1.0), 0.01)
+	decal.opacity = clampf(_parse_edit(_decal_opacity_edit, 1.0), 0.0, 1.0)
+	decal.position = _last_pick + Vector3(0.0, 0.015, 0.0)
+	_push_undo()
+	_world.add_child(decal)
+	decal.owner = _world
+	_select(decal)
+	_mark_dirty()
+	_set_status("added " + str(decal.name))
+
+
+## opens the texture picker for the selected particle's decal sprite.
+func _open_particle_decal_dialog() -> void:
+	if _selected == null or not (_selected is KitParticles):
+		_set_status("select a particle effect first")
+		return
+	_open_dialog("texture", "particle decal",
+		PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; decals"]))
+
+
+## opens the texture picker for the selected decal.
+func _open_decal_texture_dialog() -> void:
+	if _selected == null or not (_selected is KitDecal):
+		_set_status("select a decal first")
+		return
+	_open_dialog("texture", "decal texture",
+		PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; decals"]))
 
 
 ## adds a climbable ladder at the last picked spot.
@@ -2620,7 +2727,8 @@ func _apply_texture_file(source: String) -> void:
 ## true when the selected piece can wear a texture.
 func _takes_texture() -> bool:
 	return _selected is KitBlock or _selected is KitProp \
-		or _selected is KitTerrain or _selected is KitParticles
+		or _selected is KitTerrain or _selected is KitParticles \
+		or _selected is KitDecal
 
 
 ## writes a texture path onto the selected piece.
@@ -2633,6 +2741,8 @@ func _set_piece_texture(path: String) -> void:
 		(_selected as KitTerrain).texture_path = path
 	elif _selected is KitParticles:
 		(_selected as KitParticles).texture_path = path
+	elif _selected is KitDecal:
+		(_selected as KitDecal).texture_path = path
 
 
 ## removes the override texture from the selected block or model.
@@ -2819,7 +2929,7 @@ func _pick_at(screen_pos: Vector2) -> void:
 		var node := collider
 		while node != null:
 			if node is KitBlock or node is KitProp or node is KitTerrain \
-					or node is KitVehicle:
+					or node is KitVehicle or node is KitDecal:
 				_select(node as Node3D)
 				_set_status("selected " + str(node.name))
 				return
@@ -2833,7 +2943,7 @@ func _pick_at(screen_pos: Vector2) -> void:
 	if _world != null:
 		for child in _world.get_children():
 			if not (child is KitPoint) and not (child is KitParticles) \
-					and not (child is KitLadder):
+					and not (child is KitLadder) and not (child is KitDecal):
 				continue
 			var point := child as Node3D
 			if _camera.is_position_behind(point.global_position):
