@@ -83,6 +83,12 @@ const GROUND_TEXTURE := "res://assets/textures/platform_rock.jpg"
 		texture_tint = value
 		_refresh()
 
+## the texture's target resolution in pixels. zero keeps the file's own size.
+@export var texture_resolution := 0:
+	set(value):
+		texture_resolution = clampi(value, 0, 4096)
+		_refresh()
+
 ## whether the player can stand on this ground.
 @export var solid := true:
 	set(value):
@@ -257,10 +263,10 @@ func _build_mesh() -> ArrayMesh:
 func _material() -> Material:
 	if not texture_path.is_empty() and ResourceLoader.exists(texture_path):
 		return Surface.make_textured_material(texture_path, texture_tint, true,
-			texture_tiling)
+			texture_tiling, texture_resolution)
 	if ResourceLoader.exists(GROUND_TEXTURE):
 		return Surface.make_textured_material(GROUND_TEXTURE, texture_tint, true,
-			texture_tiling)
+			texture_tiling, texture_resolution)
 	return Surface.make_material(Color(0.3, 0.34, 0.28, 1.0))
 
 

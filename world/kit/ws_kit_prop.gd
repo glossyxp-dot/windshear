@@ -116,6 +116,12 @@ const WsSurface := preload("res://addons/windshear/render/ws_surface.gd")
 		texture_tint = value
 		_refresh()
 
+## the override texture's target resolution in pixels. zero keeps its own size.
+@export var texture_resolution := 0:
+	set(value):
+		texture_resolution = clampi(value, 0, 4096)
+		_refresh()
+
 
 func _ready() -> void:
 	_refresh()
@@ -172,7 +178,7 @@ func _refresh() -> void:
 ## puts the override texture on every mesh below the model.
 func _apply_texture_override(node: Node) -> void:
 	var material := WsSurface.make_textured_material(texture_path, texture_tint, false,
-		texture_tiling)
+		texture_tiling, texture_resolution)
 	_apply_material(node, material)
 
 

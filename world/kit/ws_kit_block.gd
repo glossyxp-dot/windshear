@@ -114,6 +114,12 @@ const PLATFORM_TEXTURE := "res://assets/textures/platform_rock.jpg"
 		texture_tint = value
 		_refresh()
 
+## the texture's target resolution in pixels. zero keeps the file's own size.
+@export var texture_resolution := 0:
+	set(value):
+		texture_resolution = clampi(value, 0, 4096)
+		_refresh()
+
 ## whether the player can stand on this piece.
 @export var solid := true:
 	set(value):
@@ -231,9 +237,9 @@ func _build_ramp() -> void:
 func _material_for(which: Palette) -> ShaderMaterial:
 	if not texture_path.is_empty() and ResourceLoader.exists(texture_path):
 		return Surface.make_textured_material(texture_path, texture_tint, true,
-			texture_tiling)
+			texture_tiling, texture_resolution)
 	if shape == Shape.PLATFORM and which == Palette.SURFACE \
 			and ResourceLoader.exists(PLATFORM_TEXTURE):
 		return Surface.make_textured_material(PLATFORM_TEXTURE, texture_tint, true,
-			texture_tiling)
+			texture_tiling, texture_resolution)
 	return MATERIALS[which]

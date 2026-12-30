@@ -51,18 +51,28 @@ static func make_material(albedo: Color) -> ShaderMaterial:
 static var bypass_cache := false
 
 
-static func load_texture_file(path: String) -> Texture2D:
+static func load_texture_file(path: String, resolution: int = 0) -> Texture2D:
 	if path.is_empty():
 		return null
+	var image: Image = null
 	if not bypass_cache and ResourceLoader.exists(path):
 		var resource: Resource = load(path)
 		if resource is Texture2D:
-			return resource as Texture2D
-	if not FileAccess.file_exists(path):
-		return null
-	var image := Image.load_from_file(ProjectSettings.globalize_path(path))
+			if resolution <= 0:
+				return resource as Texture2D
+			image = (resource as Texture2D).get_image()
+	if image == null:
+		if not FileAccess.file_exists(path):
+			return null
+		image = Image.load_from_file(ProjectSettings.globalize_path(path))
 	if image == null or image.is_empty():
 		return null
+	if resolution > 0:
+		if image.is_compressed():
+			image.decompress()
+		var target := clampi(resolution, 8, 4096)
+		if image.get_width() != target or image.get_height() != target:
+			image.resize(target, target, Image.INTERPOLATE_LANCZOS)
 	return ImageTexture.create_from_image(image)
 
 
@@ -72,11 +82,12 @@ static func load_texture_file(path: String) -> Texture2D:
 ## the platforms. the texture is pinned to the world so a stretched box keeps
 ## its scale. pass the albedo colour as a tint on top of the picture.
 static func make_textured_material(texture_path: String, tint: Color = Color.WHITE,
-		world_space: bool = true, tiling: float = 0.5) -> ShaderMaterial:
+		world_space: bool = true, tiling: float = 0.5,
+		resolution: int = 0) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = SURFACE_SHADER
 	material.set_shader_parameter("albedo_color", tint)
-	var texture := load_texture_file(texture_path)
+	var texture := load_texture_file(texture_path, resolution)
 	if texture != null:
 		material.set_shader_parameter("albedo_texture", texture)
 	material.set_shader_parameter("use_albedo_texture", texture != null)

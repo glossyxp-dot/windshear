@@ -198,6 +198,7 @@ var _scene_objective_edit: LineEdit
 var _piece_texture_rows: Array = []
 var _piece_tile_edit: LineEdit
 var _piece_tint_edit: LineEdit
+var _piece_resolution_edit: LineEdit
 var _piece_particle_rows: Array = []
 var _piece_effect_opt: OptionButton
 var _piece_amount_edit: LineEdit
@@ -869,6 +870,9 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_texture_rows.append(_piece_tile_edit.get_parent() as Control)
 	_piece_tint_edit = _labeled_field_row(col, "tint", "ffffff", 0.0)
 	_piece_texture_rows.append(_piece_tint_edit.get_parent() as Control)
+	_piece_resolution_edit = _labeled_field_row(col, "res", "0", 16.0)
+	_piece_resolution_edit.tooltip_text = "texture pixels: 0 keeps the source size"
+	_piece_texture_rows.append(_piece_resolution_edit.get_parent() as Control)
 
 	# particle emitter controls, shown only when a particle node is selected.
 	_piece_effect_opt = _make_option(FX_EFFECTS)
@@ -1359,6 +1363,7 @@ func _update_selection_ui() -> void:
 		_piece_solid_btn.text = "on" if block.solid else "off"
 		_piece_tile_edit.text = "%.2f" % block.texture_tiling
 		_piece_tint_edit.text = block.texture_tint.to_html(false)
+		_piece_resolution_edit.text = str(block.texture_resolution)
 	elif is_prop:
 		var prop: KitProp = _selected as KitProp
 		_piece_scale_edit.text = "%.2f" % prop.model_scale.x
@@ -1371,10 +1376,12 @@ func _update_selection_ui() -> void:
 		_piece_mass_edit.text = "%.2f" % prop.mass
 		_piece_tile_edit.text = "%.2f" % prop.texture_tiling
 		_piece_tint_edit.text = prop.texture_tint.to_html(false)
+		_piece_resolution_edit.text = str(prop.texture_resolution)
 	elif is_terrain:
 		var terrain: KitTerrain = _selected as KitTerrain
 		_piece_tile_edit.text = "%.2f" % terrain.texture_tiling
 		_piece_tint_edit.text = terrain.texture_tint.to_html(false)
+		_piece_resolution_edit.text = str(terrain.texture_resolution)
 	elif is_ladder:
 		var ladder: KitLadder = _selected as KitLadder
 		_piece_climb_edit.text = "%.2f" % ladder.climb_speed
@@ -1904,8 +1911,10 @@ func _apply_transform() -> void:
 		block.set("palette", _piece_palette_opt.selected)
 		block.ramp_rise = maxf(_parse_edit(_piece_ramp_edit, 0.0), 0.0)
 		block.solid = _piece_solid_btn.button_pressed
-		block.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 1.0), 0.01)
+		block.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 0.5), 0.01)
 		block.texture_tint = _parse_color_edit(_piece_tint_edit, block.texture_tint)
+		block.texture_resolution = clampi(
+			int(round(_parse_edit(_piece_resolution_edit, 0.0))), 0, 4096)
 		block.size = Vector3(
 			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 1.0), 0.05),
 			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 1.0), 0.05),
@@ -1918,16 +1927,20 @@ func _apply_transform() -> void:
 		prop.solid = _piece_solid_btn.button_pressed
 		prop.rigid = _piece_rigid_btn.button_pressed
 		prop.mass = maxf(_parse_edit(_piece_mass_edit, 5.0), 0.01)
-		prop.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 1.0), 0.01)
+		prop.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 0.5), 0.01)
 		prop.texture_tint = _parse_color_edit(_piece_tint_edit, prop.texture_tint)
+		prop.texture_resolution = clampi(
+			int(round(_parse_edit(_piece_resolution_edit, 0.0))), 0, 4096)
 		prop.collision_size = Vector3(
 			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 1.0), 0.05),
 			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 1.0), 0.05),
 			maxf(_parse_edit(_transform_edits.get("size_z") as LineEdit, 1.0), 0.05))
 	elif _selected is KitTerrain:
 		var terrain: KitTerrain = _selected as KitTerrain
-		terrain.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 1.0), 0.01)
+		terrain.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 0.5), 0.01)
 		terrain.texture_tint = _parse_color_edit(_piece_tint_edit, terrain.texture_tint)
+		terrain.texture_resolution = clampi(
+			int(round(_parse_edit(_piece_resolution_edit, 0.0))), 0, 4096)
 		terrain.size = Vector3(
 			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 16.0), 0.5),
 			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 4.0), 0.1),
@@ -2035,6 +2048,9 @@ func _duplicate_selected() -> void:
 		new_block.size = block.size
 		new_block.ramp_rise = block.ramp_rise
 		new_block.texture_path = block.texture_path
+		new_block.texture_tiling = block.texture_tiling
+		new_block.texture_tint = block.texture_tint
+		new_block.texture_resolution = block.texture_resolution
 		new_block.solid = block.solid
 		copy = new_block
 	elif _selected is KitProp:
@@ -2047,6 +2063,9 @@ func _duplicate_selected() -> void:
 		new_prop.collision_size = prop.collision_size
 		new_prop.visible_model = prop.visible_model
 		new_prop.texture_path = prop.texture_path
+		new_prop.texture_tiling = prop.texture_tiling
+		new_prop.texture_tint = prop.texture_tint
+		new_prop.texture_resolution = prop.texture_resolution
 		new_prop.rigid = prop.rigid
 		new_prop.mass = prop.mass
 		new_prop.friction = prop.friction
@@ -2084,6 +2103,7 @@ func _duplicate_selected() -> void:
 		new_terrain.texture_path = terrain.texture_path
 		new_terrain.texture_tiling = terrain.texture_tiling
 		new_terrain.texture_tint = terrain.texture_tint
+		new_terrain.texture_resolution = terrain.texture_resolution
 		new_terrain.solid = terrain.solid
 		copy = new_terrain
 	elif _selected is KitLadder:
