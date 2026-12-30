@@ -52,6 +52,8 @@ var _dialog_action := ""
 var _current_sky: Sky = null
 var _source_path := ""
 var _yaw := 0.0
+var _pitch := 0.05
+var _looking := false
 var _auto_rotate := true
 var _auto_button: Button
 var _yaw_speed := 0.12
@@ -304,6 +306,7 @@ func _build_ui() -> void:
 	_auto_button.button_pressed = true
 	_auto_button.pressed.connect(_on_spin_toggled)
 	column.add_child(_auto_button)
+	column.add_child(_note_label("WASD QE move   right-drag look"))
 	_status = _note_label("")
 	column.add_child(_status)
 
@@ -721,6 +724,42 @@ func _set_status(message: String) -> void:
 func _process(delta: float) -> void:
 	if _camera == null:
 		return
+	var focus := get_viewport().gui_get_focus_owner()
+	if not (focus is LineEdit or focus is TextEdit):
+		var move := Vector3.ZERO
+		if Input.is_key_pressed(KEY_W):
+			move.z += 1.0
+		if Input.is_key_pressed(KEY_S):
+			move.z -= 1.0
+		if Input.is_key_pressed(KEY_D):
+			move.x += 1.0
+		if Input.is_key_pressed(KEY_A):
+			move.x -= 1.0
+		if Input.is_key_pressed(KEY_E):
+			move.y += 1.0
+		if Input.is_key_pressed(KEY_Q):
+			move.y -= 1.0
+		if move.length_squared() > 0.0:
+			move = move.normalized()
+			var speed := 12.0 if Input.is_key_pressed(KEY_SHIFT) else 6.0
+			var basis := _camera.global_transform.basis
+			_camera.global_position += (basis.x * move.x + basis.y * move.y \
+				- basis.z * move.z) * speed * delta
 	if _auto_rotate:
 		_yaw = wrapf(_yaw + delta * _yaw_speed, -PI, PI)
-		_camera.rotation = Vector3(0.05, _yaw, 0.0)
+	_camera.rotation = Vector3(_pitch, _yaw, 0.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button != null:
+		if button.button_index == MOUSE_BUTTON_RIGHT:
+			_looking = button.pressed
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _looking \
+				else Input.MOUSE_MODE_VISIBLE
+		return
+	var motion := event as InputEventMouseMotion
+	if motion != null and _looking:
+		_yaw = wrapf(_yaw - motion.relative.x * 0.003, -PI, PI)
+		_pitch = clampf(_pitch - motion.relative.y * 0.003, -1.4, 1.4)
+		_camera.rotation = Vector3(_pitch, _yaw, 0.0)
