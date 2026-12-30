@@ -124,6 +124,22 @@ var _world: Node3D
 var _scene_path := DEFAULT_SCENE
 var _selected: Node3D
 var _gizmo: MeshInstance3D
+var _transform_gizmo: Node3D
+var _arrow_nodes: Array = []
+var _ring_nodes: Array = []
+var _ball_node: MeshInstance3D
+var _gizmo_dragging := false
+var _gizmo_mode := ""
+var _gizmo_axis := 0
+var _drag_last_mouse := Vector2.ZERO
+var _drag_start_position := Vector3.ZERO
+var _drag_start_basis := Basis.IDENTITY
+var _drag_start_scale := Vector3.ONE
+var _drag_axis_screen := Vector2.ZERO
+var _drag_pixels_per_unit := 1.0
+var _drag_angle := 0.0
+var _drag_scale_factor := 1.0
+var _gizmo_scale := 1.0
 var _markers_root: Node3D
 var _marker_mesh: SphereMesh
 var _marker_material: StandardMaterial3D
@@ -224,6 +240,7 @@ func _ready() -> void:
 	_build_camera()
 	_build_environment()
 	_build_gizmo()
+	_build_transform_gizmo()
 	var args := OS.get_cmdline_user_args()
 	var first_scene := DEFAULT_SCENE
 	if args.size() > 0 and not str(args[0]).is_empty():
@@ -365,6 +382,97 @@ func _build_gizmo() -> void:
 	_gizmo.material_override = material
 	_gizmo.visible = false
 	_subviewport.add_child(_gizmo)
+
+
+## builds the translate arrows, rotate rings and scale ball.
+func _build_transform_gizmo() -> void:
+	_transform_gizmo = Node3D.new()
+	_transform_gizmo.name = "TransformGizmo"
+	_transform_gizmo.visible = false
+	_subviewport.add_child(_transform_gizmo)
+	var axis_dirs := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+	var colors := [
+		Color(1.0, 0.25, 0.25, 1.0),
+		Color(0.3, 1.0, 0.4, 1.0),
+		Color(0.35, 0.6, 1.0, 1.0),
+	]
+	for axis_index in 3:
+		var axis_dir := axis_dirs[axis_index] as Vector3
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = colors[axis_index] as Color
+		material.no_depth_test = true
+		var arrow_root := Node3D.new()
+		_transform_gizmo.add_child(arrow_root)
+		var shaft := MeshInstance3D.new()
+		var shaft_mesh := CylinderMesh.new()
+		shaft_mesh.top_radius = 0.025
+		shaft_mesh.bottom_radius = 0.025
+		shaft_mesh.height = 0.72
+		shaft.mesh = shaft_mesh
+		shaft.material_override = material
+		shaft.position = axis_dir * 0.36
+		shaft.rotation = _axis_cylinder_rotation(axis_index)
+		arrow_root.add_child(shaft)
+		var tip := MeshInstance3D.new()
+		var tip_mesh := CylinderMesh.new()
+		tip_mesh.top_radius = 0.0
+		tip_mesh.bottom_radius = 0.075
+		tip_mesh.height = 0.2
+		tip.mesh = tip_mesh
+		tip.material_override = material
+		tip.position = axis_dir * 0.82
+		tip.rotation = _axis_cylinder_rotation(axis_index)
+		arrow_root.add_child(tip)
+		_arrow_nodes.append(arrow_root)
+
+		var ring_material := StandardMaterial3D.new()
+		ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring_material.albedo_color = colors[axis_index] as Color
+		ring_material.no_depth_test = true
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 1.08
+		torus.outer_radius = 1.16
+		torus.rings = 48
+		torus.ring_segments = 8
+		ring.mesh = torus
+		ring.material_override = ring_material
+		ring.rotation = _ring_rotation(axis_index)
+		_transform_gizmo.add_child(ring)
+		_ring_nodes.append(ring)
+
+	var ball_material := StandardMaterial3D.new()
+	ball_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ball_material.albedo_color = Color(1.0, 0.92, 0.35, 1.0)
+	ball_material.no_depth_test = true
+	_ball_node = MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.11
+	sphere.height = 0.22
+	_ball_node.mesh = sphere
+	_ball_node.material_override = ball_material
+	_transform_gizmo.add_child(_ball_node)
+
+
+## the rotation that lays a Y-up cylinder along an axis.
+func _axis_cylinder_rotation(axis_index: int) -> Vector3:
+	match axis_index:
+		0:
+			return Vector3(0.0, 0.0, -PI * 0.5)
+		2:
+			return Vector3(PI * 0.5, 0.0, 0.0)
+	return Vector3.ZERO
+
+
+## the rotation that lays a Y-up torus around an axis.
+func _ring_rotation(axis_index: int) -> Vector3:
+	match axis_index:
+		0:
+			return Vector3(0.0, 0.0, PI * 0.5)
+		2:
+			return Vector3(PI * 0.5, 0.0, 0.0)
+	return Vector3.ZERO
 
 
 ## the editor-only spheres that show where the section points sit.
@@ -568,7 +676,7 @@ func _build_hint_strip(root: Control) -> void:
 	root.add_child(hint_panel)
 
 	var hint := _label(
-		"LMB pick   RMB look   WASD QE fly   Shift fast   type or use arrows",
+		"LMB pick / drag gizmo   RMB look   WASD QE fly   Shift fast   type or use arrows",
 		HINT_FONT)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1339,8 +1447,9 @@ func _select(node: Node3D) -> void:
 	_update_gizmo()
 
 
-## keeps the highlight box around the selected piece.
+## keeps the highlight box and the transform gizmo around the selected piece.
 func _update_gizmo() -> void:
+	_update_transform_gizmo()
 	if _gizmo == null:
 		return
 	if _selected == null or not is_instance_valid(_selected):
@@ -1365,6 +1474,164 @@ func _update_gizmo() -> void:
 	_gizmo.global_transform = Transform3D(
 		_selected.global_transform.basis.orthonormalized().scaled(size * 1.04),
 		_selected.global_position)
+
+
+## places the transform gizmo on the selected piece and sizes it so it stays
+## readable from any camera distance.
+func _update_transform_gizmo() -> void:
+	if _transform_gizmo == null:
+		return
+	if _selected == null or not is_instance_valid(_selected):
+		_transform_gizmo.visible = false
+		return
+	var pos := _selected.global_position
+	_gizmo_scale = clampf(_camera.global_position.distance_to(pos) * 0.06,
+		0.35, 2.5)
+	_transform_gizmo.visible = true
+	_transform_gizmo.global_position = pos
+	_transform_gizmo.scale = Vector3.ONE * _gizmo_scale
+
+
+## the world axis of one gizmo handle.
+func _gizmo_axis_vector(axis_index: int) -> Vector3:
+	match axis_index:
+		0:
+			return Vector3.RIGHT
+		1:
+			return Vector3.UP
+		2:
+			return Vector3.BACK
+	return Vector3.RIGHT
+
+
+## two perpendicular vectors that span the rotation ring of an axis.
+func _ring_plane(axis_index: int) -> Array:
+	match axis_index:
+		0:
+			return [Vector3.UP, Vector3.BACK]
+		1:
+			return [Vector3.RIGHT, Vector3.BACK]
+		2:
+			return [Vector3.RIGHT, Vector3.UP]
+	return [Vector3.RIGHT, Vector3.BACK]
+
+
+## the shortest distance from a point to a segment in screen space.
+func _screen_segment_distance(point: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var length_sq := ab.length_squared()
+	if length_sq <= 0.0001:
+		return point.distance_to(a)
+	var t := clampf((point - a).dot(ab) / length_sq, 0.0, 1.0)
+	return point.distance_to(a + ab * t)
+
+
+## finds which gizmo handle sits under a screen point, if any.
+func _gizmo_hit(screen_pos: Vector2) -> Dictionary:
+	if _transform_gizmo == null or not _transform_gizmo.visible:
+		return {}
+	if _selected == null or not is_instance_valid(_selected) or _camera == null:
+		return {}
+	var center := _selected.global_position
+	if _camera.is_position_behind(center):
+		return {}
+	var center_px := _camera.unproject_position(center)
+	if center_px.distance_to(screen_pos) <= 9.0:
+		return {"mode": "scale", "axis": 0}
+	var best_distance := 7.0
+	var best: Dictionary = {}
+	for axis_index in 3:
+		var axis := _gizmo_axis_vector(axis_index)
+		var start_px := _camera.unproject_position(
+			center + axis * 0.15 * _gizmo_scale)
+		var end_px := _camera.unproject_position(
+			center + axis * 1.05 * _gizmo_scale)
+		var distance := _screen_segment_distance(screen_pos, start_px, end_px)
+		if distance < best_distance:
+			best_distance = distance
+			best = {"mode": "move", "axis": axis_index}
+	for axis_index in 3:
+		var plane: Array = _ring_plane(axis_index)
+		var u := plane[0] as Vector3
+		var v := plane[1] as Vector3
+		var nearest := 1000.0
+		for sample in 40:
+			var angle := TAU * float(sample) / 40.0
+			var point := center + (u * cos(angle) + v * sin(angle)) \
+				* 1.12 * _gizmo_scale
+			if _camera.is_position_behind(point):
+				continue
+			var px := _camera.unproject_position(point)
+			nearest = minf(nearest, px.distance_to(screen_pos))
+		if nearest < 6.0 and nearest < best_distance:
+			best_distance = nearest
+			best = {"mode": "rotate", "axis": axis_index}
+	return best
+
+
+## starts dragging one gizmo handle at a screen point.
+func _begin_gizmo_drag(screen_pos: Vector2, hit: Dictionary) -> void:
+	if _selected == null or not is_instance_valid(_selected):
+		return
+	_gizmo_dragging = true
+	_gizmo_mode = str(hit.get("mode", "move"))
+	_gizmo_axis = int(hit.get("axis", 0))
+	_drag_last_mouse = screen_pos
+	_drag_start_position = _selected.global_position
+	_drag_start_basis = _selected.global_transform.basis
+	_drag_start_scale = _selected.scale
+	_drag_angle = 0.0
+	_drag_scale_factor = 1.0
+	if _gizmo_mode == "move":
+		var axis := _gizmo_axis_vector(_gizmo_axis)
+		var a := _camera.unproject_position(_drag_start_position)
+		var b := _camera.unproject_position(_drag_start_position + axis)
+		var direction := b - a
+		if direction.length_squared() > 0.001:
+			_drag_axis_screen = direction.normalized()
+			_drag_pixels_per_unit = maxf(direction.length(), 0.001)
+		else:
+			_drag_axis_screen = Vector2(1.0, 0.0)
+			_drag_pixels_per_unit = 10.0
+	_push_undo()
+
+
+## moves, rotates or scales the selection as the mouse drags a handle.
+func _drag_gizmo(screen_pos: Vector2) -> void:
+	if not _gizmo_dragging or _selected == null \
+			or not is_instance_valid(_selected):
+		return
+	var delta := screen_pos - _drag_last_mouse
+	_drag_last_mouse = screen_pos
+	if _gizmo_mode == "move":
+		var amount := delta.dot(_drag_axis_screen) / _drag_pixels_per_unit
+		var target := _drag_start_position + _gizmo_axis_vector(_gizmo_axis) * amount
+		if _snap_enabled:
+			target = target.snapped(Vector3.ONE * maxf(_snap_step, 0.01))
+		_selected.global_position = target
+	elif _gizmo_mode == "rotate":
+		_drag_angle += (delta.x - delta.y * 0.5) * 0.012
+		var axis := _gizmo_axis_vector(_gizmo_axis)
+		_selected.global_transform.basis = Basis(axis, _drag_angle) \
+			* _drag_start_basis
+	elif _gizmo_mode == "scale":
+		_drag_scale_factor = maxf(0.05,
+			_drag_scale_factor + (delta.x - delta.y) * 0.01)
+		_selected.scale = _drag_start_scale * _drag_scale_factor
+	_mark_dirty()
+	_update_selection_ui()
+	_update_gizmo()
+	_refresh_point_markers()
+
+
+## finishes a gizmo drag.
+func _end_gizmo_drag() -> void:
+	if not _gizmo_dragging:
+		return
+	_gizmo_dragging = false
+	_set_status("transform " + _gizmo_mode)
+	_gizmo_mode = ""
+	_update_selection_ui()
 
 
 ## marks the scene as changed since the last save.
@@ -2623,13 +2890,23 @@ func _unhandled_input(event: InputEvent) -> void:
 				_sculpt_active = _sculpt_at(_viewport_mouse())
 			else:
 				_sculpt_active = false
-		elif button.button_index == MOUSE_BUTTON_LEFT and not button.pressed \
-				and not _looking:
-			get_viewport().gui_release_focus()
-			_pick()
+		elif button.button_index == MOUSE_BUTTON_LEFT and not _looking:
+			if button.pressed:
+				var hit := _gizmo_hit(_viewport_mouse())
+				if not hit.is_empty():
+					get_viewport().gui_release_focus()
+					_begin_gizmo_drag(_viewport_mouse(), hit)
+			elif _gizmo_dragging:
+				_end_gizmo_drag()
+			else:
+				get_viewport().gui_release_focus()
+				_pick()
 		return
 	var motion := event as InputEventMouseMotion
 	if motion != null:
+		if _gizmo_dragging:
+			_drag_gizmo(_viewport_mouse())
+			return
 		if _sculpt_active and _sculpt_enabled:
 			_sculpt_at(_viewport_mouse())
 		if _looking and _camera != null:
