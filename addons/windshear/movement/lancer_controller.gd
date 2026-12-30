@@ -44,6 +44,8 @@ var sliding := false
 var sprinting := false
 var crouching := false
 var low_posture := false
+## true while a ceiling is too low to stand up under.
+var low_ceiling := false
 ## the speed carried out of a sprint or slide before uncrouching.
 var carry_speed := 0.0
 ## true while the running slide is the frictionless momentum slide.
@@ -183,7 +185,8 @@ func simulate(delta: float, inp: LancerInputState) -> void:
 	elif inp.on_floor:
 		var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 		var sliding_now := slide_frames > 0
-		var crouching_now := inp.crouch_held and not inp.sprint_held and not sliding_now
+		var crouching_now := (inp.crouch_held and not inp.sprint_held \
+			or low_ceiling) and not sliding_now
 		if sliding_now:
 			if momentum_slide:
 				# the running slide keeps every bit of its momentum.
@@ -275,7 +278,8 @@ func simulate(delta: float, inp: LancerInputState) -> void:
 		if frames_since_kiss > _frames("wall_kiss_chain_frames", Tuning.WALL_KISS_CHAIN_FRAMES):
 			wall_kiss_count = 0
 			frames_since_kiss = 0
-	crouching = inp.crouch_held and not inp.sprint_held and not sliding
+	crouching = ((inp.crouch_held and not inp.sprint_held) or low_ceiling) \
+		and not sliding
 	sprinting = inp.sprint_held and not crouching and not sliding
 	low_posture = crouching or sliding
 	# carry fades only when the movement itself has dropped back to a run.
@@ -414,6 +418,7 @@ func respawn(spawn_position: Vector3) -> void:
 	sprinting = false
 	crouching = false
 	low_posture = false
+	low_ceiling = false
 	carry_speed = 0.0
 	momentum_slide = false
 	_was_on_floor = true

@@ -23,6 +23,12 @@ signal respawned
 
 ## the body height the scene ships with when there is no tuning table.
 const BASE_BODY_HEIGHT := 1.8
+## how long the eye takes to sink or rise between standing and crouched.
+const POSTURE_TRANSITION_TIME := 0.18
+## clearance shaved off the standing probe so a ceiling at the exact height fits.
+const HEADROOM_MARGIN := 0.02
+## gap kept between the probe's feet and the floor so the floor is not a hit.
+const HEADROOM_FLOOR_GAP := 0.05
 
 ## the lens in degrees, counted across the picture the way the old games
 ## counted it. the camera keeps the width, so the walls stand up straight.
@@ -37,19 +43,44 @@ const BASE_BODY_HEIGHT := 1.8
 
 var _view_tweak: Node = null
 
+## the eye height above the feet, smoothed between standing and crouched.
+var _eye_height := Tuning.CAMERA_EYE_HEIGHT
+var _eye_from := Tuning.CAMERA_EYE_HEIGHT
+var _eye_to := Tuning.CAMERA_EYE_HEIGHT
+var _eye_time := 1.0
+## the reusable headroom probe: a standing capsule over the player's feet.
+var _ceiling_shape: CapsuleShape3D = null
+var _ceiling_query: PhysicsShapeQueryParameters3D = null
+var _ceiling_exclude: Array[RID] = []
+
 
 func _ready() -> void:
 	# the body posture follows the controller after it has moved this frame.
 	process_physics_priority = 1
 	_view_tweak = get_node_or_null("/root/WsTweak")
 	_camera.fov = field_of_view
+	_prepare_ceiling_probe()
 	_capture_mouse()
 	_start_the_section()
 	_update_posture(true)
 
 
-func _physics_process(_delta: float) -> void:
-	_update_posture()
+func _physics_process(delta: float) -> void:
+	_update_posture(false, delta)
+
+
+## builds the shape query used to see whether the player can stand up here.
+func _prepare_ceiling_probe() -> void:
+	if _player == null:
+		return
+	_ceiling_shape = CapsuleShape3D.new()
+	_ceiling_query = PhysicsShapeQueryParameters3D.new()
+	_ceiling_query.shape = _ceiling_shape
+	_ceiling_query.collision_mask = _player.collision_mask
+	_ceiling_query.collide_with_areas = false
+	_ceiling_query.collide_with_bodies = true
+	_ceiling_exclude.append(_player.get_rid())
+	_ceiling_query.exclude = _ceiling_exclude
 
 
 func _start_the_section() -> void:
@@ -90,15 +121,24 @@ func _tuning_value(key: String, fallback: float) -> float:
 
 
 ## lowers and raises the capsule and the eye while crouching or sliding.
-func _update_posture(force: bool = false) -> void:
+##
+## the capsule changes at once so collisions stay honest, while the eye glides
+## between its standing and crouched heights. the head sits in the body's local
+## space, so its offset is measured from the feet and the capsule shift is taken
+## out of it: the view moves smoothly and the feet never leave the floor.
+func _update_posture(force: bool = false, delta: float = 0.0) -> void:
 	if _player == null:
 		return
 	var low := false
 	var controller := _player as Controller
 	if controller != null:
 		low = controller.low_posture or controller.crouching or controller.sliding
-	var height := _tuning_value("player_height", BASE_BODY_HEIGHT)
-	var eye := _tuning_value("camera_eye_height", Tuning.CAMERA_EYE_HEIGHT)
+	var standing_height := _tuning_value("player_height", BASE_BODY_HEIGHT)
+	var standing_eye := _tuning_value("camera_eye_height", Tuning.CAMERA_EYE_HEIGHT)
+	if controller != null and low and not force:
+		controller.low_ceiling = _ceiling_blocks_standing(standing_height)
+	var height := standing_height
+	var eye := standing_eye
 	if low:
 		height = minf(height, _tuning_value("crouch_height", Tuning.CROUCH_HEIGHT))
 		eye = _tuning_value("crouch_eye_height", Tuning.CROUCH_EYE_HEIGHT)
@@ -114,10 +154,53 @@ func _update_posture(force: bool = false) -> void:
 					_player.global_position.y += (height - old_height) * 0.5
 	if eye > height - 0.02:
 		eye = maxf(height - 0.02, 0.05)
+	if force:
+		_eye_height = eye
+		_eye_from = eye
+		_eye_to = eye
+		_eye_time = 1.0
+	elif not is_equal_approx(eye, _eye_to):
+		_eye_from = _eye_height
+		_eye_to = eye
+		_eye_time = 0.0
+	if _eye_time < 1.0:
+		_eye_time = minf(1.0, _eye_time + delta / POSTURE_TRANSITION_TIME)
+		var eased := _eye_time * _eye_time * (3.0 - 2.0 * _eye_time)
+		_eye_height = lerpf(_eye_from, _eye_to, eased)
+		if _eye_time >= 1.0:
+			_eye_height = _eye_to
 	if _head != null:
-		var target_y := eye - height * 0.5
+		var target_y := _eye_height - height * 0.5
 		if force or not is_equal_approx(_head.position.y, target_y):
 			_head.position.y = target_y
+
+
+## true when a standing capsule over the player's feet would hit geometry.
+func _ceiling_blocks_standing(standing_height: float) -> bool:
+	if _ceiling_query == null or _ceiling_shape == null or not is_inside_tree():
+		return false
+	var collision := _player.get_node_or_null("Collision") as CollisionShape3D
+	if collision == null:
+		return false
+	var capsule := collision.shape as CapsuleShape3D
+	if capsule == null:
+		return false
+	var probe_height := maxf(
+		standing_height - HEADROOM_MARGIN - HEADROOM_FLOOR_GAP, capsule.radius * 2.0)
+	if probe_height <= capsule.height:
+		return false
+	var space_state := get_world_3d().direct_space_state
+	if space_state == null:
+		return false
+	_ceiling_shape.radius = capsule.radius
+	_ceiling_shape.height = probe_height
+	var feet_y := collision.global_position.y - capsule.height * 0.5
+	_ceiling_query.transform = Transform3D(Basis.IDENTITY, Vector3(
+		collision.global_position.x,
+		feet_y + HEADROOM_FLOOR_GAP + probe_height * 0.5,
+		collision.global_position.z))
+	var hits := space_state.intersect_shape(_ceiling_query, 1)
+	return not hits.is_empty()
 
 
 ## half the capsule.

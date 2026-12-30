@@ -696,7 +696,7 @@ func _make_bob_row(axis: String, label: String) -> Control:
 	edit.text = String(_tweak.bob_expressions.get(axis, "0")) if _tweak != null else "0"
 	edit.tooltip_text = "a godot expression using phase, speed, ratio, slide, on_floor"
 	edit.text_submitted.connect(_on_bob_submitted.bind(axis))
-	edit.focus_exited.connect(_on_bob_submitted.bind(axis))
+	edit.focus_exited.connect(_on_bob_focus_exited.bind(axis))
 	row.add_child(edit)
 	_bob_edits[axis] = edit
 
@@ -719,6 +719,14 @@ func _on_bob_submitted(text: String, axis: String) -> void:
 	_tweak.bob_expressions[axis] = text.strip_edges()
 	_refresh_status("bob %s saved" % axis)
 
+
+## saves the text field when the player clicks away or closes the panel.
+func _on_bob_focus_exited(axis: String) -> void:
+	var edit: LineEdit = _bob_edits.get(axis)
+	if edit != null:
+		_on_bob_submitted(edit.text, axis)
+
+
 ## clears one bob expression back to no bobbing.
 func _on_bob_reset(axis: String) -> void:
 	if _tweak == null:
@@ -728,6 +736,17 @@ func _on_bob_reset(axis: String) -> void:
 	if edit != null:
 		edit.text = "0"
 	_refresh_status("bob %s reset" % axis)
+
+
+## commits every bob text field, so a value left in a box is not lost when the
+## panel closes or the profile is saved.
+func _commit_bob_edits() -> void:
+	if _tweak == null:
+		return
+	for axis in _bob_edits.keys():
+		var edit: LineEdit = _bob_edits[axis]
+		if edit != null:
+			_tweak.bob_expressions[axis] = edit.text.strip_edges()
 
 
 ## pulls the bob text fields back to the tuning table after a profile load.
@@ -1046,6 +1065,7 @@ func _on_reset_all() -> void:
 func _on_save() -> void:
 	if _tweak == null:
 		return
+	_commit_bob_edits()
 	if _tweak.save_profile():
 		_refresh_status("saved to %s" % Tweak.PROFILE_PATH)
 	else:
@@ -1072,6 +1092,8 @@ func _on_close_pressed() -> void:
 func _set_panel_open(open: bool) -> void:
 	if _panel == null:
 		return
+	if not open:
+		_commit_bob_edits()
 	_panel_open = open
 	_panel_root.visible = open
 	_panel.visible = open
