@@ -27,6 +27,8 @@ extends Node3D
 
 ## the studio theme, shared by every WindShear tool.
 const StudioTheme := preload("res://studio/studio_theme.gd")
+## the startup splash.
+const ToolSplash := preload("res://studio/tool_splash.gd")
 ## the runtime model loader.
 const ModelLoader := preload("res://world/kit/ws_model_loader.gd")
 
@@ -151,6 +153,7 @@ func _ready() -> void:
 		_new_weapon_slot(),
 	]
 	_refresh_ui()
+	add_child(ToolSplash.new())
 	_set_status("open a model to begin")
 
 

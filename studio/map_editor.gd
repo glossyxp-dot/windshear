@@ -46,6 +46,8 @@ const SectionScript := preload("res://world/kit/ws_section.gd")
 const Surface := preload("res://addons/windshear/render/ws_surface.gd")
 ## the studio theme.
 const StudioTheme := preload("res://studio/studio_theme.gd")
+## the startup splash.
+const ToolSplash := preload("res://studio/tool_splash.gd")
 
 ## the room that opens by default.
 const DEFAULT_SCENE := "res://data/sandboxes/sSB_01.tscn"
@@ -288,6 +290,7 @@ func _ready() -> void:
 	_update_selection_ui()
 	_refresh_skybox_list()
 	_refresh_explorer()
+	add_child(ToolSplash.new())
 	_set_status("editing " + _scene_path.get_file())
 
 

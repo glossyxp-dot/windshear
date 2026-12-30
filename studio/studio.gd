@@ -71,6 +71,8 @@ const PlayerController := preload("res://addons/windshear/movement/lancer_contro
 const StudioTheme := preload("res://studio/studio_theme.gd")
 ## the studio-only camera rig: action offsets and user-authored bobbing.
 const CameraFX := preload("res://studio/camera_fx.gd")
+## the startup splash.
+const ToolSplash := preload("res://studio/tool_splash.gd")
 ## the kit nodes the live map tools pick and edit.
 const KitBlock := preload("res://world/kit/ws_kit_block.gd")
 const KitProp := preload("res://world/kit/ws_kit_prop.gd")
@@ -183,6 +185,7 @@ func _ready() -> void:
 	_refresh_section_labels()
 	_refresh_hud()
 	_setup_camera_fx()
+	add_child(ToolSplash.new())
 
 
 ## wires the studio-only camera rig onto the view camera.
