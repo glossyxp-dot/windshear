@@ -232,16 +232,15 @@ func _ladder_at_player() -> Node3D:
 		if ladder == null or not is_instance_valid(ladder):
 			continue
 		var size: Vector3 = ladder.get("size") as Vector3
-		var origin := ladder.global_position
-		var local := Vector3(
-			global_position.x - origin.x,
-			global_position.y - origin.y,
-			global_position.z - origin.z)
-		var half_width := size.x * 0.5 + _body_radius() + 0.35
-		var half_depth := size.z * 0.5 + _body_radius() + 0.35
+		# work in the ladder's own space so both faces and rotated ladders work.
+		var local := ladder.to_local(global_position)
+		var half_width := size.x * 0.5 + _body_radius() + 0.4
+		var half_depth := size.z * 0.5 + _body_radius() + 0.65
 		if absf(local.x) > half_width or absf(local.z) > half_depth:
 			continue
-		if head < origin.y - 0.25 or feet > origin.y + size.y + 0.2:
+		var local_feet := local.y - _body_half_height()
+		var local_head := local.y + _body_half_height()
+		if local_head < -0.25 or local_feet > size.y + 0.2:
 			continue
 		return ladder
 	return null
