@@ -141,6 +141,7 @@ var _subviewport: SubViewport
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	_build_view()
 	_build_camera()
 	_build_environment()

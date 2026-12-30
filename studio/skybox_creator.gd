@@ -22,6 +22,7 @@ extends Node3D
 const StudioTheme := preload("res://studio/studio_theme.gd")
 const Surface := preload("res://addons/windshear/render/ws_surface.gd")
 const ToolSplash := preload("res://studio/tool_splash.gd")
+const ModelLoader := preload("res://world/kit/ws_model_loader.gd")
 
 const PANEL_WIDTH := 228.0
 const PANEL_FONT := 7
@@ -54,10 +55,23 @@ var _yaw := 0.0
 var _auto_rotate := true
 var _auto_button: Button
 var _yaw_speed := 0.12
+var _sun: DirectionalLight3D
+var _sun_pitch_edit: LineEdit
+var _sun_yaw_edit: LineEdit
+var _sun_energy_edit: LineEdit
+var _brightness_edit: LineEdit
+var _contrast_edit: LineEdit
+var _saturation_edit: LineEdit
+var _fog_edit: LineEdit
+var _rain_button: Button
+var _rain_particles: GPUParticles3D
+var _elements: Array = []
+var _element_offset := 0
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	_build_view()
 	_build_camera()
 	_build_environment()
@@ -141,7 +155,10 @@ func _build_environment() -> void:
 	sun.name = "PreviewSun"
 	sun.rotation_degrees = Vector3(-40.0, -30.0, 0.0)
 	sun.light_energy = 0.7
+	_sun = sun
 	_subviewport.add_child(sun)
+	_environment.adjustment_enabled = true
+	_build_rain()
 
 
 ## a small horizon platform so the sky has something to sit behind.
@@ -165,6 +182,39 @@ func _build_scene_markers() -> void:
 		box.material_override = box_material
 		box.position = Vector3(-2.0 + float(i) * 2.0, 0.0, -2.0)
 		_subviewport.add_child(box)
+
+
+## a simple rain emitter that can be switched on in the preview.
+func _build_rain() -> void:
+	_rain_particles = GPUParticles3D.new()
+	_rain_particles.name = "PreviewRain"
+	_rain_particles.amount = 500
+	_rain_particles.lifetime = 0.9
+	_rain_particles.emitting = false
+	_rain_particles.local_coords = false
+	_rain_particles.visibility_aabb = AABB(Vector3(-20, -6, -20), Vector3(40, 12, 40))
+	var process := ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = Vector3(14, 1, 14)
+	process.direction = Vector3(0, -1, 0)
+	process.spread = 2.0
+	process.initial_velocity_min = 12.0
+	process.initial_velocity_max = 16.0
+	process.gravity = Vector3(0, -4, 0)
+	process.scale_min = 0.03
+	process.scale_max = 0.05
+	_rain_particles.process_material = process
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1, 1)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.albedo_color = Color(0.75, 0.85, 1.0, 0.45)
+	quad.material = material
+	_rain_particles.draw_pass_1 = quad
+	_rain_particles.position = Vector3(0, 9, 0)
+	_subviewport.add_child(_rain_particles)
 
 
 func _build_ui() -> void:
@@ -197,9 +247,13 @@ func _build_ui() -> void:
 	panel_root.add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
 	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 2)
-	panel.add_child(column)
+	scroll.add_child(column)
 	var title := _label("skybox creator", TITLE_FONT)
 	column.add_child(title)
 	_source_label = _note_label("no skybox loaded")
@@ -213,6 +267,24 @@ func _build_ui() -> void:
 	column.add_child(_button("save skybox", _save_skybox))
 	column.add_child(_note_label(
 		"pictures are copied into assets/textures/skyboxes; saved skyboxes go to data/skyboxes"))
+	column.add_child(_button("import 3D element...", _open_element_dialog))
+	column.add_child(_button("bake 3D elements to sky", _bake_elements))
+	column.add_child(_note_label(
+		"3D elements are rasterised into the saved cubic skybox"))
+
+	column.add_child(_note_label("look"))
+	_sun_pitch_edit = _labeled_field_row(column, "sun pitch", "-40")
+	_sun_yaw_edit = _labeled_field_row(column, "sun yaw", "-30")
+	_sun_energy_edit = _labeled_field_row(column, "sun", "0.70")
+	_brightness_edit = _labeled_field_row(column, "bright", "1.00")
+	_contrast_edit = _labeled_field_row(column, "contrast", "1.00")
+	_saturation_edit = _labeled_field_row(column, "saturation", "1.00")
+	_fog_edit = _labeled_field_row(column, "fog", "0.00")
+	column.add_child(_button("apply look", _apply_look))
+	_rain_button = _button("rain: off")
+	_rain_button.toggle_mode = true
+	_rain_button.pressed.connect(_on_rain_toggled)
+	column.add_child(_rain_button)
 
 	_library_opt = _make_option(["none"])
 	column.add_child(_labeled_row("library", _library_opt))
@@ -339,6 +411,153 @@ func _open_image_dialog() -> void:
 func _on_file_selected(path: String) -> void:
 	if _dialog_action == "image":
 		_import_image(path)
+	elif _dialog_action == "element":
+		_import_3d_element(path)
+
+
+func _open_element_dialog() -> void:
+	if _file_dialog == null:
+		return
+	_dialog_action = "element"
+	_file_dialog.title = "skybox 3D element"
+	_file_dialog.filters = PackedStringArray(["*.glb, *.gltf, *.obj ; models"])
+	_file_dialog.popup_centered_ratio(0.8)
+
+
+## adds an imported model to the preview world so it can be baked into the sky.
+func _import_3d_element(source: String) -> void:
+	var ext := source.get_extension().to_lower()
+	if ext != "glb" and ext != "gltf" and ext != "obj":
+		_set_status("element must be .glb, .gltf or .obj")
+		return
+	var model := ModelLoader.build(source)
+	if model == null:
+		_set_status("could not read " + source.get_file())
+		return
+	_subviewport.add_child(model)
+	var spread := float(_element_offset % 5) - 2.0
+	_element_offset += 1
+	model.position = Vector3(spread * 0.9, 0.5, -6.0)
+	_elements.append(model)
+	_set_status("added 3D element " + source.get_file())
+
+
+## applies the look fields to the sun and environment.
+func _apply_look() -> void:
+	if _sun != null:
+		_sun.rotation_degrees = Vector3(
+			_parse_number(_sun_pitch_edit, -40.0),
+			_parse_number(_sun_yaw_edit, -30.0), 0.0)
+		_sun.light_energy = maxf(_parse_number(_sun_energy_edit, 0.7), 0.0)
+	if _environment != null:
+		_environment.adjustment_enabled = true
+		_environment.adjustment_brightness = maxf(
+			_parse_number(_brightness_edit, 1.0), 0.0)
+		_environment.adjustment_contrast = maxf(
+			_parse_number(_contrast_edit, 1.0), 0.0)
+		_environment.adjustment_saturation = maxf(
+			_parse_number(_saturation_edit, 1.0), 0.0)
+		var fog := maxf(_parse_number(_fog_edit, 0.0), 0.0)
+		_environment.fog_enabled = fog > 0.0
+		_environment.fog_density = maxf(fog, 0.0001)
+		_environment.fog_light_color = Color(0.78, 0.84, 0.9)
+	_set_status("look applied")
+
+
+func _parse_number(edit: LineEdit, fallback: float) -> float:
+	if edit == null:
+		return fallback
+	var text := edit.text.strip_edges()
+	if not text.is_valid_float():
+		return fallback
+	return float(text)
+
+
+func _on_rain_toggled() -> void:
+	var raining := _rain_button.button_pressed
+	_rain_button.text = "rain: on" if raining else "rain: off"
+	if _rain_particles != null:
+		_rain_particles.emitting = raining
+	_set_status(_rain_button.text)
+
+
+## captures six views of the preview (including the 3D elements and the current
+## sky), assembles the 4x3 cubic template image and makes a sky from it.
+func _bake_elements() -> void:
+	var face_size := 256
+	var capture := SubViewport.new()
+	capture.size = Vector2i(face_size, face_size)
+	capture.own_world_3d = false
+	capture.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(capture)
+	var cam := Camera3D.new()
+	cam.fov = 90.0
+	cam.near = 0.05
+	cam.far = 500.0
+	cam.current = true
+	capture.add_child(cam)
+	var rotations: Array = [
+		Vector3(0.0, 0.0, 0.0),
+		Vector3(0.0, -PI * 0.5, 0.0),
+		Vector3(0.0, PI, 0.0),
+		Vector3(0.0, PI * 0.5, 0.0),
+		Vector3(PI * 0.5, 0.0, 0.0),
+		Vector3(-PI * 0.5, 0.0, 0.0),
+	]
+	var faces: Array = []
+	for rotation in rotations:
+		cam.rotation = rotation as Vector3
+		await RenderingServer.frame_post_draw
+		faces.append(capture.get_texture().get_image())
+	capture.queue_free()
+	if faces.size() < 6:
+		_set_status("could not capture the preview")
+		return
+	var sheet := Image.create(face_size * 4, face_size * 3, false,
+		Image.FORMAT_RGBA8)
+	sheet.fill(Color.BLACK)
+	var dests := [
+		Vector2i(0, face_size),
+		Vector2i(face_size, face_size),
+		Vector2i(face_size * 2, face_size),
+		Vector2i(face_size * 3, face_size),
+		Vector2i(face_size * 3, 0),
+		Vector2i(face_size * 3, face_size * 2),
+	]
+	for i in 6:
+		var face: Image = faces[i]
+		if face == null:
+			continue
+		face.convert(Image.FORMAT_RGBA8)
+		if face.get_width() != face_size or face.get_height() != face_size:
+			face.resize(face_size, face_size)
+		sheet.blit_rect(face, Rect2i(0, 0, face_size, face_size), dests[i])
+	var base_name := "skybox"
+	if _name_edit != null and not _name_edit.text.strip_edges().is_empty():
+		base_name = _name_edit.text.strip_edges()
+	var target := "res://assets/textures/skyboxes/" + base_name + "_baked.png"
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path("res://assets/textures/skyboxes"))
+	if sheet.save_png(ProjectSettings.globalize_path(target)) != OK:
+		_set_status("could not save the baked skybox")
+		return
+	var sky := _build_sky_from_file(target, true)
+	if sky == null:
+		_set_status("could not build the baked skybox")
+		return
+	for element in _elements:
+		var node := element as Node
+		if node != null and is_instance_valid(node):
+			node.queue_free()
+	_elements.clear()
+	_current_sky = sky
+	_source_path = target
+	_show_sky(sky)
+	if _mode_opt != null:
+		_mode_opt.selected = 1
+	if _source_label != null:
+		_source_label.text = "baked: " + target.get_file()
+	_set_status("baked 3D elements into " + target.get_file())
 
 
 func _import_image(source: String) -> void:

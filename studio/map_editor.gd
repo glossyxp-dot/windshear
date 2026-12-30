@@ -275,6 +275,7 @@ var _editor_environment: WorldEnvironment
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	# let the editor panel live in its own native window when the platform
 	# supports separate windows.
 	get_window().set("gui_embed_subwindows", false)

@@ -73,6 +73,7 @@ var _ceiling_exclude: Array[RID] = []
 
 
 func _ready() -> void:
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	# the body posture follows the controller after it has moved this frame.
 	process_physics_priority = 1
 	_view_tweak = get_node_or_null("/root/WsTweak")

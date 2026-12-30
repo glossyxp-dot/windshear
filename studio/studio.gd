@@ -175,6 +175,7 @@ var _skybox_paths: Array = []
 
 
 func _ready() -> void:
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	_tweak = get_node_or_null("/root/WsTweak") as Tweak
 	_theme = StudioTheme.build()
 	super._ready()
