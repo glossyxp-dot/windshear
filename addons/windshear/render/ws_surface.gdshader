@@ -29,7 +29,7 @@ shader_type spatial;
 render_mode cull_back, diffuse_lambert, specular_disabled;
 
 uniform vec4 albedo_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
-uniform sampler2D albedo_texture : source_color, filter_nearest, repeat_enable;
+uniform sampler2D albedo_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool use_albedo_texture = false;
 // when on, the texture is pinned to the world instead of the mesh UVs.
 // a box face keeps its scale no matter how the piece is stretched, so a

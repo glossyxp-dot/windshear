@@ -152,7 +152,13 @@ func _update_ladder(_delta: float) -> void:
 	on_ladder = true
 	ladder_node = ladder
 	var climb_speed := float(ladder.get("climb_speed"))
-	if _input.jump_pressed or _input.jump_held:
+	if _input.jump_pressed:
+		velocity.y = _live_value("jump_velocity", Tuning.JUMP_VELOCITY)
+		on_ladder = false
+		ladder_node = null
+		jump_performed.emit()
+		return
+	if _input.jump_held:
 		on_ladder = false
 		ladder_node = null
 		return

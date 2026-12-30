@@ -40,9 +40,16 @@ const Surface := preload("res://addons/windshear/render/ws_surface.gd")
 		_refresh()
 
 ## the colour of the ladder rails.
-@export var color := Color(0.62, 0.66, 0.72, 1.0):
+@export var color := Color(0.86, 0.72, 0.5, 1.0):
 	set(value):
 		color = value
+		_refresh()
+
+## the wood texture the ladder wears.
+@export_file("*.jpg", "*.png", "*.webp") var texture_path := \
+	"res://assets/textures/cc0_wood.jpg":
+	set(value):
+		texture_path = value
 		_refresh()
 
 ## the gap between two rungs, in metres.
@@ -64,7 +71,9 @@ func _refresh() -> void:
 	if size.y <= 0.0:
 		return
 	var rail_width := maxf(size.x * 0.08, 0.05)
-	var material := Surface.make_material(color)
+	var material: Material = Surface.make_material(color)
+	if not texture_path.is_empty() and ResourceLoader.exists(texture_path):
+		material = Surface.make_textured_material(texture_path, color, false, 1.0)
 	# two side rails
 	for side in [-1.0, 1.0]:
 		var rail := _make_box(Vector3(rail_width, size.y, size.z * 0.5))
