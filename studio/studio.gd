@@ -437,7 +437,7 @@ func _build_panel() -> void:
 			if str(group_name) == "camera":
 				group_rows.add_child(_make_bob_row("x", "bob x"))
 				group_rows.add_child(_make_bob_row("y", "bob y"))
-				group_rows.add_child(_make_bob_row("roll", "bob roll"))
+				group_rows.add_child(_make_bob_row("roll", "bob rotate"))
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 2)
@@ -666,11 +666,12 @@ func _make_knob_row(key: String, entry: Dictionary) -> Control:
 	return row
 
 
-## one row for a user-authored camera bob expression.
+## one row for a camera bob value.
 ##
-## the player writes a Godot expression here. it is evaluated by the camera
-## rig every frame with phase, speed, ratio, slide and on_floor. the default
-## "0" means no bobbing at all.
+## a plain number is a bob amplitude: metres for x and y, degrees for the roll.
+## any other text is a Godot expression evaluated by the camera rig every frame
+## with phase, speed, ratio, slide and on_floor. the default "0" means no
+## bobbing at all.
 func _make_bob_row(axis: String, label: String) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 2)
@@ -694,7 +695,10 @@ func _make_bob_row(axis: String, label: String) -> Control:
 	edit.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	edit.add_theme_stylebox_override("read_only", StyleBoxEmpty.new())
 	edit.text = String(_tweak.bob_expressions.get(axis, "0")) if _tweak != null else "0"
-	edit.tooltip_text = "a godot expression using phase, speed, ratio, slide, on_floor"
+	if axis == "roll":
+		edit.tooltip_text = "bob amplitude in degrees, or an expression using phase, speed, ratio, slide, on_floor"
+	else:
+		edit.tooltip_text = "bob amplitude in metres, or an expression using phase, speed, ratio, slide, on_floor"
 	edit.text_submitted.connect(_on_bob_submitted.bind(axis))
 	edit.focus_exited.connect(_on_bob_focus_exited.bind(axis))
 	row.add_child(edit)

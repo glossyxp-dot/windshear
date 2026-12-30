@@ -15,14 +15,16 @@
 # with this program; if not, see <https://www.gnu.org/licenses/>.
 ##
 ## a studio-only camera rig. it nudges the camera position and roll while the
-## player slides, lands or jumps, and it evaluates the player's own bob
-## expressions. it is zero at rest, so the camera sits on its pivot when nothing
-## is happening. it never runs outside the studio.
+## player slides, lands or jumps, and it runs the player's own walking bob. it
+## is zero at rest, so the camera sits on its pivot when nothing is happening.
+## it never runs outside the studio.
 ##
 ## the action amounts come from WsTweak (slide drop/push/roll, land dip, jump
-## kick, smoothing). the bob expressions come from WsTweak.bob_expressions and
-## are written by the player in the studio panel. the expressions read phase,
-## speed, ratio, slide and on_floor.
+## kick, smoothing). the bob values come from WsTweak.bob_expressions and are
+## written by the player in the studio panel. a plain number is an amplitude:
+## a sine bob in metres for x and y, and in degrees for the roll. any other
+## text is a Godot expression that reads phase, speed, ratio, slide and
+## on_floor.
 ##
 ## the rig lives on the camera node, so its offset is local to the view and does
 ## not disturb the head's yaw. when the studio closes the rig is gone and the
@@ -72,6 +74,8 @@ var _expr_y := Expression.new()
 var _expr_roll := Expression.new()
 var _last_source := {}
 var _valid := {}
+var _numeric := {}
+var _amplitude := {}
 var _input_names := PackedStringArray(["phase", "speed", "ratio", "slide", "on_floor"])
 var _bob_values := [0.0, 0.0, 0.0, 0.0, 0.0]
 
@@ -160,17 +164,29 @@ func _expression_allowed(source: String) -> bool:
 	return true
 
 
-## evaluates one bob expression, parsing it only when its text changes.
+## evaluates one bob axis, parsing it only when its text changes.
+##
+## a plain number is a walking-bob amplitude and swings with phase. anything
+## else is a user expression over the same phase and inputs.
 func _evaluate(expr: Expression, axis: String) -> float:
 	if tweak == null:
 		return 0.0
-	var source := String(tweak.bob_expressions.get(axis, "0"))
+	var source := String(tweak.bob_expressions.get(axis, "0")).strip_edges()
 	if String(_last_source.get(axis, "")) != source:
 		_last_source[axis] = source
-		_valid[axis] = _expression_allowed(source) \
-			and expr.parse(source, _input_names) == OK
+		if source.is_valid_float():
+			_numeric[axis] = true
+			_amplitude[axis] = float(source)
+			_valid[axis] = true
+		else:
+			_numeric[axis] = false
+			_amplitude[axis] = 0.0
+			_valid[axis] = _expression_allowed(source) \
+				and expr.parse(source, _input_names) == OK
 	if not bool(_valid.get(axis, false)):
 		return 0.0
+	if bool(_numeric.get(axis, false)):
+		return sin(_phase) * float(_amplitude.get(axis, 0.0))
 	var result: Variant = expr.execute(_bob_values)
 	if typeof(result) == TYPE_FLOAT or typeof(result) == TYPE_INT:
 		return float(result)
@@ -241,8 +257,9 @@ func _apply(delta: float) -> void:
 	if camera != null:
 		camera.position = _offset
 		camera.rotation.z = deg_to_rad(_roll)
-	# phase always ticks, faster while moving, so expressions can cycle.
-	_phase += delta * (1.0 + _speed_now * 2.0)
+	# phase always ticks, faster while moving, so the bob swings at a walking
+	# pace instead of buzzing against the smoothing.
+	_phase += delta * (0.5 + _speed_now * 0.8)
 
 func _process(delta: float) -> void:
 	if camera == null or player == null:
