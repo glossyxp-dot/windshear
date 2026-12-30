@@ -19,11 +19,11 @@
 		"metadata": {
 			"difficulty": 0,
 			"display_name": "The Movement Room",
-			"objective": "RUN THE ROOM",
+			"objective": "",
 			"par_time_frames": 0,
 			"section_id": "SB.01"
 		},
-		"objective": "RUN THE ROOM",
+		"objective": "",
 		"par_time_frames": 0,
 		"points": [
 			{
@@ -34,8 +34,46 @@
 				"transform": {
 					"position": [
 						0.0,
+						0.12,
+						-79.0
+					],
+					"rotation_y_degrees": 0.0,
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					]
+				}
+			},
+			{
+				"id": "SB.01.high",
+				"kind": "checkpoint",
+				"node": "HighCheckpoint",
+				"section_id": "SB.01",
+				"transform": {
+					"position": [
 						0.0,
-						-28.0
+						7.02,
+						-37.0
+					],
+					"rotation_y_degrees": 0.0,
+					"scale": [
+						1.0,
+						1.0,
+						1.0
+					]
+				}
+			},
+			{
+				"id": "SB.01.mid",
+				"kind": "checkpoint",
+				"node": "MidCheckpoint",
+				"section_id": "SB.01",
+				"transform": {
+					"position": [
+						0.0,
+						7.02,
+						-21.0
 					],
 					"rotation_y_degrees": 0.0,
 					"scale": [
@@ -56,8 +94,8 @@
 				"transform": {
 					"position": [
 						0.0,
-						0.0,
-						0.0
+						0.04,
+						28.0
 					],
 					"rotation_y_degrees": 0.0,
 					"scale": [
@@ -75,8 +113,8 @@
 				"transform": {
 					"position": [
 						0.0,
-						0.0,
-						26.0
+						0.04,
+						28.0
 					],
 					"rotation_y_degrees": 0.0,
 					"scale": [
@@ -94,8 +132,8 @@
 				"transform": {
 					"position": [
 						0.0,
-						0.0,
-						26.0
+						0.04,
+						28.0
 					],
 					"rotation_y_degrees": 0.0,
 					"scale": [
