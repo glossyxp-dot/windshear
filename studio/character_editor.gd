@@ -76,6 +76,7 @@ var _anim_players: Array = []
 var _anim_player: AnimationPlayer = null
 var _anim_names: Array = []
 var _animation_playing := false
+var _overlay_timer := 0.0
 
 var _status: Label
 var _model_label: Label
@@ -194,22 +195,27 @@ func _build_view() -> void:
 	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_view_layer.add_child(_subviewport)
 	_viewport_container.texture = _subviewport.get_texture()
-	get_viewport().size_changed.connect(_sync_viewport_size)
+	get_window().size_changed.connect(_sync_viewport_size)
 	_sync_viewport_size.call_deferred()
 
 
-## keeps the 3D subviewport at the full pixel resolution of its part of the
-## window. the texture is drawn with linear filtering at the correct size, so
-## there is no low-density buffer in the editor.
+## keeps the 3D subviewport at the exact pixel resolution of its part of the
+## window, so the picture is not blurred by a fixed guess at the window scale.
 func _sync_viewport_size() -> void:
 	if _viewport_container == null or _subviewport == null:
 		return
 	var base := _viewport_container.size
 	if base.x <= 1.0 or base.y <= 1.0:
-		base = get_viewport().get_visible_rect().size - Vector2(PANEL_WIDTH, 0.0)
+		base = get_viewport().get_visible_rect().size
+	var visible := get_viewport().get_visible_rect().size
+	var factor := 1.0
+	if visible.x > 0.0 and visible.y > 0.0:
+		factor = maxf(1.0, maxf(
+			float(get_window().size.x) / visible.x,
+			float(get_window().size.y) / visible.y))
 	_subviewport.size = Vector2i(
-		maxi(int(round(base.x * 2.0)), 1),
-		maxi(int(round(base.y * 2.0)), 1))
+		maxi(int(round(base.x * factor)), 1),
+		maxi(int(round(base.y * factor)), 1))
 
 
 ## the free-flying editor camera.
@@ -1669,7 +1675,10 @@ func _process(delta: float) -> void:
 		_camera.global_position += (basis.x * move.x + basis.y * move.y \
 			- basis.z * move.z) * speed * delta
 	if _animation_playing:
-		_refresh_overlay()
+		_overlay_timer += delta
+		if _overlay_timer >= 0.05:
+			_overlay_timer = 0.0
+			_refresh_overlay()
 	_update_bone_marker()
 	if _animation_playing and _anim_player != null and _anim_time_edit != null:
 		_anim_time_edit.text = "%.3f" % _anim_player.current_animation_position
