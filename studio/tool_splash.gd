@@ -15,16 +15,28 @@
 # with this program; if not, see <https://www.gnu.org/licenses/>.
 ##
 ## the startup card shown by every WindShear tool: the logo on black with a
-## small licence line along the bottom. it fades away after a moment.
+## small licence line along the bottom. it stays until Space is pressed.
 extends CanvasLayer
 
-## how long the logo sits before fading.
-const HOLD_TIME := 1.1
-## how long the fade out takes.
-const FADE_TIME := 0.4
+## how long the fade out takes after Space.
+const FADE_TIME := 0.25
+
+## draws the logo inside its box without ever stretching it.
+class LogoRect extends Control:
+	var texture: Texture2D = null
+
+	func _draw() -> void:
+		if texture == null or texture.get_width() <= 0 or texture.get_height() <= 0:
+			return
+		var tex_size := texture.get_size()
+		var fit := minf(size.x / tex_size.x, size.y / tex_size.y)
+		var draw_size := tex_size * fit
+		var at := (size - draw_size) * 0.5
+		draw_texture_rect(texture, Rect2(at, draw_size), false)
 
 var _card: Control
 var _elapsed := 0.0
+var _dismissed := false
 
 
 func _ready() -> void:
@@ -41,34 +53,22 @@ func _ready() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_card.add_child(background)
 
-	var logo := TextureRect.new()
+	var logo := LogoRect.new()
 	var texture: Texture2D = null
 	if ResourceLoader.exists("res://assets/icon.png"):
 		texture = load("res://assets/icon.png") as Texture2D
 	if texture == null and ResourceLoader.exists("res://assets/icon.svg"):
 		texture = load("res://assets/icon.svg") as Texture2D
 	logo.texture = texture
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	logo.anchor_left = 0.5
 	logo.anchor_top = 0.5
 	logo.anchor_right = 0.5
 	logo.anchor_bottom = 0.5
-	var box := 124.0
-	var logo_width := box
-	var logo_height := box
-	if texture != null and texture.get_height() > 0:
-		var aspect := float(texture.get_width()) / float(texture.get_height())
-		if aspect >= 1.0:
-			logo_height = box / aspect
-		else:
-			logo_width = box * aspect
-	logo.offset_left = -logo_width * 0.5
-	logo.offset_right = logo_width * 0.5
-	logo.offset_top = -logo_height * 0.5 - 14.0
-	logo.offset_bottom = logo_height * 0.5 - 14.0
+	logo.offset_left = -70.0
+	logo.offset_top = -84.0
+	logo.offset_right = 70.0
+	logo.offset_bottom = 56.0
 	_card.add_child(logo)
 
 	var title := Label.new()
@@ -100,11 +100,22 @@ func _ready() -> void:
 	_card.add_child(licence)
 
 
-func _process(delta: float) -> void:
-	_elapsed += delta
-	if _elapsed <= HOLD_TIME:
+func _input(event: InputEvent) -> void:
+	if _dismissed:
 		return
-	var fade := 1.0 - clampf((_elapsed - HOLD_TIME) / FADE_TIME, 0.0, 1.0)
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo \
+			and key.physical_keycode == KEY_SPACE:
+		_dismissed = true
+		_elapsed = 0.0
+		get_viewport().set_input_as_handled()
+
+
+func _process(delta: float) -> void:
+	if not _dismissed:
+		return
+	_elapsed += delta
+	var fade := 1.0 - clampf(_elapsed / FADE_TIME, 0.0, 1.0)
 	if _card != null:
 		_card.modulate = Color(1.0, 1.0, 1.0, fade)
 	if fade <= 0.0:
