@@ -240,11 +240,15 @@ var _vehicle_travel_edit: LineEdit
 var _view_layer: CanvasLayer
 var _viewport_container: TextureRect
 var _subviewport: SubViewport
+var _editor_window: Window
 
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# let the editor panel live in its own native window when the platform
+	# supports separate windows.
+	get_window().set("gui_embed_subwindows", false)
 	_build_view()
 	_build_camera()
 	_build_environment()
@@ -286,7 +290,7 @@ func _build_view() -> void:
 	_viewport_container.anchor_bottom = 1.0
 	_viewport_container.offset_left = 0.0
 	_viewport_container.offset_top = 0.0
-	_viewport_container.offset_right = -PANEL_WIDTH
+	_viewport_container.offset_right = 0.0
 	_viewport_container.offset_bottom = 0.0
 	_viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_view_layer.add_child(_viewport_container)
@@ -695,8 +699,20 @@ func _build_hint_strip(root: Control) -> void:
 
 ## the tabbed panel on the right side of the screen.
 func _build_panel(root: Control) -> void:
+	_editor_window = Window.new()
+	_editor_window.name = "EditorWindow"
+	_editor_window.title = "WindShear Map Editor"
+	_editor_window.size = Vector2i(456, 540)
+	_editor_window.content_scale_size = Vector2i(int(PANEL_WIDTH), 270)
+	_editor_window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	_editor_window.min_size = Vector2i(280, 300)
+	_editor_window.close_requested.connect(_on_editor_window_closed)
+	add_child(_editor_window)
+
 	var panel_root := Control.new()
 	panel_root.name = "PanelRoot"
+	panel_root.theme = _theme
+	panel_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	panel_root.anchor_left = 1.0
 	panel_root.anchor_right = 1.0
 	panel_root.anchor_top = 0.0
@@ -704,7 +720,7 @@ func _build_panel(root: Control) -> void:
 	panel_root.offset_left = -PANEL_WIDTH
 	panel_root.offset_right = 0.0
 	panel_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.add_child(panel_root)
+	_editor_window.add_child(panel_root)
 
 	var shell := VBoxContainer.new()
 	shell.add_theme_constant_override("separation", 0)
@@ -1124,6 +1140,13 @@ func _add_point_row(col: VBoxContainer, property_name: String, label: String,
 	_point_fields[property_name] = edit
 	_point_rows[property_name] = row
 	_piece_point_rows.append(row)
+
+
+## closing the panel window hides it; Tab in the main view brings it back.
+func _on_editor_window_closed() -> void:
+	if _editor_window != null:
+		_editor_window.hide()
+	_set_status("panel hidden, Tab shows it again")
 
 
 ## switches the panel to one tab.
@@ -3067,6 +3090,12 @@ func _handle_shortcut(key: InputEventKey) -> bool:
 				return true
 		return false
 	match code:
+		KEY_TAB:
+			if _editor_window != null:
+				_editor_window.visible = not _editor_window.visible
+				if _editor_window.visible:
+					_editor_window.grab_focus()
+			return true
 		KEY_F:
 			_focus_selected()
 			return true
