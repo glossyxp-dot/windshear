@@ -268,6 +268,7 @@ var _view_layer: CanvasLayer
 var _viewport_container: TextureRect
 var _subviewport: SubViewport
 var _editor_window: Window
+var _editor_environment: WorldEnvironment
 
 
 
@@ -415,6 +416,7 @@ func _build_environment() -> void:
 	var world_environment := WorldEnvironment.new()
 	world_environment.name = "EditorEnvironment"
 	world_environment.environment = environment
+	_editor_environment = world_environment
 	_subviewport.add_child(world_environment)
 
 
@@ -2729,10 +2731,28 @@ func _apply_skybox_to_world(path: String) -> void:
 		_world.add_child(sky)
 		sky.owner = _world
 	sky.skybox_path = path
+	_show_skybox_in_editor(path)
 	if not _selection.has(sky):
 		_select(sky)
 	_mark_dirty()
 	_set_status("applied skybox " + path.get_file())
+
+
+## puts the saved sky into the editor's own environment so the change shows
+## immediately without waiting for the scene to reload.
+func _show_skybox_in_editor(path: String) -> void:
+	if _editor_environment == null:
+		return
+	var loaded := ResourceLoader.load(path, "",
+		ResourceLoader.CACHE_MODE_IGNORE)
+	if not (loaded is Sky):
+		return
+	var environment: Environment = _editor_environment.environment
+	if environment == null:
+		environment = Environment.new()
+		_editor_environment.environment = environment
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = loaded as Sky
 
 
 ## opens the panorama picker for the selected sky.

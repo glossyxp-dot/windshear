@@ -62,6 +62,10 @@ var _step_time := 1.0
 var dead := false
 var _death_rect: ColorRect = null
 var _death_alpha := 0.0
+## the rigid physics prop currently carried in front of the camera.
+var _held_body: RigidBody3D = null
+var _held_layers := 1
+var _held_mask := 1
 ## the reusable headroom probe: a standing capsule over the player's feet.
 var _ceiling_shape: CapsuleShape3D = null
 var _ceiling_query: PhysicsShapeQueryParameters3D = null
@@ -88,6 +92,72 @@ func _physics_process(delta: float) -> void:
 	if not dead and _player != null and _player.global_position.y < FALL_DEATH_Y:
 		_die()
 	_update_posture(false, delta)
+	_update_held_body()
+
+
+## picks up a physics prop under the crosshair, or drops the carried one.
+func try_pick_or_drop() -> void:
+	if _held_body != null:
+		if is_instance_valid(_held_body):
+			_drop_held()
+		else:
+			_held_body = null
+		return
+	if _camera == null or _player == null:
+		return
+	var from := _camera.global_position
+	var forward := -_camera.global_transform.basis.z
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return
+	var query := PhysicsRayQueryParameters3D.create(from, from + forward * 4.0)
+	query.collision_mask = 1
+	query.collide_with_areas = false
+	query.exclude = [(_player as CollisionObject3D).get_rid()]
+	var hit := space.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var node := hit.get("collider") as Node
+	while node != null and not (node is RigidBody3D):
+		node = node.get_parent()
+	if node is RigidBody3D:
+		_hold_body(node as RigidBody3D)
+
+
+func _hold_body(body: RigidBody3D) -> void:
+	_held_body = body
+	_held_layers = body.collision_layer
+	_held_mask = body.collision_mask
+	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	body.freeze = true
+	body.linear_velocity = Vector3.ZERO
+	body.angular_velocity = Vector3.ZERO
+	body.collision_layer = 0
+	body.collision_mask = 0
+	_update_held_body()
+
+
+func _update_held_body() -> void:
+	if _held_body == null or not is_instance_valid(_held_body) or _camera == null:
+		return
+	var forward := -_camera.global_transform.basis.z
+	_held_body.global_position = _camera.global_position + forward * 1.4
+
+
+func _drop_held() -> void:
+	if _held_body == null or not is_instance_valid(_held_body):
+		_held_body = null
+		return
+	var body := _held_body
+	body.collision_layer = _held_layers
+	body.collision_mask = _held_mask
+	body.freeze = false
+	if _camera != null:
+		var forward := -_camera.global_transform.basis.z
+		body.linear_velocity = forward * 2.0
+		if _player is CharacterBody3D:
+			body.linear_velocity += (_player as CharacterBody3D).velocity * 0.5
+	_held_body = null
 
 
 ## builds the black screen shown when the player falls out of the map.
@@ -122,6 +192,7 @@ func _die() -> void:
 func _revive() -> void:
 	dead = false
 	_death_alpha = 0.0
+	_drop_held()
 	if _death_rect != null:
 		_death_rect.visible = false
 		_death_rect.color = Color(0.0, 0.0, 0.0, 0.0)
@@ -318,6 +389,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("reset_to_checkpoint"):
 		respawn_at_start()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("interact"):
+		try_pick_or_drop()
 		get_viewport().set_input_as_handled()
 		return
 	var button := event as InputEventMouseButton

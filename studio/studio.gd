@@ -1498,6 +1498,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().gui_release_focus()
 			get_viewport().set_input_as_handled()
 		return
+	if not _panel_open and event.is_action_pressed("interact"):
+		try_pick_or_drop()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if _panel_open:
 			_set_panel_open(false)

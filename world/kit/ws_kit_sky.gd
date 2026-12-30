@@ -116,8 +116,9 @@ func _refresh() -> void:
 	environment.fog_density = maxf(fog_density, 0.0001)
 
 	var sky: Sky = null
-	if not skybox_path.is_empty() and ResourceLoader.exists(skybox_path):
-		var loaded: Resource = load(skybox_path)
+	if not skybox_path.is_empty():
+		var loaded: Resource = ResourceLoader.load(skybox_path, "",
+			ResourceLoader.CACHE_MODE_IGNORE)
 		if loaded is Sky:
 			sky = loaded as Sky
 	if sky == null:
