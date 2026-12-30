@@ -25,6 +25,8 @@ var jump_held := false
 var jump_released := false
 var slip_pressed := false
 var slip_held := false
+var sprint_held := false
+var crouch_held := false
 var on_floor := false
 var wall_contact := false
 var wall_normal := Vector3.ZERO
@@ -39,6 +41,8 @@ func reset() -> void:
 	jump_released = false
 	slip_pressed = false
 	slip_held = false
+	sprint_held = false
+	crouch_held = false
 	on_floor = false
 	wall_contact = false
 	wall_normal = Vector3.ZERO

@@ -37,6 +37,20 @@ const GROUND_ACCEL := 90.0
 ## deceleration towards a standstill while grounded, in m/s².
 const GROUND_DECEL := 60.0
 
+# --- sprint and crouch ---------------------------------------------------
+## top sprint speed while the sprint button is held, in m/s.
+const SPRINT_SPEED := 20.0
+## acceleration towards the sprint speed while grounded, in m/s².
+const SPRINT_ACCEL := 120.0
+## deceleration when the sprint is held but no direction is pushed, in m/s².
+const SPRINT_DECEL := 60.0
+## top walking speed while crouched, in m/s.
+const CROUCH_SPEED := 6.0
+## capsule height while crouched or sliding, in metres.
+const CROUCH_HEIGHT := 1.0
+## height of the camera above the feet while crouched or sliding, in metres.
+const CROUCH_EYE_HEIGHT := 0.9
+
 # --- air movement --------------------------------------------------------
 ## air acceleration, in m/s².
 const AIR_ACCEL := 40.0

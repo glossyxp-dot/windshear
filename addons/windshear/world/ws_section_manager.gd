@@ -41,12 +41,22 @@ const SandboxIndex := preload("res://addons/windshear/world/ws_sandbox_index.gd"
 var current_section: Node = null
 ## the id of the section that is running.
 var current_section_id := ""
+## the name the HUD shows for the running section.
+var current_display_name := ""
+## where the running section scene came from.
+var current_section_path := ""
 ## the checkpoint the player enters the section at.
 var start_checkpoint_id := ""
 ## the checkpoint the player ends the section at.
 var end_checkpoint_id := ""
 ## the marker the speedrun split system reads.
 var split_marker_id := ""
+
+## where an imported map without a start checkpoint starts the player.
+var _has_custom_spawn := false
+var _custom_spawn := Vector3.ZERO
+## accepts a section trigger inside a map that is not in the index.
+var _allow_foreign_section := false
 
 ## whether the manager says out loud when something is wrong.
 ##
@@ -179,7 +189,7 @@ func load_section(section_id: String) -> bool:
 	if path.is_empty():
 		_warn("the campaign index has no section called %s" % section_id)
 		return false
-	var packed: PackedScene = load(path)
+	var packed: PackedScene = load(path) as PackedScene
 	if packed == null:
 		_warn("%s could not be loaded" % path)
 		return false
@@ -188,17 +198,66 @@ func load_section(section_id: String) -> bool:
 		_warn("%s could not be opened" % path)
 		return false
 
-	if current_section != null:
-		current_section.queue_free()
-		current_section = null
-	current_section_id = ""
-	start_checkpoint_id = ""
-	end_checkpoint_id = ""
-	split_marker_id = ""
-
+	_clear_running_section()
 	add_child(scene)
 	current_section = scene
 	current_section_id = section_id
+	current_section_path = path
+	var root_name := _property_text(scene, "display_name")
+	if root_name.is_empty():
+		root_name = str(section_entry(section_id).get("display_name", ""))
+	if root_name.is_empty():
+		root_name = section_id
+	current_display_name = root_name
+	_configure_gates(scene)
+	return true
+
+
+## loads a Godot scene from disk and makes it the running map.
+##
+## [param path] can be a project path or an absolute file path. the scene does
+## not have to be in the campaign or sandbox index: anything Godot can open as
+## a scene, including a map editor save, works. the running map is only
+## replaced after the new scene has been loaded and opened. a map without a
+## section trigger still gets an id, a display name, and a place to spawn.
+func load_scene_path(path: String, display_name: String = "") -> bool:
+	if path.is_empty():
+		_warn("no map scene was given")
+		return false
+	if not FileAccess.file_exists(path):
+		_warn("%s could not be loaded" % path)
+		return false
+	var resource: Resource = ResourceLoader.load(path, "PackedScene",
+		ResourceLoader.CACHE_MODE_IGNORE)
+	var packed: PackedScene = resource as PackedScene
+	if packed == null:
+		_warn("%s is not a Godot scene" % path)
+		return false
+	var scene := packed.instantiate()
+	if scene == null:
+		_warn("%s could not be opened" % path)
+		return false
+
+	var root_name := _property_text(scene, "display_name")
+	var root_id := _property_text(scene, "section_id")
+	var file_name := path.get_file().get_basename()
+	if root_name.is_empty():
+		root_name = file_name
+	if not display_name.is_empty():
+		root_name = display_name
+
+	_clear_running_section()
+	current_section_path = path
+	current_display_name = root_name
+	_allow_foreign_section = true
+	add_child(scene)
+	_allow_foreign_section = false
+	current_section = scene
+	if current_section_id.is_empty():
+		current_section_id = root_id if not root_id.is_empty() else file_name
+	if not _resolve_import_spawn(scene):
+		_custom_spawn = _fallback_spawn(scene)
+		_has_custom_spawn = true
 	_configure_gates(scene)
 	return true
 
@@ -208,14 +267,193 @@ func load_section(section_id: String) -> bool:
 ## the section is freed and the three marker ids are cleared. a screen that is not
 ## playing a section does not have half of one left over.
 func unload_section() -> void:
+	_clear_running_section()
+	_configure_gates(null)
+
+
+## frees the old section and clears every trace of it.
+func _clear_running_section() -> void:
 	if current_section != null:
 		current_section.queue_free()
 		current_section = null
 	current_section_id = ""
+	current_display_name = ""
+	current_section_path = ""
 	start_checkpoint_id = ""
 	end_checkpoint_id = ""
 	split_marker_id = ""
-	_configure_gates(null)
+	_has_custom_spawn = false
+	_custom_spawn = Vector3.ZERO
+
+
+## whether the running section has a place to put the player.
+func has_spawn() -> bool:
+	if current_section == null:
+		return false
+	if _start_point() != null:
+		return true
+	return _has_custom_spawn
+
+
+## where the player starts in the running section.
+func spawn_position() -> Vector3:
+	var start := _start_point()
+	if start != null:
+		return start.global_position
+	if _has_custom_spawn:
+		return _custom_spawn
+	return Vector3.ZERO
+
+
+## the checkpoint named by the section trigger, when it is there.
+func _start_point() -> Node3D:
+	if current_section == null or start_checkpoint_id.is_empty():
+		return null
+	for point in _points_in(current_section):
+		if str(point.get("point_id")) == start_checkpoint_id \
+				and int(point.get("kind")) == KitPoint.Kind.CHECKPOINT:
+			return point as Node3D
+	return null
+
+
+## finds a place to stand in an imported map: the trigger's start checkpoint,
+## then a checkpoint point, then a spawn point.
+func _resolve_import_spawn(scene: Node) -> bool:
+	var points := _points_in(scene)
+	if not start_checkpoint_id.is_empty():
+		for point in points:
+			if str(point.get("point_id")) == start_checkpoint_id \
+					and int(point.get("kind")) == KitPoint.Kind.CHECKPOINT:
+				return true
+	for point in points:
+		if int(point.get("kind")) == KitPoint.Kind.CHECKPOINT:
+			_custom_spawn = (point as Node3D).global_position
+			_has_custom_spawn = true
+			return true
+	for point in points:
+		if int(point.get("kind")) == KitPoint.Kind.SPAWN:
+			_custom_spawn = (point as Node3D).global_position
+			_has_custom_spawn = true
+			return true
+	return false
+
+
+## puts the spawn on the floor of an imported map that has no points.
+##
+## works on the mesh and collision boxes in the scene. the lowest top surface
+## is the floor; the largest one is picked when several share that height.
+func _fallback_spawn(scene: Node) -> Vector3:
+	var surfaces: Array[AABB] = []
+	_collect_surfaces(scene, surfaces)
+	var found := false
+	var best_top := 0.0
+	var best_area := 0.0
+	var best_place := Vector3.ZERO
+	for box in surfaces:
+		if box.size.x <= 0.001 or box.size.z <= 0.001:
+			continue
+		var top := box.position.y + box.size.y
+		var area := box.size.x * box.size.z
+		if not found or top < best_top - 0.01 \
+				or (absf(top - best_top) <= 0.01 and area > best_area):
+			found = true
+			best_top = top
+			best_area = area
+			var center := box.get_center()
+			best_place = Vector3(center.x, top + 0.02, center.z)
+	return best_place
+
+
+## collects the world boxes of every mesh and collision shape under a node.
+func _collect_surfaces(node: Node, surfaces: Array[AABB]) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh != null:
+			var local_mesh := mesh_instance.mesh.get_aabb()
+			if local_mesh.size.length_squared() > 0.0:
+				surfaces.append(_aabb_in_world(local_mesh,
+					mesh_instance.global_transform))
+	elif node is CollisionShape3D:
+		var collision := node as CollisionShape3D
+		if collision.shape != null:
+			var local_shape := _shape_aabb(collision.shape)
+			if local_shape.size.length_squared() > 0.0:
+				surfaces.append(_aabb_in_world(local_shape,
+					collision.global_transform))
+	for child in node.get_children(true):
+		_collect_surfaces(child, surfaces)
+
+
+## the local box of a collision shape.
+func _shape_aabb(shape: Shape3D) -> AABB:
+	var box_shape := shape as BoxShape3D
+	if box_shape != null:
+		var box_size := box_shape.size
+		return AABB(-box_size * 0.5, box_size)
+	var sphere_shape := shape as SphereShape3D
+	if sphere_shape != null:
+		var sphere_radius := maxf(sphere_shape.radius, 0.0)
+		var sphere_size := Vector3(sphere_radius * 2.0, sphere_radius * 2.0,
+			sphere_radius * 2.0)
+		return AABB(-sphere_size * 0.5, sphere_size)
+	var capsule_shape := shape as CapsuleShape3D
+	if capsule_shape != null:
+		var capsule_radius := maxf(capsule_shape.radius, 0.0)
+		var capsule_size := Vector3(capsule_radius * 2.0,
+			maxf(capsule_shape.height, capsule_radius * 2.0), capsule_radius * 2.0)
+		return AABB(-capsule_size * 0.5, capsule_size)
+	var cylinder_shape := shape as CylinderShape3D
+	if cylinder_shape != null:
+		var cylinder_radius := maxf(cylinder_shape.radius, 0.0)
+		var cylinder_size := Vector3(cylinder_radius * 2.0,
+			maxf(cylinder_shape.height, 0.0), cylinder_radius * 2.0)
+		return AABB(-cylinder_size * 0.5, cylinder_size)
+	var convex_shape := shape as ConvexPolygonShape3D
+	if convex_shape != null and convex_shape.points.size() > 0:
+		var first := convex_shape.points[0]
+		var low := first
+		var high := first
+		for raw_point in convex_shape.points:
+			var point: Vector3 = raw_point
+			low = Vector3(minf(low.x, point.x), minf(low.y, point.y),
+				minf(low.z, point.z))
+			high = Vector3(maxf(high.x, point.x), maxf(high.y, point.y),
+				maxf(high.z, point.z))
+		return AABB(low, high - low)
+	return AABB()
+
+
+## puts a local box into world space.
+func _aabb_in_world(local: AABB, xform: Transform3D) -> AABB:
+	var low := Vector3.ZERO
+	var high := Vector3.ZERO
+	for ix in 2:
+		for iy in 2:
+			for iz in 2:
+				var corner := local.position + Vector3(
+					local.size.x * float(ix),
+					local.size.y * float(iy),
+					local.size.z * float(iz))
+				var world := xform * corner
+				if ix == 0 and iy == 0 and iz == 0:
+					low = world
+					high = world
+				else:
+					low = Vector3(minf(low.x, world.x), minf(low.y, world.y),
+						minf(low.z, world.z))
+					high = Vector3(maxf(high.x, world.x), maxf(high.y, world.y),
+						maxf(high.z, world.z))
+	return AABB(low, high - low)
+
+
+## reads a string property off a scene root, if it has one.
+func _property_text(node: Node, property_name: String) -> String:
+	if node == null:
+		return ""
+	var value: Variant = node.get(property_name)
+	if value == null:
+		return ""
+	return str(value)
 
 
 ## opens and closes the gates of the running section.
@@ -258,15 +496,23 @@ func register_section(trigger: Node) -> bool:
 	if section_id.is_empty():
 		_warn("a section trigger has no section id")
 		return false
+	var start := str(trigger.get("start_checkpoint_id"))
+	var end := str(trigger.get("end_checkpoint_id"))
+	var split := str(trigger.get("split_marker_id"))
+	if _allow_foreign_section:
+		# a map imported into the studio may be a work in progress. accept its
+		# trigger without demanding an index entry or complete markers.
+		current_section_id = section_id
+		start_checkpoint_id = start
+		end_checkpoint_id = end
+		split_marker_id = split
+		return true
 	if scene_path_for(section_id).is_empty():
 		_warn("a section trigger says %s and there is no such section" % [
 			section_id])
 		return false
 
 	var points := _points_in(_section_root(trigger))
-	var start := str(trigger.get("start_checkpoint_id"))
-	var end := str(trigger.get("end_checkpoint_id"))
-	var split := str(trigger.get("split_marker_id"))
 
 	if not _resolves(points, start, KitPoint.Kind.CHECKPOINT):
 		_warn("%s has a start checkpoint called %s and nothing answers to it" % [

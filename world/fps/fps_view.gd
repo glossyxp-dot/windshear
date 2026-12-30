@@ -21,6 +21,9 @@ const Controller := preload("res://addons/windshear/movement/lancer_controller.g
 ## fired when the player is put back on the start checkpoint.
 signal respawned
 
+## the body height the scene ships with when there is no tuning table.
+const BASE_BODY_HEIGHT := 1.8
+
 ## the lens in degrees, counted across the picture the way the old games
 ## counted it. the camera keeps the width, so the walls stand up straight.
 ## the lens stays where it is put: the view does not open with the speed.
@@ -32,11 +35,21 @@ signal respawned
 @onready var _head: Node3D = $Player/Head
 @onready var _player: CharacterBody3D = $Player
 
+var _view_tweak: Node = null
+
 
 func _ready() -> void:
+	# the body posture follows the controller after it has moved this frame.
+	process_physics_priority = 1
+	_view_tweak = get_node_or_null("/root/WsTweak")
 	_camera.fov = field_of_view
 	_capture_mouse()
 	_start_the_section()
+	_update_posture(true)
+
+
+func _physics_process(_delta: float) -> void:
+	_update_posture()
 
 
 func _start_the_section() -> void:
@@ -52,16 +65,59 @@ func respawn_at_start() -> void:
 	var manager := get_node_or_null("/root/WsSections")
 	if manager == null:
 		return
-	var start_id := str(manager.get("start_checkpoint_id"))
-	if start_id.is_empty():
+	if not bool(manager.call("has_spawn")):
 		return
-	var place: Vector3 = manager.call("checkpoint_position", start_id)
+	var place: Vector3 = manager.call("spawn_position")
+	_place_on_ground(place)
+
+
+## puts the player's feet on [param place] with no momentum and standing up.
+func _place_on_ground(place: Vector3) -> void:
 	var player := _player as Controller
 	if player != null:
 		player.respawn(place + Vector3(0.0, _feet_to_origin(), 0.0))
 	else:
 		_player.global_position = place + Vector3(0.0, _feet_to_origin(), 0.0)
+	_update_posture(true)
 	respawned.emit()
+
+
+## a live tuning number from WsTweak, or the documented fallback.
+func _tuning_value(key: String, fallback: float) -> float:
+	if _view_tweak != null and _view_tweak.has_method("value"):
+		return float(_view_tweak.call("value", key))
+	return fallback
+
+
+## lowers and raises the capsule and the eye while crouching or sliding.
+func _update_posture(force: bool = false) -> void:
+	if _player == null:
+		return
+	var low := false
+	var controller := _player as Controller
+	if controller != null:
+		low = controller.low_posture or controller.crouching or controller.sliding
+	var height := _tuning_value("player_height", BASE_BODY_HEIGHT)
+	var eye := _tuning_value("camera_eye_height", Tuning.CAMERA_EYE_HEIGHT)
+	if low:
+		height = minf(height, _tuning_value("crouch_height", Tuning.CROUCH_HEIGHT))
+		eye = _tuning_value("crouch_eye_height", Tuning.CROUCH_EYE_HEIGHT)
+	var collision := _player.get_node_or_null("Collision") as CollisionShape3D
+	if collision != null:
+		var capsule := collision.shape as CapsuleShape3D
+		if capsule != null:
+			height = maxf(height, capsule.radius * 2.0)
+			if force or not is_equal_approx(capsule.height, height):
+				var old_height := capsule.height
+				capsule.height = height
+				if not is_equal_approx(old_height, height):
+					_player.global_position.y += (height - old_height) * 0.5
+	if eye > height - 0.02:
+		eye = maxf(height - 0.02, 0.05)
+	if _head != null:
+		var target_y := eye - height * 0.5
+		if force or not is_equal_approx(_head.position.y, target_y):
+			_head.position.y = target_y
 
 
 ## half the capsule.

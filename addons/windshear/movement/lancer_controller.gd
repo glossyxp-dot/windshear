@@ -41,6 +41,13 @@ var air_bonus := 0.0
 var airborne_frames := 0
 var speed_ratio := 0.0
 var sliding := false
+var sprinting := false
+var crouching := false
+var low_posture := false
+## the speed carried out of a sprint or slide before uncrouching.
+var carry_speed := 0.0
+## true while the running slide is the frictionless momentum slide.
+var momentum_slide := false
 
 var wall_kiss_cap := Tuning.WALL_KISS_CAP
 var wall_kiss_speed_ceiling := Tuning.WALL_KISS_SPEED_CEILING
@@ -84,8 +91,15 @@ func _gather_input() -> void:
 		_input.jump_pressed = Input.is_action_just_pressed("jump")
 		_input.jump_held = Input.is_action_pressed("jump")
 		_input.jump_released = Input.is_action_just_released("jump")
-		_input.slip_pressed = Input.is_action_just_pressed("slip")
-		_input.slip_held = Input.is_action_pressed("slip")
+		# sprint is its own button. Ctrl crouches while walking and starts
+		# the momentum slide while sprinting.
+		var sprint := Input.is_action_pressed("sprint")
+		var slip_pressed := Input.is_action_just_pressed("slip")
+		var slip_held := Input.is_action_pressed("slip")
+		_input.sprint_held = sprint
+		_input.crouch_held = slip_held and not sprint
+		_input.slip_pressed = slip_pressed and sprint
+		_input.slip_held = slip_held and sprint
 		_input.camera_yaw = _camera_yaw()
 	_input.on_floor = is_on_floor()
 	_input.wall_contact = is_on_wall()
@@ -107,6 +121,9 @@ func _camera_yaw() -> float:
 func simulate(delta: float, inp: LancerInputState) -> void:
 	var jumped := false
 	_refresh_wall_kiss_limits()
+	var run_speed := _live_value("max_run_speed", Tuning.MAX_RUN_SPEED)
+	var sprint_speed := _live_value("sprint_speed", Tuning.SPRINT_SPEED)
+	var was_sprinting := sprinting
 
 	# --- timers ----------------------------------------------------------
 	if inp.on_floor:
@@ -130,6 +147,9 @@ func simulate(delta: float, inp: LancerInputState) -> void:
 		slide_frames = _slide_frames()
 		wall_kiss_frames = _frames("wall_kiss_window_frames", Tuning.WALL_KISS_WINDOW_FRAMES)
 		wall_kiss_armed = false
+		momentum_slide = inp.sprint_held or was_sprinting
+		if momentum_slide:
+			carry_speed = maxf(carry_speed, ground_speed)
 
 	# --- contact ---------------------------------------------------------
 	if inp.wall_contact:
@@ -147,6 +167,7 @@ func simulate(delta: float, inp: LancerInputState) -> void:
 		jump_buffer_frames = 0
 		coyote_frames = 0
 		slide_frames = 0
+		momentum_slide = false
 		sliding = false
 		jumped = true
 		jump_performed.emit()
@@ -161,15 +182,43 @@ func simulate(delta: float, inp: LancerInputState) -> void:
 		pass
 	elif inp.on_floor:
 		var horizontal := Vector3(velocity.x, 0.0, velocity.z)
-		if slide_frames > 0:
-			horizontal = horizontal.move_toward(Vector3.ZERO,
-				_live_value("slide_friction", Tuning.SLIDE_FRICTION) * delta)
+		var sliding_now := slide_frames > 0
+		var crouching_now := inp.crouch_held and not inp.sprint_held and not sliding_now
+		if sliding_now:
+			if momentum_slide:
+				# the running slide keeps every bit of its momentum.
+				pass
+			else:
+				horizontal = horizontal.move_toward(Vector3.ZERO,
+					_live_value("slide_friction", Tuning.SLIDE_FRICTION) * delta)
+		elif crouching_now:
+			var wish := _wish_direction(inp)
+			var crouch_speed := _live_value("crouch_speed", Tuning.CROUCH_SPEED)
+			if wish != Vector3.ZERO:
+				if not _keeps_momentum(horizontal, wish, crouch_speed):
+					horizontal = horizontal.move_toward(
+						wish * crouch_speed,
+						_live_value("ground_accel", Tuning.GROUND_ACCEL) * delta)
+			else:
+				horizontal = horizontal.move_toward(Vector3.ZERO,
+					_live_value("ground_decel", Tuning.GROUND_DECEL) * delta)
+		elif inp.sprint_held:
+			var wish := _wish_direction(inp)
+			if wish != Vector3.ZERO:
+				if not _keeps_momentum(horizontal, wish, sprint_speed):
+					horizontal = horizontal.move_toward(
+						wish * sprint_speed,
+						_live_value("sprint_accel", Tuning.SPRINT_ACCEL) * delta)
+			else:
+				horizontal = horizontal.move_toward(Vector3.ZERO,
+					_live_value("sprint_decel", Tuning.SPRINT_DECEL) * delta)
 		else:
 			var wish := _wish_direction(inp)
 			if wish != Vector3.ZERO:
-				horizontal = horizontal.move_toward(
-					wish * _live_value("max_run_speed", Tuning.MAX_RUN_SPEED),
-					_live_value("ground_accel", Tuning.GROUND_ACCEL) * delta)
+				if not _keeps_momentum(horizontal, wish, run_speed):
+					horizontal = horizontal.move_toward(
+						wish * run_speed,
+						_live_value("ground_accel", Tuning.GROUND_ACCEL) * delta)
 			else:
 				horizontal = horizontal.move_toward(Vector3.ZERO,
 					_live_value("ground_decel", Tuning.GROUND_DECEL) * delta)
@@ -177,6 +226,9 @@ func simulate(delta: float, inp: LancerInputState) -> void:
 		velocity.z = horizontal.z
 	else:
 		_air_control(delta, inp)
+
+	if slide_frames > 0 and momentum_slide:
+		carry_speed = maxf(carry_speed, Vector3(velocity.x, 0.0, velocity.z).length())
 
 	# --- vertical --------------------------------------------------------
 	if inp.jump_released and velocity.y > 0.0:
@@ -186,18 +238,23 @@ func simulate(delta: float, inp: LancerInputState) -> void:
 
 	# --- limit -----------------------------------------------------------
 	var limit := _speed_limit()
+	if inp.sprint_held or carry_speed > 0.0:
+		limit = maxf(limit, sprint_speed)
+	if carry_speed > 0.0:
+		limit = maxf(limit, carry_speed)
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	var horizontal_speed := horizontal.length()
 	if horizontal_speed > limit:
 		horizontal *= limit / horizontal_speed
 		velocity.x = horizontal.x
 		velocity.z = horizontal.z
+	horizontal_speed = Vector2(velocity.x, velocity.z).length()
 
 	# --- facing ----------------------------------------------------------
 	var wish := _wish_direction(inp)
 	if absf(wish.x) > 0.0:
 		facing = signf(wish.x)
-	speed_ratio = Vector2(velocity.x, velocity.z).length() \
+	speed_ratio = horizontal_speed \
 		/ _live_value("max_run_speed", Tuning.MAX_RUN_SPEED)
 
 	# --- counters --------------------------------------------------------
@@ -207,6 +264,8 @@ func simulate(delta: float, inp: LancerInputState) -> void:
 	if not sliding:
 		# the slide is over
 		wall_kiss_armed = false
+		if not jumped:
+			momentum_slide = false
 	if wall_kiss_frames > 0 and slide_frames > 0:
 		wall_kiss_frames -= 1
 	if not inp.on_floor and coyote_frames > 0:
@@ -216,7 +275,24 @@ func simulate(delta: float, inp: LancerInputState) -> void:
 		if frames_since_kiss > _frames("wall_kiss_chain_frames", Tuning.WALL_KISS_CHAIN_FRAMES):
 			wall_kiss_count = 0
 			frames_since_kiss = 0
+	crouching = inp.crouch_held and not inp.sprint_held and not sliding
+	sprinting = inp.sprint_held and not crouching and not sliding
+	low_posture = crouching or sliding
+	# carry fades only when the movement itself has dropped back to a run.
+	if carry_speed > 0.0 and not sliding and horizontal_speed <= run_speed + 0.001:
+		carry_speed = 0.0
 	_was_on_floor = inp.on_floor
+
+
+## true when a carried slide above [param target_speed] is still pointing the
+## way the player asks to go. the uncrouch keeps the momentum instead of
+## clamping it back to the walking or crouching target.
+func _keeps_momentum(horizontal: Vector3, wish: Vector3, target_speed: float) -> bool:
+	if carry_speed <= target_speed + 0.001:
+		return false
+	if horizontal.length() <= target_speed + 0.001:
+		return false
+	return horizontal.normalized().dot(wish.normalized()) > 0.9
 
 
 func _air_control(delta: float, inp: LancerInputState) -> void:
@@ -224,6 +300,8 @@ func _air_control(delta: float, inp: LancerInputState) -> void:
 	if direction == Vector3.ZERO:
 		return
 	var top_speed := _live_value("max_run_speed", Tuning.MAX_RUN_SPEED)
+	if inp.sprint_held and not inp.crouch_held:
+		top_speed = _live_value("sprint_speed", Tuning.SPRINT_SPEED)
 	var current := velocity.dot(direction)
 	if top_speed - current <= 0.0:
 		return
@@ -333,4 +411,9 @@ func respawn(spawn_position: Vector3) -> void:
 	airborne_frames = 0
 	speed_ratio = 0.0
 	sliding = false
+	sprinting = false
+	crouching = false
+	low_posture = false
+	carry_speed = 0.0
+	momentum_slide = false
 	_was_on_floor = true

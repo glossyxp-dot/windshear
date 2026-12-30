@@ -94,6 +94,8 @@ const HUD_FONT := 7
 const STAT_FONT := 7
 ## the font size of the bottom hint strip.
 const HINT_FONT := 6
+## the font size inside the map file dialog.
+const DIALOG_FONT := 7
 ## the height of the speed bar.
 const SPEED_BAR_HEIGHT := 14.0
 ## the height of a tab, in studio units.
@@ -117,6 +119,8 @@ const TAB_LABELS := {
 ## the tunable keys that drive the player body.
 const PLAYER_KEYS := ["player_radius", "player_height", "floor_max_angle",
 	"floor_snap_length", "wall_min_slide_angle", "safe_margin"]
+## the tunable keys that change the crouched posture live.
+const CROUCH_POSTURE_KEYS := ["crouch_height", "crouch_eye_height"]
 ## the tunable keys that drive the engine clock.
 const ENGINE_KEYS := ["time_scale", "physics_tick", "max_fps"]
 ## the tunable keys that drive the game settings.
@@ -131,7 +135,9 @@ var _tweak: Tweak
 var _speed_label: Label
 var _stats_label: Label
 var _info_label: Label
+var _tab_label: Label
 var _speed_bar: ProgressBar
+var _file_dialog: FileDialog
 var _hud_root: Control
 var _panel_root: Control
 var _panel: PanelContainer
@@ -153,8 +159,10 @@ func _ready() -> void:
 	respawned.connect(_on_respawned)
 	_build_hud()
 	_build_panel()
+	_build_file_dialog()
 	_load_saved_profile()
 	_apply_all()
+	_refresh_section_labels()
 	_refresh_hud()
 	_setup_camera_fx()
 
@@ -177,7 +185,8 @@ func _on_respawned() -> void:
 	_refresh_hud()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
 	_meter.sample(_player.velocity)
 	_refresh_hud()
 
@@ -189,12 +198,24 @@ func _refresh_hud() -> void:
 	var player := _player as PlayerController
 	_speed_label.text = "speed %.1f m/s" % _meter.current
 	if _stats_label != null:
-		_stats_label.text = "peak %.1f m/s   wall chain %d/%d" % [
+		var state := "run"
+		if player != null:
+			if player.sliding:
+				state = "slide"
+			elif player.crouching:
+				state = "crouch"
+			elif player.sprinting:
+				state = "sprint"
+			elif not player.is_on_floor():
+				state = "air"
+		_stats_label.text = "%s  peak %.1f  wall %d/%d" % [
+			state,
 			_meter.peak,
 			player.wall_kiss_count if player != null else 0,
 			player.wall_kiss_cap if player != null else 0]
 	if _speed_bar != null and _tweak != null:
-		var ceiling := maxf(_tweak.value("wall_kiss_speed_ceiling"), 1.0)
+		var ceiling := maxf(_tweak.value("wall_kiss_speed_ceiling"),
+			maxf(_tweak.value("sprint_speed"), 1.0))
 		_speed_bar.max_value = ceiling
 		_speed_bar.value = _meter.current
 
@@ -232,6 +253,7 @@ func _build_hud() -> void:
 	tab.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(tab)
+	_tab_label = tab
 
 	var hud_panel := PanelContainer.new()
 	hud_panel.name = "SpeedPanel"
@@ -246,6 +268,7 @@ func _build_hud() -> void:
 	hud_panel.add_child(column)
 
 	_info_label = _make_label("The Movement Room", TITLE_FONT)
+	_info_label.clip_text = true
 	column.add_child(_info_label)
 
 	var bar_holder := Control.new()
@@ -273,6 +296,7 @@ func _build_hud() -> void:
 
 	_stats_label = _make_label("", STAT_FONT)
 	_stats_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stats_label.clip_text = true
 	column.add_child(_stats_label)
 
 	# the hint strip along the bottom edge.
@@ -291,11 +315,12 @@ func _build_hud() -> void:
 	_hud_root.add_child(hint_panel)
 
 	var hint := _make_label(
-		"WASD move   Ctrl slide   Space jump   R reset   P panel   Esc mouse",
+		"WASD move   Shift sprint   Ctrl crouch   Shift+Ctrl slide   Space jump   R reset   P panel   Esc mouse",
 		HINT_FONT)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.clip_text = true
 	hint_panel.add_child(hint)
 
 
@@ -430,6 +455,19 @@ func _build_panel() -> void:
 	load_button.pressed.connect(_on_load)
 	buttons.add_child(load_button)
 
+	var map_buttons := HBoxContainer.new()
+	map_buttons.add_theme_constant_override("separation", 2)
+	column.add_child(map_buttons)
+	var import_button := _make_panel_button("import map")
+	import_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	import_button.tooltip_text = "load a Godot scene from disk into the studio"
+	import_button.pressed.connect(_on_import_map_pressed)
+	map_buttons.add_child(import_button)
+	var sandbox_button := _make_panel_button("SB.01")
+	sandbox_button.tooltip_text = "load the movement room again"
+	sandbox_button.pressed.connect(_on_load_sandbox_pressed)
+	map_buttons.add_child(sandbox_button)
+
 	_status_label = _make_label("", STAT_FONT)
 	_status_label.add_theme_color_override("font_color", Color(0.84, 0.84, 0.84))
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -444,6 +482,118 @@ func _make_panel_button(text: String, font_size: int = PANEL_FONT) -> Button:
 	button.add_theme_font_size_override("font_size", font_size)
 	button.custom_minimum_size = Vector2(0.0, BUTTON_HEIGHT)
 	return button
+
+
+## the file picker used to import a Godot map scene into the studio.
+func _build_file_dialog() -> void:
+	_file_dialog = FileDialog.new()
+	_file_dialog.name = "FileDialog"
+	_file_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	_file_dialog.use_native_dialog = false
+	_file_dialog.title = "import map"
+	_file_dialog.filters = PackedStringArray(["*.tscn, *.scn ; godot maps"])
+	var sandbox_dir := ProjectSettings.globalize_path("res://data/sandboxes")
+	if DirAccess.dir_exists_absolute(sandbox_dir):
+		_file_dialog.current_dir = sandbox_dir
+	else:
+		_file_dialog.current_dir = ProjectSettings.globalize_path("res://")
+	add_child(_file_dialog)
+	_file_dialog.file_selected.connect(_on_map_file_selected)
+	_file_dialog.theme = _build_dialog_theme()
+
+
+## the dialog's theme: the engine's normal dialog styling, scaled down to the
+## studio's text size and wearing the same Verdana face as the panels.
+func _build_dialog_theme() -> Theme:
+	var dialog_theme := ThemeDB.get_default_theme().duplicate() as Theme
+	if dialog_theme == null or _theme == null:
+		return _theme
+	var font: Font = _theme.default_font
+	var types: Array = dialog_theme.get_type_list()
+	for raw_type in types:
+		var type_name := StringName(str(raw_type))
+		if dialog_theme.has_font_size("font_size", type_name):
+			dialog_theme.set_font_size("font_size", type_name, DIALOG_FONT)
+		if font != null and dialog_theme.has_font("font", type_name):
+			dialog_theme.set_font("font", type_name, font)
+	if font != null:
+		dialog_theme.set_font("title_font", "Window", font)
+	dialog_theme.set_font_size("title_font_size", "Window", TITLE_FONT)
+	dialog_theme.default_font = font
+	dialog_theme.default_font_size = DIALOG_FONT
+	return dialog_theme
+
+
+## opens the map picker.
+func _open_import_map_dialog() -> void:
+	if _file_dialog == null:
+		return
+	_file_dialog.title = "import map"
+	_file_dialog.filters = PackedStringArray(["*.tscn, *.scn ; godot maps"])
+	_file_dialog.popup_centered_ratio(0.8)
+
+
+func _on_import_map_pressed() -> void:
+	_open_import_map_dialog()
+
+
+## the file picker answered with a scene file.
+func _on_map_file_selected(path: String) -> void:
+	_import_map_file(path)
+
+
+## loads one Godot scene from disk as the map being played.
+##
+## the scene can be a map editor save or any other Godot scene. when it cannot
+## be opened the map that is already running stays where it is.
+func _import_map_file(path: String) -> bool:
+	var manager := get_node_or_null("/root/WsSections")
+	if manager == null:
+		_refresh_status("no section manager")
+		return false
+	if not bool(manager.call("load_scene_path", path, "")):
+		_refresh_status("could not import " + path.get_file())
+		return false
+	respawn_at_start()
+	_refresh_section_labels()
+	_refresh_hud()
+	_refresh_status("imported " + path.get_file())
+	return true
+
+
+## puts the built-in movement room back.
+func _on_load_sandbox_pressed() -> void:
+	var manager := get_node_or_null("/root/WsSections")
+	if manager == null:
+		return
+	if not bool(manager.call("load_section", "SB.01")):
+		_refresh_status("could not load SB.01")
+		return
+	respawn_at_start()
+	_refresh_section_labels()
+	_refresh_hud()
+	_refresh_status("loaded SB.01")
+
+
+## puts the running map's id and name in the HUD.
+func _refresh_section_labels() -> void:
+	var section_name := str(section_id)
+	var title := ""
+	var manager := get_node_or_null("/root/WsSections")
+	if manager != null:
+		var live_id: String = str(manager.get("current_section_id"))
+		if not live_id.is_empty():
+			section_name = live_id
+		var live_name: String = str(manager.get("current_display_name"))
+		if not live_name.is_empty():
+			title = live_name
+	if title.is_empty():
+		title = section_name
+	if _tab_label != null:
+		_tab_label.text = section_name
+	if _info_label != null:
+		_info_label.text = title
 
 
 ## one knob: name, slider, editable value field with arrow strip, and a reset box.
@@ -692,6 +842,8 @@ func _apply_live(key: String) -> void:
 		_apply_camera()
 	elif key in PLAYER_KEYS:
 		_apply_player()
+	elif key in CROUCH_POSTURE_KEYS:
+		_update_posture(true)
 	elif key in ENGINE_KEYS:
 		_apply_engine()
 	elif key in GAME_KEYS:
@@ -706,8 +858,7 @@ func _apply_camera() -> void:
 		return
 	if _camera != null:
 		_camera.fov = _tweak.value("camera_base_fov")
-	if _head != null:
-		_head.position.y = _tweak.value("camera_eye_height") - _feet_to_origin()
+	_update_posture(true)
 
 
 ## pushes the player body overrides onto the controller.
@@ -721,20 +872,13 @@ func _apply_player() -> void:
 	if collision != null:
 		var capsule := collision.shape as CapsuleShape3D
 		if capsule != null:
-			var old_height := capsule.height
-			var radius := maxf(_tweak.value("player_radius"), 0.01)
-			var height := maxf(_tweak.value("player_height"), radius * 2.0)
-			capsule.radius = radius
-			capsule.height = height
-			if not is_equal_approx(old_height, height):
-				body.global_position.y += (height - old_height) * 0.5
+			capsule.radius = maxf(_tweak.value("player_radius"), 0.01)
 	body.floor_max_angle = deg_to_rad(clampf(_tweak.value("floor_max_angle"), 0.0, 90.0))
 	body.floor_snap_length = maxf(_tweak.value("floor_snap_length"), 0.0)
 	body.wall_min_slide_angle = deg_to_rad(
 		clampf(_tweak.value("wall_min_slide_angle"), 0.0, 90.0))
 	body.safe_margin = maxf(_tweak.value("safe_margin"), 0.0)
-	if _head != null:
-		_head.position.y = _tweak.value("camera_eye_height") - _feet_to_origin()
+	_update_posture(true)
 
 
 ## pushes the engine clock overrides onto the engine.
@@ -946,6 +1090,8 @@ func _editing_field() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _file_dialog != null and _file_dialog.visible:
+		return
 	if _editing_field():
 		if event.is_action_pressed("ui_cancel"):
 			get_viewport().gui_release_focus()

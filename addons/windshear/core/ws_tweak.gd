@@ -64,6 +64,36 @@ const TUNABLES := {
 		"min": 10.0, "max": 300.0, "step": 1.0, "integer": false,
 		"default": Tuning.GROUND_DECEL, "const": "GROUND_DECEL",
 	},
+	"sprint_speed": {
+		"label": "sprint speed", "unit": "m/s", "group": "sprint",
+		"min": 14.0, "max": 40.0, "step": 0.1, "integer": false,
+		"default": Tuning.SPRINT_SPEED, "const": "SPRINT_SPEED",
+	},
+	"sprint_accel": {
+		"label": "sprint accel", "unit": "m/s2", "group": "sprint",
+		"min": 10.0, "max": 400.0, "step": 1.0, "integer": false,
+		"default": Tuning.SPRINT_ACCEL, "const": "SPRINT_ACCEL",
+	},
+	"sprint_decel": {
+		"label": "sprint decel", "unit": "m/s2", "group": "sprint",
+		"min": 10.0, "max": 300.0, "step": 1.0, "integer": false,
+		"default": Tuning.SPRINT_DECEL, "const": "SPRINT_DECEL",
+	},
+	"crouch_speed": {
+		"label": "crouch speed", "unit": "m/s", "group": "crouch",
+		"min": 1.0, "max": 14.0, "step": 0.1, "integer": false,
+		"default": Tuning.CROUCH_SPEED, "const": "CROUCH_SPEED",
+	},
+	"crouch_height": {
+		"label": "crouch height", "unit": "m", "group": "crouch",
+		"min": 0.5, "max": 2.0, "step": 0.05, "integer": false,
+		"default": Tuning.CROUCH_HEIGHT, "const": "CROUCH_HEIGHT",
+	},
+	"crouch_eye_height": {
+		"label": "crouch eye", "unit": "m", "group": "crouch",
+		"min": 0.3, "max": 1.8, "step": 0.05, "integer": false,
+		"default": Tuning.CROUCH_EYE_HEIGHT, "const": "CROUCH_EYE_HEIGHT",
+	},
 	"air_accel": {
 		"label": "air accel", "unit": "m/s2", "group": "air",
 		"min": 0.0, "max": 200.0, "step": 1.0, "integer": false,
@@ -305,8 +335,8 @@ const TUNABLES := {
 }
 
 ## the groups, in the order the panel shows them.
-const GROUPS := ["ground", "air", "jump", "slide", "wall-jump", "filament",
-	"camera", "player", "engine", "game", "world"]
+const GROUPS := ["ground", "sprint", "crouch", "air", "jump", "slide",
+	"wall-jump", "filament", "camera", "player", "engine", "game", "world"]
 
 ## the live values, by tunable name. empty means "use the documented number".
 ##
