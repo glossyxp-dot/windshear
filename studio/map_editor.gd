@@ -236,6 +236,11 @@ var _piece_rigid_btn: Button
 var _piece_mass_edit: LineEdit
 var _piece_ladder_rows: Array = []
 var _piece_climb_edit: LineEdit
+var _piece_ladder_scale_edit: LineEdit
+var _piece_vehicle_rows: Array = []
+var _piece_vehicle_speed_edit: LineEdit
+var _piece_vehicle_travel_edit: LineEdit
+var _piece_vehicle_scale_edit: LineEdit
 var _piece_decal_rows: Array = []
 var _piece_decal_opacity_edit: LineEdit
 var _decal_size_edits: Array = []
@@ -900,6 +905,15 @@ func _build_piece_group(col: VBoxContainer) -> void:
 
 	_piece_climb_edit = _labeled_field_row(col, "climb", "4.00", FIELD_STEP)
 	_piece_ladder_rows.append(_piece_climb_edit.get_parent() as Control)
+	_piece_ladder_scale_edit = _labeled_field_row(col, "scale", "1.00", FIELD_STEP)
+	_piece_ladder_rows.append(_piece_ladder_scale_edit.get_parent() as Control)
+
+	_piece_vehicle_speed_edit = _labeled_field_row(col, "speed", "4.00", FIELD_STEP)
+	_piece_vehicle_rows.append(_piece_vehicle_speed_edit.get_parent() as Control)
+	_piece_vehicle_travel_edit = _labeled_field_row(col, "travel", "6.00", FIELD_STEP)
+	_piece_vehicle_rows.append(_piece_vehicle_travel_edit.get_parent() as Control)
+	_piece_vehicle_scale_edit = _labeled_field_row(col, "scale", "1.00", FIELD_STEP)
+	_piece_vehicle_rows.append(_piece_vehicle_scale_edit.get_parent() as Control)
 
 	_piece_kind_opt = _make_option(POINT_KINDS)
 	var kind_row := _labeled_row("kind", _piece_kind_opt)
@@ -1032,12 +1046,14 @@ func _build_parts_group(col: VBoxContainer) -> void:
 		_make_list_triple(_ladder_size_edits, [1.2, 4.0, 0.3], FIELD_STEP)))
 	_ladder_speed_edit = _labeled_field_row(col, "climb", "4.00", FIELD_STEP)
 	col.add_child(_button("add ladder", _add_ladder))
+	col.add_child(_button("ladder model...", _open_ladder_model_dialog))
 	col.add_child(_note_label("vehicles: solid boxes that drive back and forth"))
 	col.add_child(_labeled_row("size",
 		_make_list_triple(_vehicle_size_edits, [2.0, 1.0, 4.0], FIELD_STEP)))
 	_vehicle_speed_edit = _labeled_field_row(col, "speed", "4.00", FIELD_STEP)
 	_vehicle_travel_edit = _labeled_field_row(col, "travel", "6.00", FIELD_STEP)
 	col.add_child(_button("add vehicle", _add_vehicle))
+	col.add_child(_button("vehicle model...", _open_vehicle_model_dialog))
 
 
 ## the fx tab: drop a particle effect in the room.
@@ -1505,6 +1521,7 @@ func _update_selection_ui() -> void:
 	var is_particles := has_selection and _selected is KitParticles
 	var is_terrain := has_selection and _selected is KitTerrain
 	var is_ladder := has_selection and _selected is KitLadder
+	var is_vehicle := has_selection and _selected is KitVehicle
 	var is_decal := has_selection and _selected is KitDecal
 	var is_sky := has_selection and _selected is KitSky
 	for row in _piece_block_rows:
@@ -1521,6 +1538,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_particles
 	for row in _piece_ladder_rows:
 		(row as Control).visible = is_ladder
+	for row in _piece_vehicle_rows:
+		(row as Control).visible = is_vehicle
 	for row in _piece_decal_rows:
 		(row as Control).visible = is_decal
 	for row in _piece_sky_rows:
@@ -1557,6 +1576,12 @@ func _update_selection_ui() -> void:
 	elif is_ladder:
 		var ladder: KitLadder = _selected as KitLadder
 		_piece_climb_edit.text = "%.2f" % ladder.climb_speed
+		_piece_ladder_scale_edit.text = "%.2f" % ladder.model_scale.x
+	elif is_vehicle:
+		var vehicle: KitVehicle = _selected as KitVehicle
+		_piece_vehicle_speed_edit.text = "%.2f" % vehicle.drive_speed
+		_piece_vehicle_travel_edit.text = "%.2f" % vehicle.travel_distance
+		_piece_vehicle_scale_edit.text = "%.2f" % vehicle.model_scale.x
 	elif is_decal:
 		var decal: KitDecal = _selected as KitDecal
 		_piece_tile_edit.text = "%.2f" % decal.texture_tiling
@@ -2269,12 +2294,20 @@ func _apply_transform() -> void:
 	elif _selected is KitLadder:
 		var ladder: KitLadder = _selected as KitLadder
 		ladder.climb_speed = maxf(_parse_edit(_piece_climb_edit, 4.0), 0.5)
+		ladder.model_scale = Vector3.ONE * maxf(
+			_parse_edit(_piece_ladder_scale_edit, 1.0), 0.01)
 		ladder.size = Vector3(
 			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 1.2), 0.2),
 			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 4.0), 0.5),
 			maxf(_parse_edit(_transform_edits.get("size_z") as LineEdit, 0.3), 0.05))
 	elif _selected is KitVehicle:
 		var vehicle: KitVehicle = _selected as KitVehicle
+		vehicle.drive_speed = maxf(
+			_parse_edit(_piece_vehicle_speed_edit, 4.0), 0.0)
+		vehicle.travel_distance = maxf(
+			_parse_edit(_piece_vehicle_travel_edit, 6.0), 0.0)
+		vehicle.model_scale = Vector3.ONE * maxf(
+			_parse_edit(_piece_vehicle_scale_edit, 1.0), 0.01)
 		vehicle.size = Vector3(
 			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 2.0), 0.2),
 			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 1.0), 0.2),
@@ -2470,6 +2503,9 @@ func _duplicate_selected() -> void:
 		new_ladder.climb_speed = ladder.climb_speed
 		new_ladder.color = ladder.color
 		new_ladder.rung_spacing = ladder.rung_spacing
+		new_ladder.texture_path = ladder.texture_path
+		new_ladder.model_path = ladder.model_path
+		new_ladder.model_scale = ladder.model_scale
 		copy = new_ladder
 	elif _selected is KitVehicle:
 		var vehicle: KitVehicle = _selected as KitVehicle
@@ -2481,6 +2517,8 @@ func _duplicate_selected() -> void:
 		new_vehicle.auto_drive = vehicle.auto_drive
 		new_vehicle.solid = vehicle.solid
 		new_vehicle.color = vehicle.color
+		new_vehicle.model_path = vehicle.model_path
+		new_vehicle.model_scale = vehicle.model_scale
 		copy = new_vehicle
 	if copy == null:
 		_set_status("this piece cannot be copied")
@@ -2932,6 +2970,55 @@ func _open_physics_model_dialog() -> void:
 		PackedStringArray(["*.glb, *.gltf, *.obj ; models"]))
 
 
+## opens the model picker for the selected ladder.
+func _open_ladder_model_dialog() -> void:
+	if _selected == null or not (_selected is KitLadder):
+		_set_status("select a ladder first")
+		return
+	_open_dialog("ladder_model", "ladder model",
+		PackedStringArray(["*.glb, *.gltf, *.obj ; models"]))
+
+
+## opens the model picker for the selected vehicle.
+func _open_vehicle_model_dialog() -> void:
+	if _selected == null or not (_selected is KitVehicle):
+		_set_status("select a vehicle first")
+		return
+	_open_dialog("vehicle_model", "vehicle model",
+		PackedStringArray(["*.glb, *.gltf, *.obj ; models"]))
+
+
+## copies a model into assets/models and puts it on the selected ladder or
+## vehicle.
+func _apply_selected_model(source: String) -> void:
+	if _selected == null or not is_instance_valid(_selected):
+		_set_status("select a piece first")
+		return
+	var ext := source.get_extension().to_lower()
+	if ext != "glb" and ext != "gltf" and ext != "obj":
+		_set_status("model must be .glb, .gltf or .obj")
+		return
+	var dest := _copy_into_dir(source, "res://assets/models")
+	if dest.is_empty():
+		_set_status("could not read " + source.get_file())
+		return
+	if ext == "obj":
+		_copy_obj_companions(source)
+	elif ext == "gltf":
+		_copy_gltf_companions(source)
+	_push_undo()
+	if _selected is KitLadder:
+		(_selected as KitLadder).model_path = dest
+	elif _selected is KitVehicle:
+		(_selected as KitVehicle).model_path = dest
+	else:
+		_set_status("select a ladder or vehicle first")
+		return
+	_mark_dirty()
+	_update_selection_ui()
+	_set_status("model " + dest.get_file())
+
+
 ## opens the file picker for a texture.
 func _open_texture_dialog() -> void:
 	if _selected == null or not is_instance_valid(_selected):
@@ -2979,6 +3066,8 @@ func _open_dialog(action: String, title: String, filters: PackedStringArray,
 func _on_file_selected(path: String) -> void:
 	if _dialog_action == "model":
 		_import_model_file(path)
+	elif _dialog_action == "ladder_model" or _dialog_action == "vehicle_model":
+		_apply_selected_model(path)
 	elif _dialog_action == "sky_image":
 		_create_skybox_from_image(path)
 	elif _dialog_action == "physics_model":

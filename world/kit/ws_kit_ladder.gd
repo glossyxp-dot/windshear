@@ -26,6 +26,8 @@ class_name WSKitLadder
 
 ## the surface helper.
 const Surface := preload("res://addons/windshear/render/ws_surface.gd")
+## the runtime model loader, for a custom ladder model.
+const ModelLoader := preload("res://world/kit/ws_model_loader.gd")
 
 ## the width, height and depth of the climb volume, in metres.
 @export var size := Vector3(1.2, 4.0, 0.3):
@@ -52,6 +54,19 @@ const Surface := preload("res://addons/windshear/render/ws_surface.gd")
 		texture_path = value
 		_refresh()
 
+## a custom ladder model. when set it replaces the built-in rails and rungs.
+@export_file("*.glb", "*.gltf", "*.obj") var model_path := "":
+	set(value):
+		model_path = value
+		_refresh()
+
+## how big the custom ladder model is drawn.
+@export var model_scale := Vector3.ONE:
+	set(value):
+		model_scale = Vector3(maxf(value.x, 0.01), maxf(value.y, 0.01),
+			maxf(value.z, 0.01))
+		_refresh()
+
 ## the gap between two rungs, in metres.
 @export var rung_spacing := 0.4:
 	set(value):
@@ -70,22 +85,30 @@ func _refresh() -> void:
 	_clear()
 	if size.y <= 0.0:
 		return
-	var rail_width := maxf(size.x * 0.08, 0.05)
-	var material: Material = Surface.make_material(color)
-	if not texture_path.is_empty() and ResourceLoader.exists(texture_path):
-		material = Surface.make_textured_material(texture_path, color, false, 1.0)
-	# two side rails
-	for side in [-1.0, 1.0]:
-		var rail := _make_box(Vector3(rail_width, size.y, size.z * 0.5))
-		rail.position = Vector3(side * (size.x * 0.5 - rail_width * 0.5),
-			size.y * 0.5, 0.0)
-		rail.material_override = material
-	var count := maxi(1, int(floor(size.y / rung_spacing)))
-	for i in count + 1:
-		var y := minf(float(i) * rung_spacing, size.y)
-		var rung := _make_box(Vector3(size.x, rail_width, size.z * 0.35))
-		rung.position = Vector3(0.0, y, 0.0)
-		rung.material_override = material
+	var used_model := false
+	if not model_path.is_empty():
+		var model := ModelLoader.build(model_path)
+		if model != null:
+			add_child(model, false, Node.INTERNAL_MODE_BACK)
+			model.set_meta("ws_kit_generated", true)
+			model.scale = model_scale
+			used_model = true
+	if not used_model:
+		var rail_width := maxf(size.x * 0.08, 0.05)
+		var material: Material = Surface.make_material(color)
+		if not texture_path.is_empty() and ResourceLoader.exists(texture_path):
+			material = Surface.make_textured_material(texture_path, color, false, 1.0)
+		for side in [-1.0, 1.0]:
+			var rail := _make_box(Vector3(rail_width, size.y, size.z * 0.5))
+			rail.position = Vector3(side * (size.x * 0.5 - rail_width * 0.5),
+				size.y * 0.5, 0.0)
+			rail.material_override = material
+		var count := maxi(1, int(floor(size.y / rung_spacing)))
+		for i in count + 1:
+			var y := minf(float(i) * rung_spacing, size.y)
+			var rung := _make_box(Vector3(size.x, rail_width, size.z * 0.35))
+			rung.position = Vector3(0.0, y, 0.0)
+			rung.material_override = material
 
 	# the ladder is solid: the player can stand against either face and climb.
 	var body := StaticBody3D.new()

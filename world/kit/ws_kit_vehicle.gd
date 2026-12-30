@@ -23,6 +23,8 @@ class_name WSKitVehicle
 
 ## the surface helper.
 const Surface := preload("res://addons/windshear/render/ws_surface.gd")
+## the runtime model loader, for an imported car model.
+const ModelLoader := preload("res://world/kit/ws_model_loader.gd")
 
 ## the size of the vehicle box, in metres.
 @export var size := Vector3(2.0, 1.0, 4.0):
@@ -60,6 +62,19 @@ const Surface := preload("res://addons/windshear/render/ws_surface.gd")
 		color = value
 		_refresh()
 
+## an imported car model. when set it replaces the built-in box mesh.
+@export_file("*.glb", "*.gltf", "*.obj") var model_path := "":
+	set(value):
+		model_path = value
+		_refresh()
+
+## how big the car model is drawn.
+@export var model_scale := Vector3.ONE:
+	set(value):
+		model_scale = Vector3(maxf(value.x, 0.01), maxf(value.y, 0.01),
+			maxf(value.z, 0.01))
+		_refresh()
+
 var _start := Vector3.ZERO
 var _direction := 1.0
 var _initialized := false
@@ -91,14 +106,23 @@ func _refresh() -> void:
 	if not is_inside_tree():
 		return
 	_clear()
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.name = "Mesh"
-	var box := BoxMesh.new()
-	box.size = size
-	mesh_instance.mesh = box
-	mesh_instance.material_override = Surface.make_material(color)
-	add_child(mesh_instance, false, Node.INTERNAL_MODE_BACK)
-	mesh_instance.set_meta("ws_kit_generated", true)
+	var used_model := false
+	if not model_path.is_empty():
+		var model := ModelLoader.build(model_path)
+		if model != null:
+			add_child(model, false, Node.INTERNAL_MODE_BACK)
+			model.set_meta("ws_kit_generated", true)
+			model.scale = model_scale
+			used_model = true
+	if not used_model:
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.name = "Mesh"
+		var box := BoxMesh.new()
+		box.size = size
+		mesh_instance.mesh = box
+		mesh_instance.material_override = Surface.make_material(color)
+		add_child(mesh_instance, false, Node.INTERNAL_MODE_BACK)
+		mesh_instance.set_meta("ws_kit_generated", true)
 	if not solid:
 		return
 	var body := AnimatableBody3D.new()
