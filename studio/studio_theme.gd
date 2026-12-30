@@ -23,8 +23,12 @@
 ## knob and the spinbox field are the kit's own paths and gradients. the labels
 ## baked into the sheet are left behind; Godot draws the live text on top.
 ##
-## the textures are built once when the studio opens. the SVG is the single
-## source, so a change to the sheet changes the studio.
+## the pieces are rendered at the screen's own pixel density and drawn by
+## [KitBox], a nine patch that keeps the kit's vector edges crisp instead of
+## blowing up a tiny bitmap with nearest filtering. they are cut at two screen
+## pixels per studio unit, which is exactly the 2x window of the 480 by 270
+## buffer. the whole HUD and panel therefore read as smooth vector art, not as
+## an enlarged PNG.
 extends RefCounted
 
 ## the reference sheet that ships beside this script.
@@ -33,55 +37,112 @@ const REFERENCE_PATH := "res://studio/ui_reference.svg"
 const SHEET_VIEW := "viewBox=\"0.0 0.0 960.0 540.0\""
 ## supersampling: the sheet is rendered at four times the SVG unit.
 const RENDER_SCALE := 4.0
-## how much of an SVG unit becomes one buffer pixel.
-const BUFFER_PER_UNIT := 0.5
+## screen pixels per studio unit. the window is the 480 by 270 buffer at 2x.
+const UI_SCALE := 2
+
+
+## a nine patch stylebox that draws a crisp, screen dense kit piece.
+##
+## [StyleBoxTexture] treats its texture margins as both source pixels and
+## layout units, so a 2x texture either doubles every bevel or loses half of
+## it. here the margins are layout units while the source rectangle is
+## multiplied by [member pixel_scale], so one texture pixel lands on one
+## screen pixel.
+class KitBox extends StyleBox:
+	var texture: Texture2D
+	var pixel_scale := 2.0
+	var margin_left := 0.0
+	var margin_right := 0.0
+	var margin_top := 0.0
+	var margin_bottom := 0.0
+
+	func _draw(to_canvas_item: RID, rect: Rect2) -> void:
+		if texture == null:
+			return
+		var ts := texture.get_size()
+		if ts.x <= 0.0 or ts.y <= 0.0 or rect.size.x <= 0.0 or rect.size.y <= 0.0:
+			return
+		if rect.size.x <= margin_left + margin_right \
+				or rect.size.y <= margin_top + margin_bottom:
+			RenderingServer.canvas_item_add_texture_rect_region(
+				to_canvas_item, rect, texture.get_rid(),
+				Rect2(0.0, 0.0, ts.x, ts.y))
+			return
+		var sl := minf(margin_left * pixel_scale, ts.x)
+		var sr := minf(margin_right * pixel_scale, ts.x - sl)
+		var st := minf(margin_top * pixel_scale, ts.y)
+		var sb := minf(margin_bottom * pixel_scale, ts.y - st)
+		var dl := minf(margin_left, rect.size.x)
+		var dr := minf(margin_right, rect.size.x - dl)
+		var dt := minf(margin_top, rect.size.y)
+		var db := minf(margin_bottom, rect.size.y - dt)
+		var xs := [0.0, sl, ts.x - sr]
+		var ws := [sl, ts.x - sl - sr, sr]
+		var xd := [rect.position.x, rect.position.x + dl,
+			rect.position.x + rect.size.x - dr]
+		var wd := [dl, rect.size.x - dl - dr, dr]
+		var ys := [0.0, st, ts.y - sb]
+		var hs := [st, ts.y - st - sb, sb]
+		var yd := [rect.position.y, rect.position.y + dt,
+			rect.position.y + rect.size.y - db]
+		var hd := [dt, rect.size.y - dt - db, db]
+		for row in 3:
+			for col in 3:
+				if ws[col] <= 0.0 or hs[row] <= 0.0 \
+						or wd[col] <= 0.0 or hd[row] <= 0.0:
+					continue
+				RenderingServer.canvas_item_add_texture_rect_region(
+					to_canvas_item,
+					Rect2(xd[col], yd[row], wd[col], hd[row]),
+					texture.get_rid(),
+					Rect2(xs[col], ys[row], ws[col], hs[row]))
 
 
 ## builds the theme the studio controls share.
 static func build() -> Theme:
 	var sheet := _read_sheet()
 	var theme := Theme.new()
-	theme.default_font_size = 8
+	theme.default_font_size = 7
 
 	theme.set_color("font_color", "Label", Color.WHITE)
-	theme.set_font_size("font_size", "Label", 8)
+	theme.set_font_size("font_size", "Label", 7)
 
 	# --- the pieces, cut from the kit --------------------------------
 	# the panel frame, without the controls it carries in the sheet.
 	var panel_image := _cut(sheet, range(1, 12),
 		Rect2(240.0, 135.6063, 480.0, 268.7874), Vector2i(240, 134))
-	# the checkbox, X mark included.
-	var check_image := _cut(sheet, range(12, 22),
-		Rect2(285.8065, 193.929, 19.2126, 19.2126), Vector2i(10, 10))
+	# the checkbox, with its X mark (item 24) included.
+	var check_image := _cut(sheet, [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24],
+		Rect2(285.8065, 193.929, 19.2126, 19.2126), Vector2i(9, 9))
 	# the two tabs, without their baked labels.
 	var tab_off := _cut(sheet, range(25, 35),
-		Rect2(240.0, 95.2257, 80.5039, 40.3779), Vector2i(40, 20))
+		Rect2(240.0, 95.2257, 80.5039, 40.3779), Vector2i(40, 16))
 	var tab_on := _cut(sheet, range(37, 48),
-		Rect2(320.5039, 95.2257, 80.5039, 40.3779), Vector2i(40, 20))
+		Rect2(320.5039, 95.2257, 80.5039, 40.3779), Vector2i(40, 16))
 	# the button, without its baked label.
 	var button_image := _cut(sheet, range(50, 61),
-		Rect2(284.5159, 229.622, 185.0394, 35.5591), Vector2i(93, 18))
+		Rect2(284.5159, 229.622, 185.0394, 35.5591), Vector2i(93, 15))
 	# the progress bar: the empty track and the green gloss without the text.
 	var bar_track := _cut(sheet, [62, 63],
-		Rect2(285.306, 288.596, 262.165, 36.559), Vector2i(131, 18))
+		Rect2(285.306, 288.596, 262.165, 36.559), Vector2i(131, 14))
 	var bar_fill := _cut(sheet, [64, 66],
-		Rect2(284.517, 289.161, 190.835, 35.559), Vector2i(95, 18))
+		Rect2(284.517, 289.161, 190.835, 35.559), Vector2i(95, 14))
 	# the slider: the track, the green fill and the steel knob.
 	var slider_track := _cut(sheet, [67, 68],
-		Rect2(285.306, 346.716, 262.165, 9.535), Vector2i(131, 5))
+		Rect2(285.306, 346.716, 262.165, 9.535), Vector2i(131, 4))
 	var slider_fill := _cut(sheet, [69],
-		Rect2(285.803, 346.376, 143.874, 10.142), Vector2i(72, 5))
+		Rect2(285.803, 346.376, 143.874, 10.142), Vector2i(72, 4))
 	var knob_image := _cut(sheet, [71],
-		Rect2(415.3622, 338.6746, 25.5433, 25.5433), Vector2i(13, 13))
+		Rect2(415.3622, 338.6746, 25.5433, 25.5433), Vector2i(10, 10))
 	# the spinbox, arrows included, without the digit.
 	var spin_image := _cut(sheet, range(86, 93),
-		Rect2(576.263, 297.797, 97.78, 41.53), Vector2i(49, 21))
+		Rect2(576.263, 297.797, 97.78, 41.53), Vector2i(48, 16))
 
 	# --- buttons ------------------------------------------------------
-	var button_mid := _nine(button_image, 4, 4, 4, 4, 5.0, 1.0, 5.0, 2.0)
-	var button_hot := _nine(_shade(button_image, 1.18), 4, 4, 4, 4, 5.0, 1.0, 5.0, 2.0)
-	var button_down := _nine(_shade(button_image, 0.72), 4, 4, 4, 4, 5.0, 1.0, 5.0, 2.0)
-	var button_off := _nine(_shade(button_image, 0.85), 4, 4, 4, 4, 5.0, 1.0, 5.0, 2.0)
+	var button_mid := _nine(button_image, 4, 4, 3, 3, 3.0, 0.0, 3.0, 0.0)
+	var button_hot := _nine(_shade(button_image, 1.18), 4, 4, 3, 3, 3.0, 0.0, 3.0, 0.0)
+	var button_down := _nine(_shade(button_image, 0.72), 4, 4, 3, 3, 3.0, 0.0, 3.0, 0.0)
+	var button_off := _nine(_shade(button_image, 0.85), 4, 4, 3, 3, 3.0, 0.0, 3.0, 0.0)
 	theme.set_stylebox("normal", "Button", button_mid)
 	theme.set_stylebox("hover", "Button", button_hot)
 	theme.set_stylebox("pressed", "Button", button_down)
@@ -93,24 +154,24 @@ static func build() -> Theme:
 	theme.set_color("font_hover_pressed_color", "Button", Color.WHITE)
 	theme.set_color("font_focus_color", "Button", Color.WHITE)
 	theme.set_color("font_disabled_color", "Button", Color(1.0, 1.0, 1.0, 0.6))
-	theme.set_font_size("font_size", "Button", 8)
+	theme.set_font_size("font_size", "Button", 7)
 
 	# --- tabs ---------------------------------------------------------
 	theme.set_type_variation("StudioTab", "Button")
 	theme.set_stylebox("normal", "StudioTab",
-		_nine(tab_off, 6, 6, 3, 5, 6.0, 1.0, 6.0, 2.0))
+		_nine(tab_off, 5, 5, 3, 4, 2.0, 0.0, 2.0, 0.0))
 	theme.set_stylebox("hover", "StudioTab",
-		_nine(_shade(tab_off, 1.14), 6, 6, 3, 5, 6.0, 1.0, 6.0, 2.0))
+		_nine(_shade(tab_off, 1.14), 5, 5, 3, 4, 2.0, 0.0, 2.0, 0.0))
 	theme.set_stylebox("pressed", "StudioTab",
-		_nine(tab_on, 6, 6, 3, 6, 6.0, 1.0, 6.0, 2.0))
+		_nine(tab_on, 5, 5, 3, 4, 2.0, 0.0, 2.0, 0.0))
 	theme.set_stylebox("hover_pressed", "StudioTab",
-		_nine(tab_on, 6, 6, 3, 6, 6.0, 1.0, 6.0, 2.0))
+		_nine(tab_on, 5, 5, 3, 4, 2.0, 0.0, 2.0, 0.0))
 	theme.set_stylebox("focus", "StudioTab", StyleBoxEmpty.new())
 	theme.set_color("font_color", "StudioTab", Color.WHITE)
 	theme.set_color("font_hover_color", "StudioTab", Color.WHITE)
 	theme.set_color("font_pressed_color", "StudioTab", Color.WHITE)
 	theme.set_color("font_hover_pressed_color", "StudioTab", Color.WHITE)
-	theme.set_font_size("font_size", "StudioTab", 8)
+	theme.set_font_size("font_size", "StudioTab", 6)
 
 	# --- the per knob reset box, the kit's checkbox -------------------
 	theme.set_type_variation("StudioCheck", "Button")
@@ -124,47 +185,50 @@ static func build() -> Theme:
 
 	# --- panels, fields and the hint strip -----------------------------
 	theme.set_stylebox("panel", "PanelContainer",
-		_nine(panel_image, 6, 6, 6, 6, 6.0, 5.0, 6.0, 5.0))
+		_nine(panel_image, 5, 5, 5, 5, 4.0, 4.0, 4.0, 4.0))
 	theme.set_type_variation("StudioField", "PanelContainer")
 	theme.set_stylebox("panel", "StudioField",
-		_nine(spin_image, 4, 16, 4, 4, 3.0, 0.0, 16.0, 0.0))
+		_nine(spin_image, 4, 15, 3, 3, 2.0, 0.0, 14.0, 0.0))
 	theme.set_type_variation("StudioHint", "PanelContainer")
 	theme.set_stylebox("panel", "StudioHint",
-		_nine(tab_on, 6, 6, 3, 6, 6.0, 1.0, 6.0, 3.0))
+		_nine(tab_on, 5, 5, 3, 4, 5.0, 0.0, 5.0, 0.0))
 
 	# --- sliders --------------------------------------------------------
 	# the content margins below are the track height: the slider reads the
 	# minimum height of these boxes to size the strip under the knob.
 	theme.set_stylebox("slider", "HSlider",
-		_nine(slider_track, 1, 1, 2, 3, 0.0, 2.0, 0.0, 3.0))
+		_nine(slider_track, 1, 1, 0, 0, 0.0, 1.0, 0.0, 3.0))
 	theme.set_stylebox("grabber_area", "HSlider",
-		_nine(slider_fill, 1, 1, 2, 3, 0.0, 2.0, 0.0, 3.0))
+		_nine(slider_fill, 1, 1, 0, 0, 0.0, 1.0, 0.0, 3.0))
 	theme.set_stylebox("grabber_area_highlight", "HSlider",
-		_nine(slider_fill, 1, 1, 2, 3, 0.0, 2.0, 0.0, 3.0))
-	theme.set_icon("grabber", "HSlider", _texture(knob_image))
-	theme.set_icon("grabber_highlight", "HSlider", _texture(knob_image))
-	theme.set_icon("grabber_disabled", "HSlider", _texture(_shade(knob_image, 0.8)))
+		_nine(slider_fill, 1, 1, 0, 0, 0.0, 1.0, 0.0, 3.0))
+	# the native grabber is hidden; the studio slider draws the kit knob at
+	# its own crisp size. the knob texture is kept under its own icon name.
+	var empty := _empty_icon()
+	theme.set_icon("grabber", "HSlider", empty)
+	theme.set_icon("grabber_highlight", "HSlider", empty)
+	theme.set_icon("grabber_disabled", "HSlider", empty)
+	theme.set_icon("studio_knob", "HSlider", _texture(knob_image))
 
 	# --- the speed bar --------------------------------------------------
 	theme.set_stylebox("background", "ProgressBar",
-		_nine(bar_track, 1, 1, 9, 9, 0.0, 0.0, 0.0, 0.0))
+		_nine(bar_track, 1, 1, 0, 0, 0.0, 0.0, 0.0, 0.0))
 	theme.set_stylebox("fill", "ProgressBar",
-		_nine(bar_fill, 1, 1, 9, 9, 0.0, 0.0, 0.0, 0.0))
-	theme.set_font_size("font_size", "ProgressBar", 8)
+		_nine(bar_fill, 1, 1, 0, 0, 0.0, 0.0, 0.0, 0.0))
+	theme.set_font_size("font_size", "ProgressBar", 7)
 	theme.set_color("font_color", "ProgressBar", Color.WHITE)
 
 	# --- the scrollbar, in case a group is taller than the panel ------
-	var scroll_track := _nine(slider_track, 1, 1, 2, 3, 3.0, 0.0, 3.0, 0.0)
-	var scroll_grabber := _nine(button_image, 4, 4, 4, 4, 3.0, 0.0, 3.0, 0.0)
-	var scroll_hot := _nine(_shade(button_image, 1.18), 4, 4, 4, 4, 3.0, 0.0, 3.0, 0.0)
-	var scroll_down := _nine(_shade(button_image, 0.72), 4, 4, 4, 4, 3.0, 0.0, 3.0, 0.0)
+	var scroll_track := _nine(slider_track, 1, 1, 0, 0, 3.0, 0.0, 3.0, 0.0)
+	var scroll_grabber := _nine(button_image, 4, 4, 3, 3, 3.0, 0.0, 3.0, 0.0)
+	var scroll_hot := _nine(_shade(button_image, 1.18), 4, 4, 3, 3, 3.0, 0.0, 3.0, 0.0)
+	var scroll_down := _nine(_shade(button_image, 0.72), 4, 4, 3, 3, 3.0, 0.0, 3.0, 0.0)
 	for type_name in ["VScrollBar", "HScrollBar"]:
 		theme.set_stylebox("scroll", type_name, scroll_track)
 		theme.set_stylebox("scroll_focus", type_name, scroll_track)
 		theme.set_stylebox("grabber", type_name, scroll_grabber)
 		theme.set_stylebox("grabber_highlight", type_name, scroll_hot)
 		theme.set_stylebox("grabber_pressed", type_name, scroll_down)
-	var empty := _empty_icon()
 	for icon_name in ["increment", "increment_highlight", "increment_pressed",
 			"decrement", "decrement_highlight", "decrement_pressed"]:
 		theme.set_icon(icon_name, "VScrollBar", empty)
@@ -216,15 +280,16 @@ static func _read_sheet() -> Dictionary:
 
 
 ## cuts the listed elements of the sheet out at the given SVG rectangle and
-## scales the render down to buffer pixels.
+## scales the render down to screen dense pixels (studio units times 2).
 static func _cut(sheet: Dictionary, indices: Array, view: Rect2,
 		out_size: Vector2i) -> Image:
+	var pixels := Vector2i(out_size.x * UI_SCALE, out_size.y * UI_SCALE)
 	if sheet.is_empty():
-		return Image.create(out_size.x, out_size.y, false, Image.FORMAT_RGBA8)
+		return Image.create(pixels.x, pixels.y, false, Image.FORMAT_RGBA8)
 	var source: String = (sheet["head"] as String)
 	if source.find(SHEET_VIEW) < 0:
 		push_error("the studio theme could not find the reference viewBox")
-		return Image.create(out_size.x, out_size.y, false, Image.FORMAT_RGBA8)
+		return Image.create(pixels.x, pixels.y, false, Image.FORMAT_RGBA8)
 	var window := "viewBox=\"%.4f %.4f %.4f %.4f\"" % [
 		view.position.x, view.position.y, view.size.x, view.size.y]
 	source = source.replace(SHEET_VIEW, window)
@@ -238,11 +303,11 @@ static func _cut(sheet: Dictionary, indices: Array, view: Rect2,
 	var err := img.load_svg_from_string(source, RENDER_SCALE)
 	if err != OK or img.is_empty():
 		push_error("the studio theme could not render a piece of the reference")
-		return Image.create(out_size.x, out_size.y, false, Image.FORMAT_RGBA8)
+		return Image.create(pixels.x, pixels.y, false, Image.FORMAT_RGBA8)
 	if img.get_format() != Image.FORMAT_RGBA8:
 		img.convert(Image.FORMAT_RGBA8)
-	if img.get_width() != out_size.x or img.get_height() != out_size.y:
-		img.resize(out_size.x, out_size.y, Image.INTERPOLATE_LANCZOS)
+	if img.get_width() != pixels.x or img.get_height() != pixels.y:
+		img.resize(pixels.x, pixels.y, Image.INTERPOLATE_LANCZOS)
 	return img
 
 
@@ -263,21 +328,23 @@ static func _shade(src: Image, factor: float) -> Image:
 
 
 ## wraps an image in a nine patch stylebox with its slice and padding.
-static func _nine(img: Image, margin_left: int, margin_right: int,
-		margin_top: int, margin_bottom: int, pad_left: float, pad_top: float,
-		pad_right: float, pad_bottom: float) -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
+##
+## the slice margins are in studio units; the texture itself is [constant
+## UI_SCALE] times denser, which [KitBox] accounts for.
+static func _nine(img: Image, margin_left: float, margin_right: float,
+		margin_top: float, margin_bottom: float, pad_left: float, pad_top: float,
+		pad_right: float, pad_bottom: float) -> KitBox:
+	var sb := KitBox.new()
 	sb.texture = _texture(img)
-	sb.texture_margin_left = margin_left
-	sb.texture_margin_right = margin_right
-	sb.texture_margin_top = margin_top
-	sb.texture_margin_bottom = margin_bottom
-	sb.content_margin_left = pad_left
-	sb.content_margin_top = pad_top
-	sb.content_margin_right = pad_right
-	sb.content_margin_bottom = pad_bottom
-	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
-	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	sb.pixel_scale = float(UI_SCALE)
+	sb.margin_left = margin_left
+	sb.margin_right = margin_right
+	sb.margin_top = margin_top
+	sb.margin_bottom = margin_bottom
+	sb.set_content_margin(SIDE_LEFT, pad_left)
+	sb.set_content_margin(SIDE_TOP, pad_top)
+	sb.set_content_margin(SIDE_RIGHT, pad_right)
+	sb.set_content_margin(SIDE_BOTTOM, pad_bottom)
 	return sb
 
 
@@ -285,7 +352,8 @@ static func _texture(img: Image) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-## a one pixel transparent icon, for the scrollbar arrow slots.
+## a one pixel transparent icon, for the scrollbar arrow slots and the hidden
+## native slider grabber.
 static func _empty_icon() -> ImageTexture:
 	var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.0, 0.0, 0.0, 0.0))

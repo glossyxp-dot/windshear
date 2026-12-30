@@ -127,6 +127,9 @@ func mouse_sensitivity() -> float:
 func controller_sensitivity() -> float:
 	if controller_sensitivity_override > 0.0:
 		return controller_sensitivity_override
+	var tweak := get_node_or_null("/root/WsTweak")
+	if tweak != null and bool(tweak.call("is_overridden", "camera_controller_sensitivity")):
+		return float(tweak.call("value", "camera_controller_sensitivity"))
 	if _game != null:
 		return float(_game.get("controller_sensitivity"))
 	return Tuning.CAMERA_CONTROLLER_SENSITIVITY
@@ -144,9 +147,17 @@ func _vertical_sign() -> float:
 	return -1.0 if _inverted() else 1.0
 
 
+## the live pitch limit, in radians.
+func _pitch_limit() -> float:
+	var tweak := get_node_or_null("/root/WsTweak")
+	if tweak != null and bool(tweak.call("is_overridden", "camera_pitch_limit_deg")):
+		return deg_to_rad(float(tweak.call("value", "camera_pitch_limit_deg")))
+	return deg_to_rad(pitch_limit_degrees)
+
+
 ## stops the head from going over the top.
 func _clamp_pitch() -> void:
-	var limit := deg_to_rad(pitch_limit_degrees)
+	var limit := _pitch_limit()
 	rotation.x = clampf(rotation.x, -limit, limit)
 
 

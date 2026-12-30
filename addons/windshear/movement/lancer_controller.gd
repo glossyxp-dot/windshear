@@ -281,9 +281,11 @@ func disable_wall_kiss_chain_fracture() -> void:
 
 
 func _refresh_wall_kiss_limits() -> void:
-	if wall_kiss_fracture_active:
-		wall_kiss_cap = Tuning.WALL_KISS_FRACTURE_CAP
-		wall_kiss_speed_ceiling = Tuning.WALL_KISS_FRACTURE_SPEED_CEILING
+	if wall_kiss_fracture_active \
+			or _live_value("wall_kiss_fracture", 0.0) > 0.5:
+		wall_kiss_cap = _frames("wall_kiss_fracture_cap", Tuning.WALL_KISS_FRACTURE_CAP)
+		wall_kiss_speed_ceiling = _live_value("wall_kiss_fracture_ceiling",
+			Tuning.WALL_KISS_FRACTURE_SPEED_CEILING)
 		return
 	wall_kiss_cap = _frames("wall_kiss_cap", Tuning.WALL_KISS_CAP)
 	wall_kiss_speed_ceiling = _live_value(
@@ -311,7 +313,8 @@ func _frames(key: String, fallback: int) -> int:
 
 func _slide_frames() -> int:
 	var seconds := _live_value("slide_duration", Tuning.SLIDE_DURATION)
-	return int(round(seconds * Tuning.PHYSICS_TICK))
+	var tick := _live_value("physics_tick", float(Tuning.PHYSICS_TICK))
+	return int(round(seconds * tick))
 
 
 ## puts Lancer back at [param spawn_position] with no momentum.

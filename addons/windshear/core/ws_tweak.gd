@@ -154,10 +154,129 @@ const TUNABLES := {
 		"min": 50.0, "max": 110.0, "step": 1.0, "integer": false,
 		"default": Tuning.CAMERA_BASE_FOV, "const": "CAMERA_BASE_FOV",
 	},
+	"camera_controller_sensitivity": {
+		"label": "stick speed", "unit": "rad/s", "group": "camera",
+		"min": 0.5, "max": 12.0, "step": 0.1, "integer": false,
+		"default": Tuning.CAMERA_CONTROLLER_SENSITIVITY,
+		"const": "CAMERA_CONTROLLER_SENSITIVITY",
+	},
+	"camera_pitch_limit_deg": {
+		"label": "pitch limit", "unit": "deg", "group": "camera",
+		"min": 10.0, "max": 89.0, "step": 1.0, "integer": false,
+		"default": Tuning.CAMERA_PITCH_LIMIT_DEG, "const": "CAMERA_PITCH_LIMIT_DEG",
+	},
+	"wall_kiss_fracture": {
+		"label": "fracture", "unit": "", "group": "wall-jump",
+		"min": 0.0, "max": 1.0, "step": 1.0, "integer": true, "flag": true,
+		"default": 0.0, "const": "",
+	},
+	"wall_kiss_fracture_cap": {
+		"label": "fracture cap", "unit": "jumps", "group": "wall-jump",
+		"min": 1.0, "max": 12.0, "step": 1.0, "integer": true,
+		"default": float(Tuning.WALL_KISS_FRACTURE_CAP),
+		"const": "WALL_KISS_FRACTURE_CAP",
+	},
+	"wall_kiss_fracture_ceiling": {
+		"label": "fracture ceiling", "unit": "m/s", "group": "wall-jump",
+		"min": 14.0, "max": 60.0, "step": 0.1, "integer": false,
+		"default": Tuning.WALL_KISS_FRACTURE_SPEED_CEILING,
+		"const": "WALL_KISS_FRACTURE_SPEED_CEILING",
+	},
+	"filament_lock_time": {
+		"label": "lock time", "unit": "s", "group": "filament",
+		"min": 0.0, "max": 2.0, "step": 0.01, "integer": false,
+		"default": Tuning.FILAMENT_LOCK_TIME, "const": "FILAMENT_LOCK_TIME",
+	},
+	"filament_cone_degrees": {
+		"label": "cone", "unit": "deg", "group": "filament",
+		"min": 1.0, "max": 90.0, "step": 1.0, "integer": false,
+		"default": Tuning.FILAMENT_CONE_DEGREES, "const": "FILAMENT_CONE_DEGREES",
+	},
+	"player_radius": {
+		"label": "body radius", "unit": "m", "group": "player",
+		"min": 0.1, "max": 2.0, "step": 0.05, "integer": false,
+		"default": 0.4, "const": "",
+	},
+	"player_height": {
+		"label": "body height", "unit": "m", "group": "player",
+		"min": 0.8, "max": 6.0, "step": 0.05, "integer": false,
+		"default": 1.8, "const": "",
+	},
+	"floor_max_angle": {
+		"label": "floor angle", "unit": "deg", "group": "player",
+		"min": 1.0, "max": 89.0, "step": 1.0, "integer": false,
+		"default": 45.0, "const": "",
+	},
+	"floor_snap_length": {
+		"label": "floor snap", "unit": "m", "group": "player",
+		"min": 0.0, "max": 2.0, "step": 0.01, "integer": false,
+		"default": 0.1, "const": "",
+	},
+	"wall_min_slide_angle": {
+		"label": "wall slide", "unit": "deg", "group": "player",
+		"min": 0.0, "max": 89.0, "step": 1.0, "integer": false,
+		"default": 15.0, "const": "",
+	},
+	"safe_margin": {
+		"label": "safe margin", "unit": "m", "group": "player",
+		"min": 0.0, "max": 0.2, "step": 0.001, "integer": false,
+		"default": 0.001, "const": "",
+	},
+	"time_scale": {
+		"label": "time scale", "unit": "x", "group": "engine",
+		"min": 0.05, "max": 4.0, "step": 0.05, "integer": false,
+		"default": 1.0, "const": "",
+	},
+	"physics_tick": {
+		"label": "physics tick", "unit": "Hz", "group": "engine",
+		"min": 20.0, "max": 240.0, "step": 1.0, "integer": true,
+		"default": float(Tuning.PHYSICS_TICK), "const": "PHYSICS_TICK",
+	},
+	"max_fps": {
+		"label": "max fps", "unit": "fps", "group": "engine",
+		"min": 0.0, "max": 480.0, "step": 1.0, "integer": true,
+		"default": 0.0, "const": "",
+	},
+	"invert_y": {
+		"label": "invert look", "unit": "", "group": "game",
+		"min": 0.0, "max": 1.0, "step": 1.0, "integer": true, "flag": true,
+		"default": 0.0, "const": "",
+	},
+	"master_volume": {
+		"label": "volume", "unit": "", "group": "game",
+		"min": 0.0, "max": 1.0, "step": 0.05, "integer": false,
+		"default": 0.8, "const": "",
+	},
+	"sun_energy": {
+		"label": "sun energy", "unit": "", "group": "world",
+		"min": 0.0, "max": 10.0, "step": 0.1, "integer": false,
+		"default": 3.5, "const": "",
+	},
+	"sun_pitch": {
+		"label": "sun pitch", "unit": "deg", "group": "world",
+		"min": -90.0, "max": 0.0, "step": 1.0, "integer": false,
+		"default": -55.0, "const": "",
+	},
+	"sun_yaw": {
+		"label": "sun yaw", "unit": "deg", "group": "world",
+		"min": -180.0, "max": 180.0, "step": 1.0, "integer": false,
+		"default": -30.0, "const": "",
+	},
+	"ambient_energy": {
+		"label": "ambient", "unit": "", "group": "world",
+		"min": 0.0, "max": 5.0, "step": 0.05, "integer": false,
+		"default": 1.5, "const": "",
+	},
+	"fog_density": {
+		"label": "fog", "unit": "", "group": "world",
+		"min": 0.0, "max": 0.1, "step": 0.001, "integer": false,
+		"default": 0.0, "const": "",
+	},
 }
 
 ## the groups, in the order the panel shows them.
-const GROUPS := ["ground", "air", "jump", "slide", "wall-jump", "camera"]
+const GROUPS := ["ground", "air", "jump", "slide", "wall-jump", "filament",
+	"camera", "player", "engine", "game", "world"]
 
 ## the live values, by tunable name. empty means "use the documented number".
 ##

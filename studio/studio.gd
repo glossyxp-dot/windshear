@@ -21,14 +21,45 @@
 ## [br]- a movement panel built from the WsTweak table, live on the next frame;
 ## [br]- `P` for the panel, `R` back to the start checkpoint.
 ##
-## the look is the beveled grey kit from the UI reference sheet: the HUD sits
-## in a tabbed beveled panel with a glossy green speed bar, and the movement
-## panel is a row of tabs over the same panel with steel knob sliders.
+## the panel exposes every knob in the table: ground, air, jump, slide,
+## wall-jump, filament, camera, player body, engine, game settings and world
+## lighting. the value fields are editable, so a number can be typed straight
+## in, and the arrows beside the field step the knob.
+##
+## the look is the beveled grey kit from the UI reference sheet, sliced at the
+## screen's own pixel density: the HUD sits in a tabbed beveled panel with a
+## glossy green speed bar, and the movement panel is a wrapping row of tabs
+## over the same panel with steel knob sliders.
 ##
 ## the movement numbers on a fresh start are the documented ones. a saved
 ## profile is loaded from the user data folder when the studio opens, and a
 ## number is never canon until it is written into the code and the spec.
 extends "res://world/fps/fps_view.gd"
+
+## a slider whose grabber is the kit's steel knob, drawn at full screen density.
+class StudioSlider extends HSlider:
+	var knob_texture: Texture2D
+	var knob_size := 10.0
+
+	func _ready() -> void:
+		value_changed.connect(_on_value_changed)
+		resized.connect(queue_redraw)
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+	func _on_value_changed(_value: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		if knob_texture == null:
+			return
+		var span := max_value - min_value
+		var ratio := 0.0
+		if span > 0.0:
+			ratio = clampf((value - min_value) / span, 0.0, 1.0)
+		var x := knob_size * 0.5 + ratio * (size.x - knob_size)
+		var rect := Rect2(x - knob_size * 0.5, (size.y - knob_size) * 0.5,
+			knob_size, knob_size)
+		draw_texture_rect(knob_texture, rect, false, Color.WHITE)
 
 ## the speed meter.
 const SpeedMeter := preload("res://addons/windshear/movement/speed_meter.gd")
@@ -39,28 +70,58 @@ const PlayerController := preload("res://addons/windshear/movement/lancer_contro
 ## the beveled grey theme from the UI reference sheet.
 const StudioTheme := preload("res://studio/studio_theme.gd")
 
-## the width of the movement panel, in the 480 by 270 buffer.
-const PANEL_WIDTH := 240.0
+## the width of the movement panel, in studio units.
+const PANEL_WIDTH := 228.0
 ## the width of the speed HUD panel.
-const HUD_WIDTH := 180.0
+const HUD_WIDTH := 164.0
 ## the width of the knob name column.
-const KNOB_LABEL_WIDTH := 58.0
+const KNOB_LABEL_WIDTH := 50.0
 ## the width of the knob value field.
-const KNOB_VALUE_WIDTH := 70.0
+const KNOB_VALUE_WIDTH := 60.0
+## the clickable arrow strip at the right of a value field.
+const ARROW_ZONE_WIDTH := 14.0
+## the size of the steel knob, in studio units.
+const KNOB_SIZE := 10.0
 ## the font size of the panel rows.
-const PANEL_FONT := 8
+const PANEL_FONT := 7
+## the font size of panel titles.
+const TITLE_FONT := 8
 ## the font size of the HUD readout.
-const HUD_FONT := 8
+const HUD_FONT := 7
 ## the font size of the small stats and hint text.
 const STAT_FONT := 7
+## the font size of the bottom hint strip.
+const HINT_FONT := 6
 ## the height of the speed bar.
-const SPEED_BAR_HEIGHT := 18.0
-## the height of a tab, in buffer pixels.
-const TAB_HEIGHT := 20.0
+const SPEED_BAR_HEIGHT := 14.0
+## the height of a tab, in studio units.
+const TAB_HEIGHT := 16.0
 ## the height of a panel button.
-const BUTTON_HEIGHT := 18.0
+const BUTTON_HEIGHT := 14.0
 ## the height of a knob value field.
-const FIELD_HEIGHT := 21.0
+const FIELD_HEIGHT := 16.0
+## the height of a knob row.
+const ROW_HEIGHT := 17.0
+
+## short tab labels for the groups, so the whole strip fits on one row.
+const TAB_LABELS := {
+	"wall-jump": "wall",
+	"filament": "fil",
+	"camera": "cam",
+	"player": "body",
+	"engine": "eng",
+}
+
+## the tunable keys that drive the player body.
+const PLAYER_KEYS := ["player_radius", "player_height", "floor_max_angle",
+	"floor_snap_length", "wall_min_slide_angle", "safe_margin"]
+## the tunable keys that drive the engine clock.
+const ENGINE_KEYS := ["time_scale", "physics_tick", "max_fps"]
+## the tunable keys that drive the game settings.
+const GAME_KEYS := ["invert_y", "master_volume"]
+## the tunable keys that drive the world lighting.
+const WORLD_KEYS := ["sun_energy", "sun_pitch", "sun_yaw", "ambient_energy",
+	"fog_density"]
 
 var _theme: Theme
 var _meter := SpeedMeter.new()
@@ -90,7 +151,7 @@ func _ready() -> void:
 	_build_hud()
 	_build_panel()
 	_load_saved_profile()
-	_apply_camera()
+	_apply_all()
 	_refresh_hud()
 
 
@@ -130,13 +191,14 @@ func _build_hud() -> void:
 	_hud_root = Control.new()
 	_hud_root.name = "Readout"
 	_hud_root.theme = _theme
+	_hud_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_hud_root)
 	_hud_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	# top left: a dark tab sitting on the beveled panel with the speed bar.
 	var box := VBoxContainer.new()
-	box.position = Vector2(4.0, 4.0)
+	box.position = Vector2(3.0, 3.0)
 	box.add_theme_constant_override("separation", 0)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud_root.add_child(box)
@@ -146,7 +208,7 @@ func _build_hud() -> void:
 	tab.theme_type_variation = ""
 	tab.add_theme_stylebox_override("normal",
 		_theme.get_stylebox("pressed", "StudioTab"))
-	tab.add_theme_font_size_override("font_size", PANEL_FONT + 1)
+	tab.add_theme_font_size_override("font_size", TITLE_FONT)
 	tab.add_theme_color_override("font_color", Color.WHITE)
 	tab.custom_minimum_size = Vector2(0.0, TAB_HEIGHT)
 	tab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -162,11 +224,11 @@ func _build_hud() -> void:
 	box.add_child(hud_panel)
 
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 2)
+	column.add_theme_constant_override("separation", 1)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_panel.add_child(column)
 
-	_info_label = _make_label("The Movement Room", PANEL_FONT + 1)
+	_info_label = _make_label("The Movement Room", TITLE_FONT)
 	column.add_child(_info_label)
 
 	var bar_holder := Control.new()
@@ -204,16 +266,16 @@ func _build_hud() -> void:
 	hint_panel.anchor_right = 1.0
 	hint_panel.anchor_top = 1.0
 	hint_panel.anchor_bottom = 1.0
-	hint_panel.offset_left = 4.0
-	hint_panel.offset_right = -4.0
-	hint_panel.offset_top = -24.0
-	hint_panel.offset_bottom = -4.0
+	hint_panel.offset_left = 3.0
+	hint_panel.offset_right = -3.0
+	hint_panel.offset_top = -20.0
+	hint_panel.offset_bottom = -3.0
 	hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud_root.add_child(hint_panel)
 
 	var hint := _make_label(
-		"WASD move   Ctrl slide   Space jump   R reset   P movement panel   Esc mouse",
-		STAT_FONT)
+		"WASD move   Ctrl slide   Space jump   R reset   P panel   Esc mouse",
+		HINT_FONT)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -244,6 +306,7 @@ func _build_panel() -> void:
 	_panel_root = Control.new()
 	_panel_root.name = "PanelRoot"
 	_panel_root.theme = _theme
+	_panel_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_panel_root.anchor_left = 1.0
 	_panel_root.anchor_right = 1.0
 	_panel_root.anchor_top = 0.0
@@ -261,10 +324,11 @@ func _build_panel() -> void:
 	_panel_root.add_child(shell)
 	shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	# the group tabs sit on the top edge of the panel.
-	var tabs := HBoxContainer.new()
+	# the group tabs sit on the top edge of the panel and wrap onto a new row.
+	var tabs := HFlowContainer.new()
 	tabs.name = "Tabs"
-	tabs.add_theme_constant_override("separation", 2)
+	tabs.add_theme_constant_override("h_separation", 1)
+	tabs.add_theme_constant_override("v_separation", 2)
 	shell.add_child(tabs)
 
 	if Tweak.GROUPS.size() > 0:
@@ -272,7 +336,8 @@ func _build_panel() -> void:
 	var tab_group := ButtonGroup.new()
 	for group_name in Tweak.GROUPS:
 		var tab := Button.new()
-		tab.text = str(group_name)
+		tab.text = str(TAB_LABELS.get(str(group_name), str(group_name)))
+		tab.tooltip_text = str(group_name)
 		tab.theme_type_variation = "StudioTab"
 		tab.toggle_mode = true
 		tab.button_group = tab_group
@@ -290,12 +355,12 @@ func _build_panel() -> void:
 	shell.add_child(_panel)
 
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 3)
+	column.add_theme_constant_override("separation", 2)
 	_panel.add_child(column)
 
 	var top := HBoxContainer.new()
 	column.add_child(top)
-	var title := _make_label("movement", PANEL_FONT + 1)
+	var title := _make_label("movement", TITLE_FONT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	top.add_child(title)
@@ -312,13 +377,13 @@ func _build_panel() -> void:
 
 		var rows_root := VBoxContainer.new()
 		rows_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		rows_root.add_theme_constant_override("separation", 4)
+		rows_root.add_theme_constant_override("separation", 2)
 		_scroll.add_child(rows_root)
 
 		for group_name in Tweak.GROUPS:
 			var group_rows := VBoxContainer.new()
 			group_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			group_rows.add_theme_constant_override("separation", 4)
+			group_rows.add_theme_constant_override("separation", 2)
 			group_rows.visible = str(group_name) == _active_group
 			rows_root.add_child(group_rows)
 			_group_rows[str(group_name)] = group_rows
@@ -329,7 +394,7 @@ func _build_panel() -> void:
 				group_rows.add_child(_make_knob_row(str(key), entry))
 
 	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 3)
+	buttons.add_theme_constant_override("separation", 2)
 	column.add_child(buttons)
 	var reset_button := _make_panel_button("reset all")
 	reset_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -360,10 +425,11 @@ func _make_panel_button(text: String, font_size: int = PANEL_FONT) -> Button:
 	return button
 
 
-## one knob: name, slider, value field, and a small reset box.
+## one knob: name, slider, editable value field with arrow strip, and a reset box.
 func _make_knob_row(key: String, entry: Dictionary) -> Control:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 3)
+	row.add_theme_constant_override("separation", 2)
+	row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
 
 	var name_label := _make_label(str(entry.get("label", key)), PANEL_FONT)
 	name_label.custom_minimum_size = Vector2(KNOB_LABEL_WIDTH, 0.0)
@@ -371,12 +437,14 @@ func _make_knob_row(key: String, entry: Dictionary) -> Control:
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(name_label)
 
-	var slider := HSlider.new()
+	var slider := StudioSlider.new()
 	slider.min_value = float(entry.get("min", 0.0))
 	slider.max_value = float(entry.get("max", 1.0))
 	slider.step = float(entry.get("step", 0.01))
 	slider.value = _tweak.value(key)
-	slider.custom_minimum_size = Vector2(46.0, 14.0)
+	slider.knob_texture = _theme.get_icon("studio_knob", "HSlider")
+	slider.knob_size = KNOB_SIZE
+	slider.custom_minimum_size = Vector2(34.0, 12.0)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.focus_mode = Control.FOCUS_NONE
@@ -387,19 +455,38 @@ func _make_knob_row(key: String, entry: Dictionary) -> Control:
 	var field := PanelContainer.new()
 	field.theme_type_variation = "StudioField"
 	field.custom_minimum_size = Vector2(KNOB_VALUE_WIDTH, FIELD_HEIGHT)
-	field.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	field.mouse_filter = Control.MOUSE_FILTER_STOP
+	field.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	field.tooltip_text = "type a value, or click the arrows"
+	field.gui_input.connect(_on_field_gui_input.bind(key, field))
 	row.add_child(field)
-	var value_label := _make_label("", 7)
-	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	field.add_child(value_label)
-	_value_labels[key] = value_label
+
+	var edit := LineEdit.new()
+	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	edit.caret_blink = true
+	edit.select_all_on_focus = true
+	edit.context_menu_enabled = false
+	edit.editable = true
+	edit.add_theme_font_size_override("font_size", PANEL_FONT)
+	edit.add_theme_color_override("font_color", Color.WHITE)
+	edit.add_theme_color_override("font_selected_color", Color.BLACK)
+	edit.add_theme_color_override("selection_color", Color(1.0, 1.0, 1.0, 0.35))
+	edit.add_theme_color_override("caret_color", Color.WHITE)
+	edit.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	edit.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	edit.add_theme_stylebox_override("read_only", StyleBoxEmpty.new())
+	edit.add_theme_constant_override("minimum_character_width", 0)
+	edit.text_submitted.connect(_on_field_submitted.bind(key))
+	edit.focus_exited.connect(_on_field_focus_exited.bind(key))
+	edit.mouse_default_cursor_shape = Control.CURSOR_IBEAM
+	field.add_child(edit)
+	_value_labels[key] = edit
 	_refresh_one(key)
 
 	var reset_button := Button.new()
 	reset_button.theme_type_variation = "StudioCheck"
 	reset_button.focus_mode = Control.FOCUS_NONE
-	reset_button.custom_minimum_size = Vector2(11.0, 11.0)
+	reset_button.custom_minimum_size = Vector2(9.0, 9.0)
 	reset_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	reset_button.tooltip_text = "reset to the documented number"
 	reset_button.pressed.connect(_on_knob_reset.bind(key))
@@ -422,6 +509,8 @@ func _on_group_tab(group_name: String) -> void:
 
 ## the text beside a knob, with its unit.
 func _format_value(_key: String, entry: Dictionary, value: float) -> String:
+	if bool(entry.get("flag", false)):
+		return "on" if value >= 0.5 else "off"
 	var number_text := ""
 	if bool(entry.get("integer", false)):
 		number_text = "%d" % int(round(value))
@@ -429,7 +518,10 @@ func _format_value(_key: String, entry: Dictionary, value: float) -> String:
 		number_text = "%.4f" % value
 	else:
 		number_text = "%.2f" % value
-	return "%s %s" % [number_text, str(entry.get("unit", ""))]
+	var unit := str(entry.get("unit", ""))
+	if unit.is_empty():
+		return number_text
+	return "%s %s" % [number_text, unit]
 
 
 ## repaints the value of one knob. a changed number turns amber.
@@ -437,15 +529,15 @@ func _refresh_one(key: String) -> void:
 	if _tweak == null:
 		return
 	var entry: Dictionary = Tweak.TUNABLES[key]
-	var label: Label = _value_labels.get(key)
-	if label == null:
+	var edit: LineEdit = _value_labels.get(key)
+	if edit == null:
 		return
 	var value := _tweak.value(key)
-	label.text = _format_value(key, entry, value)
+	edit.text = _format_value(key, entry, value)
 	if _tweak.is_overridden(key):
-		label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.40))
+		edit.add_theme_color_override("font_color", Color(1.0, 0.84, 0.40))
 	else:
-		label.add_theme_color_override("font_color", Color.WHITE)
+		edit.add_theme_color_override("font_color", Color.WHITE)
 
 
 ## pulls every slider back to the value the tweak table holds.
@@ -453,8 +545,16 @@ func _sync_sliders() -> void:
 	if _tweak == null:
 		return
 	for key in _sliders.keys():
+		var entry: Dictionary = Tweak.TUNABLES.get(str(key), {})
 		var slider: HSlider = _sliders[key]
-		slider.set_value_no_signal(_tweak.value(str(key)))
+		var value := _tweak.value(str(key))
+		slider.set_block_signals(true)
+		if not entry.is_empty():
+			slider.min_value = minf(float(entry.get("min", 0.0)), value)
+			slider.max_value = maxf(float(entry.get("max", 1.0)), value)
+		slider.set_value_no_signal(value)
+		slider.set_block_signals(false)
+		slider.queue_redraw()
 		_refresh_one(str(key))
 
 
@@ -481,6 +581,29 @@ func _load_saved_profile() -> void:
 		_refresh_status()
 
 
+## pushes every live value onto the scene.
+func _apply_all() -> void:
+	_apply_player()
+	_apply_camera()
+	_apply_engine()
+	_apply_game()
+	_apply_world()
+
+
+## applies only the side of the scene a changed knob drives.
+func _apply_live(key: String) -> void:
+	if key.begins_with("camera_"):
+		_apply_camera()
+	elif key in PLAYER_KEYS:
+		_apply_player()
+	elif key in ENGINE_KEYS:
+		_apply_engine()
+	elif key in GAME_KEYS:
+		_apply_game()
+	elif key in WORLD_KEYS:
+		_apply_world(key)
+
+
 ## pushes the camera overrides onto the view.
 func _apply_camera() -> void:
 	if _tweak == null:
@@ -491,14 +614,167 @@ func _apply_camera() -> void:
 		_head.position.y = _tweak.value("camera_eye_height") - _feet_to_origin()
 
 
+## pushes the player body overrides onto the controller.
+func _apply_player() -> void:
+	if _tweak == null:
+		return
+	var body := _player as CharacterBody3D
+	if body == null:
+		return
+	var collision := body.get_node_or_null("Collision") as CollisionShape3D
+	if collision != null:
+		var capsule := collision.shape as CapsuleShape3D
+		if capsule != null:
+			var old_height := capsule.height
+			var radius := maxf(_tweak.value("player_radius"), 0.01)
+			var height := maxf(_tweak.value("player_height"), radius * 2.0)
+			capsule.radius = radius
+			capsule.height = height
+			if not is_equal_approx(old_height, height):
+				body.global_position.y += (height - old_height) * 0.5
+	body.floor_max_angle = deg_to_rad(clampf(_tweak.value("floor_max_angle"), 0.0, 90.0))
+	body.floor_snap_length = maxf(_tweak.value("floor_snap_length"), 0.0)
+	body.wall_min_slide_angle = deg_to_rad(
+		clampf(_tweak.value("wall_min_slide_angle"), 0.0, 90.0))
+	body.safe_margin = maxf(_tweak.value("safe_margin"), 0.0)
+	if _head != null:
+		_head.position.y = _tweak.value("camera_eye_height") - _feet_to_origin()
+
+
+## pushes the engine clock overrides onto the engine.
+func _apply_engine() -> void:
+	if _tweak == null:
+		return
+	Engine.time_scale = clampf(_tweak.value("time_scale"), 0.01, 10.0)
+	Engine.physics_ticks_per_second = maxi(1, int(round(_tweak.value("physics_tick"))))
+	Engine.max_fps = maxi(0, int(round(_tweak.value("max_fps"))))
+
+
+## pushes the game setting overrides onto WsGame and the master bus.
+func _apply_game() -> void:
+	if _tweak == null:
+		return
+	var volume := clampf(_tweak.value("master_volume"), 0.0, 1.0)
+	var game := get_node_or_null("/root/WsGame")
+	if game != null:
+		game.set("invert_y", _tweak.value("invert_y") > 0.5)
+		game.set("master_volume", volume)
+	AudioServer.set_bus_mute(0, volume <= 0.0001)
+	if volume > 0.0001:
+		AudioServer.set_bus_volume_db(0, linear_to_db(volume))
+
+
+## pushes the world lighting and fog overrides onto the view's sun and sky.
+func _apply_world(key: String = "") -> void:
+	if _tweak == null:
+		return
+	var sun := get_node_or_null("Sun") as DirectionalLight3D
+	if sun != null:
+		if key.is_empty() or key == "sun_energy":
+			sun.light_energy = maxf(_tweak.value("sun_energy"), 0.0)
+		if key.is_empty() or key == "sun_pitch" or key == "sun_yaw":
+			sun.rotation_degrees = Vector3(
+				_tweak.value("sun_pitch"), _tweak.value("sun_yaw"), 0.0)
+	var world_env := get_node_or_null("Environment") as WorldEnvironment
+	if world_env != null and world_env.environment != null:
+		var env := world_env.environment
+		if key.is_empty() or key == "ambient_energy":
+			env.ambient_light_energy = maxf(_tweak.value("ambient_energy"), 0.0)
+		if key.is_empty() or key == "fog_density":
+			var fog := maxf(_tweak.value("fog_density"), 0.0)
+			env.fog_enabled = fog > 0.0
+			env.fog_density = maxf(fog, 0.0001)
+
+
 func _on_knob_changed(value: float, key: String) -> void:
 	if _tweak == null:
 		return
 	_tweak.set_override(key, value)
 	_refresh_one(key)
-	if key.begins_with("camera_"):
-		_apply_camera()
+	_apply_live(key)
 	_refresh_status()
+
+
+## steps a knob by one step, in the given direction.
+func _step_knob(key: String, direction: float) -> void:
+	if _tweak == null:
+		return
+	var entry: Dictionary = Tweak.TUNABLES[key]
+	_set_knob_value(key, _tweak.value(key) + float(entry.get("step", 0.01)) * direction)
+
+
+## writes an arbitrary typed or stepped value, widening the slider if needed.
+func _set_knob_value(key: String, value: float) -> void:
+	if _tweak == null:
+		return
+	var entry: Dictionary = Tweak.TUNABLES[key]
+	if bool(entry.get("integer", false)):
+		value = round(value)
+	if bool(entry.get("flag", false)):
+		value = 1.0 if value >= 0.5 else 0.0
+	var slider: HSlider = _sliders.get(key)
+	if slider != null:
+		if value < slider.min_value:
+			slider.min_value = value
+		if value > slider.max_value:
+			slider.max_value = value
+		slider.set_value_no_signal(value)
+	_tweak.set_override(key, value)
+	_refresh_one(key)
+	_apply_live(key)
+	_refresh_status()
+
+
+## the arrow strip of a value field steps the knob, and the wheel does too.
+func _on_field_gui_input(event: InputEvent, key: String, field: Control) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or not button.pressed:
+		return
+	if button.button_index == MOUSE_BUTTON_WHEEL_UP:
+		_step_knob(key, 1.0)
+		field.accept_event()
+		return
+	if button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		_step_knob(key, -1.0)
+		field.accept_event()
+		return
+	if button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if button.position.x < field.size.x - ARROW_ZONE_WIDTH:
+		return
+	if button.position.y < field.size.y * 0.5:
+		_step_knob(key, 1.0)
+	else:
+		_step_knob(key, -1.0)
+	field.accept_event()
+
+
+func _on_field_submitted(text: String, key: String) -> void:
+	if _tweak == null:
+		return
+	var entry: Dictionary = Tweak.TUNABLES[key]
+	var raw := text.strip_edges().to_lower()
+	if raw.is_empty():
+		_refresh_one(key)
+		return
+	var parts := raw.split(" ", false)
+	var token := parts[0] if parts.size() > 0 else ""
+	if bool(entry.get("flag", false)):
+		if token in ["on", "true", "yes"]:
+			_set_knob_value(key, 1.0)
+			return
+		if token in ["off", "false", "no"]:
+			_set_knob_value(key, 0.0)
+			return
+	if not token.is_valid_float():
+		_refresh_one(key)
+		return
+	_set_knob_value(key, float(token))
+	_refresh_one(key)
+
+
+func _on_field_focus_exited(key: String) -> void:
+	_refresh_one(key)
 
 
 func _on_knob_reset(key: String) -> void:
@@ -507,10 +783,14 @@ func _on_knob_reset(key: String) -> void:
 	_tweak.clear_override(key)
 	var entry: Dictionary = Tweak.TUNABLES[key]
 	var slider: HSlider = _sliders[key]
+	slider.set_block_signals(true)
+	slider.min_value = float(entry.get("min", 0.0))
+	slider.max_value = float(entry.get("max", 1.0))
 	slider.set_value_no_signal(float(entry.get("default", 0.0)))
+	slider.set_block_signals(false)
+	slider.queue_redraw()
 	_refresh_one(key)
-	if key.begins_with("camera_"):
-		_apply_camera()
+	_apply_live(key)
 	_refresh_status()
 
 
@@ -519,7 +799,7 @@ func _on_reset_all() -> void:
 		return
 	_tweak.clear_all()
 	_sync_sliders()
-	_apply_camera()
+	_apply_all()
 	_refresh_status()
 
 
@@ -537,7 +817,7 @@ func _on_load() -> void:
 		return
 	if _tweak.load_profile():
 		_sync_sliders()
-		_apply_camera()
+		_apply_all()
 		_refresh_status("loaded the saved profile")
 	else:
 		_refresh_status("there is no saved profile yet")
@@ -558,10 +838,22 @@ func _set_panel_open(open: bool) -> void:
 	if open:
 		_release_mouse()
 	else:
+		get_viewport().gui_release_focus()
 		_capture_mouse()
 
 
+## true while a value field is being typed into.
+func _editing_field() -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	return focus is LineEdit and focus.is_visible_in_tree()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _editing_field():
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().gui_release_focus()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if _panel_open:
 			_set_panel_open(false)
