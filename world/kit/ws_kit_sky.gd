@@ -91,6 +91,12 @@ enum Mode {
 		texture_resolution = clampi(value, 0, 8192)
 		_refresh()
 
+## a saved skybox resource made by the map editor's sky importer.
+@export_file("*.tres") var skybox_path := "":
+	set(value):
+		skybox_path = value
+		_refresh()
+
 
 func _ready() -> void:
 	_refresh()
@@ -109,22 +115,29 @@ func _refresh() -> void:
 	environment.fog_enabled = fog_density > 0.0
 	environment.fog_density = maxf(fog_density, 0.0001)
 
-	var sky := Sky.new()
-	if mode == Mode.PANORAMA and not texture_path.is_empty():
-		var material := PanoramaSkyMaterial.new()
-		var texture := Surface.load_texture_file(texture_path, texture_resolution)
-		if texture != null:
-			material.panorama = texture
-		sky.sky_material = material
-	else:
-		var material := ProceduralSkyMaterial.new()
-		material.sky_top_color = sky_top_color
-		material.sky_horizon_color = sky_horizon_color
-		material.ground_bottom_color = ground_bottom_color
-		material.ground_horizon_color = ground_horizon_color
-		material.sky_energy_multiplier = sky_energy
-		material.ground_energy_multiplier = sky_energy
-		sky.sky_material = material
+	var sky: Sky = null
+	if not skybox_path.is_empty() and ResourceLoader.exists(skybox_path):
+		var loaded: Resource = load(skybox_path)
+		if loaded is Sky:
+			sky = loaded as Sky
+	if sky == null:
+		sky = Sky.new()
+	if sky.sky_material == null:
+		if mode == Mode.PANORAMA and not texture_path.is_empty():
+			var material := PanoramaSkyMaterial.new()
+			var texture := Surface.load_texture_file(texture_path, texture_resolution)
+			if texture != null:
+				material.panorama = texture
+			sky.sky_material = material
+		else:
+			var gradient := ProceduralSkyMaterial.new()
+			gradient.sky_top_color = sky_top_color
+			gradient.sky_horizon_color = sky_horizon_color
+			gradient.ground_bottom_color = ground_bottom_color
+			gradient.ground_horizon_color = ground_horizon_color
+			gradient.sky_energy_multiplier = sky_energy
+			gradient.ground_energy_multiplier = sky_energy
+			sky.sky_material = gradient
 	environment.sky = sky
 
 	var world_environment := WorldEnvironment.new()

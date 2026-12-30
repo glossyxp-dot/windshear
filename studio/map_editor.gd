@@ -87,7 +87,7 @@ const UNDO_LIMIT := 24
 
 ## the panel tabs, in the order they sit on the top edge.
 const TAB_GROUPS := ["piece", "block", "model", "fx", "decal", "sky",
-	"terrain", "parts", "point", "scene"]
+	"terrain", "parts", "point", "explorer", "scene"]
 
 ## the particle effects in the order the dropdown shows them.
 const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire"]
@@ -248,6 +248,10 @@ var _piece_sky_energy_edit: LineEdit
 var _piece_sky_ambient_edit: LineEdit
 var _piece_sky_fog_edit: LineEdit
 var _sky_mode_opt: OptionButton
+var _skybox_opt: OptionButton
+var _skybox_paths: Array = []
+var _explorer_list: ItemList
+var _explorer_nodes: Array = []
 var _ladder_size_edits: Array = []
 var _ladder_speed_edit: LineEdit
 var _vehicle_size_edits: Array = []
@@ -282,6 +286,8 @@ func _ready() -> void:
 		_file_dialog.theme = _build_dialog_theme()
 	_sync_scene_meta()
 	_update_selection_ui()
+	_refresh_skybox_list()
+	_refresh_explorer()
 	_set_status("editing " + _scene_path.get_file())
 
 
@@ -822,6 +828,7 @@ func _build_panel(root: Control) -> void:
 	_build_terrain_group(_group_rows["terrain"] as VBoxContainer)
 	_build_parts_group(_group_rows["parts"] as VBoxContainer)
 	_build_point_group(_group_rows["point"] as VBoxContainer)
+	_build_explorer_group(_group_rows["explorer"] as VBoxContainer)
 	_build_scene_group(_group_rows["scene"] as VBoxContainer)
 
 	var buttons := HBoxContainer.new()
@@ -1055,15 +1062,19 @@ func _build_decal_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label("select a decal to change its resolution, texture and tint"))
 
 
-## the sky tab: add a skybox/environment to the room.
+## the sky tab: import a sky image or pick a saved skybox.
 func _build_sky_group(col: VBoxContainer) -> void:
-	col.add_child(_note_label("a procedural sky or a panorama picture"))
-	_sky_mode_opt = _make_option(["procedural", "panorama"])
-	col.add_child(_labeled_row("mode", _sky_mode_opt))
-	col.add_child(_button("add skybox", _add_sky))
+	col.add_child(_note_label(
+		"import a sky image to make and save a skybox, then apply a saved one"))
+	col.add_child(_button("skybox from image...", _open_sky_image_dialog))
+	_skybox_opt = _make_option(["none"])
+	col.add_child(_labeled_row("skybox", _skybox_opt))
+	col.add_child(_button("apply skybox", _apply_skybox_choice))
+	col.add_child(_button("refresh library", _refresh_skybox_list))
+	col.add_child(_button("add blank sky", _add_sky))
 	col.add_child(_button("sky panorama...", _open_sky_texture_dialog))
 	col.add_child(_note_label(
-		"select the sky to edit its colours, energy, fog and picture"))
+		"imported skyboxes are saved under data/skyboxes"))
 
 
 ## the terrain tab: drop a sculptable height field and shape it with a brush.
@@ -1099,6 +1110,51 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label("drops at the last picked spot"))
 	col.add_child(_note_label(
 		"select a point to edit its id and its own fields in the piece tab"))
+
+
+## the explorer tab: every piece in the room, ready to click and select.
+func _build_explorer_group(col: VBoxContainer) -> void:
+	col.add_child(_note_label("every piece in the room"))
+	_explorer_list = ItemList.new()
+	_explorer_list.name = "ExplorerList"
+	_explorer_list.custom_minimum_size = Vector2(0.0, 130.0)
+	_explorer_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_explorer_list.add_theme_font_size_override("font_size", PANEL_FONT)
+	_explorer_list.add_theme_color_override("font_color", Color.WHITE)
+	_explorer_list.add_theme_color_override("font_selected_color", Color.WHITE)
+	_explorer_list.add_theme_color_override("font_hovered_color", Color.WHITE)
+	_explorer_list.item_selected.connect(_on_explorer_selected)
+	col.add_child(_explorer_list)
+	col.add_child(_button("refresh explorer", _refresh_explorer))
+
+
+## rebuilds the explorer list from the room's pieces.
+func _refresh_explorer() -> void:
+	if _explorer_list == null:
+		return
+	_explorer_list.clear()
+	_explorer_nodes.clear()
+	if _world == null:
+		return
+	var selected_index := -1
+	for child in _world.get_children():
+		if not (child is Node3D):
+			continue
+		var piece := child as Node3D
+		var index := _explorer_list.add_item(str(piece.name))
+		_explorer_nodes.append(piece)
+		if piece == _selected:
+			selected_index = index
+	if selected_index >= 0:
+		_explorer_list.select(selected_index)
+
+
+func _on_explorer_selected(index: int) -> void:
+	if index < 0 or index >= _explorer_nodes.size():
+		return
+	var piece := _explorer_nodes[index] as Node3D
+	if piece != null and is_instance_valid(piece):
+		_select(piece)
 
 
 ## the scene tab: open, create and save scenes, edit the section root, and
@@ -1581,6 +1637,7 @@ func _select(node: Node3D) -> void:
 		_gizmo.visible = node != null
 	_update_selection_ui()
 	_refresh_point_markers()
+	_refresh_explorer()
 	_update_gizmo()
 
 
@@ -1599,6 +1656,7 @@ func _set_selection(nodes: Array) -> void:
 		_gizmo.visible = _selected != null
 	_update_selection_ui()
 	_refresh_point_markers()
+	_refresh_explorer()
 	_update_gizmo()
 
 
@@ -2539,6 +2597,103 @@ func _add_sky() -> void:
 	_set_status("added " + str(sky.name))
 
 
+## opens the sky image importer.
+func _open_sky_image_dialog() -> void:
+	_open_dialog("sky_image", "skybox from image",
+		PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; sky images"]))
+
+
+## shows every saved skybox resource in the library dropdown.
+func _refresh_skybox_list() -> void:
+	if _skybox_opt == null:
+		return
+	_skybox_opt.clear()
+	_skybox_paths.clear()
+	_skybox_opt.add_item("none")
+	_skybox_paths.append("")
+	var dir := DirAccess.open("res://data/skyboxes")
+	if dir == null:
+		return
+	for raw_file in dir.get_files():
+		var file_name := str(raw_file)
+		if not file_name.ends_with(".tres"):
+			continue
+		var path := "res://data/skyboxes/" + file_name
+		_skybox_opt.add_item(file_name.get_basename())
+		_skybox_paths.append(path)
+
+
+## applies the skybox picked in the library dropdown.
+func _apply_skybox_choice() -> void:
+	if _skybox_opt == null:
+		return
+	var index := _skybox_opt.selected
+	if index <= 0 or index >= _skybox_paths.size():
+		_set_status("pick a saved skybox first")
+		return
+	_apply_skybox_to_world(str(_skybox_paths[index]))
+
+
+## imports a sky picture, saves a Sky resource and applies it to the room.
+func _create_skybox_from_image(source: String) -> void:
+	var ext := source.get_extension().to_lower()
+	if ext != "jpg" and ext != "jpeg" and ext != "png" and ext != "webp":
+		_set_status("skybox must be .jpg, .png or .webp")
+		return
+	var dest := _copy_into_dir(source, "res://assets/textures/skyboxes")
+	if dest.is_empty():
+		_set_status("could not read " + source.get_file())
+		return
+	var texture := Surface.load_texture_file(dest)
+	if texture == null:
+		_set_status("could not load " + source.get_file())
+		return
+	var material := PanoramaSkyMaterial.new()
+	material.panorama = texture
+	var sky := Sky.new()
+	sky.sky_material = material
+	var directory := "res://data/skyboxes"
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path(directory))
+	var target := directory.path_join(source.get_file().get_basename() + "_sky.tres")
+	if ResourceSaver.save(sky, target) != OK:
+		_set_status("could not save the skybox")
+		return
+	_refresh_skybox_list()
+	for i in _skybox_paths.size():
+		if str(_skybox_paths[i]) == target:
+			if _skybox_opt != null:
+				_skybox_opt.selected = i
+			break
+	_apply_skybox_to_world(target)
+	_set_status("saved skybox " + target.get_file())
+
+
+## puts a saved skybox resource on the room's sky node.
+func _apply_skybox_to_world(path: String) -> void:
+	if _world == null:
+		return
+	if not ResourceLoader.exists(path):
+		_set_status("could not find " + path.get_file())
+		return
+	var sky: KitSky = null
+	for child in _world.get_children():
+		if child is KitSky:
+			sky = child as KitSky
+			break
+	_push_undo()
+	if sky == null:
+		sky = KitSky.new()
+		sky.name = _unique_name("Sky")
+		_world.add_child(sky)
+		sky.owner = _world
+	sky.skybox_path = path
+	if not _selection.has(sky):
+		_select(sky)
+	_mark_dirty()
+	_set_status("applied skybox " + path.get_file())
+
+
 ## opens the panorama picker for the selected sky.
 func _open_sky_texture_dialog() -> void:
 	if _selected == null or not (_selected is KitSky):
@@ -2821,6 +2976,8 @@ func _open_dialog(action: String, title: String, filters: PackedStringArray,
 func _on_file_selected(path: String) -> void:
 	if _dialog_action == "model":
 		_import_model_file(path)
+	elif _dialog_action == "sky_image":
+		_create_skybox_from_image(path)
 	elif _dialog_action == "physics_model":
 		_import_model_file(path, true)
 	elif _dialog_action == "texture":
