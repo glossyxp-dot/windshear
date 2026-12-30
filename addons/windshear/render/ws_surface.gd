@@ -46,10 +46,15 @@ static func make_material(albedo: Color) -> ShaderMaterial:
 ## game is running, before the Godot editor ever imports it. an imported
 ## resource is loaded the normal way. a raw file falls back to an image read
 ## straight from disk.
+## when true, a texture is read straight from the file instead of the imported
+## cache. the map editor's refresh cache button turns this on for one pass.
+static var bypass_cache := false
+
+
 static func load_texture_file(path: String) -> Texture2D:
 	if path.is_empty():
 		return null
-	if ResourceLoader.exists(path):
+	if not bypass_cache and ResourceLoader.exists(path):
 		var resource: Resource = load(path)
 		if resource is Texture2D:
 			return resource as Texture2D

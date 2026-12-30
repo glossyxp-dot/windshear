@@ -40,6 +40,8 @@ const KitVehicle := preload("res://world/kit/ws_kit_vehicle.gd")
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
 const SectionScript := preload("res://world/kit/ws_section.gd")
+## the surface helper, for reloading texture files from disk.
+const Surface := preload("res://addons/windshear/render/ws_surface.gd")
 ## the studio theme.
 const StudioTheme := preload("res://studio/studio_theme.gd")
 
@@ -910,6 +912,7 @@ func _build_scene_group(col: VBoxContainer) -> void:
 	file_row.add_child(save_as_button)
 
 	col.add_child(_button("reload from disk", _reload_scene))
+	col.add_child(_button("refresh cache", _refresh_asset_cache))
 	_scene_id_edit = _labeled_field_row(col, "section", "", 0.0)
 	_scene_name_edit = _labeled_field_row(col, "name", "", 0.0)
 	_scene_objective_edit = _labeled_field_row(col, "objective", "", 0.0)
@@ -2420,6 +2423,23 @@ func _new_scene() -> void:
 func _reload_scene() -> void:
 	if _load_scene(_scene_path):
 		_set_status("reloaded " + _scene_path.get_file())
+
+
+## rebuilds every piece's material from the raw texture files on disk.
+##
+## the imported texture cache can keep an old copy of a picture after the file
+## beside the project is replaced. this forces one fresh read and rebuilds the
+## meshes so the change shows up without restarting the editor.
+func _refresh_asset_cache() -> void:
+	Surface.bypass_cache = true
+	if _world != null:
+		for child in _world.get_children():
+			if child.has_method("_refresh"):
+				child.call("_refresh")
+	Surface.bypass_cache = false
+	_update_selection_ui()
+	_refresh_point_markers()
+	_set_status("refreshed the asset cache")
 
 
 ## switches the grid snap on or off.
