@@ -72,7 +72,7 @@ const GROUND_TEXTURE := "res://assets/textures/platform_rock.jpg"
 		_refresh()
 
 ## how many times the texture repeats.
-@export var texture_tiling := 1.0:
+@export var texture_tiling := 0.5:
 	set(value):
 		texture_tiling = clampf(value, 0.01, 64.0)
 		_refresh()

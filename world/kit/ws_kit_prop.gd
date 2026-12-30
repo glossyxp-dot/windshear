@@ -105,7 +105,7 @@ const WsSurface := preload("res://addons/windshear/render/ws_surface.gd")
 		_refresh()
 
 ## how many times the override texture repeats on the model.
-@export var texture_tiling := 1.0:
+@export var texture_tiling := 0.5:
 	set(value):
 		texture_tiling = clampf(value, 0.01, 64.0)
 		_refresh()

@@ -67,7 +67,7 @@ static func load_texture_file(path: String) -> Texture2D:
 ## the platforms. the texture is pinned to the world so a stretched box keeps
 ## its scale. pass the albedo colour as a tint on top of the picture.
 static func make_textured_material(texture_path: String, tint: Color = Color.WHITE,
-		world_space: bool = true, tiling: float = 1.0) -> ShaderMaterial:
+		world_space: bool = true, tiling: float = 0.5) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = SURFACE_SHADER
 	material.set_shader_parameter("albedo_color", tint)
