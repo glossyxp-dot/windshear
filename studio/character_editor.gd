@@ -191,22 +191,6 @@ func _build_view() -> void:
 	_subviewport.handle_input_locally = false
 	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_viewport_container.add_child(_subviewport)
-	_viewport_container.resized.connect(_sync_viewport_size)
-	_sync_viewport_size()
-
-
-## keeps the 3D subviewport at the full density of the window.
-func _sync_viewport_size() -> void:
-	if _viewport_container == null or _subviewport == null:
-		return
-	var base := _viewport_container.size
-	if base.x <= 1.0 or base.y <= 1.0:
-		base = Vector2(480.0 - PANEL_WIDTH, 270.0)
-	_viewport_container.stretch = false
-	_subviewport.size = Vector2i(
-		maxi(int(round(base.x * 2.0)), 1),
-		maxi(int(round(base.y * 2.0)), 1))
-	_viewport_container.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
 ## the free-flying editor camera.
