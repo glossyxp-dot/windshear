@@ -79,6 +79,8 @@ const SLIDE_DURATION := 0.45
 const SLIDE_FRAMES := 27
 ## linear friction applied while sliding, in m/s².
 const SLIDE_FRICTION := 6.0
+## launch speed of a slide, in m/s.
+const SLIDE_SPEED := 35.0
 ## minimum horizontal speed required to start a slide, in m/s.
 const SLIDE_MIN_SPEED := 5.0
 

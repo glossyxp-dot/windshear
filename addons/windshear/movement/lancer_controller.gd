@@ -281,6 +281,14 @@ func simulate(delta: float, inp: LancerInputState) -> void:
 		slide_frames = _slide_frames()
 		wall_kiss_frames = _frames("wall_kiss_window_frames", Tuning.WALL_KISS_WINDOW_FRAMES)
 		wall_kiss_armed = false
+		var slide_dir := Vector3(velocity.x, 0.0, velocity.z)
+		if slide_dir.length_squared() > 0.0:
+			slide_dir = slide_dir.normalized()
+			var launch := maxf(ground_speed,
+				_live_value("slide_speed", 0.0))
+			velocity.x = slide_dir.x * launch
+			velocity.z = slide_dir.z * launch
+			ground_speed = launch
 		momentum_slide = inp.sprint_held or was_sprinting
 		if momentum_slide:
 			carry_speed = maxf(carry_speed, ground_speed)
@@ -375,6 +383,8 @@ func simulate(delta: float, inp: LancerInputState) -> void:
 	var limit := _speed_limit()
 	if inp.sprint_held or carry_speed > 0.0:
 		limit = maxf(limit, sprint_speed)
+	if slide_frames > 0:
+		limit = maxf(limit, _live_value("slide_speed", 0.0))
 	if carry_speed > 0.0:
 		limit = maxf(limit, carry_speed)
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)

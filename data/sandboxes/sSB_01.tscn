@@ -8,195 +8,241 @@
 [ext_resource type="Script" path="res://world/kit/ws_kit_terrain.gd" id="6_lgmqi"]
 [ext_resource type="Script" path="res://world/kit/ws_kit_particles.gd" id="7_nfvj8"]
 
-[node name="sSB_01" type="Node3D" unique_id=752747868]
+[node name="sSB_01" type="Node3D" unique_id=1422529327]
 script = ExtResource("1_u6r0v")
 section_id = "SB.01"
 display_name = "The Movement Room"
 
-[node name="BaseFloor" type="Node3D" parent="." unique_id=786078490]
+[node name="BaseFloor" type="Node3D" parent="." unique_id=1477907961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -30)
 script = ExtResource("2_8ijcq")
 size = Vector3(30, 1, 140)
 ramp_rise = 0.0
+texture_path = "res://assets/textures/platform_rock.jpg"
+texture_tiling = 0.75
 
-[node name="BoundaryWest" type="Node3D" parent="." unique_id=1199869711]
+[node name="BoundaryWest" type="Node3D" parent="." unique_id=745632356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 4, -30)
 script = ExtResource("2_8ijcq")
 shape = 1
 size = Vector3(1, 8, 140)
 ramp_rise = 0.0
 palette = 1
+texture_path = "res://assets/textures/cc0_concrete.jpg"
+texture_tiling = 0.75
 
-[node name="BoundaryEast" type="Node3D" parent="." unique_id=555869094]
+[node name="BoundaryEast" type="Node3D" parent="." unique_id=962464910]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4, -30)
 script = ExtResource("2_8ijcq")
 shape = 1
 size = Vector3(1, 8, 140)
 ramp_rise = 0.0
 palette = 1
+texture_path = "res://assets/textures/cc0_concrete.jpg"
+texture_tiling = 0.75
 
-[node name="StartPad" type="Node3D" parent="." unique_id=58786894]
+[node name="StartPad" type="Node3D" parent="." unique_id=39683535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 27)
 script = ExtResource("2_8ijcq")
 size = Vector3(9, 0.05, 10)
 ramp_rise = 0.0
 palette = 1
+texture_path = "res://assets/textures/cc0_concrete.jpg"
+texture_tiling = 0.75
 
-[node name="StartLine" type="Node3D" parent="." unique_id=1164934669]
+[node name="StartLine" type="Node3D" parent="." unique_id=623685361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 22)
 script = ExtResource("2_8ijcq")
 size = Vector3(6, 0.05, 0.25)
 ramp_rise = 0.0
 palette = 3
+texture_path = "res://assets/textures/cc0_glow.jpg"
+texture_tiling = 0.75
 solid = false
 
-[node name="LaneMarkerA" type="Node3D" parent="." unique_id=1396121968]
+[node name="LaneMarkerA" type="Node3D" parent="." unique_id=669127041]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.01, 18)
 script = ExtResource("2_8ijcq")
 size = Vector3(0.12, 0.05, 7)
 ramp_rise = 0.0
 palette = 3
+texture_path = "res://assets/textures/cc0_glow.jpg"
+texture_tiling = 0.75
 solid = false
 
-[node name="LaneMarkerB" type="Node3D" parent="." unique_id=1754278031]
+[node name="LaneMarkerB" type="Node3D" parent="." unique_id=1066347292]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.01, 18)
 script = ExtResource("2_8ijcq")
 size = Vector3(0.12, 0.05, 7)
 ramp_rise = 0.0
 palette = 3
+texture_path = "res://assets/textures/cc0_glow.jpg"
+texture_tiling = 0.75
 solid = false
 
-[node name="Stair01" type="Node3D" parent="." unique_id=1101131542]
+[node name="Stair01" type="Node3D" parent="." unique_id=1957077438]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 13.2)
 script = ExtResource("2_8ijcq")
 shape = 2
 size = Vector3(5, 0.4, 1.25)
 ramp_rise = 0.0
+texture_path = "res://assets/textures/platform_rock.jpg"
+texture_tiling = 0.75
 
-[node name="Stair02" type="Node3D" parent="." unique_id=716660292]
+[node name="Stair02" type="Node3D" parent="." unique_id=895265544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 11.95)
 script = ExtResource("2_8ijcq")
 shape = 2
 size = Vector3(5, 0.8, 1.25)
 ramp_rise = 0.0
+texture_path = "res://assets/textures/platform_rock.jpg"
+texture_tiling = 0.75
 
-[node name="Stair03" type="Node3D" parent="." unique_id=649939567]
+[node name="Stair03" type="Node3D" parent="." unique_id=273450744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 10.7)
 script = ExtResource("2_8ijcq")
 shape = 2
 size = Vector3(5, 1.2, 1.25)
 ramp_rise = 0.0
+texture_path = "res://assets/textures/platform_rock.jpg"
+texture_tiling = 0.75
 
-[node name="Stair04" type="Node3D" parent="." unique_id=1440479652]
+[node name="Stair04" type="Node3D" parent="." unique_id=1842510581]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 9.45)
 script = ExtResource("2_8ijcq")
 shape = 2
 size = Vector3(5, 1.6, 1.25)
 ramp_rise = 0.0
+texture_path = "res://assets/textures/platform_rock.jpg"
+texture_tiling = 0.75
 
-[node name="StairSideWest" type="Node3D" parent="." unique_id=50082555]
+[node name="StairSideWest" type="Node3D" parent="." unique_id=489828277]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 1, 11.3)
 script = ExtResource("2_8ijcq")
 shape = 1
 size = Vector3(0.6, 2, 5)
 ramp_rise = 0.0
+texture_path = "res://assets/textures/cc0_brick.jpg"
+texture_tiling = 0.75
 
-[node name="StairSideEast" type="Node3D" parent="." unique_id=657034411]
+[node name="StairSideEast" type="Node3D" parent="." unique_id=983528558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 1, 11.3)
 script = ExtResource("2_8ijcq")
 shape = 1
 size = Vector3(0.6, 2, 5)
 ramp_rise = 0.0
+texture_path = "res://assets/textures/cc0_brick.jpg"
+texture_tiling = 0.75
 
-[node name="StairLanding" type="Node3D" parent="." unique_id=1149503928]
+[node name="StairLanding" type="Node3D" parent="." unique_id=885654572]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 4.75)
 script = ExtResource("2_8ijcq")
 shape = 2
 size = Vector3(8, 0.5, 8.5)
 ramp_rise = 0.0
+texture_path = "res://assets/textures/platform_rock.jpg"
+texture_tiling = 0.75
 
-[node name="TunnelRoof" type="Node3D" parent="." unique_id=359229718]
+[node name="TunnelRoof" type="Node3D" parent="." unique_id=158056535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 4.5)
 script = ExtResource("2_8ijcq")
 shape = 1
 size = Vector3(8, 0.5, 7)
 ramp_rise = 0.0
 palette = 2
+texture_path = "res://assets/textures/cc0_metal.jpg"
+texture_tiling = 0.75
 
-[node name="TunnelSideWest" type="Node3D" parent="." unique_id=539258072]
+[node name="TunnelSideWest" type="Node3D" parent="." unique_id=1325135585]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.25, 4.5)
 script = ExtResource("2_8ijcq")
 shape = 1
 size = Vector3(0.5, 1.8, 7)
 ramp_rise = 0.0
 palette = 1
+texture_path = "res://assets/textures/cc0_concrete.jpg"
+texture_tiling = 0.75
 
-[node name="TunnelSideEast" type="Node3D" parent="." unique_id=527991378]
+[node name="TunnelSideEast" type="Node3D" parent="." unique_id=313122103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.25, 4.5)
 script = ExtResource("2_8ijcq")
 shape = 1
 size = Vector3(0.5, 1.8, 7)
 ramp_rise = 0.0
 palette = 1
+texture_path = "res://assets/textures/cc0_concrete.jpg"
+texture_tiling = 0.75
 
-[node name="TunnelGlow" type="Node3D" parent="." unique_id=1907369805]
+[node name="TunnelGlow" type="Node3D" parent="." unique_id=1601056536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 4.5)
 script = ExtResource("2_8ijcq")
 size = Vector3(0.4, 0.06, 6)
 ramp_rise = 0.0
 palette = 3
+texture_path = "res://assets/textures/cc0_glow.jpg"
+texture_tiling = 0.75
 solid = false
 
-[node name="JumpLanding" type="Node3D" parent="." unique_id=1022259293]
+[node name="JumpLanding" type="Node3D" parent="." unique_id=1158861457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -9.75)
 script = ExtResource("2_8ijcq")
 shape = 2
 size = Vector3(8, 0.5, 10.5)
 ramp_rise = 0.0
+texture_path = "res://assets/textures/platform_rock.jpg"
+texture_tiling = 0.75
 
-[node name="GapLip" type="Node3D" parent="." unique_id=482240828]
+[node name="GapLip" type="Node3D" parent="." unique_id=987787986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.61, -4.9)
 script = ExtResource("2_8ijcq")
 size = Vector3(6, 0.06, 0.2)
 ramp_rise = 0.0
 palette = 3
+texture_path = "res://assets/textures/cc0_glow.jpg"
+texture_tiling = 0.75
 solid = false
 
-[node name="LadderUp" type="Node3D" parent="." unique_id=596081509]
+[node name="LadderUp" type="Node3D" parent="." unique_id=499165932]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -15.1)
 script = ExtResource("3_m1eci")
 size = Vector3(1.4, 5.5, 0.35)
 
-[node name="HighPlatform" type="Node3D" parent="." unique_id=1930624083]
+[node name="HighPlatform" type="Node3D" parent="." unique_id=175591412]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, -21.25)
 script = ExtResource("2_8ijcq")
 shape = 2
 size = Vector3(10, 0.5, 11.5)
 ramp_rise = 0.0
+texture_path = "res://assets/textures/platform_rock.jpg"
+texture_tiling = 0.75
 
-[node name="HighRailWest" type="Node3D" parent="." unique_id=557461232]
+[node name="HighRailWest" type="Node3D" parent="." unique_id=1576931119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 7.35, -21.25)
 script = ExtResource("2_8ijcq")
 shape = 1
 size = Vector3(0.3, 0.7, 11.5)
 ramp_rise = 0.0
 palette = 1
+texture_path = "res://assets/textures/cc0_concrete.jpg"
+texture_tiling = 0.75
 
-[node name="HighRailEast" type="Node3D" parent="." unique_id=2032554306]
+[node name="HighRailEast" type="Node3D" parent="." unique_id=8667371]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 7.35, -21.25)
 script = ExtResource("2_8ijcq")
 shape = 1
 size = Vector3(0.3, 0.7, 11.5)
 ramp_rise = 0.0
 palette = 1
+texture_path = "res://assets/textures/cc0_concrete.jpg"
+texture_tiling = 0.75
 
-[node name="MidCheckpoint" type="Node3D" parent="." unique_id=1657983016]
+[node name="MidCheckpoint" type="Node3D" parent="." unique_id=508457206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.02, -21)
 script = ExtResource("4_ytsfb")
 point_id = "SB.01.mid"
 section_id = "SB.01"
 
-[node name="CrossingVehicle" type="Node3D" parent="." unique_id=1117596334]
+[node name="CrossingVehicle" type="Node3D" parent="." unique_id=1309218590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.8, -29.5)
 script = ExtResource("5_rnrru")
 size = Vector3(4, 0.4, 3.4)
@@ -204,88 +250,102 @@ drive_speed = 2.0
 travel_distance = 1.6
 color = Color(0.36, 0.44, 0.56, 1)
 
-[node name="HighLanding" type="Node3D" parent="." unique_id=1805109549]
+[node name="HighLanding" type="Node3D" parent="." unique_id=1389100846]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, -37)
 script = ExtResource("2_8ijcq")
 shape = 2
 size = Vector3(10, 0.5, 10)
 ramp_rise = 0.0
+texture_path = "res://assets/textures/platform_rock.jpg"
+texture_tiling = 0.75
 
-[node name="HighLandingLip" type="Node3D" parent="." unique_id=58790684]
+[node name="HighLandingLip" type="Node3D" parent="." unique_id=724468854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.02, -42)
 script = ExtResource("2_8ijcq")
 size = Vector3(7, 0.06, 0.22)
 ramp_rise = 0.0
 palette = 3
+texture_path = "res://assets/textures/cc0_glow.jpg"
+texture_tiling = 0.75
 solid = false
 
-[node name="RampDown" type="Node3D" parent="." unique_id=48233140]
+[node name="RampDown" type="Node3D" parent="." unique_id=1121982815]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -52)
 script = ExtResource("2_8ijcq")
 shape = 3
 size = Vector3(10, 0.5, 10)
 ramp_rise = 7.0
+texture_path = "res://assets/textures/platform_rock.jpg"
+texture_tiling = 0.75
 
-[node name="ValleyTerrain" type="Node3D" parent="." unique_id=1344010750]
+[node name="ValleyTerrain" type="Node3D" parent="." unique_id=2022910061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -64)
 script = ExtResource("6_lgmqi")
 size = Vector3(24, 2.8, 24)
 resolution = 24
 heights = PackedFloat32Array(0.37, 0.3260002, 0.28471556, 0.24622491, 0.21061823, 0.17799957, 0.14849155, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.14849155, 0.17799957, 0.21061823, 0.24622491, 0.28471556, 0.3260002, 0.37, 0.42854097, 0.3762716, 0.3191378, 0.26093078, 0.20575713, 0.15724128, 0.11789734, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.15939642, 0.17283165, 0.18745658, 0.20666699, 0.23402165, 0.27245992, 0.3235821, 0.46981522, 0.4117154, 0.34340718, 0.27129915, 0.20232981, 0.14260566, 0.09632692, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.1670849, 0.16918801, 0.17112648, 0.17877671, 0.19827996, 0.23471141, 0.29085526, 0.4816489, 0.4218774, 0.35036543, 0.27427185, 0.20134719, 0.13840953, 0.0901425, 0.05843259, 0.04234264, 0.038686857, 0.04306025, 0.05112708, 0.060264744, 0.08088981, 0.10678333, 0.13214399, 0.1524275, 0.16489147, 0.16928925, 0.16814335, 0.16644453, 0.17078036, 0.18803252, 0.2238886, 0.28147218, 0.4605516, 0.40376034, 0.33796015, 0.26897207, 0.20309906, 0.14589049, 0.1011682, 0.070490114, 0.05313107, 0.046552826, 0.047246773, 0.051799048, 0.05832511, 0.07593778, 0.098928675, 0.1223502, 0.14241418, 0.15683241, 0.1653593, 0.17000578, 0.17479163, 0.18503644, 0.20630185, 0.24318373, 0.2982005, 0.41274604, 0.36270788, 0.30985034, 0.25696298, 0.20706871, 0.16284208, 0.12615196, 0.09781197, 0.0775772, 0.06437679, 0.056733258, 0.053321693, 0.053929973, 0.06471669, 0.081130356, 0.100157894, 0.11972443, 0.13857095, 0.15645419, 0.174226, 0.19370583, 0.21734011, 0.24769937, 0.28690565, 0.33610612, 0.35233247, 0.31082845, 0.274327, 0.2417867, 0.21208529, 0.18426438, 0.15772481, 0.13233952, 0.108470626, 0.08690154, 0.06872165, 0.055245917, 0.04837569, 0.050536208, 0.058638003, 0.07211272, 0.0910506, 0.11549328, 0.14520049, 0.17955925, 0.21760836, 0.2581634, 0.30001485, 0.34215853, 0.3840088, 0.29713, 0.26342395, 0.24186777, 0.22791946, 0.21666917, 0.20383887, 0.1865743, 0.16388887, 0.13669929, 0.10748339, 0.07967598, 0.05700416, 0.0433005, 0.037578885, 0.038085755, 0.04648661, 0.06485007, 0.094406225, 0.1349175, 0.18443245, 0.23944914, 0.29546538, 0.34781778, 0.39264554, 0.42777956, 0.26342058, 0.23447637, 0.22204652, 0.21945143, 0.21946833, 0.21579203, 0.20419125, 0.18315448, 0.15393713, 0.1200517, 0.08636524, 0.058077835, 0.04020133, 0.02966649, 0.025535524, 0.030838018, 0.04885071, 0.0815294, 0.12863818, 0.18740828, 0.25278622, 0.31824386, 0.37700865, 0.4234754, 0.4545082, 0.26114684, 0.23252384, 0.22070958, 0.21888027, 0.21965712, 0.21659827, 0.20537952, 0.18445395, 0.15509984, 0.12089943, 0.08681643, 0.058150254, 0.03999229, 0.029132798, 0.024689006, 0.029782517, 0.047771547, 0.08066086, 0.12821464, 0.187609, 0.2536858, 0.3197803, 0.37897757, 0.4255549, 0.45631105, 0.29097947, 0.25814226, 0.23825125, 0.22637442, 0.2171799, 0.2060198, 0.18978862, 0.16740401, 0.13984445, 0.10977656, 0.080896474, 0.05720006, 0.042735033, 0.036135215, 0.035795886, 0.04363142, 0.061930884, 0.092056766, 0.13377179, 0.18497542, 0.24188258, 0.29962146, 0.35314384, 0.39827064, 0.43265638, 0.34411928, 0.30377546, 0.2694976, 0.23972349, 0.2127673, 0.18717673, 0.16201712, 0.13703354, 0.11267057, 0.089963764, 0.070351474, 0.055507515, 0.047620587, 0.048608378, 0.055580176, 0.06829999, 0.08715241, 0.11235589, 0.14367056, 0.18028429, 0.22085789, 0.2637133, 0.30712712, 0.34967014, 0.39052114, 0.40489262, 0.35596386, 0.30523252, 0.25499016, 0.20772083, 0.16562685, 0.13025625, 0.10230034, 0.08159316, 0.067304865, 0.058291677, 0.05357183, 0.05320795, 0.06287331, 0.07820649, 0.09651219, 0.115997, 0.13557099, 0.15499127, 0.17491929, 0.19681302, 0.22264689, 0.25450006, 0.29408818, 0.3423332, 0.45537436, 0.39931446, 0.33491594, 0.26767153, 0.20352896, 0.14772631, 0.103873886, 0.07344901, 0.055778533, 0.048483122, 0.048274137, 0.051963944, 0.057849124, 0.074722566, 0.09700116, 0.11994682, 0.13995694, 0.15485474, 0.1643949, 0.17046283, 0.17683999, 0.18853486, 0.2107851, 0.24791871, 0.30230558, 0.48067483, 0.42104095, 0.3497927, 0.27402717, 0.20142807, 0.1387549, 0.09065155, 0.058989275, 0.04284073, 0.03905002, 0.043253537, 0.051158104, 0.06017519, 0.08066118, 0.10642069, 0.13169181, 0.1519652, 0.16451938, 0.16910781, 0.16822933, 0.1668299, 0.17143854, 0.188876, 0.22477944, 0.2822445, 0.47333166, 0.41473508, 0.34547487, 0.27218252, 0.20203783, 0.14135875, 0.09448918, 0.06318605, 0.04659578, 0.04178787, 0.044710707, 0.05139199, 0.05950008, 0.07893757, 0.10368678, 0.12828296, 0.14847994, 0.16171435, 0.16773994, 0.16887757, 0.16973521, 0.17640054, 0.19523486, 0.23149535, 0.288067, 0.43551072, 0.3822568, 0.32323605, 0.26268163, 0.20517838, 0.15476985, 0.11425486, 0.08480148, 0.06593612, 0.055889133, 0.052215856, 0.052596617, 0.05602291, 0.0700601, 0.08960579, 0.11072572, 0.13052914, 0.14726694, 0.16069475, 0.17221637, 0.18469901, 0.20195732, 0.22798614, 0.26608557, 0.31805572, 0.37836733, 0.33318555, 0.28963557, 0.24832684, 0.20992343, 0.17503257, 0.14411868, 0.11746009, 0.095157295, 0.07719463, 0.06355533, 0.054416686, 0.050769273, 0.0566472, 0.06833094, 0.08419862, 0.10340741, 0.12543847, 0.1500502, 0.17726092, 0.20730771, 0.24057084, 0.2774698, 0.31834763, 0.36336544, 0.31875598, 0.281995, 0.25458393, 0.23335207, 0.2148734, 0.1961704, 0.1752723, 0.15152918, 0.1256405, 0.099420294, 0.07538454, 0.056315355, 0.04528874, 0.042655014, 0.046137255, 0.056525826, 0.075114325, 0.102667235, 0.13894594, 0.18252334, 0.23089285, 0.28085205, 0.32909063, 0.37286687, 0.41063204, 0.2742591, 0.24378383, 0.22841962, 0.22217415, 0.21856833, 0.21194875, 0.19852689, 0.17696004, 0.14839467, 0.11601063, 0.08421445, 0.05773262, 0.0411978, 0.03221055, 0.02957078, 0.035869487, 0.053994957, 0.08566967, 0.13065715, 0.18645146, 0.24849798, 0.31091994, 0.36762294, 0.41356272, 0.44591418, 0.2580011, 0.22982246, 0.21885987, 0.21809003, 0.21991834, 0.21771374, 0.20702353, 0.18625182, 0.15670846, 0.12207231, 0.08744067, 0.05825045, 0.039703075, 0.028394414, 0.02351782, 0.028322192, 0.046278488, 0.07945919, 0.12762865, 0.1878867, 0.25493044, 0.32190597, 0.38170168, 0.42843196, 0.45880535, 0.27477726, 0.24422881, 0.2287243, 0.22230431, 0.21852529, 0.211765, 0.19825609, 0.17666389, 0.1481297, 0.115817435, 0.08411162, 0.057716116, 0.04124544, 0.03233218, 0.029763699, 0.03611003, 0.054240897, 0.085867606, 0.13075368, 0.18640572, 0.24829295, 0.3105698, 0.36717424, 0.41308883, 0.4455033, 0.31963947, 0.2827537, 0.2551034, 0.233574, 0.21480004, 0.19585712, 0.17481056, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.1391105, 0.18244535, 0.2305433, 0.28025505, 0.32832554, 0.37205884, 0.40993148, 0.37935558, 0.3340342, 0.29021665, 0.24857509, 0.20984137, 0.17468214, 0.14360222, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.15023428, 0.17717367, 0.2069167, 0.23990306, 0.27661404, 0.31744382, 0.36258185, 0.43631223, 0.3829451, 0.32370734, 0.26288298, 0.20511183, 0.15448564, 0.11383598, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.16084404, 0.1721456, 0.1843819, 0.2014157, 0.22729208, 0.26535252, 0.31742018)
 
-[node name="FinishPad" type="Node3D" parent="." unique_id=460195548]
+[node name="FinishPad" type="Node3D" parent="." unique_id=897040464]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -79)
 script = ExtResource("2_8ijcq")
 size = Vector3(10, 0.06, 8)
 ramp_rise = 0.0
 palette = 1
+texture_path = "res://assets/textures/cc0_concrete.jpg"
+texture_tiling = 0.75
 
-[node name="FinishLine" type="Node3D" parent="." unique_id=716590835]
+[node name="FinishLine" type="Node3D" parent="." unique_id=1515881304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -75.5)
 script = ExtResource("2_8ijcq")
 size = Vector3(7, 0.05, 0.25)
 ramp_rise = 0.0
 palette = 3
+texture_path = "res://assets/textures/cc0_glow.jpg"
+texture_tiling = 0.75
 solid = false
 
-[node name="FinishGlowWest" type="Node3D" parent="." unique_id=967071964]
+[node name="FinishGlowWest" type="Node3D" parent="." unique_id=1553125367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.3, -79)
 script = ExtResource("2_8ijcq")
 shape = 1
 size = Vector3(0.2, 0.5, 7.5)
 ramp_rise = 0.0
 palette = 3
+texture_path = "res://assets/textures/cc0_glow.jpg"
+texture_tiling = 0.75
 solid = false
 
-[node name="FinishGlowEast" type="Node3D" parent="." unique_id=1717426208]
+[node name="FinishGlowEast" type="Node3D" parent="." unique_id=1651079616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.3, -79)
 script = ExtResource("2_8ijcq")
 shape = 1
 size = Vector3(0.2, 0.5, 7.5)
 ramp_rise = 0.0
 palette = 3
+texture_path = "res://assets/textures/cc0_glow.jpg"
+texture_tiling = 0.75
 solid = false
 
-[node name="StartCheckpoint" type="Node3D" parent="." unique_id=1932135208]
+[node name="StartCheckpoint" type="Node3D" parent="." unique_id=554471741]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 28)
 script = ExtResource("4_ytsfb")
 point_id = "SB.01.start"
 section_id = "SB.01"
 
-[node name="EndCheckpoint" type="Node3D" parent="." unique_id=25665874]
+[node name="EndCheckpoint" type="Node3D" parent="." unique_id=1942800273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -79)
 script = ExtResource("4_ytsfb")
 point_id = "SB.01.end"
 section_id = "SB.01"
 
-[node name="SplitMarker" type="Node3D" parent="." unique_id=1188573117]
+[node name="SplitMarker" type="Node3D" parent="." unique_id=1541892618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 28)
 script = ExtResource("4_ytsfb")
 kind = 8
 point_id = "SB.01.split"
 section_id = "SB.01"
 
-[node name="SectionTrigger" type="Node3D" parent="." unique_id=291138184]
+[node name="SectionTrigger" type="Node3D" parent="." unique_id=1026012825]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 28)
 script = ExtResource("4_ytsfb")
 kind = 0
@@ -295,13 +355,13 @@ start_checkpoint_id = "SB.01.start"
 end_checkpoint_id = "SB.01.end"
 split_marker_id = "SB.01.split"
 
-[node name="HighCheckpoint" type="Node3D" parent="." unique_id=250441177]
+[node name="HighCheckpoint" type="Node3D" parent="." unique_id=1402970109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.02, -37)
 script = ExtResource("4_ytsfb")
 point_id = "SB.01.high"
 section_id = "SB.01"
 
-[node name="StartDust" type="Node3D" parent="." unique_id=502955106]
+[node name="StartDust" type="Node3D" parent="." unique_id=700607573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 26)
 script = ExtResource("7_nfvj8")
 amount = 18
@@ -309,7 +369,7 @@ lifetime = 1.3
 speed = 0.35
 size = 0.11
 
-[node name="ValleyWind" type="Node3D" parent="." unique_id=998275936]
+[node name="ValleyWind" type="Node3D" parent="." unique_id=563724978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -60)
 script = ExtResource("7_nfvj8")
 effect = 2
@@ -318,7 +378,7 @@ lifetime = 2.0
 speed = 2.6
 size = 0.09
 
-[node name="FinishSparks" type="Node3D" parent="." unique_id=430799840]
+[node name="FinishSparks" type="Node3D" parent="." unique_id=1721698586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -79)
 script = ExtResource("7_nfvj8")
 effect = 1

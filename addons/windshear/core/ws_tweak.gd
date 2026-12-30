@@ -141,8 +141,13 @@ const TUNABLES := {
 	},
 	"slide_min_speed": {
 		"label": "slide needs", "unit": "m/s", "group": "slide",
-		"min": 0.0, "max": 14.0, "step": 0.5, "integer": false,
+		"min": 0.0, "max": 29.0, "step": 0.5, "integer": false,
 		"default": Tuning.SLIDE_MIN_SPEED, "const": "SLIDE_MIN_SPEED",
+	},
+	"slide_speed": {
+		"label": "slide speed", "unit": "m/s", "group": "slide",
+		"min": 0.0, "max": 60.0, "step": 0.5, "integer": false,
+		"default": Tuning.SLIDE_SPEED, "const": "SLIDE_SPEED",
 	},
 	"wall_kiss_window_frames": {
 		"label": "wall window", "unit": "frames", "group": "wall-jump",
@@ -338,6 +343,14 @@ const TUNABLES := {
 const GROUPS := ["ground", "sprint", "crouch", "air", "jump", "slide",
 	"wall-jump", "filament", "camera", "player", "engine", "game", "world"]
 
+## the default speed feel of this workbench. the documented tuning numbers stay
+## in ws_tuning.gd for the tests; the player's own defaults are these.
+const DEFAULT_SPEEDS := {
+	"max_run_speed": 20.0,
+	"sprint_speed": 30.0,
+	"slide_speed": 35.0,
+}
+
 ## the live values, by tunable name. empty means "use the documented number".
 ##
 ## the controller and the camera rig hold a reference to this same dictionary. a
@@ -354,9 +367,20 @@ var notes := ""
 ## the default "0" means no bobbing at all.
 var bob_expressions := {
 	"x": "0",
-	"y": "0",
-	"roll": "0",
+	"y": "0.5",
+	"roll": "0.1",
 }
+
+
+func _ready() -> void:
+	_apply_default_speeds()
+
+
+## puts the default speed feel into the overrides wherever it is missing.
+func _apply_default_speeds() -> void:
+	for key in DEFAULT_SPEEDS.keys():
+		if not overrides.has(key):
+			overrides[key] = float(DEFAULT_SPEEDS[key])
 
 
 ## the live value of one tunable.
@@ -384,11 +408,14 @@ func set_override(key: String, new_value: float) -> void:
 ## puts one tunable back to its documented value.
 func clear_override(key: String) -> void:
 	overrides.erase(key)
+	if DEFAULT_SPEEDS.has(key):
+		overrides[key] = float(DEFAULT_SPEEDS[key])
 
 
 ## puts every tunable back to its documented value.
 func clear_all() -> void:
 	overrides.clear()
+	_apply_default_speeds()
 
 
 ## the absolute path of the profile file.
@@ -417,6 +444,7 @@ func load_profile() -> bool:
 		for key in bob_expressions.keys():
 			if saved_expressions.has(key):
 				bob_expressions[key] = String(saved_expressions[key])
+	_apply_default_speeds()
 	return true
 
 
