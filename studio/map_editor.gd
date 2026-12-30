@@ -34,6 +34,8 @@ const KitProp := preload("res://world/kit/ws_kit_prop.gd")
 const KitPoint := preload("res://world/kit/ws_kit_point.gd")
 const KitParticles := preload("res://world/kit/ws_kit_particles.gd")
 const KitTerrain := preload("res://world/kit/ws_kit_terrain.gd")
+const KitLadder := preload("res://world/kit/ws_kit_ladder.gd")
+const KitVehicle := preload("res://world/kit/ws_kit_vehicle.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -80,7 +82,7 @@ const ROT_STEP := 5.0
 const UNDO_LIMIT := 24
 
 ## the panel tabs, in the order they sit on the top edge.
-const TAB_GROUPS := ["piece", "block", "model", "fx", "terrain", "point", "scene"]
+const TAB_GROUPS := ["piece", "block", "model", "fx", "terrain", "parts", "point", "scene"]
 
 ## the particle effects in the order the dropdown shows them.
 const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire"]
@@ -199,6 +201,15 @@ var _sculpt_active := false
 var _brush_radius := 2.0
 var _brush_strength := 0.08
 var _brush_mode := 0
+var _piece_rigid_btn: Button
+var _piece_mass_edit: LineEdit
+var _piece_ladder_rows: Array = []
+var _piece_climb_edit: LineEdit
+var _ladder_size_edits: Array = []
+var _ladder_speed_edit: LineEdit
+var _vehicle_size_edits: Array = []
+var _vehicle_speed_edit: LineEdit
+var _vehicle_travel_edit: LineEdit
 
 
 func _ready() -> void:
@@ -297,7 +308,8 @@ func _refresh_point_markers() -> void:
 	if _world == null:
 		return
 	for child in _world.get_children():
-		if not (child is KitPoint) and not (child is KitParticles):
+		if not (child is KitPoint) and not (child is KitParticles) \
+				and not (child is KitLadder):
 			continue
 		var node := child as Node3D
 		var marker := MeshInstance3D.new()
@@ -559,6 +571,7 @@ func _build_panel(root: Control) -> void:
 	_build_model_group(_group_rows["model"] as VBoxContainer)
 	_build_fx_group(_group_rows["fx"] as VBoxContainer)
 	_build_terrain_group(_group_rows["terrain"] as VBoxContainer)
+	_build_parts_group(_group_rows["parts"] as VBoxContainer)
 	_build_point_group(_group_rows["point"] as VBoxContainer)
 	_build_scene_group(_group_rows["scene"] as VBoxContainer)
 
@@ -621,6 +634,13 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_prop_rows.append(_piece_scale_edit.get_parent() as Control)
 	_piece_visible_btn = _labeled_toggle_row(col, "visible")
 	_piece_prop_rows.append(_piece_visible_btn.get_parent() as Control)
+	_piece_rigid_btn = _labeled_toggle_row(col, "physics")
+	_piece_prop_rows.append(_piece_rigid_btn.get_parent() as Control)
+	_piece_mass_edit = _labeled_field_row(col, "mass", "5.00", FIELD_STEP)
+	_piece_prop_rows.append(_piece_mass_edit.get_parent() as Control)
+
+	_piece_climb_edit = _labeled_field_row(col, "climb", "4.00", FIELD_STEP)
+	_piece_ladder_rows.append(_piece_climb_edit.get_parent() as Control)
 
 	_piece_kind_opt = _make_option(POINT_KINDS)
 	var kind_row := _labeled_row("kind", _piece_kind_opt)
@@ -719,9 +739,27 @@ func _build_block_group(col: VBoxContainer) -> void:
 func _build_model_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label("glb, gltf or obj; their textures come along"))
 	col.add_child(_button("import model...", _open_import_dialog))
+	col.add_child(_button("import physics prop...", _open_physics_model_dialog))
+	col.add_child(_note_label(
+		"physics props are solid and loose; tune their mass in the piece tab"))
 	col.add_child(_note_label("put a new texture on the selected block or model"))
 	col.add_child(_button("set texture...", _open_texture_dialog))
 	col.add_child(_button("clear texture", _clear_texture))
+
+
+## the parts tab: ladders and rideable vehicles.
+func _build_parts_group(col: VBoxContainer) -> void:
+	col.add_child(_note_label("ladders: walk into one and hold forward to climb"))
+	col.add_child(_labeled_row("size",
+		_make_list_triple(_ladder_size_edits, [1.2, 4.0, 0.3], FIELD_STEP)))
+	_ladder_speed_edit = _labeled_field_row(col, "climb", "4.00", FIELD_STEP)
+	col.add_child(_button("add ladder", _add_ladder))
+	col.add_child(_note_label("vehicles: solid boxes that drive back and forth"))
+	col.add_child(_labeled_row("size",
+		_make_list_triple(_vehicle_size_edits, [2.0, 1.0, 4.0], FIELD_STEP)))
+	_vehicle_speed_edit = _labeled_field_row(col, "speed", "4.00", FIELD_STEP)
+	_vehicle_travel_edit = _labeled_field_row(col, "travel", "6.00", FIELD_STEP)
+	col.add_child(_button("add vehicle", _add_vehicle))
 
 
 ## the fx tab: drop a particle effect in the room.
@@ -1076,6 +1114,10 @@ func _update_selection_ui() -> void:
 			size = prop.collision_size
 		elif _selected is KitTerrain:
 			size = (_selected as KitTerrain).size
+		elif _selected is KitLadder:
+			size = (_selected as KitLadder).size
+		elif _selected is KitVehicle:
+			size = (_selected as KitVehicle).size
 	var axes := ["x", "y", "z"]
 	for i in 3:
 		var axis: String = axes[i]
@@ -1094,10 +1136,11 @@ func _update_selection_ui() -> void:
 	var is_point := has_selection and _selected is KitPoint
 	var is_particles := has_selection and _selected is KitParticles
 	var is_terrain := has_selection and _selected is KitTerrain
+	var is_ladder := has_selection and _selected is KitLadder
 	for row in _piece_block_rows:
 		(row as Control).visible = is_block
 	for row in _piece_prop_rows:
-		(row as Control).visible = is_prop or is_block
+		(row as Control).visible = is_prop
 	for row in _piece_point_common_rows:
 		(row as Control).visible = is_point
 	for row in _piece_point_rows:
@@ -1106,6 +1149,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_block or is_prop or is_terrain
 	for row in _piece_particle_rows:
 		(row as Control).visible = is_particles
+	for row in _piece_ladder_rows:
+		(row as Control).visible = is_ladder
 
 	if is_block:
 		var block: KitBlock = _selected as KitBlock
@@ -1123,12 +1168,18 @@ func _update_selection_ui() -> void:
 		_piece_visible_btn.text = "on" if prop.visible_model else "off"
 		_piece_solid_btn.set_pressed_no_signal(prop.solid)
 		_piece_solid_btn.text = "on" if prop.solid else "off"
+		_piece_rigid_btn.set_pressed_no_signal(prop.rigid)
+		_piece_rigid_btn.text = "on" if prop.rigid else "off"
+		_piece_mass_edit.text = "%.2f" % prop.mass
 		_piece_tile_edit.text = "%.2f" % prop.texture_tiling
 		_piece_tint_edit.text = prop.texture_tint.to_html(false)
 	elif is_terrain:
 		var terrain: KitTerrain = _selected as KitTerrain
 		_piece_tile_edit.text = "%.2f" % terrain.texture_tiling
 		_piece_tint_edit.text = terrain.texture_tint.to_html(false)
+	elif is_ladder:
+		var ladder: KitLadder = _selected as KitLadder
+		_piece_climb_edit.text = "%.2f" % ladder.climb_speed
 	elif is_particles:
 		var particles: KitParticles = _selected as KitParticles
 		_piece_effect_opt.selected = int(particles.effect)
@@ -1215,6 +1266,10 @@ func _update_gizmo() -> void:
 		size = prop.collision_size.max(Vector3(0.5, 0.5, 0.5))
 	elif _selected is KitTerrain:
 		size = (_selected as KitTerrain).size
+	elif _selected is KitLadder:
+		size = (_selected as KitLadder).size
+	elif _selected is KitVehicle:
+		size = (_selected as KitVehicle).size
 	elif _selected is KitParticles:
 		size = Vector3(0.6, 0.6, 0.6)
 	_gizmo.global_transform = Transform3D(
@@ -1355,6 +1410,10 @@ func _piece_radius(piece: Node3D) -> float:
 		return (piece as KitProp).collision_size.length() * 0.5
 	if piece is KitTerrain:
 		return (piece as KitTerrain).size.length() * 0.5
+	if piece is KitLadder:
+		return (piece as KitLadder).size.length() * 0.5
+	if piece is KitVehicle:
+		return (piece as KitVehicle).size.length() * 0.5
 	return 1.0
 
 
@@ -1386,6 +1445,10 @@ func _frame_all() -> void:
 			half = (piece as KitProp).collision_size * 0.5
 		elif piece is KitTerrain:
 			half = (piece as KitTerrain).size * 0.5
+		elif piece is KitLadder:
+			half = (piece as KitLadder).size * 0.5
+		elif piece is KitVehicle:
+			half = (piece as KitVehicle).size * 0.5
 		var piece_low := center - half
 		var piece_high := center + half
 		if not has_any:
@@ -1495,6 +1558,8 @@ func _apply_transform() -> void:
 			_parse_edit(_piece_scale_edit, 1.0), 0.01)
 		prop.visible_model = _piece_visible_btn.button_pressed
 		prop.solid = _piece_solid_btn.button_pressed
+		prop.rigid = _piece_rigid_btn.button_pressed
+		prop.mass = maxf(_parse_edit(_piece_mass_edit, 5.0), 0.01)
 		prop.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 1.0), 0.01)
 		prop.texture_tint = _parse_color_edit(_piece_tint_edit, prop.texture_tint)
 		prop.collision_size = Vector3(
@@ -1509,6 +1574,19 @@ func _apply_transform() -> void:
 			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 16.0), 0.5),
 			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 4.0), 0.1),
 			maxf(_parse_edit(_transform_edits.get("size_z") as LineEdit, 16.0), 0.5))
+	elif _selected is KitLadder:
+		var ladder: KitLadder = _selected as KitLadder
+		ladder.climb_speed = maxf(_parse_edit(_piece_climb_edit, 4.0), 0.5)
+		ladder.size = Vector3(
+			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 1.2), 0.2),
+			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 4.0), 0.5),
+			maxf(_parse_edit(_transform_edits.get("size_z") as LineEdit, 0.3), 0.05))
+	elif _selected is KitVehicle:
+		var vehicle: KitVehicle = _selected as KitVehicle
+		vehicle.size = Vector3(
+			maxf(_parse_edit(_transform_edits.get("size_x") as LineEdit, 2.0), 0.2),
+			maxf(_parse_edit(_transform_edits.get("size_y") as LineEdit, 1.0), 0.2),
+			maxf(_parse_edit(_transform_edits.get("size_z") as LineEdit, 4.0), 0.2))
 	elif _selected is KitParticles:
 		var particles: KitParticles = _selected as KitParticles
 		particles.set("effect", _piece_effect_opt.selected)
@@ -1611,6 +1689,10 @@ func _duplicate_selected() -> void:
 		new_prop.collision_size = prop.collision_size
 		new_prop.visible_model = prop.visible_model
 		new_prop.texture_path = prop.texture_path
+		new_prop.rigid = prop.rigid
+		new_prop.mass = prop.mass
+		new_prop.friction = prop.friction
+		new_prop.bounce = prop.bounce
 		copy = new_prop
 	elif _selected is KitPoint:
 		var point: KitPoint = _selected as KitPoint
@@ -1646,6 +1728,26 @@ func _duplicate_selected() -> void:
 		new_terrain.texture_tint = terrain.texture_tint
 		new_terrain.solid = terrain.solid
 		copy = new_terrain
+	elif _selected is KitLadder:
+		var ladder: KitLadder = _selected as KitLadder
+		var new_ladder := KitLadder.new()
+		new_ladder.name = _unique_name("Ladder")
+		new_ladder.size = ladder.size
+		new_ladder.climb_speed = ladder.climb_speed
+		new_ladder.color = ladder.color
+		new_ladder.rung_spacing = ladder.rung_spacing
+		copy = new_ladder
+	elif _selected is KitVehicle:
+		var vehicle: KitVehicle = _selected as KitVehicle
+		var new_vehicle := KitVehicle.new()
+		new_vehicle.name = _unique_name("Vehicle")
+		new_vehicle.size = vehicle.size
+		new_vehicle.drive_speed = vehicle.drive_speed
+		new_vehicle.travel_distance = vehicle.travel_distance
+		new_vehicle.auto_drive = vehicle.auto_drive
+		new_vehicle.solid = vehicle.solid
+		new_vehicle.color = vehicle.color
+		copy = new_vehicle
 	if copy == null:
 		_set_status("this piece cannot be copied")
 		return
@@ -1746,6 +1848,47 @@ func _add_block() -> void:
 	_select(block)
 	_mark_dirty()
 	_set_status("added " + str(block.name))
+
+
+## adds a climbable ladder at the last picked spot.
+func _add_ladder() -> void:
+	if _world == null:
+		return
+	var ladder := KitLadder.new()
+	ladder.name = _unique_name("Ladder")
+	ladder.size = Vector3(
+		maxf(_parse_list_edit(_ladder_size_edits, 0, 1.2), 0.2),
+		maxf(_parse_list_edit(_ladder_size_edits, 1, 4.0), 0.5),
+		maxf(_parse_list_edit(_ladder_size_edits, 2, 0.3), 0.05))
+	ladder.climb_speed = maxf(_parse_edit(_ladder_speed_edit, 4.0), 0.5)
+	ladder.position = _last_pick
+	_push_undo()
+	_world.add_child(ladder)
+	ladder.owner = _world
+	_select(ladder)
+	_mark_dirty()
+	_set_status("added " + str(ladder.name))
+
+
+## adds a rideable vehicle platform at the last picked spot.
+func _add_vehicle() -> void:
+	if _world == null:
+		return
+	var vehicle := KitVehicle.new()
+	vehicle.name = _unique_name("Vehicle")
+	vehicle.size = Vector3(
+		maxf(_parse_list_edit(_vehicle_size_edits, 0, 2.0), 0.2),
+		maxf(_parse_list_edit(_vehicle_size_edits, 1, 1.0), 0.2),
+		maxf(_parse_list_edit(_vehicle_size_edits, 2, 4.0), 0.2))
+	vehicle.drive_speed = maxf(_parse_edit(_vehicle_speed_edit, 4.0), 0.0)
+	vehicle.travel_distance = maxf(_parse_edit(_vehicle_travel_edit, 6.0), 0.0)
+	vehicle.position = _last_pick
+	_push_undo()
+	_world.add_child(vehicle)
+	vehicle.owner = _world
+	_select(vehicle)
+	_mark_dirty()
+	_set_status("added " + str(vehicle.name))
 
 
 ## adds a particle effect at the last picked spot.
@@ -1887,6 +2030,12 @@ func _open_import_dialog() -> void:
 		PackedStringArray(["*.glb, *.gltf, *.obj ; models"]))
 
 
+## opens the file picker for a loose physics prop model.
+func _open_physics_model_dialog() -> void:
+	_open_dialog("physics_model", "import physics prop",
+		PackedStringArray(["*.glb, *.gltf, *.obj ; models"]))
+
+
 ## opens the file picker for a texture.
 func _open_texture_dialog() -> void:
 	if _selected == null or not is_instance_valid(_selected):
@@ -1934,6 +2083,8 @@ func _open_dialog(action: String, title: String, filters: PackedStringArray,
 func _on_file_selected(path: String) -> void:
 	if _dialog_action == "model":
 		_import_model_file(path)
+	elif _dialog_action == "physics_model":
+		_import_model_file(path, true)
 	elif _dialog_action == "texture":
 		_apply_texture_file(path)
 	elif _dialog_action == "open_scene":
@@ -1949,7 +2100,7 @@ func _on_file_selected(path: String) -> void:
 ## glb keeps its textures inside the file. gltf and obj keep them in sibling
 ## files, so those files are copied too, with their folders, and the copied
 ## model still finds them.
-func _import_model_file(source: String) -> void:
+func _import_model_file(source: String, as_physics: bool = false) -> void:
 	if _world == null:
 		return
 	var ext := source.get_extension().to_lower()
@@ -1968,6 +2119,9 @@ func _import_model_file(source: String) -> void:
 	prop.name = _unique_name("Model")
 	prop.set("model_path", dest)
 	prop.position = _last_pick
+	if as_physics:
+		prop.solid = true
+		prop.rigid = true
 	_push_undo()
 	_world.add_child(prop)
 	prop.owner = _world
@@ -2266,7 +2420,8 @@ func _pick_at(screen_pos: Vector2) -> void:
 		var collider: Node = hit["collider"] as Node
 		var node := collider
 		while node != null:
-			if node is KitBlock or node is KitProp or node is KitTerrain:
+			if node is KitBlock or node is KitProp or node is KitTerrain \
+					or node is KitVehicle:
 				_select(node as Node3D)
 				_set_status("selected " + str(node.name))
 				return
@@ -2279,7 +2434,8 @@ func _pick_at(screen_pos: Vector2) -> void:
 	var nearest_px := 12.0
 	if _world != null:
 		for child in _world.get_children():
-			if not (child is KitPoint) and not (child is KitParticles):
+			if not (child is KitPoint) and not (child is KitParticles) \
+					and not (child is KitLadder):
 				continue
 			var point := child as Node3D
 			if _camera.is_position_behind(point.global_position):

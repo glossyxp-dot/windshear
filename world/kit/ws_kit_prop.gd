@@ -55,6 +55,30 @@ const WsSurface := preload("res://addons/windshear/render/ws_surface.gd")
 		solid = value
 		_refresh()
 
+## whether the piece is a loose physics prop instead of a fixed obstacle.
+@export var rigid := false:
+	set(value):
+		rigid = value
+		_refresh()
+
+## the mass of a rigid physics prop, in kilograms.
+@export var mass := 5.0:
+	set(value):
+		mass = maxf(value, 0.01)
+		_refresh()
+
+## the friction of a rigid physics prop.
+@export var friction := 0.8:
+	set(value):
+		friction = clampf(value, 0.0, 1.0)
+		_refresh()
+
+## how bouncy a rigid physics prop is.
+@export var bounce := 0.0:
+	set(value):
+		bounce = clampf(value, 0.0, 1.0)
+		_refresh()
+
 ## the box the player bumps into, in metres.
 ##
 ## this is a plain box and not the shape of the model. a collision shape that
@@ -102,25 +126,37 @@ func _refresh() -> void:
 	if not is_inside_tree():
 		return
 	_clear()
-	if model_path.is_empty():
-		return
-
-	var model := ModelLoader.build(model_path)
-	if model != null:
-		add_child(model, false, Node.INTERNAL_MODE_BACK)
-		model.set_meta("ws_kit_generated", true)
-		model.scale = model_scale
-		model.visible = visible_model
-		if not texture_path.is_empty():
-			_apply_texture_override(model)
+	if not model_path.is_empty():
+		var model := ModelLoader.build(model_path)
+		if model != null:
+			add_child(model, false, Node.INTERNAL_MODE_BACK)
+			model.set_meta("ws_kit_generated", true)
+			model.scale = model_scale
+			model.visible = visible_model
+			if not texture_path.is_empty():
+				_apply_texture_override(model)
 
 	if not solid:
 		return
 
-	var body := StaticBody3D.new()
-	body.name = "Body"
-	body.collision_layer = 1
-	body.collision_mask = 1
+	var body: PhysicsBody3D = null
+	if rigid:
+		var loose := RigidBody3D.new()
+		loose.name = "Body"
+		loose.collision_layer = 1
+		loose.collision_mask = 1
+		loose.mass = mass
+		var physics_material := PhysicsMaterial.new()
+		physics_material.friction = friction
+		physics_material.bounce = bounce
+		loose.physics_material_override = physics_material
+		body = loose
+	else:
+		var fixed := StaticBody3D.new()
+		fixed.name = "Body"
+		fixed.collision_layer = 1
+		fixed.collision_mask = 1
+		body = fixed
 	add_child(body, false, Node.INTERNAL_MODE_BACK)
 	body.set_meta("ws_kit_generated", true)
 

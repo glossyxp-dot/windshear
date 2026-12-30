@@ -58,15 +58,26 @@ var wall_kiss_speed_ceiling := Tuning.WALL_KISS_SPEED_CEILING
 var overrides := {}
 
 var wall_kiss_fracture_active := false
+## true while the player is hanging on a ladder.
+var on_ladder := false
+## the ladder volume the player is on, when [member on_ladder] is true.
+var ladder_node: Node3D = null
 
 ## the node that carries the camera yaw.
 @export var camera_yaw_node: NodePath
+
+## how high a ledge the player can step up, in metres. stairs and small kerbs
+## are climbed without jumping.
+@export var stair_step_enabled := true
+## the height of one step, in metres.
+@export var stair_step_height := 0.45
 
 # --- private state --------------------------------------------------------
 
 # no allocation
 var _input := LancerInputState.new()
 var _was_on_floor := true
+var _step_collision := KinematicCollision3D.new()
 
 
 func _ready() -> void:
@@ -80,7 +91,130 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_gather_input()
 	simulate(delta, _input)
+	_update_ladder(delta)
+	var wanted_horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	var before_move := global_position
 	move_and_slide()
+	if stair_step_enabled and not on_ladder:
+		var travelled := Vector2(global_position.x - before_move.x,
+			global_position.z - before_move.z).length()
+		var wanted_travel := wanted_horizontal.length() * delta
+		if wanted_travel > 0.001 and travelled < wanted_travel * 0.5:
+			if _try_stair_step(delta, wanted_horizontal):
+				velocity.x = wanted_horizontal.x
+				velocity.z = wanted_horizontal.z
+
+
+## climbs a small step when the horizontal move was blocked by a low ledge.
+##
+## the body is lifted by one step height, pushed forward along the wanted
+## motion and dropped onto the first walkable surface. a wall higher than a
+## step still blocks, because the forward test hits it again while lifted.
+func _try_stair_step(delta: float, wanted_horizontal: Vector3) -> bool:
+	if not is_on_floor():
+		return false
+	var speed := wanted_horizontal.length()
+	if speed <= 0.1:
+		return false
+	var step_height := maxf(stair_step_height, 0.05)
+	var up := Vector3.UP * step_height
+	var start := global_transform
+	if test_move(start, up):
+		return false
+	var raised := start.translated(up)
+	var forward := wanted_horizontal.normalized() * maxf(
+		speed * delta, _body_radius() + 0.12)
+	if test_move(raised, forward):
+		return false
+	var ahead := raised.translated(forward)
+	var down := Vector3.DOWN * (step_height + 0.12)
+	if not test_move(ahead, down, _step_collision):
+		return false
+	var floor_normal := _step_collision.get_normal()
+	if floor_normal.dot(Vector3.UP) < cos(floor_max_angle):
+		return false
+	global_position = ahead.origin + _step_collision.get_travel()
+	velocity.y = 0.0
+	return true
+
+
+## looks for a ladder the player is standing in and climbs it.
+##
+## a ladder is a plain box volume with its origin at the bottom centre. the
+## player moves vertically with forward/back while inside it; jumping away
+## leaves the ladder alone and gravity takes over again.
+func _update_ladder(_delta: float) -> void:
+	var ladder := _ladder_at_player()
+	if ladder == null:
+		on_ladder = false
+		ladder_node = null
+		return
+	on_ladder = true
+	ladder_node = ladder
+	var climb_speed := float(ladder.get("climb_speed"))
+	if _input.jump_pressed or _input.jump_held:
+		on_ladder = false
+		ladder_node = null
+		return
+	var vertical := _input.move.y
+	if vertical > 0.1:
+		velocity.y = climb_speed
+	elif vertical < -0.1 or _input.crouch_held:
+		velocity.y = -climb_speed
+	else:
+		velocity.y = 0.0
+	# keep the horizontal drift gentle while hanging on.
+	velocity.x *= 0.4
+	velocity.z *= 0.4
+
+
+## the ladder volume the player is currently inside, if any.
+func _ladder_at_player() -> Node3D:
+	if not is_inside_tree():
+		return null
+	var feet := global_position.y - _body_half_height()
+	var head := feet + _body_full_height()
+	for raw_ladder in get_tree().get_nodes_in_group("ws_ladder"):
+		var ladder := raw_ladder as Node3D
+		if ladder == null or not is_instance_valid(ladder):
+			continue
+		var size: Vector3 = ladder.get("size") as Vector3
+		var origin := ladder.global_position
+		var local := Vector3(
+			global_position.x - origin.x,
+			global_position.y - origin.y,
+			global_position.z - origin.z)
+		var half_width := size.x * 0.5 + _body_radius() + 0.35
+		var half_depth := size.z * 0.5 + _body_radius() + 0.35
+		if absf(local.x) > half_width or absf(local.z) > half_depth:
+			continue
+		if head < origin.y - 0.25 or feet > origin.y + size.y + 0.2:
+			continue
+		return ladder
+	return null
+
+
+## the radius of the player capsule.
+func _body_radius() -> float:
+	for child in get_children(true):
+		var collision := child as CollisionShape3D
+		if collision != null and collision.shape is CapsuleShape3D:
+			return (collision.shape as CapsuleShape3D).radius
+	return 0.4
+
+
+## the full height of the player capsule.
+func _body_full_height() -> float:
+	for child in get_children(true):
+		var collision := child as CollisionShape3D
+		if collision != null and collision.shape is CapsuleShape3D:
+			return (collision.shape as CapsuleShape3D).height
+	return 1.8
+
+
+## half the player capsule height.
+func _body_half_height() -> float:
+	return _body_full_height() * 0.5
 
 
 ## reads the live input devices into the reusable input record.
@@ -421,4 +555,6 @@ func respawn(spawn_position: Vector3) -> void:
 	low_ceiling = false
 	carry_speed = 0.0
 	momentum_slide = false
+	on_ladder = false
+	ladder_node = null
 	_was_on_floor = true
