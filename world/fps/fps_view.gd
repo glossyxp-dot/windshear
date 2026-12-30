@@ -31,6 +31,10 @@ const STEP_SMOOTH_TIME := 0.11
 const HEADROOM_MARGIN := 0.02
 ## gap kept between the probe's feet and the floor so the floor is not a hit.
 const HEADROOM_FLOOR_GAP := 0.05
+## falling below this height is death.
+const FALL_DEATH_Y := -20.0
+## how long the black death screen takes to fade in.
+const DEATH_FADE_TIME := 0.22
 
 ## the lens in degrees, counted across the picture the way the old games
 ## counted it. the camera keeps the width, so the walls stand up straight.
@@ -54,6 +58,10 @@ var _eye_time := 1.0
 var _step_offset := Vector3.ZERO
 var _step_total := Vector3.ZERO
 var _step_time := 1.0
+## true while the player has fallen out of the map and is waiting to respawn.
+var dead := false
+var _death_rect: ColorRect = null
+var _death_alpha := 0.0
 ## the reusable headroom probe: a standing capsule over the player's feet.
 var _ceiling_shape: CapsuleShape3D = null
 var _ceiling_query: PhysicsShapeQueryParameters3D = null
@@ -65,6 +73,7 @@ func _ready() -> void:
 	process_physics_priority = 1
 	_view_tweak = get_node_or_null("/root/WsTweak")
 	_camera.fov = field_of_view
+	_build_death_screen()
 	_prepare_ceiling_probe()
 	if _player is Controller:
 		var controller := _player as Controller
@@ -76,7 +85,55 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not dead and _player != null and _player.global_position.y < FALL_DEATH_Y:
+		_die()
 	_update_posture(false, delta)
+
+
+## builds the black screen shown when the player falls out of the map.
+func _build_death_screen() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "DeathLayer"
+	layer.layer = 100
+	add_child(layer)
+	_death_rect = ColorRect.new()
+	_death_rect.name = "DeathScreen"
+	_death_rect.color = Color(0.0, 0.0, 0.0, 0.0)
+	_death_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_death_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_death_rect.visible = false
+	layer.add_child(_death_rect)
+
+
+## falls out of the world: freeze the body and fade to black.
+func _die() -> void:
+	if dead:
+		return
+	dead = true
+	_death_alpha = 0.0
+	if _player != null:
+		_player.set_physics_process(false)
+	if _death_rect != null:
+		_death_rect.visible = true
+		_death_rect.color = Color(0.0, 0.0, 0.0, 0.0)
+
+
+## brings the player back after a death or a reset.
+func _revive() -> void:
+	dead = false
+	_death_alpha = 0.0
+	if _death_rect != null:
+		_death_rect.visible = false
+		_death_rect.color = Color(0.0, 0.0, 0.0, 0.0)
+	if _player != null and not _player.is_physics_processing():
+		_player.set_physics_process(true)
+
+
+func _process(delta: float) -> void:
+	if not dead or _death_rect == null:
+		return
+	_death_alpha = minf(1.0, _death_alpha + delta / DEATH_FADE_TIME)
+	_death_rect.color = Color(0.0, 0.0, 0.0, _death_alpha)
 
 
 ## the body stepped up or down a stair; let the eye glide instead of snapping.
@@ -118,6 +175,7 @@ func respawn_at_start() -> void:
 		return
 	if not bool(manager.call("has_spawn")):
 		return
+	_revive()
 	var place: Vector3 = manager.call("spawn_position")
 	_place_on_ground(place)
 
@@ -248,6 +306,12 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if dead:
+		if event.is_action_pressed("jump") \
+				or event.is_action_pressed("reset_to_checkpoint"):
+			respawn_at_start()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		_release_mouse()
 		get_viewport().set_input_as_handled()

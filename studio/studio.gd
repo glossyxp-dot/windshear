@@ -1481,6 +1481,15 @@ func _editing_field() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if _file_dialog != null and _file_dialog.visible:
 		return
+	if dead:
+		if event.is_action_pressed("jump") \
+				or event.is_action_pressed("reset_to_checkpoint"):
+			respawn_at_start()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("ui_cancel"):
+			_release_mouse()
+			get_viewport().set_input_as_handled()
+		return
 	if _editing_field():
 		if event.is_action_pressed("ui_cancel"):
 			get_viewport().gui_release_focus()
