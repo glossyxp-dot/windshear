@@ -37,6 +37,7 @@ const KitTerrain := preload("res://world/kit/ws_kit_terrain.gd")
 const KitLadder := preload("res://world/kit/ws_kit_ladder.gd")
 const KitVehicle := preload("res://world/kit/ws_kit_vehicle.gd")
 const KitDecal := preload("res://world/kit/ws_kit_decal.gd")
+const KitSky := preload("res://world/kit/ws_kit_sky.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -85,8 +86,8 @@ const ROT_STEP := 5.0
 const UNDO_LIMIT := 24
 
 ## the panel tabs, in the order they sit on the top edge.
-const TAB_GROUPS := ["piece", "block", "model", "fx", "decal", "terrain",
-	"parts", "point", "scene"]
+const TAB_GROUPS := ["piece", "block", "model", "fx", "decal", "sky",
+	"terrain", "parts", "point", "scene"]
 
 ## the particle effects in the order the dropdown shows them.
 const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire"]
@@ -239,6 +240,14 @@ var _decal_size_edits: Array = []
 var _decal_resolution_edit: LineEdit
 var _decal_tiling_edit: LineEdit
 var _decal_opacity_edit: LineEdit
+var _piece_sky_rows: Array = []
+var _piece_sky_top_edit: LineEdit
+var _piece_sky_horizon_edit: LineEdit
+var _piece_sky_ground_edit: LineEdit
+var _piece_sky_energy_edit: LineEdit
+var _piece_sky_ambient_edit: LineEdit
+var _piece_sky_fog_edit: LineEdit
+var _sky_mode_opt: OptionButton
 var _ladder_size_edits: Array = []
 var _ladder_speed_edit: LineEdit
 var _vehicle_size_edits: Array = []
@@ -809,6 +818,7 @@ func _build_panel(root: Control) -> void:
 	_build_model_group(_group_rows["model"] as VBoxContainer)
 	_build_fx_group(_group_rows["fx"] as VBoxContainer)
 	_build_decal_group(_group_rows["decal"] as VBoxContainer)
+	_build_sky_group(_group_rows["sky"] as VBoxContainer)
 	_build_terrain_group(_group_rows["terrain"] as VBoxContainer)
 	_build_parts_group(_group_rows["parts"] as VBoxContainer)
 	_build_point_group(_group_rows["point"] as VBoxContainer)
@@ -942,6 +952,19 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_decal_opacity_edit = _labeled_field_row(col, "opacity", "1.00", 0.05)
 	_piece_decal_rows.append(_piece_decal_opacity_edit.get_parent() as Control)
 
+	_piece_sky_top_edit = _labeled_field_row(col, "top", "618fbf", 0.0)
+	_piece_sky_rows.append(_piece_sky_top_edit.get_parent() as Control)
+	_piece_sky_horizon_edit = _labeled_field_row(col, "horizon", "c7d1db", 0.0)
+	_piece_sky_rows.append(_piece_sky_horizon_edit.get_parent() as Control)
+	_piece_sky_ground_edit = _labeled_field_row(col, "ground", "292e33", 0.0)
+	_piece_sky_rows.append(_piece_sky_ground_edit.get_parent() as Control)
+	_piece_sky_energy_edit = _labeled_field_row(col, "sky", "1.00", 0.1)
+	_piece_sky_rows.append(_piece_sky_energy_edit.get_parent() as Control)
+	_piece_sky_ambient_edit = _labeled_field_row(col, "ambient", "0.35", 0.05)
+	_piece_sky_rows.append(_piece_sky_ambient_edit.get_parent() as Control)
+	_piece_sky_fog_edit = _labeled_field_row(col, "fog", "0.00", 0.005)
+	_piece_sky_rows.append(_piece_sky_fog_edit.get_parent() as Control)
+
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 2)
 	col.add_child(buttons)
@@ -1030,6 +1053,17 @@ func _build_decal_group(col: VBoxContainer) -> void:
 	col.add_child(_button("add decal", _add_decal))
 	col.add_child(_button("decal texture...", _open_decal_texture_dialog))
 	col.add_child(_note_label("select a decal to change its resolution, texture and tint"))
+
+
+## the sky tab: add a skybox/environment to the room.
+func _build_sky_group(col: VBoxContainer) -> void:
+	col.add_child(_note_label("a procedural sky or a panorama picture"))
+	_sky_mode_opt = _make_option(["procedural", "panorama"])
+	col.add_child(_labeled_row("mode", _sky_mode_opt))
+	col.add_child(_button("add skybox", _add_sky))
+	col.add_child(_button("sky panorama...", _open_sky_texture_dialog))
+	col.add_child(_note_label(
+		"select the sky to edit its colours, energy, fog and picture"))
 
 
 ## the terrain tab: drop a sculptable height field and shape it with a brush.
@@ -1413,6 +1447,7 @@ func _update_selection_ui() -> void:
 	var is_terrain := has_selection and _selected is KitTerrain
 	var is_ladder := has_selection and _selected is KitLadder
 	var is_decal := has_selection and _selected is KitDecal
+	var is_sky := has_selection and _selected is KitSky
 	for row in _piece_block_rows:
 		(row as Control).visible = is_block
 	for row in _piece_prop_rows:
@@ -1429,6 +1464,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_ladder
 	for row in _piece_decal_rows:
 		(row as Control).visible = is_decal
+	for row in _piece_sky_rows:
+		(row as Control).visible = is_sky
 
 	if is_block:
 		var block: KitBlock = _selected as KitBlock
@@ -1467,6 +1504,14 @@ func _update_selection_ui() -> void:
 		_piece_tint_edit.text = decal.texture_tint.to_html(false)
 		_piece_resolution_edit.text = str(decal.texture_resolution)
 		_piece_decal_opacity_edit.text = "%.2f" % decal.opacity
+	elif is_sky:
+		var sky: KitSky = _selected as KitSky
+		_piece_sky_top_edit.text = sky.sky_top_color.to_html(false)
+		_piece_sky_horizon_edit.text = sky.sky_horizon_color.to_html(false)
+		_piece_sky_ground_edit.text = sky.ground_bottom_color.to_html(false)
+		_piece_sky_energy_edit.text = "%.2f" % sky.sky_energy
+		_piece_sky_ambient_edit.text = "%.2f" % sky.ambient_energy
+		_piece_sky_fog_edit.text = "%.3f" % sky.fog_density
 	elif is_particles:
 		var particles: KitParticles = _selected as KitParticles
 		_piece_effect_opt.selected = int(particles.effect)
@@ -2150,6 +2195,16 @@ func _apply_transform() -> void:
 		decal.texture_resolution = clampi(
 			int(round(_parse_edit(_piece_resolution_edit, 0.0))), 0, 4096)
 		decal.opacity = clampf(_parse_edit(_piece_decal_opacity_edit, 1.0), 0.0, 1.0)
+	elif _selected is KitSky:
+		var sky: KitSky = _selected as KitSky
+		sky.sky_top_color = _parse_color_edit(_piece_sky_top_edit, sky.sky_top_color)
+		sky.sky_horizon_color = _parse_color_edit(_piece_sky_horizon_edit,
+			sky.sky_horizon_color)
+		sky.ground_bottom_color = _parse_color_edit(_piece_sky_ground_edit,
+			sky.ground_bottom_color)
+		sky.sky_energy = maxf(_parse_edit(_piece_sky_energy_edit, 1.0), 0.0)
+		sky.ambient_energy = maxf(_parse_edit(_piece_sky_ambient_edit, 0.35), 0.0)
+		sky.fog_density = maxf(_parse_edit(_piece_sky_fog_edit, 0.0), 0.0)
 	elif _selected is KitLadder:
 		var ladder: KitLadder = _selected as KitLadder
 		ladder.climb_speed = maxf(_parse_edit(_piece_climb_edit, 4.0), 0.5)
@@ -2320,6 +2375,21 @@ func _duplicate_selected() -> void:
 		new_terrain.texture_resolution = terrain.texture_resolution
 		new_terrain.solid = terrain.solid
 		copy = new_terrain
+	elif _selected is KitSky:
+		var sky: KitSky = _selected as KitSky
+		var new_sky := KitSky.new()
+		new_sky.name = _unique_name("Sky")
+		new_sky.set("mode", int(sky.mode))
+		new_sky.sky_top_color = sky.sky_top_color
+		new_sky.sky_horizon_color = sky.sky_horizon_color
+		new_sky.ground_bottom_color = sky.ground_bottom_color
+		new_sky.ground_horizon_color = sky.ground_horizon_color
+		new_sky.sky_energy = sky.sky_energy
+		new_sky.ambient_energy = sky.ambient_energy
+		new_sky.fog_density = sky.fog_density
+		new_sky.texture_path = sky.texture_path
+		new_sky.texture_resolution = sky.texture_resolution
+		copy = new_sky
 	elif _selected is KitDecal:
 		var decal: KitDecal = _selected as KitDecal
 		var new_decal := KitDecal.new()
@@ -2451,6 +2521,31 @@ func _add_block() -> void:
 	_select(block)
 	_mark_dirty()
 	_set_status("added " + str(block.name))
+
+
+## adds a skybox/environment to the room.
+func _add_sky() -> void:
+	if _world == null:
+		return
+	var sky := KitSky.new()
+	sky.name = _unique_name("Sky")
+	if _sky_mode_opt != null:
+		sky.set("mode", _sky_mode_opt.selected)
+	_push_undo()
+	_world.add_child(sky)
+	sky.owner = _world
+	_select(sky)
+	_mark_dirty()
+	_set_status("added " + str(sky.name))
+
+
+## opens the panorama picker for the selected sky.
+func _open_sky_texture_dialog() -> void:
+	if _selected == null or not (_selected is KitSky):
+		_set_status("select a skybox first")
+		return
+	_open_dialog("texture", "sky panorama",
+		PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; sky panoramas"]))
 
 
 ## adds a decal at the last picked spot.
@@ -2886,7 +2981,7 @@ func _apply_texture_file(source: String) -> void:
 func _takes_texture() -> bool:
 	return _selected is KitBlock or _selected is KitProp \
 		or _selected is KitTerrain or _selected is KitParticles \
-		or _selected is KitDecal
+		or _selected is KitDecal or _selected is KitSky
 
 
 ## writes a texture path onto the selected piece.
@@ -2901,6 +2996,11 @@ func _set_piece_texture(path: String) -> void:
 		(_selected as KitParticles).texture_path = path
 	elif _selected is KitDecal:
 		(_selected as KitDecal).texture_path = path
+	elif _selected is KitSky:
+		var sky := _selected as KitSky
+		sky.texture_path = path
+		if not path.is_empty():
+			sky.set("mode", 1)
 
 
 ## removes the override texture from the selected block or model.
