@@ -597,7 +597,7 @@ func _build_map_group(rows_root: VBoxContainer) -> void:
 ## builds the sharp low-resolution 3D view.
 ##
 ## the studio's main camera still drives the world. a second camera in a
-## 480x270 SubViewport copies its transform each frame, and the texture is drawn
+## 720x405 SubViewport copies its transform each frame, and the texture is drawn
 ## with nearest filtering so the low density mode is chunky and sharp instead of
 ## blurred.
 func _build_pixel_view() -> void:
@@ -617,7 +617,7 @@ func _build_pixel_view() -> void:
 	_pixel_layer.add_child(_pixel_rect)
 	_pixel_viewport = SubViewport.new()
 	_pixel_viewport.name = "PixelViewport"
-	_pixel_viewport.size = Vector2i(480, 270)
+	_pixel_viewport.size = Vector2i(720, 405)
 	_pixel_viewport.own_world_3d = false
 	_pixel_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_pixel_viewport)

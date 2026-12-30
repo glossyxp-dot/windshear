@@ -204,7 +204,7 @@ func _apply_pixel_density() -> void:
 	var base := _viewport_container.size
 	if base.x <= 1.0 or base.y <= 1.0:
 		base = Vector2(480.0 - PANEL_WIDTH, 270.0)
-	var factor := 1.0 if _low_pixel_density else 2.0
+	var factor := 1.5 if _low_pixel_density else 2.0
 	_viewport_container.stretch = false
 	_subviewport.size = Vector2i(
 		maxi(int(round(base.x * factor)), 1),
