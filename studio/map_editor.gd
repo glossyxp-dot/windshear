@@ -125,6 +125,13 @@ var _camera: Camera3D
 var _world: Node3D
 var _scene_path := DEFAULT_SCENE
 var _selected: Node3D
+var _selection: Array = []
+var _marquee_rect: ColorRect
+var _marquee_active := false
+var _marquee_start := Vector2.ZERO
+var _marquee_current := Vector2.ZERO
+var _marquee_moved := false
+var _drag_start_transforms: Array = []
 var _gizmo: MeshInstance3D
 var _transform_gizmo: Node3D
 var _arrow_nodes: Array = []
@@ -528,7 +535,7 @@ func _refresh_point_markers() -> void:
 		marker.mesh = _marker_mesh
 		marker.material_override = _marker_material
 		marker.position = node.global_position
-		marker.scale = Vector3.ONE * 1.8 if node == _selected else Vector3.ONE
+		marker.scale = Vector3.ONE * 1.8 if _selection.has(node) else Vector3.ONE
 		_markers_root.add_child(marker)
 
 
@@ -633,6 +640,12 @@ func _build_ui() -> void:
 	_build_readout(root)
 	_build_hint_strip(root)
 	_build_panel(root)
+	_marquee_rect = ColorRect.new()
+	_marquee_rect.name = "Marquee"
+	_marquee_rect.color = Color(0.35, 0.9, 1.0, 0.18)
+	_marquee_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_marquee_rect.visible = false
+	root.add_child(_marquee_rect)
 
 
 ## the top left readout: the editor tab, the scene name, the selected piece and
@@ -1336,7 +1349,10 @@ func _update_selection_ui() -> void:
 	if has_selection:
 		selected_name = str(_selected.name)
 	if _selected_label != null:
-		_selected_label.text = "selected: %s" % selected_name
+		if _selection.size() > 1:
+			_selected_label.text = "selected: %d pieces" % _selection.size()
+		else:
+			_selected_label.text = "selected: %s" % selected_name
 	if _piece_label != null:
 		_piece_label.text = selected_name
 	if _scene_label != null:
@@ -1512,12 +1528,85 @@ func _set_status(message: String) -> void:
 func _select(node: Node3D) -> void:
 	if node != null and not is_instance_valid(node):
 		node = null
+	_selection.clear()
+	if node != null:
+		_selection.append(node)
 	_selected = node
 	if _gizmo != null:
 		_gizmo.visible = node != null
 	_update_selection_ui()
 	_refresh_point_markers()
 	_update_gizmo()
+
+
+## replaces the selection with a list of pieces.
+func _set_selection(nodes: Array) -> void:
+	_selection.clear()
+	for raw_node in nodes:
+		var node := raw_node as Node3D
+		if node != null and is_instance_valid(node):
+			_selection.append(node)
+	if _selection.is_empty():
+		_selected = null
+	else:
+		_selected = _selection[_selection.size() - 1] as Node3D
+	if _gizmo != null:
+		_gizmo.visible = _selected != null
+	_update_selection_ui()
+	_refresh_point_markers()
+	_update_gizmo()
+
+
+## converts a point in the 3D view's pixels to the main UI's units.
+func _viewport_to_container(point: Vector2) -> Vector2:
+	if _viewport_container == null or _subviewport == null:
+		return point
+	var owner_size := _viewport_container.size
+	var viewport_size := Vector2(_subviewport.size)
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return point
+	return Vector2(point.x * owner_size.x / viewport_size.x,
+		point.y * owner_size.y / viewport_size.y)
+
+
+## draws the marquee rectangle on screen from the two view corners.
+func _update_marquee_rect() -> void:
+	if _marquee_rect == null:
+		return
+	var a := _viewport_to_container(_marquee_start)
+	var b := _viewport_to_container(_marquee_current)
+	var top_left := Vector2(minf(a.x, b.x), minf(a.y, b.y))
+	var bottom_right := Vector2(maxf(a.x, b.x), maxf(a.y, b.y))
+	_marquee_rect.position = top_left
+	_marquee_rect.size = bottom_right - top_left
+	_marquee_rect.visible = true
+
+
+## selects every piece whose centre lies inside the marquee rectangle.
+func _finish_marquee() -> void:
+	if _world == null or _camera == null:
+		return
+	var a := _viewport_to_container(_marquee_start)
+	var b := _viewport_to_container(_marquee_current)
+	var rect := Rect2(
+		Vector2(minf(a.x, b.x), minf(a.y, b.y)),
+		Vector2(absf(b.x - a.x), absf(b.y - a.y)))
+	var picked: Array = []
+	for child in _world.get_children():
+		if not (child is Node3D) or child == _world:
+			continue
+		var piece := child as Node3D
+		if _camera.is_position_behind(piece.global_position):
+			continue
+		var screen := _viewport_to_container(
+			_camera.unproject_position(piece.global_position))
+		if rect.has_point(screen):
+			picked.append(piece)
+	_set_selection(picked)
+	if picked.is_empty():
+		_set_status("nothing selected")
+	else:
+		_set_status("selected %d pieces" % picked.size())
 
 
 ## keeps the highlight box and the transform gizmo around the selected piece.
@@ -1658,6 +1747,17 @@ func _begin_gizmo_drag(screen_pos: Vector2, hit: Dictionary) -> void:
 	_drag_start_scale = _selected.scale
 	_drag_angle = 0.0
 	_drag_scale_factor = 1.0
+	_drag_start_transforms.clear()
+	for raw_node in _selection:
+		var node := raw_node as Node3D
+		if node == null or not is_instance_valid(node):
+			continue
+		_drag_start_transforms.append({
+			"node": node,
+			"position": node.global_position,
+			"global": node.global_transform,
+			"scale": node.scale,
+		})
 	if _gizmo_mode == "move":
 		var axis := _gizmo_axis_vector(_gizmo_axis)
 		var a := _camera.unproject_position(_drag_start_position)
@@ -1684,16 +1784,37 @@ func _drag_gizmo(screen_pos: Vector2) -> void:
 		var target := _drag_start_position + _gizmo_axis_vector(_gizmo_axis) * amount
 		if _snap_enabled:
 			target = target.snapped(Vector3.ONE * maxf(_snap_step, 0.01))
-		_selected.global_position = target
+		var offset := target - _drag_start_position
+		for raw_entry in _drag_start_transforms:
+			var entry: Dictionary = raw_entry
+			var node := entry.get("node") as Node3D
+			if node == null or not is_instance_valid(node):
+				continue
+			node.global_position = (entry.get("position") as Vector3) + offset
 	elif _gizmo_mode == "rotate":
 		_drag_angle += (delta.x - delta.y * 0.5) * 0.012
 		var axis := _gizmo_axis_vector(_gizmo_axis)
-		_selected.global_transform.basis = Basis(axis, _drag_angle) \
-			* _drag_start_basis
+		var pivot := _drag_start_position
+		var rotation := Basis(axis, _drag_angle)
+		for raw_entry in _drag_start_transforms:
+			var entry: Dictionary = raw_entry
+			var node := entry.get("node") as Node3D
+			if node == null or not is_instance_valid(node):
+				continue
+			var start_global: Transform3D = entry.get("global") as Transform3D
+			var position: Vector3 = entry.get("position") as Vector3
+			node.global_transform = Transform3D(
+				rotation * start_global.basis,
+				pivot + rotation * (position - pivot))
 	elif _gizmo_mode == "scale":
 		_drag_scale_factor = maxf(0.05,
 			_drag_scale_factor + (delta.x - delta.y) * 0.01)
-		_selected.scale = _drag_start_scale * _drag_scale_factor
+		for raw_entry in _drag_start_transforms:
+			var entry: Dictionary = raw_entry
+			var node := entry.get("node") as Node3D
+			if node == null or not is_instance_valid(node):
+				continue
+			node.scale = (entry.get("scale") as Vector3) * _drag_scale_factor
 	_mark_dirty()
 	_update_selection_ui()
 	_update_gizmo()
@@ -2106,13 +2227,22 @@ func _delete_selected() -> void:
 	if _selected == _world:
 		return
 	_push_undo()
-	var parent := _selected.get_parent()
-	if parent != null:
-		parent.remove_child(_selected)
-		_selected.queue_free()
-	_select(null)
+	var targets: Array = _selection.duplicate()
+	if targets.is_empty():
+		targets.append(_selected)
+	var removed := 0
+	for raw_node in targets:
+		var node := raw_node as Node3D
+		if node == null or not is_instance_valid(node) or node == _world:
+			continue
+		var parent := node.get_parent()
+		if parent != null:
+			parent.remove_child(node)
+		node.queue_free()
+		removed += 1
+	_set_selection([])
 	_mark_dirty()
-	_set_status("deleted")
+	_set_status("deleted" if removed == 1 else "deleted %d pieces" % removed)
 
 
 ## duplicates the selected piece, its transform and every property it carries.
@@ -3054,8 +3184,24 @@ func _unhandled_input(event: InputEvent) -> void:
 				if not hit.is_empty():
 					get_viewport().gui_release_focus()
 					_begin_gizmo_drag(_viewport_mouse(), hit)
+				else:
+					_marquee_active = true
+					_marquee_start = _viewport_mouse()
+					_marquee_current = _marquee_start
+					_marquee_moved = false
+					if _marquee_rect != null:
+						_marquee_rect.visible = false
 			elif _gizmo_dragging:
 				_end_gizmo_drag()
+			elif _marquee_active:
+				_marquee_active = false
+				if _marquee_rect != null:
+					_marquee_rect.visible = false
+				if _marquee_moved:
+					_finish_marquee()
+				else:
+					get_viewport().gui_release_focus()
+					_pick()
 			else:
 				get_viewport().gui_release_focus()
 				_pick()
@@ -3064,6 +3210,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if motion != null:
 		if _gizmo_dragging:
 			_drag_gizmo(_viewport_mouse())
+			return
+		if _marquee_active:
+			_marquee_current = _viewport_mouse()
+			if not _marquee_moved \
+					and _marquee_start.distance_to(_marquee_current) > 6.0:
+				_marquee_moved = true
+			if _marquee_moved:
+				_update_marquee_rect()
 			return
 		if _sculpt_active and _sculpt_enabled:
 			_sculpt_at(_viewport_mouse())
