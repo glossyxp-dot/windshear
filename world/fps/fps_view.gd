@@ -51,8 +51,8 @@ var _eye_from := Tuning.CAMERA_EYE_HEIGHT
 var _eye_to := Tuning.CAMERA_EYE_HEIGHT
 var _eye_time := 1.0
 ## the stair step camera offset, eased back to zero after a step.
-var _step_offset := 0.0
-var _step_total := 0.0
+var _step_offset := Vector3.ZERO
+var _step_total := Vector3.ZERO
 var _step_time := 1.0
 ## the reusable headroom probe: a standing capsule over the player's feet.
 var _ceiling_shape: CapsuleShape3D = null
@@ -79,10 +79,13 @@ func _physics_process(delta: float) -> void:
 	_update_posture(false, delta)
 
 
-## the body stepped up a stair; let the eye glide up instead of snapping.
-func _on_stair_stepped(height: float) -> void:
-	_step_total += height
-	_step_offset -= height
+## the body stepped up or down a stair; let the eye glide instead of snapping.
+func _on_stair_stepped(step: Vector3) -> void:
+	var local := step
+	if _player != null:
+		local = _player.global_transform.basis.orthonormalized().inverse() * step
+	_step_total += local
+	_step_offset -= local
 	_step_time = 0.0
 
 
@@ -187,19 +190,20 @@ func _update_posture(force: bool = false, delta: float = 0.0) -> void:
 		if _eye_time >= 1.0:
 			_eye_height = _eye_to
 	if force:
-		_step_offset = 0.0
-		_step_total = 0.0
+		_step_offset = Vector3.ZERO
+		_step_total = Vector3.ZERO
 		_step_time = 1.0
 	elif _step_time < 1.0:
 		_step_time = minf(1.0, _step_time + delta / STEP_SMOOTH_TIME)
 		var step_eased := _step_time * _step_time * (3.0 - 2.0 * _step_time)
-		_step_offset = lerpf(-_step_total, 0.0, step_eased)
+		_step_offset = (-_step_total).lerp(Vector3.ZERO, step_eased)
 		if _step_time >= 1.0:
-			_step_offset = 0.0
+			_step_offset = Vector3.ZERO
 	if _head != null:
-		var target_y := _eye_height - height * 0.5 + _step_offset
-		if force or not is_equal_approx(_head.position.y, target_y):
-			_head.position.y = target_y
+		var target := Vector3(_step_offset.x,
+			_eye_height - height * 0.5 + _step_offset.y, _step_offset.z)
+		if force or not _head.position.is_equal_approx(target):
+			_head.position = target
 
 
 ## true when a standing capsule over the player's feet would hit geometry.

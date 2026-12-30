@@ -87,6 +87,22 @@ func _refresh() -> void:
 		rung.position = Vector3(0.0, y, 0.0)
 		rung.material_override = material
 
+	# the ladder is solid: the player can stand against either face and climb.
+	var body := StaticBody3D.new()
+	body.name = "Body"
+	body.collision_layer = 1
+	body.collision_mask = 1
+	add_child(body, false, Node.INTERNAL_MODE_BACK)
+	body.set_meta("ws_kit_generated", true)
+	var collision := CollisionShape3D.new()
+	collision.name = "Shape"
+	var box_shape := BoxShape3D.new()
+	box_shape.size = Vector3(size.x, size.y, maxf(size.z * 0.5, 0.12))
+	collision.shape = box_shape
+	collision.position = Vector3(0.0, size.y * 0.5, 0.0)
+	body.add_child(collision, false, Node.INTERNAL_MODE_BACK)
+	collision.set_meta("ws_kit_generated", true)
+
 
 ## makes one internal mesh box.
 func _make_box(box_size: Vector3) -> MeshInstance3D:
