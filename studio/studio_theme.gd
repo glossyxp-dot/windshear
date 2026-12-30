@@ -104,6 +104,18 @@ static func build() -> Theme:
 	var theme := Theme.new()
 	theme.default_font_size = 7
 
+	# every studio and map editor control reads from this theme. ask the
+	# system for Verdana and fall back to metric-similar sans faces when it is
+	# not installed.
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray([
+		"Verdana", "DejaVu Sans", "Liberation Sans", "sans-serif",
+	])
+	font.allow_system_fallback = true
+	theme.default_font = font
+	theme.set_font("font", "Label", font)
+	theme.set_font("font", "Button", font)
+
 	theme.set_color("font_color", "Label", Color.WHITE)
 	theme.set_font_size("font_size", "Label", 7)
 

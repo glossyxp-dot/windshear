@@ -69,6 +69,8 @@ const Tweak := preload("res://addons/windshear/core/ws_tweak.gd")
 const PlayerController := preload("res://addons/windshear/movement/lancer_controller.gd")
 ## the beveled grey theme from the UI reference sheet.
 const StudioTheme := preload("res://studio/studio_theme.gd")
+## the studio-only camera rig: action offsets and user-authored bobbing.
+const CameraFX := preload("res://studio/camera_fx.gd")
 
 ## the width of the movement panel, in studio units.
 const PANEL_WIDTH := 228.0
@@ -138,6 +140,7 @@ var _scroll: ScrollContainer
 var _status_label: Label
 var _value_labels: Dictionary = {}
 var _sliders: Dictionary = {}
+var _bob_edits: Dictionary = {}
 var _group_rows: Dictionary = {}
 var _group_tabs: Dictionary = {}
 var _active_group := ""
@@ -153,6 +156,20 @@ func _ready() -> void:
 	_load_saved_profile()
 	_apply_all()
 	_refresh_hud()
+	_setup_camera_fx()
+
+
+## wires the studio-only camera rig onto the view camera.
+func _setup_camera_fx() -> void:
+	if _tweak == null:
+		return
+	var cam := get_node_or_null("Player/Head/Camera3D") as Camera3D
+	if cam == null:
+		return
+	var fx := CameraFX.new()
+	fx.name = "CameraFX"
+	fx.set_targets(cam, _player as Node3D, _tweak)
+	cam.add_child(fx)
 
 
 func _on_respawned() -> void:
@@ -392,6 +409,10 @@ func _build_panel() -> void:
 				if str(entry.get("group", "")) != str(group_name):
 					continue
 				group_rows.add_child(_make_knob_row(str(key), entry))
+			if str(group_name) == "camera":
+				group_rows.add_child(_make_bob_row("x", "bob x"))
+				group_rows.add_child(_make_bob_row("y", "bob y"))
+				group_rows.add_child(_make_bob_row("roll", "bob roll"))
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 2)
@@ -495,6 +516,80 @@ func _make_knob_row(key: String, entry: Dictionary) -> Control:
 	return row
 
 
+## one row for a user-authored camera bob expression.
+##
+## the player writes a Godot expression here. it is evaluated by the camera
+## rig every frame with phase, speed, ratio, slide and on_floor. the default
+## "0" means no bobbing at all.
+func _make_bob_row(axis: String, label: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
+
+	var name_label := _make_label(label, PANEL_FONT)
+	name_label.custom_minimum_size = Vector2(KNOB_LABEL_WIDTH, 0.0)
+	name_label.clip_text = true
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(name_label)
+
+	var edit := LineEdit.new()
+	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	edit.caret_blink = true
+	edit.select_all_on_focus = true
+	edit.context_menu_enabled = false
+	edit.editable = true
+	edit.add_theme_font_size_override("font_size", PANEL_FONT)
+	edit.add_theme_color_override("font_color", Color.WHITE)
+	edit.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	edit.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	edit.add_theme_stylebox_override("read_only", StyleBoxEmpty.new())
+	edit.text = String(_tweak.bob_expressions.get(axis, "0")) if _tweak != null else "0"
+	edit.tooltip_text = "a godot expression using phase, speed, ratio, slide, on_floor"
+	edit.text_submitted.connect(_on_bob_submitted.bind(axis))
+	edit.focus_exited.connect(_on_bob_submitted.bind(axis))
+	row.add_child(edit)
+	_bob_edits[axis] = edit
+
+	var reset_button := Button.new()
+	reset_button.theme_type_variation = "StudioCheck"
+	reset_button.focus_mode = Control.FOCUS_NONE
+	reset_button.custom_minimum_size = Vector2(9.0, 9.0)
+	reset_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	reset_button.tooltip_text = "reset to no bobbing"
+	reset_button.pressed.connect(_on_bob_reset.bind(axis))
+	row.add_child(reset_button)
+
+	return row
+
+
+## keeps a bob expression in the tuning table, live for the camera rig.
+func _on_bob_submitted(text: String, axis: String) -> void:
+	if _tweak == null:
+		return
+	_tweak.bob_expressions[axis] = text.strip_edges()
+	_refresh_status("bob %s saved" % axis)
+
+## clears one bob expression back to no bobbing.
+func _on_bob_reset(axis: String) -> void:
+	if _tweak == null:
+		return
+	_tweak.bob_expressions[axis] = "0"
+	var edit: LineEdit = _bob_edits.get(axis)
+	if edit != null:
+		edit.text = "0"
+	_refresh_status("bob %s reset" % axis)
+
+
+## pulls the bob text fields back to the tuning table after a profile load.
+func _sync_bob_edits() -> void:
+	if _tweak == null:
+		return
+	for axis in _bob_edits.keys():
+		var edit: LineEdit = _bob_edits[axis]
+		if edit != null:
+			edit.text = String(_tweak.bob_expressions.get(axis, "0"))
+
+
 ## switches the panel to one group of knobs.
 func _on_group_tab(group_name: String) -> void:
 	_active_group = group_name
@@ -576,6 +671,7 @@ func _load_saved_profile() -> void:
 		return
 	if _tweak.load_profile():
 		_sync_sliders()
+		_sync_bob_edits()
 		_refresh_status("loaded the saved profile")
 	else:
 		_refresh_status()
@@ -817,6 +913,7 @@ func _on_load() -> void:
 		return
 	if _tweak.load_profile():
 		_sync_sliders()
+		_sync_bob_edits()
 		_apply_all()
 		_refresh_status("loaded the saved profile")
 	else:

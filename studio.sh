@@ -17,6 +17,7 @@ usage: ./studio.sh [command]
   play     run the studio view in SB.01 with the speed HUD and the tuning panel (default)
   edit     open the SB.01 sandbox scene in the Godot editor
   studio   open studio/studio.tscn in the Godot editor
+  map [scene]  run the self-contained GUI map editor on a section scene
   test     run the headless test suite
   export   write the section data from the scenes
   check    check the section data against the scenes
@@ -50,6 +51,14 @@ case "$command" in
 	studio)
 		ensure_import
 		exec "$GODOT" --path . --editor res://studio/studio.tscn
+		;;
+	map)
+		ensure_import
+		shift
+		if [ "$#" -gt 0 ]; then
+			exec "$GODOT" --path . res://studio/map_editor.tscn -- "$@"
+		fi
+		exec "$GODOT" --path . res://studio/map_editor.tscn
 		;;
 	test)
 		ensure_import

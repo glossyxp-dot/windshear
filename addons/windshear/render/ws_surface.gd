@@ -40,6 +40,45 @@ static func make_material(albedo: Color) -> ShaderMaterial:
 	return material
 
 
+## loads a texture file, imported or not.
+##
+## the studio map editor can drop a raw picture into assets/textures while the
+## game is running, before the Godot editor ever imports it. an imported
+## resource is loaded the normal way. a raw file falls back to an image read
+## straight from disk.
+static func load_texture_file(path: String) -> Texture2D:
+	if path.is_empty():
+		return null
+	if ResourceLoader.exists(path):
+		var resource: Resource = load(path)
+		if resource is Texture2D:
+			return resource as Texture2D
+	if not FileAccess.file_exists(path):
+		return null
+	var image := Image.load_from_file(ProjectSettings.globalize_path(path))
+	if image == null or image.is_empty():
+		return null
+	return ImageTexture.create_from_image(image)
+
+
+## builds a material that wears a texture file instead of a flat colour.
+##
+## the path is a texture in the project, for example a rock photographed for
+## the platforms. the texture is pinned to the world so a stretched box keeps
+## its scale. pass the albedo colour as a tint on top of the picture.
+static func make_textured_material(texture_path: String, tint: Color = Color.WHITE,
+		world_space: bool = true) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = SURFACE_SHADER
+	material.set_shader_parameter("albedo_color", tint)
+	var texture := load_texture_file(texture_path)
+	if texture != null:
+		material.set_shader_parameter("albedo_texture", texture)
+	material.set_shader_parameter("use_albedo_texture", texture != null)
+	material.set_shader_parameter("texture_world_space", world_space)
+	return material
+
+
 ## every surface material below the given node
 ##
 ## the materials of a piece of the world are files in assets/materials. they are

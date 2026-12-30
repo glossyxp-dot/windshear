@@ -50,7 +50,7 @@ color = Color(1, 1, 1, 1)
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-55, -30, 0)
-light_energy = 3.5
+light_energy = 0.55
 shadow_enabled = true
 directional_shadow_max_distance = 60.0
 

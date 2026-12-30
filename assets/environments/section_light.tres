@@ -10,4 +10,4 @@ background_color = Color(0.043, 0.051, 0.078, 1)
 ; there. This is the light that keeps the room a room.
 ambient_light_source = 2
 ambient_light_color = Color(0.75, 0.8, 0.95, 1)
-ambient_light_energy = 1.5
+ambient_light_energy = 0.22

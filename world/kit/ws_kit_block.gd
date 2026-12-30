@@ -29,6 +29,9 @@
 extends Node3D
 class_name WSKitBlock
 
+## the surface shader and the materials built on it.
+const Surface := preload("res://addons/windshear/render/ws_surface.gd")
+
 ## what shape this piece is.
 enum Shape {
 	FLOOR,
@@ -56,6 +59,9 @@ const MATERIALS := {
 ## the smallest size a piece can have. anything thinner than this and the
 ## player falls through it.
 const MIN_SIZE := 0.05
+
+## the rock the platforms wear by default.
+const PLATFORM_TEXTURE := "res://assets/textures/platform_rock.jpg"
 
 ## what shape this piece is. changing it changes what the size means.
 @export var shape: Shape = Shape.FLOOR:
@@ -85,6 +91,15 @@ const MIN_SIZE := 0.05
 @export var palette: Palette = Palette.SURFACE:
 	set(value):
 		palette = value
+		_refresh()
+
+## a texture file the piece wears instead of the flat material colour.
+##
+## when set, the piece draws the picture on top of its palette colour, pinned
+## to the world so a stretched box keeps its scale. platforms wear the rock.
+@export_file("*.jpg", "*.png", "*.webp") var texture_path := "":
+	set(value):
+		texture_path = value
 		_refresh()
 
 ## whether the player can stand on this piece.
@@ -137,7 +152,7 @@ func _build_box(box_size: Vector3, offset: Vector3, tilt: float) -> void:
 	mesh_instance.name = "Mesh"
 	mesh_instance.mesh = BoxMesh.new()
 	(mesh_instance.mesh as BoxMesh).size = box_size
-	mesh_instance.material_override = MATERIALS[palette]
+	mesh_instance.material_override = _material_for(palette)
 	mesh_instance.position = offset
 	if not is_zero_approx(tilt):
 		mesh_instance.rotation.x = tilt
@@ -195,3 +210,16 @@ func _build_ramp() -> void:
 		-thickness * sine * 0.5 + run * 0.5)
 
 	_build_box(Vector3(width, thickness, slope_length), offset, -angle)
+
+
+## picks the material a piece wears.
+##
+## a texture path wins over the flat palette colour. the texture is pinned to
+## the world so a stretched block keeps its scale.
+func _material_for(which: Palette) -> ShaderMaterial:
+	if not texture_path.is_empty() and ResourceLoader.exists(texture_path):
+		return Surface.make_textured_material(texture_path, Color.WHITE, true)
+	if shape == Shape.PLATFORM and which == Palette.SURFACE \
+			and ResourceLoader.exists(PLATFORM_TEXTURE):
+		return Surface.make_textured_material(PLATFORM_TEXTURE, Color.WHITE, true)
+	return MATERIALS[which]

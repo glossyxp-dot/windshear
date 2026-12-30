@@ -165,6 +165,36 @@ const TUNABLES := {
 		"min": 10.0, "max": 89.0, "step": 1.0, "integer": false,
 		"default": Tuning.CAMERA_PITCH_LIMIT_DEG, "const": "CAMERA_PITCH_LIMIT_DEG",
 	},
+	"camera_fx_slide_drop": {
+		"label": "slide drop", "unit": "m", "group": "camera",
+		"min": 0.0, "max": 1.0, "step": 0.01, "integer": false,
+		"default": 0.0, "const": "",
+	},
+	"camera_fx_slide_push": {
+		"label": "slide push", "unit": "m", "group": "camera",
+		"min": 0.0, "max": 1.0, "step": 0.01, "integer": false,
+		"default": 0.0, "const": "",
+	},
+	"camera_fx_slide_roll": {
+		"label": "slide roll", "unit": "deg", "group": "camera",
+		"min": 0.0, "max": 30.0, "step": 0.5, "integer": false,
+		"default": 0.0, "const": "",
+	},
+	"camera_fx_land_dip": {
+		"label": "land dip", "unit": "m", "group": "camera",
+		"min": 0.0, "max": 1.0, "step": 0.01, "integer": false,
+		"default": 0.0, "const": "",
+	},
+	"camera_fx_jump_kick": {
+		"label": "jump kick", "unit": "m", "group": "camera",
+		"min": 0.0, "max": 1.0, "step": 0.01, "integer": false,
+		"default": 0.0, "const": "",
+	},
+	"camera_fx_smoothing": {
+		"label": "fx smoothing", "unit": "s", "group": "camera",
+		"min": 0.0, "max": 1.0, "step": 0.01, "integer": false,
+		"default": 0.1, "const": "",
+	},
 	"wall_kiss_fracture": {
 		"label": "fracture", "unit": "", "group": "wall-jump",
 		"min": 0.0, "max": 1.0, "step": 1.0, "integer": true, "flag": true,
@@ -250,7 +280,7 @@ const TUNABLES := {
 	"sun_energy": {
 		"label": "sun energy", "unit": "", "group": "world",
 		"min": 0.0, "max": 10.0, "step": 0.1, "integer": false,
-		"default": 3.5, "const": "",
+		"default": 0.55, "const": "",
 	},
 	"sun_pitch": {
 		"label": "sun pitch", "unit": "deg", "group": "world",
@@ -265,7 +295,7 @@ const TUNABLES := {
 	"ambient_energy": {
 		"label": "ambient", "unit": "", "group": "world",
 		"min": 0.0, "max": 5.0, "step": 0.05, "integer": false,
-		"default": 1.5, "const": "",
+		"default": 0.22, "const": "",
 	},
 	"fog_density": {
 		"label": "fog", "unit": "", "group": "world",
@@ -286,6 +316,17 @@ var overrides := {}
 
 ## the player's notes about this profile. they save with it.
 var notes := ""
+
+## the user-authored camera bob expressions, one per axis.
+##
+## each is a Godot expression the player wrote themselves. the camera rig
+## evaluates them with the current phase, speed, ratio, slide and on_floor.
+## the default "0" means no bobbing at all.
+var bob_expressions := {
+	"x": "0",
+	"y": "0",
+	"roll": "0",
+}
 
 
 ## the live value of one tunable.
@@ -341,6 +382,11 @@ func load_profile() -> bool:
 		if TUNABLES.has(key):
 			overrides[key] = float(saved[key])
 	notes = String(parsed.get("notes", ""))
+	var saved_expressions: Dictionary = parsed.get("bob_expressions", {})
+	if typeof(saved_expressions) == TYPE_DICTIONARY:
+		for key in bob_expressions.keys():
+			if saved_expressions.has(key):
+				bob_expressions[key] = String(saved_expressions[key])
 	return true
 
 
@@ -352,6 +398,7 @@ func save_profile() -> bool:
 	file.store_string(JSON.stringify({
 		"overrides": overrides,
 		"notes": notes,
+		"bob_expressions": bob_expressions,
 	}, "  "))
 	return true
 
