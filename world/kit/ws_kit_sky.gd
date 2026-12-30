@@ -29,6 +29,7 @@ const Surface := preload("res://addons/windshear/render/ws_surface.gd")
 enum Mode {
 	PROCEDURAL,
 	PANORAMA,
+	CUBEMAP,
 }
 
 ## the kind of sky this node makes.
@@ -124,13 +125,18 @@ func _refresh() -> void:
 	if sky == null:
 		sky = Sky.new()
 	if sky.sky_material == null:
-		if mode == Mode.PANORAMA and not texture_path.is_empty():
+		if mode == Mode.CUBEMAP and not texture_path.is_empty():
+			var cube_material := Surface.make_cubemap_sky_material(texture_path)
+			if cube_material != null:
+				sky.sky_material = cube_material
+		if sky.sky_material == null and mode == Mode.PANORAMA \
+				and not texture_path.is_empty():
 			var material := PanoramaSkyMaterial.new()
 			var texture := Surface.load_texture_file(texture_path, texture_resolution)
 			if texture != null:
 				material.panorama = texture
 			sky.sky_material = material
-		else:
+		if sky.sky_material == null:
 			var gradient := ProceduralSkyMaterial.new()
 			gradient.sky_top_color = sky_top_color
 			gradient.sky_horizon_color = sky_horizon_color

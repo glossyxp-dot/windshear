@@ -26,6 +26,8 @@ class_name WsSurface
 
 ## the surface shader itself
 const SURFACE_SHADER := preload("res://addons/windshear/render/ws_surface.gdshader")
+## the cubic skybox shader.
+const CUBEMAP_SKY_SHADER := preload("res://addons/windshear/render/ws_cubemap_sky.gdshader")
 
 
 ## builds a material that uses the surface shader
@@ -95,6 +97,45 @@ static func make_textured_material(texture_path: String, tint: Color = Color.WHI
 	var repeat := clampf(tiling, 0.01, 64.0)
 	material.set_shader_parameter("texture_scale", Vector3.ONE * repeat)
 	material.set_shader_parameter("texture_uv_scale", Vector2(repeat, repeat))
+	return material
+
+
+## builds a sky material from the six-face cubic template.
+##
+## the template is a 4x3 picture: the top row's last cell is the sky (+Y), the
+## middle row holds front (-Z), right (+X), back (+Z), left (-X), and the bottom
+## row's last cell is the ground (-Y). the other cells stay black. returns null
+## when the picture cannot be read.
+static func make_cubemap_sky_material(texture_path: String) -> ShaderMaterial:
+	var image: Image = null
+	if ResourceLoader.exists(texture_path):
+		var texture := load_texture_file(texture_path)
+		if texture != null:
+			image = texture.get_image()
+	if image == null and FileAccess.file_exists(texture_path):
+		image = Image.load_from_file(ProjectSettings.globalize_path(texture_path))
+	if image == null or image.is_empty():
+		return null
+	if image.is_compressed():
+		image.decompress()
+	var width := image.get_width()
+	var height := image.get_height()
+	var face := mini(width / 4, height / 3)
+	if face <= 0:
+		return null
+	# source cells: front, right, back, left; top and bottom live at column 3.
+	var front := image.get_region(Rect2i(0, face, face, face))
+	var right := image.get_region(Rect2i(face, face, face, face))
+	var back := image.get_region(Rect2i(face * 2, face, face, face))
+	var left := image.get_region(Rect2i(face * 3, face, face, face))
+	var top := image.get_region(Rect2i(face * 3, 0, face, face))
+	var bottom := image.get_region(Rect2i(face * 3, face * 2, face, face))
+	var images: Array[Image] = [right, left, top, bottom, back, front]
+	var cubemap := Cubemap.new()
+	cubemap.create_from_images(images)
+	var material := ShaderMaterial.new()
+	material.shader = CUBEMAP_SKY_SHADER
+	material.set_shader_parameter("cube_map", cubemap)
 	return material
 
 

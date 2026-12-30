@@ -257,6 +257,7 @@ var _piece_sky_fog_edit: LineEdit
 var _sky_mode_opt: OptionButton
 var _skybox_opt: OptionButton
 var _skybox_paths: Array = []
+var _skybox_kind_opt: OptionButton
 var _explorer_list: ItemList
 var _explorer_nodes: Array = []
 var _ladder_size_edits: Array = []
@@ -1087,7 +1088,11 @@ func _build_decal_group(col: VBoxContainer) -> void:
 func _build_sky_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"import a sky image to make and save a skybox, then apply a saved one"))
+	_skybox_kind_opt = _make_option(["panorama", "cubic 4x3"])
+	col.add_child(_labeled_row("kind", _skybox_kind_opt))
 	col.add_child(_button("skybox from image...", _open_sky_image_dialog))
+	col.add_child(_note_label(
+		"cubic template: assets/textures/skyboxes/cubic_sky_template.svg"))
 	_skybox_opt = _make_option(["none"])
 	col.add_child(_labeled_row("skybox", _skybox_opt))
 	col.add_child(_button("apply skybox", _apply_skybox_choice))
@@ -2691,10 +2696,19 @@ func _create_skybox_from_image(source: String) -> void:
 	if texture == null:
 		_set_status("could not load " + source.get_file())
 		return
-	var material := PanoramaSkyMaterial.new()
-	material.panorama = texture
 	var sky := Sky.new()
-	sky.sky_material = material
+	var use_cubic := _skybox_kind_opt != null \
+		and _skybox_kind_opt.selected == 1
+	if use_cubic:
+		var cube_material := Surface.make_cubemap_sky_material(dest)
+		if cube_material == null:
+			_set_status("cubic skybox image must use the 4x3 template layout")
+			return
+		sky.sky_material = cube_material
+	else:
+		var material := PanoramaSkyMaterial.new()
+		material.panorama = texture
+		sky.sky_material = material
 	var directory := "res://data/skyboxes"
 	DirAccess.make_dir_recursive_absolute(
 		ProjectSettings.globalize_path(directory))
