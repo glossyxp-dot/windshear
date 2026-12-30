@@ -213,7 +213,7 @@ var _vehicle_size_edits: Array = []
 var _vehicle_speed_edit: LineEdit
 var _vehicle_travel_edit: LineEdit
 var _view_layer: CanvasLayer
-var _viewport_container: SubViewportContainer
+var _viewport_container: TextureRect
 var _subviewport: SubViewport
 
 
@@ -249,9 +249,11 @@ func _build_view() -> void:
 	_view_layer.name = "ViewLayer"
 	_view_layer.layer = 0
 	add_child(_view_layer)
-	_viewport_container = SubViewportContainer.new()
+	_viewport_container = TextureRect.new()
 	_viewport_container.name = "ViewportContainer"
-	_viewport_container.stretch = true
+	_viewport_container.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_viewport_container.stretch_mode = TextureRect.STRETCH_SCALE
+	_viewport_container.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_viewport_container.anchor_left = 0.0
 	_viewport_container.anchor_top = 0.0
 	_viewport_container.anchor_right = 1.0
@@ -267,7 +269,24 @@ func _build_view() -> void:
 	_subviewport.own_world_3d = false
 	_subviewport.handle_input_locally = false
 	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	_viewport_container.add_child(_subviewport)
+	_view_layer.add_child(_subviewport)
+	_viewport_container.texture = _subviewport.get_texture()
+	get_viewport().size_changed.connect(_sync_viewport_size)
+	_sync_viewport_size.call_deferred()
+
+
+## keeps the 3D subviewport at the full pixel resolution of its part of the
+## window. the texture is drawn with linear filtering at the correct size, so
+## there is no low-density buffer in the editor.
+func _sync_viewport_size() -> void:
+	if _viewport_container == null or _subviewport == null:
+		return
+	var base := _viewport_container.size
+	if base.x <= 1.0 or base.y <= 1.0:
+		base = get_viewport().get_visible_rect().size - Vector2(PANEL_WIDTH, 0.0)
+	_subviewport.size = Vector2i(
+		maxi(int(round(base.x * 2.0)), 1),
+		maxi(int(round(base.y * 2.0)), 1))
 
 
 ## the mouse position inside the 3D view, in the viewport's own pixels.
