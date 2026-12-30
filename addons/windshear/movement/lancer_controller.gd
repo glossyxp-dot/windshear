@@ -227,15 +227,13 @@ func _gather_input() -> void:
 		_input.jump_pressed = Input.is_action_just_pressed("jump")
 		_input.jump_held = Input.is_action_pressed("jump")
 		_input.jump_released = Input.is_action_just_released("jump")
-		# sprint is its own button. Ctrl crouches while walking and starts
-		# the momentum slide while sprinting.
+		# sprint is its own button. Ctrl only crouches. Q slides, and the
+		# simulation still requires enough ground speed for the slide.
 		var sprint := Input.is_action_pressed("sprint")
-		var slip_pressed := Input.is_action_just_pressed("slip")
-		var slip_held := Input.is_action_pressed("slip")
 		_input.sprint_held = sprint
-		_input.crouch_held = slip_held and not sprint
-		_input.slip_pressed = slip_pressed and sprint
-		_input.slip_held = slip_held and sprint
+		_input.crouch_held = Input.is_action_pressed("slip")
+		_input.slip_pressed = Input.is_action_just_pressed("slide")
+		_input.slip_held = Input.is_action_pressed("slide")
 		_input.camera_yaw = _camera_yaw()
 	_input.on_floor = is_on_floor()
 	_input.wall_contact = is_on_wall()

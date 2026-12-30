@@ -69,7 +69,8 @@ func _joy_axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
 ## w / s    walk forward, walk back
 ## a / D    strafe left, strafe right
 ## shift    sprint
-## ctrl     crouch while walking, slide while sprinting
+## ctrl     crouch
+## q        slide while moving above the slide speed
 ## space    jump
 ## q        ledge grab
 ## e        interact
@@ -98,7 +99,8 @@ func _bindings() -> Dictionary:
 		"jump": [_key(KEY_SPACE), _joy_button(JOY_BUTTON_A)],
 		"sprint": [_key(KEY_SHIFT), _joy_button(JOY_BUTTON_LEFT_SHOULDER)],
 		"slip": [_key(KEY_CTRL), _joy_button(JOY_BUTTON_B)],
-		"ledge_grab": [_key(KEY_Q), _joy_button(JOY_BUTTON_X)],
+		"slide": [_key(KEY_Q), _joy_button(JOY_BUTTON_X)],
+		"ledge_grab": [_key(KEY_G), _joy_button(JOY_BUTTON_LEFT_STICK)],
 		"interact": [_key(KEY_E), _joy_button(JOY_BUTTON_Y)],
 		"filament": [_key(KEY_F), _joy_button(JOY_BUTTON_RIGHT_SHOULDER)],
 		"primary_fire": [_mouse(MOUSE_BUTTON_LEFT), _joy_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)],

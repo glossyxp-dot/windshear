@@ -23,7 +23,7 @@ usage: ./studio.sh [command]
   check    check the section data against the scenes
 
 in play:
-  WASD move, Ctrl slide, Space jump, mouse look
+  WASD move, Shift sprint, Ctrl crouch, Q slide at speed, Space jump, mouse look
   R        back to the start checkpoint
   P        open or close the movement panel (live knobs, save, load, reset)
   Esc      give the mouse back, click the room to take it again
