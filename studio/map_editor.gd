@@ -213,8 +213,7 @@ var _vehicle_travel_edit: LineEdit
 var _view_layer: CanvasLayer
 var _viewport_container: SubViewportContainer
 var _subviewport: SubViewport
-var _low_pixel_density := true
-var _pixel_btn: Button
+
 
 
 func _ready() -> void:
@@ -267,35 +266,22 @@ func _build_view() -> void:
 	_subviewport.handle_input_locally = false
 	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_viewport_container.add_child(_subviewport)
-	_viewport_container.resized.connect(_apply_pixel_density)
-	_apply_pixel_density()
+	_viewport_container.resized.connect(_sync_viewport_size)
+	_sync_viewport_size()
 
 
-## switches the 3D view between the chunky low-density buffer and the full
-## density window buffer.
-func _apply_pixel_density() -> void:
+## keeps the 3D subviewport at the full density of the window.
+func _sync_viewport_size() -> void:
 	if _viewport_container == null or _subviewport == null:
 		return
 	var base := _viewport_container.size
 	if base.x <= 1.0 or base.y <= 1.0:
 		base = Vector2(480.0 - PANEL_WIDTH, 270.0)
-	var factor := 1.5 if _low_pixel_density else 2.0
 	_viewport_container.stretch = false
 	_subviewport.size = Vector2i(
-		maxi(int(round(base.x * factor)), 1),
-		maxi(int(round(base.y * factor)), 1))
-	_viewport_container.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST \
-		if _low_pixel_density else CanvasItem.TEXTURE_FILTER_LINEAR
-
-
-## toggles the low pixel density buffer.
-func _toggle_pixel_density() -> void:
-	_low_pixel_density = not _low_pixel_density
-	_apply_pixel_density()
-	if _pixel_btn != null:
-		_pixel_btn.text = "pixel density: low" if _low_pixel_density \
-			else "pixel density: full"
-	_set_status("pixel density " + ("low" if _low_pixel_density else "full"))
+		maxi(int(round(base.x * 2.0)), 1),
+		maxi(int(round(base.y * 2.0)), 1))
+	_viewport_container.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
 ## the mouse position inside the 3D view, in the viewport's own pixels.
@@ -945,9 +931,6 @@ func _build_scene_group(col: VBoxContainer) -> void:
 	_snap_btn.pressed.connect(_on_snap_toggled)
 	snap_row.add_child(_snap_btn)
 	col.add_child(_note_label("snap applies to nudges and arrow steps"))
-	_pixel_btn = _button("pixel density: low", _toggle_pixel_density)
-	col.add_child(_pixel_btn)
-	col.add_child(_note_label("B toggles the chunky low-density buffer"))
 
 
 ## a row with a name and an editable value field; returns the text box.
@@ -2665,9 +2648,6 @@ func _handle_shortcut(key: InputEventKey) -> bool:
 			return true
 		KEY_F5:
 			_save_scene()
-			return true
-		KEY_B:
-			_toggle_pixel_density()
 			return true
 		KEY_LEFT:
 			_nudge(Vector3(-1.0, 0.0, 0.0))

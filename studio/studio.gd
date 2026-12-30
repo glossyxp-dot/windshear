@@ -167,12 +167,7 @@ var _map_tile_edit: LineEdit
 var _map_tint_edit: LineEdit
 var _studio_fx_opt: OptionButton
 var _studio_fx: Array = []
-var _low_pixel_density := true
-var _pixel_btn: Button
-var _pixel_layer: CanvasLayer
-var _pixel_rect: TextureRect
-var _pixel_viewport: SubViewport
-var _pixel_camera: Camera3D
+
 
 
 func _ready() -> void:
@@ -188,8 +183,6 @@ func _ready() -> void:
 	_refresh_section_labels()
 	_refresh_hud()
 	_setup_camera_fx()
-	_build_pixel_view()
-	_apply_pixel_density()
 
 
 ## wires the studio-only camera rig onto the view camera.
@@ -588,83 +581,6 @@ func _build_map_group(rows_root: VBoxContainer) -> void:
 	var clear_fx_button := _make_panel_button("clear fx")
 	clear_fx_button.pressed.connect(_clear_studio_particles)
 	fx_buttons.add_child(clear_fx_button)
-	_pixel_btn = _make_panel_button("pixel density: low", PANEL_FONT)
-	_pixel_btn.pressed.connect(_toggle_pixel_density)
-	group_rows.add_child(_pixel_btn)
-	group_rows.add_child(_make_label("B toggles the chunky low-density buffer", STAT_FONT))
-
-
-## builds the sharp low-resolution 3D view.
-##
-## the studio's main camera still drives the world. a second camera in a
-## 720x405 SubViewport copies its transform each frame, and the texture is drawn
-## with nearest filtering so the low density mode is chunky and sharp instead of
-## blurred.
-func _build_pixel_view() -> void:
-	if _pixel_viewport != null or _camera == null:
-		return
-	_pixel_layer = CanvasLayer.new()
-	_pixel_layer.name = "PixelLayer"
-	_pixel_layer.layer = 0
-	add_child(_pixel_layer)
-	_pixel_rect = TextureRect.new()
-	_pixel_rect.name = "PixelView"
-	_pixel_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_pixel_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_pixel_rect.stretch_mode = TextureRect.STRETCH_SCALE
-	_pixel_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_pixel_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pixel_layer.add_child(_pixel_rect)
-	_pixel_viewport = SubViewport.new()
-	_pixel_viewport.name = "PixelViewport"
-	_pixel_viewport.size = Vector2i(720, 405)
-	_pixel_viewport.own_world_3d = false
-	_pixel_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(_pixel_viewport)
-	_pixel_camera = Camera3D.new()
-	_pixel_camera.name = "PixelCamera"
-	_pixel_camera.current = true
-	_pixel_camera.fov = _camera.fov
-	_pixel_camera.near = _camera.near
-	_pixel_camera.far = _camera.far
-	_pixel_camera.keep_aspect = _camera.keep_aspect
-	_pixel_viewport.add_child(_pixel_camera)
-	_pixel_rect.texture = _pixel_viewport.get_texture()
-	_sync_pixel_camera()
-
-
-## copies the player's camera onto the low-density camera.
-func _sync_pixel_camera() -> void:
-	if _pixel_camera == null or _camera == null:
-		return
-	_pixel_camera.global_transform = _camera.global_transform
-	_pixel_camera.fov = _camera.fov
-	_pixel_camera.near = _camera.near
-	_pixel_camera.far = _camera.far
-
-
-## switches the studio 3D view between low and full pixel density.
-func _apply_pixel_density() -> void:
-	if _pixel_viewport == null:
-		return
-	_pixel_rect.visible = _low_pixel_density
-	if _low_pixel_density:
-		_sync_pixel_camera()
-
-
-func _process(_delta: float) -> void:
-	if _low_pixel_density:
-		_sync_pixel_camera()
-
-
-## toggles the low pixel density mode.
-func _toggle_pixel_density() -> void:
-	_low_pixel_density = not _low_pixel_density
-	_apply_pixel_density()
-	if _pixel_btn != null:
-		_pixel_btn.text = "pixel density: low" if _low_pixel_density \
-			else "pixel density: full"
-	_refresh_status("pixel density " + ("low" if _low_pixel_density else "full"))
 
 
 ## one small value field in the map tab.
@@ -1587,11 +1503,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_panel_open(not _panel_open)
 		get_viewport().set_input_as_handled()
 		return
-	if key_event != null and key_event.pressed and not key_event.echo \
-			and key_event.physical_keycode == KEY_B:
-		_toggle_pixel_density()
-		get_viewport().set_input_as_handled()
-		return
+
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed and not _panel_open:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
