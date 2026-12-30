@@ -14,8 +14,8 @@ usage() {
 	cat <<'EOF'
 usage: ./studio.sh [command]
 
-  edit     open the SB.01 sandbox scene in the Godot editor (default)
-  play     run the studio view in SB.01 with the speed HUD and the tuning panel
+  play     run the studio view in SB.01 with the speed HUD and the tuning panel (default)
+  edit     open the SB.01 sandbox scene in the Godot editor
   studio   open studio/studio.tscn in the Godot editor
   test     run the headless test suite
   export   write the section data from the scenes
@@ -36,7 +36,7 @@ ensure_import() {
 	fi
 }
 
-command="${1:-edit}"
+command="${1:-play}"
 
 case "$command" in
 	edit)
