@@ -95,6 +95,9 @@ var _fp_pos := Vector3(0.0, 1.6, 0.0)
 var _fp_rot := Vector3.ZERO
 var _camera_marker: MeshInstance3D
 var _camera_view_button: Button
+var _world_environment: WorldEnvironment
+var _skybox_opt: OptionButton
+var _skybox_paths: Array = []
 
 # rig controls
 var _bone_opt: OptionButton
@@ -153,8 +156,48 @@ func _ready() -> void:
 		_new_weapon_slot(),
 	]
 	_refresh_ui()
+	_refresh_skybox_list()
 	add_child(ToolSplash.new())
 	_set_status("open a model to begin")
+
+
+## lists the skyboxes made by the skybox creator.
+func _refresh_skybox_list() -> void:
+	if _skybox_opt == null:
+		return
+	_skybox_opt.clear()
+	_skybox_paths.clear()
+	_skybox_opt.add_item("none")
+	_skybox_paths.append("")
+	var dir := DirAccess.open("res://data/skyboxes")
+	if dir == null:
+		return
+	for raw_file in dir.get_files():
+		var file_name := str(raw_file)
+		if not file_name.ends_with(".tres"):
+			continue
+		_skybox_opt.add_item(file_name.get_basename())
+		_skybox_paths.append("res://data/skyboxes/" + file_name)
+
+
+## applies a saved skybox to the character preview.
+func _apply_character_skybox() -> void:
+	if _skybox_opt == null or _skybox_paths.is_empty():
+		return
+	var index := _skybox_opt.selected
+	if index <= 0 or index >= _skybox_paths.size():
+		_set_status("pick a saved skybox first")
+		return
+	var path := str(_skybox_paths[index])
+	var loaded := ResourceLoader.load(path, "",
+		ResourceLoader.CACHE_MODE_IGNORE)
+	if not (loaded is Sky) or _world_environment == null \
+			or _world_environment.environment == null:
+		_set_status("could not load " + path.get_file())
+		return
+	_world_environment.environment.background_mode = Environment.BG_SKY
+	_world_environment.environment.sky = loaded as Sky
+	_set_status("skybox " + path.get_file().get_basename())
 
 
 ## a fresh weapon slot record.
@@ -259,6 +302,7 @@ func _build_environment() -> void:
 	var world_environment := WorldEnvironment.new()
 	world_environment.name = "EditorEnvironment"
 	world_environment.environment = environment
+	_world_environment = world_environment
 	_subviewport.add_child(world_environment)
 
 
@@ -598,6 +642,22 @@ func _build_setup_group(col: VBoxContainer) -> void:
 		"save the model path, pose, camera and weapons as a small setup file"))
 	col.add_child(_button("save setup...", _open_save_setup_dialog))
 	col.add_child(_button("load setup...", _open_load_setup_dialog))
+	col.add_child(_note_label("preview skybox"))
+	var sky_row := HBoxContainer.new()
+	sky_row.add_theme_constant_override("separation", 2)
+	col.add_child(sky_row)
+	_skybox_opt = OptionButton.new()
+	_skybox_opt.focus_mode = Control.FOCUS_NONE
+	_skybox_opt.custom_minimum_size = Vector2(0.0, BUTTON_HEIGHT)
+	_skybox_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_skybox_opt.add_theme_font_size_override("font_size", PANEL_FONT)
+	sky_row.add_child(_skybox_opt)
+	var apply_sky := _button("apply")
+	apply_sky.pressed.connect(_apply_character_skybox)
+	sky_row.add_child(apply_sky)
+	var refresh_sky := _button("refresh")
+	refresh_sky.pressed.connect(_refresh_skybox_list)
+	sky_row.add_child(refresh_sky)
 	col.add_child(_note_label(
 		"this file is the hand-off from the tool to the game"))
 

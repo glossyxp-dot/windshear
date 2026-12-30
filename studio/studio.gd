@@ -169,6 +169,8 @@ var _map_tile_edit: LineEdit
 var _map_tint_edit: LineEdit
 var _studio_fx_opt: OptionButton
 var _studio_fx: Array = []
+var _skybox_opt: OptionButton
+var _skybox_paths: Array = []
 
 
 
@@ -185,6 +187,7 @@ func _ready() -> void:
 	_refresh_section_labels()
 	_refresh_hud()
 	_setup_camera_fx()
+	_refresh_skybox_list()
 	add_child(ToolSplash.new())
 
 
@@ -584,6 +587,65 @@ func _build_map_group(rows_root: VBoxContainer) -> void:
 	var clear_fx_button := _make_panel_button("clear fx")
 	clear_fx_button.pressed.connect(_clear_studio_particles)
 	fx_buttons.add_child(clear_fx_button)
+
+	var sky_row := HBoxContainer.new()
+	sky_row.add_theme_constant_override("separation", 2)
+	group_rows.add_child(sky_row)
+	_skybox_opt = OptionButton.new()
+	_skybox_opt.focus_mode = Control.FOCUS_NONE
+	_skybox_opt.custom_minimum_size = Vector2(0.0, BUTTON_HEIGHT)
+	_skybox_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_skybox_opt.add_theme_font_size_override("font_size", PANEL_FONT)
+	sky_row.add_child(_skybox_opt)
+	var apply_sky := _make_panel_button("skybox")
+	apply_sky.tooltip_text = "apply a saved skybox to the running map"
+	apply_sky.pressed.connect(_apply_studio_skybox)
+	sky_row.add_child(apply_sky)
+	var refresh_sky := _make_panel_button("refresh")
+	refresh_sky.pressed.connect(_refresh_skybox_list)
+	sky_row.add_child(refresh_sky)
+
+
+## shows the saved skyboxes from the skybox creator.
+func _refresh_skybox_list() -> void:
+	if _skybox_opt == null:
+		return
+	_skybox_opt.clear()
+	_skybox_paths.clear()
+	_skybox_opt.add_item("none")
+	_skybox_paths.append("")
+	var dir := DirAccess.open("res://data/skyboxes")
+	if dir == null:
+		return
+	for raw_file in dir.get_files():
+		var file_name := str(raw_file)
+		if not file_name.ends_with(".tres"):
+			continue
+		_skybox_opt.add_item(file_name.get_basename())
+		_skybox_paths.append("res://data/skyboxes/" + file_name)
+
+
+## applies a skybox made by the skybox creator to the running world.
+func _apply_studio_skybox() -> void:
+	if _skybox_opt == null or _skybox_paths.is_empty():
+		return
+	var index := _skybox_opt.selected
+	if index <= 0 or index >= _skybox_paths.size():
+		_refresh_status("pick a saved skybox first")
+		return
+	var path := str(_skybox_paths[index])
+	var loaded := ResourceLoader.load(path, "",
+		ResourceLoader.CACHE_MODE_IGNORE)
+	if not (loaded is Sky):
+		_refresh_status("could not load " + path.get_file())
+		return
+	var world_env := get_node_or_null("Environment") as WorldEnvironment
+	if world_env == null or world_env.environment == null:
+		_refresh_status("no environment to put the skybox on")
+		return
+	world_env.environment.background_mode = Environment.BG_SKY
+	world_env.environment.sky = loaded as Sky
+	_refresh_status("skybox " + path.get_file().get_basename())
 
 
 ## one small value field in the map tab.

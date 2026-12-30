@@ -1,0 +1,507 @@
+# WindShear — the skybox creator
+# Copyright (C) 2026 the WindShear contributors
+#
+# This program is free software; you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the
+# Free Software Foundation; either version 2 of the License, or (at your
+# option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+# or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+# for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program; if not, see <https://www.gnu.org/licenses/>.
+##
+## the dedicated skybox maker. import a panorama or a 4x3 cubic template picture,
+## see it around the camera at once, and save it as a Sky resource in
+## data/skyboxes. every other tool reads that same folder.
+extends Node3D
+
+const StudioTheme := preload("res://studio/studio_theme.gd")
+const Surface := preload("res://addons/windshear/render/ws_surface.gd")
+const ToolSplash := preload("res://studio/tool_splash.gd")
+
+const PANEL_WIDTH := 228.0
+const PANEL_FONT := 7
+const TITLE_FONT := 8
+const STAT_FONT := 7
+const BUTTON_HEIGHT := 14.0
+const ROW_HEIGHT := 17.0
+const FIELD_HEIGHT := 16.0
+const LABEL_WIDTH := 42.0
+const SKYBOX_DIR := "res://data/skyboxes"
+const CUBIC_TEMPLATE := "res://assets/textures/skyboxes/cubic_sky_template.png"
+
+var _theme: Theme
+var _camera: Camera3D
+var _environment: Environment
+var _preview_environment: WorldEnvironment
+var _viewport_container: TextureRect
+var _subviewport: SubViewport
+var _status: Label
+var _source_label: Label
+var _mode_opt: OptionButton
+var _name_edit: LineEdit
+var _library_opt: OptionButton
+var _library_paths: Array = []
+var _file_dialog: FileDialog
+var _dialog_action := ""
+var _current_sky: Sky = null
+var _source_path := ""
+var _yaw := 0.0
+var _auto_rotate := true
+var _auto_button: Button
+var _yaw_speed := 0.12
+
+
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_build_view()
+	_build_camera()
+	_build_environment()
+	_build_scene_markers()
+	_build_ui()
+	_build_file_dialog()
+	_refresh_library()
+	_apply_default_sky()
+	add_child(ToolSplash.new())
+
+
+func _build_view() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "ViewLayer"
+	layer.layer = 0
+	add_child(layer)
+	_viewport_container = TextureRect.new()
+	_viewport_container.name = "ViewportContainer"
+	_viewport_container.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_viewport_container.stretch_mode = TextureRect.STRETCH_SCALE
+	_viewport_container.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_viewport_container.anchor_left = 0.0
+	_viewport_container.anchor_top = 0.0
+	_viewport_container.anchor_right = 1.0
+	_viewport_container.anchor_bottom = 1.0
+	_viewport_container.offset_left = 0.0
+	_viewport_container.offset_top = 0.0
+	_viewport_container.offset_right = -PANEL_WIDTH
+	_viewport_container.offset_bottom = 0.0
+	_viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_viewport_container)
+	_subviewport = SubViewport.new()
+	_subviewport.name = "SkyPreview"
+	_subviewport.own_world_3d = false
+	_subviewport.handle_input_locally = false
+	_subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	layer.add_child(_subviewport)
+	_viewport_container.texture = _subviewport.get_texture()
+	get_window().size_changed.connect(_sync_viewport_size)
+	_sync_viewport_size.call_deferred()
+
+
+func _sync_viewport_size() -> void:
+	if _viewport_container == null or _subviewport == null:
+		return
+	var base := _viewport_container.size
+	if base.x <= 1.0 or base.y <= 1.0:
+		base = get_viewport().get_visible_rect().size
+	var visible := get_viewport().get_visible_rect().size
+	var factor := 1.0
+	if visible.x > 0.0 and visible.y > 0.0:
+		factor = maxf(1.0, maxf(
+			float(get_window().size.x) / visible.x,
+			float(get_window().size.y) / visible.y))
+	_subviewport.size = Vector2i(
+		maxi(int(round(base.x * factor)), 1),
+		maxi(int(round(base.y * factor)), 1))
+
+
+func _build_camera() -> void:
+	_camera = Camera3D.new()
+	_camera.name = "PreviewCamera"
+	_camera.fov = 80.0
+	_camera.far = 500.0
+	_subviewport.add_child(_camera)
+	_camera.position = Vector3(0.0, 1.7, 0.0)
+	_camera.rotation = Vector3(0.05, 0.0, 0.0)
+
+
+func _build_environment() -> void:
+	_environment = Environment.new()
+	_environment.background_mode = Environment.BG_SKY
+	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_environment.ambient_light_color = Color(0.75, 0.8, 0.86)
+	_environment.ambient_light_energy = 0.35
+	_preview_environment = WorldEnvironment.new()
+	_preview_environment.name = "PreviewEnvironment"
+	_preview_environment.environment = _environment
+	_subviewport.add_child(_preview_environment)
+	var sun := DirectionalLight3D.new()
+	sun.name = "PreviewSun"
+	sun.rotation_degrees = Vector3(-40.0, -30.0, 0.0)
+	sun.light_energy = 0.7
+	_subviewport.add_child(sun)
+
+
+## a small horizon platform so the sky has something to sit behind.
+func _build_scene_markers() -> void:
+	var ground := MeshInstance3D.new()
+	var ground_mesh := BoxMesh.new()
+	ground_mesh.size = Vector3(30.0, 0.2, 30.0)
+	ground.mesh = ground_mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.18, 0.22, 0.24, 1.0)
+	ground.material_override = material
+	ground.position = Vector3(0.0, -0.6, 0.0)
+	_subviewport.add_child(ground)
+	for i in 3:
+		var box := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.7, 0.7, 0.7)
+		box.mesh = mesh
+		var box_material := StandardMaterial3D.new()
+		box_material.albedo_color = Color(0.55, 0.6, 0.65, 1.0)
+		box.material_override = box_material
+		box.position = Vector3(-2.0 + float(i) * 2.0, 0.0, -2.0)
+		_subviewport.add_child(box)
+
+
+func _build_ui() -> void:
+	_theme = StudioTheme.build()
+	var layer := CanvasLayer.new()
+	layer.name = "SkyUI"
+	layer.layer = 2
+	add_child(layer)
+	var root := Control.new()
+	root.name = "Root"
+	root.theme = _theme
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+
+	var panel_root := Control.new()
+	panel_root.name = "PanelRoot"
+	panel_root.anchor_left = 1.0
+	panel_root.anchor_right = 1.0
+	panel_root.anchor_top = 0.0
+	panel_root.anchor_bottom = 1.0
+	panel_root.offset_left = -PANEL_WIDTH
+	panel_root.offset_right = 0.0
+	panel_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(panel_root)
+
+	var panel := PanelContainer.new()
+	panel.theme = _theme
+	panel_root.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	panel.add_child(column)
+	var title := _label("skybox creator", TITLE_FONT)
+	column.add_child(title)
+	_source_label = _note_label("no skybox loaded")
+	column.add_child(_source_label)
+
+	_mode_opt = _make_option(["panorama", "cubic 4x3"])
+	column.add_child(_labeled_row("kind", _mode_opt))
+	column.add_child(_button("import image...", _open_image_dialog))
+	column.add_child(_button("use cubic template", _use_cubic_template))
+	_name_edit = _labeled_field_row(column, "name", "my_skybox")
+	column.add_child(_button("save skybox", _save_skybox))
+	column.add_child(_note_label(
+		"pictures are copied into assets/textures/skyboxes; saved skyboxes go to data/skyboxes"))
+
+	_library_opt = _make_option(["none"])
+	column.add_child(_labeled_row("library", _library_opt))
+	var lib_row := HBoxContainer.new()
+	lib_row.add_theme_constant_override("separation", 2)
+	column.add_child(lib_row)
+	var load_button := _button("load skybox")
+	load_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	load_button.pressed.connect(_load_library_skybox)
+	lib_row.add_child(load_button)
+	var refresh_button := _button("refresh")
+	refresh_button.pressed.connect(_refresh_library)
+	lib_row.add_child(refresh_button)
+
+	_auto_button = _button("spin: on")
+	_auto_button.toggle_mode = true
+	_auto_button.button_pressed = true
+	_auto_button.pressed.connect(_on_spin_toggled)
+	column.add_child(_auto_button)
+	_status = _note_label("")
+	column.add_child(_status)
+
+
+func _label(text: String, font_size: int = PANEL_FONT) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Color.WHITE)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _note_label(text: String) -> Label:
+	var label := _label(text, STAT_FONT)
+	label.add_theme_color_override("font_color", Color(0.84, 0.84, 0.84))
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+
+func _row_label(text: String) -> Label:
+	var label := _label(text, PANEL_FONT)
+	label.custom_minimum_size = Vector2(LABEL_WIDTH, 0.0)
+	label.clip_text = true
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return label
+
+
+func _labeled_row(text: String, content: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
+	row.add_child(_row_label(text))
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(content)
+	return row
+
+
+func _labeled_field_row(col: VBoxContainer, label: String, text: String) -> LineEdit:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
+	row.add_child(_row_label(label))
+	var field := PanelContainer.new()
+	field.theme_type_variation = "StudioField"
+	field.custom_minimum_size = Vector2(0.0, FIELD_HEIGHT)
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(field)
+	var edit := LineEdit.new()
+	edit.text = text
+	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	edit.add_theme_font_size_override("font_size", PANEL_FONT)
+	edit.add_theme_color_override("font_color", Color.WHITE)
+	edit.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	edit.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	field.add_child(edit)
+	col.add_child(row)
+	return edit
+
+
+func _button(text: String, callback: Callable = Callable()) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", PANEL_FONT)
+	button.custom_minimum_size = Vector2(0.0, BUTTON_HEIGHT)
+	if callback.is_valid():
+		button.pressed.connect(callback)
+	return button
+
+
+func _make_option(items: Array) -> OptionButton:
+	var option := OptionButton.new()
+	option.focus_mode = Control.FOCUS_NONE
+	option.custom_minimum_size = Vector2(0.0, BUTTON_HEIGHT)
+	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	option.add_theme_font_size_override("font_size", PANEL_FONT)
+	for item in items:
+		option.add_item(str(item))
+	return option
+
+
+func _build_file_dialog() -> void:
+	_file_dialog = FileDialog.new()
+	_file_dialog.name = "FileDialog"
+	_file_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	_file_dialog.use_native_dialog = false
+	_file_dialog.current_dir = ProjectSettings.globalize_path("res://")
+	_file_dialog.filters = PackedStringArray([
+		"*.jpg, *.jpeg, *.png, *.webp ; sky images",
+	])
+	add_child(_file_dialog)
+	_file_dialog.file_selected.connect(_on_file_selected)
+
+
+func _open_image_dialog() -> void:
+	if _file_dialog == null:
+		return
+	_dialog_action = "image"
+	_file_dialog.title = "skybox image"
+	_file_dialog.popup_centered_ratio(0.8)
+
+
+func _on_file_selected(path: String) -> void:
+	if _dialog_action == "image":
+		_import_image(path)
+
+
+func _import_image(source: String) -> void:
+	var ext := source.get_extension().to_lower()
+	if ext != "jpg" and ext != "jpeg" and ext != "png" and ext != "webp":
+		_set_status("skybox must be .jpg, .png or .webp")
+		return
+	var dest := _copy_into_sky_folder(source)
+	if dest.is_empty():
+		_set_status("could not read " + source.get_file())
+		return
+	var cubic := _mode_opt != null and _mode_opt.selected == 1
+	_preview_from_file(dest, cubic)
+
+
+func _use_cubic_template() -> void:
+	_mode_opt.selected = 1
+	_preview_from_file(CUBIC_TEMPLATE, true)
+
+
+func _preview_from_file(path: String, cubic: bool) -> void:
+	var sky := _build_sky_from_file(path, cubic)
+	if sky == null:
+		_set_status("could not build the skybox from " + path.get_file())
+		return
+	_source_path = path
+	_current_sky = sky
+	_show_sky(sky)
+	if _name_edit != null:
+		_name_edit.text = path.get_file().get_basename()
+	if _source_label != null:
+		_source_label.text = ("cubic: " if cubic else "panorama: ") + path.get_file()
+	_set_status("previewing " + path.get_file())
+
+
+func _build_sky_from_file(path: String, cubic: bool) -> Sky:
+	if cubic:
+		var material := Surface.make_cubemap_sky_material(path)
+		if material == null:
+			return null
+		var sky := Sky.new()
+		sky.sky_material = material
+		return sky
+	var texture := Surface.load_texture_file(path)
+	if texture == null:
+		return null
+	var material := PanoramaSkyMaterial.new()
+	material.panorama = texture
+	var sky := Sky.new()
+	sky.sky_material = material
+	return sky
+
+
+func _show_sky(sky: Sky) -> void:
+	if _environment == null:
+		return
+	_environment.background_mode = Environment.BG_SKY
+	_environment.sky = sky
+
+
+func _apply_default_sky() -> void:
+	var material := ProceduralSkyMaterial.new()
+	material.sky_top_color = Color(0.38, 0.56, 0.75)
+	material.sky_horizon_color = Color(0.78, 0.82, 0.86)
+	var sky := Sky.new()
+	sky.sky_material = material
+	_current_sky = sky
+	_show_sky(sky)
+
+
+func _save_skybox() -> void:
+	if _current_sky == null:
+		_set_status("import a skybox first")
+		return
+	var name_text := "my_skybox"
+	if _name_edit != null:
+		name_text = _name_edit.text.strip_edges()
+	if name_text.is_empty():
+		name_text = "my_skybox"
+	if name_text.ends_with(".tres"):
+		name_text = name_text.get_basename()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SKYBOX_DIR))
+	var target := SKYBOX_DIR.path_join(name_text + "_sky.tres")
+	if ResourceSaver.save(_current_sky, target) != OK:
+		_set_status("could not save the skybox")
+		return
+	_refresh_library()
+	_set_status("saved " + target.get_file())
+
+
+func _refresh_library() -> void:
+	if _library_opt == null:
+		return
+	_library_opt.clear()
+	_library_paths.clear()
+	_library_opt.add_item("none")
+	_library_paths.append("")
+	var dir := DirAccess.open(SKYBOX_DIR)
+	if dir == null:
+		return
+	for raw_file in dir.get_files():
+		var file_name := str(raw_file)
+		if not file_name.ends_with(".tres"):
+			continue
+		_library_opt.add_item(file_name.get_basename())
+		_library_paths.append(SKYBOX_DIR.path_join(file_name))
+
+
+func _load_library_skybox() -> void:
+	if _library_opt == null:
+		return
+	var index := _library_opt.selected
+	if index <= 0 or index >= _library_paths.size():
+		_set_status("pick a saved skybox first")
+		return
+	var path := str(_library_paths[index])
+	var loaded := ResourceLoader.load(path, "",
+		ResourceLoader.CACHE_MODE_IGNORE)
+	if not (loaded is Sky):
+		_set_status("could not load " + path.get_file())
+		return
+	_current_sky = loaded as Sky
+	_show_sky(_current_sky)
+	_source_path = path
+	if _source_label != null:
+		_source_label.text = "saved: " + path.get_file()
+	if _name_edit != null:
+		_name_edit.text = path.get_file().get_basename().trim_suffix("_sky")
+	_set_status("loaded " + path.get_file())
+
+
+func _on_spin_toggled() -> void:
+	_auto_rotate = _auto_button.button_pressed
+	_auto_button.text = "spin: on" if _auto_rotate else "spin: off"
+
+
+func _copy_into_sky_folder(source: String) -> String:
+	var target_dir := "res://assets/textures/skyboxes"
+	var abs_source := ProjectSettings.globalize_path(source)
+	if not FileAccess.file_exists(abs_source):
+		abs_source = source
+	if not FileAccess.file_exists(abs_source):
+		return ""
+	var dir_abs := ProjectSettings.globalize_path(target_dir)
+	DirAccess.make_dir_recursive_absolute(dir_abs)
+	var target_abs := dir_abs.path_join(source.get_file())
+	if abs_source != target_abs:
+		if FileAccess.file_exists(target_abs):
+			DirAccess.remove_absolute(target_abs)
+		if DirAccess.copy_absolute(abs_source, target_abs) != OK:
+			return ""
+	return target_dir.path_join(source.get_file())
+
+
+func _set_status(message: String) -> void:
+	if _status != null:
+		_status.text = message
+		_status.tooltip_text = message
+
+
+func _process(delta: float) -> void:
+	if _camera == null:
+		return
+	if _auto_rotate:
+		_yaw = wrapf(_yaw + delta * _yaw_speed, -PI, PI)
+		_camera.rotation = Vector3(0.05, _yaw, 0.0)
