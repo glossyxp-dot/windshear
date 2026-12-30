@@ -94,7 +94,7 @@ func _build_view() -> void:
 	_viewport_container.name = "ViewportContainer"
 	_viewport_container.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_viewport_container.stretch_mode = TextureRect.STRETCH_SCALE
-	_viewport_container.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_viewport_container.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_viewport_container.anchor_left = 0.0
 	_viewport_container.anchor_top = 0.0
 	_viewport_container.anchor_right = 1.0
@@ -753,6 +753,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null:
+		if button.pressed:
+			get_viewport().gui_release_focus()
 		if button.button_index == MOUSE_BUTTON_RIGHT:
 			_looking = button.pressed
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _looking \
