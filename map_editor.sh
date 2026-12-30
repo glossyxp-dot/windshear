@@ -28,8 +28,12 @@ EOF
 }
 
 ensure_import() {
-	if [ ! -d ".godot" ]; then
-		echo "first run: importing the project, this takes a minute"
+	local stale=""
+	if [ -d ".godot/imported" ]; then
+		stale="$(find assets data -type f \( -name '*.jpg' -o -name '*.png' -o -name '*.webp' -o -name '*.glb' -o -name '*.gltf' -o -name '*.obj' \) -newer .godot/imported -print -quit 2>/dev/null || true)"
+	fi
+	if [ ! -d ".godot" ] || [ -n "$stale" ]; then
+		echo "importing the project, this takes a moment"
 		"$GODOT" --headless --editor --quit-after 20 --path . >/dev/null 2>&1 || true
 	fi
 }
