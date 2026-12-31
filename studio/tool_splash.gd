@@ -14,9 +14,9 @@
 # You should have received a copy of the GNU General Public License along
 # with this program; if not, see <https://www.gnu.org/licenses/>.
 ##
-## the startup overlay shown by every WindShear tool: a classic white box with
-## a sky picture fading into white, the workspace name in bold italic and a
-## small logo underneath. it stays until Space is pressed.
+## the startup overlay shown by every WindShear tool: a simple white box with
+## a sky picture fading into white, the workspace name and a small logo
+## underneath. it stays until Space is pressed.
 extends CanvasLayer
 
 ## how long the fade out takes after Space.
@@ -25,17 +25,10 @@ const FADE_TIME := 0.25
 ## the box size in screen pixels.
 const BOX_SIZE := Vector2(312.0, 168.0)
 
-## the white box with a drop shadow and a thin dark border.
+## the plain white box.
 class AboutBox extends Control:
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2(4.0, 4.0), size), Color(0.0, 0.0, 0.0, 0.45))
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.99, 0.99, 0.97))
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.16, 0.16, 0.18), false, 1.0)
-		# the classic little title bar strip along the top
-		draw_rect(Rect2(Vector2(1.0, 1.0), Vector2(size.x - 2.0, 14.0)),
-			Color(0.86, 0.87, 0.9))
-		draw_line(Vector2(1.0, 15.0), Vector2(size.x - 1.0, 15.0),
-			Color(0.55, 0.56, 0.6), 1.0)
 
 var _card: Control
 var _box: Control
@@ -78,8 +71,8 @@ func _ready() -> void:
 	sky.texture = _load_texture("res://assets/environments/sky_act0_day.png")
 	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sky.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	sky.position = Vector2(1.0, 15.0)
-	sky.size = Vector2(170.0, BOX_SIZE.y - 16.0)
+	sky.position = Vector2.ZERO
+	sky.size = Vector2(170.0, BOX_SIZE.y)
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(sky)
 
@@ -101,19 +94,10 @@ void fragment() {
 	fade.name = "Fade"
 	fade.material = fade_material
 	fade.color = Color.WHITE
-	fade.position = Vector2(1.0, 15.0)
-	fade.size = Vector2(BOX_SIZE.x - 2.0, BOX_SIZE.y - 16.0)
+	fade.position = Vector2.ZERO
+	fade.size = BOX_SIZE
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(fade)
-
-	# the title bar caption
-	var caption := Label.new()
-	caption.text = "About WindShear Workspace"
-	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption.add_theme_font_size_override("font_size", 7)
-	caption.add_theme_color_override("font_color", Color(0.12, 0.13, 0.16))
-	caption.position = Vector2(8.0, 1.0)
-	box.add_child(caption)
 
 	# the workspace name
 	var title := Label.new()
@@ -130,7 +114,7 @@ void fragment() {
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	title.add_theme_constant_override("shadow_offset_x", 0)
 	title.add_theme_constant_override("shadow_offset_y", 0)
-	title.position = Vector2(150.0, 72.0)
+	title.position = Vector2(150.0, 66.0)
 	title.size = Vector2(158.0, 18.0)
 	box.add_child(title)
 
@@ -140,7 +124,7 @@ void fragment() {
 	logo.texture = _load_texture("res://assets/icon.png")
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.position = Vector2(215.0, 98.0)
+	logo.position = Vector2(215.0, 92.0)
 	logo.size = Vector2(28.0, 28.0)
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(logo)
@@ -150,7 +134,7 @@ void fragment() {
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint.add_theme_font_size_override("font_size", 6)
 	hint.add_theme_color_override("font_color", Color(0.45, 0.47, 0.52))
-	hint.position = Vector2(249.0, 150.0)
+	hint.position = Vector2(249.0, 146.0)
 	box.add_child(hint)
 
 
