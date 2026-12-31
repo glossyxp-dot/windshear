@@ -100,6 +100,17 @@ static func make_textured_material(texture_path: String, tint: Color = Color.WHI
 	return material
 
 
+## turns a face picture drawn the way a camera sees it into the orientation
+## godot's cubemap layers expect. the layer order is +X, -X, +Y, -Y, +Z, -Z.
+## the side faces are mirrored and the top and bottom are flipped so the edges
+## of neighbouring faces line up without seams.
+static func _orient_cube_face(image: Image, layer: int) -> void:
+	if layer == 2 or layer == 3:
+		image.flip_y()
+	else:
+		image.flip_x()
+
+
 ## builds a sky material from the six-face cubic template.
 ##
 ## the template is a 4x3 picture: the top row's last cell is the sky (+Y), the
@@ -132,6 +143,8 @@ static func make_cubemap_sky_material(texture_path: String) -> ShaderMaterial:
 	var top := image.get_region(Rect2i(face * 3, 0, face, face))
 	var bottom := image.get_region(Rect2i(face * 3, face * 2, face, face))
 	var images: Array[Image] = [right, left, top, bottom, back, front]
+	for i in images.size():
+		_orient_cube_face(images[i], i)
 	var cubemap := Cubemap.new()
 	cubemap.create_from_images(images)
 	var material := ShaderMaterial.new()
@@ -175,6 +188,7 @@ static func make_cubemap_sky_material_from_faces(front_path: String,
 		var image: Image = loaded[index]
 		if image.get_width() != width or image.get_height() != height:
 			image.resize(width, height, Image.INTERPOLATE_LANCZOS)
+		_orient_cube_face(image, images.size())
 		images.append(image)
 	var cubemap := Cubemap.new()
 	cubemap.create_from_images(images)
