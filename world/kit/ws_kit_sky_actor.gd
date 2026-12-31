@@ -64,7 +64,8 @@ enum SoundKind {
 		_refresh()
 
 ## whether the actor or its tracers sway up and down and side to side.
-@export var swing_enabled := false:
+## on by default so sky actors always animate themselves.
+@export var swing_enabled := true:
 	set(value):
 		swing_enabled = value
 		_refresh()
