@@ -52,7 +52,7 @@ const StudioWidgets := preload("res://studio/studio_widgets.gd")
 const ToolSplash := preload("res://studio/tool_splash.gd")
 
 ## the room that opens by default.
-const DEFAULT_SCENE := "res://data/sandboxes/sSB_01.tscn"
+const DEFAULT_SCENE := "res://data/sandboxes/sBaseplate.tscn"
 
 # the panel is laid out in the studio's own units: the project draws at 480x270
 # and scales the whole screen, so these numbers match studio.gd exactly.
@@ -4006,6 +4006,12 @@ func _new_scene() -> void:
 	_selected = null
 	_world = root
 	_subviewport.add_child(_world)
+	var plate := KitBlock.new()
+	plate.name = "Baseplate"
+	plate.size = Vector3(128.0, 1.0, 128.0)
+	plate.position = Vector3(0.0, -0.5, 0.0)
+	_world.add_child(plate)
+	plate.owner = _world
 	_scene_path = "res://data/sandboxes/sNew.tscn"
 	_dirty = true
 	_undo_stack.clear()

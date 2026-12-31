@@ -374,11 +374,34 @@ func _build_stairs() -> void:
 	var count := maxi(steps, 2)
 	var step_h := size.y / float(count)
 	var step_d := size.z / float(count)
+	var was_solid := solid
+	solid = false
 	for i in count:
 		var step_height := step_h * float(i + 1)
 		_build_box(Vector3(size.x, step_height, step_d),
 			Vector3(0.0, -size.y * 0.5 + step_height * 0.5,
 				-size.z * 0.5 + step_d * (float(i) + 0.5)), 0.0)
+	solid = was_solid
+	if was_solid:
+		# one smooth invisible ramp collider across the steps: the camera rides
+		# a slope instead of bumping up every stair edge.
+		var body := StaticBody3D.new()
+		body.name = "SlopeBody"
+		body.collision_layer = 1
+		body.collision_mask = 1
+		add_child(body, false, Node.INTERNAL_MODE_BACK)
+		body.set_meta("ws_kit_generated", true)
+		var collision := CollisionShape3D.new()
+		collision.name = "SlopeShape"
+		var slope := BoxShape3D.new()
+		var run := maxf(size.z, MIN_SIZE)
+		var rise := maxf(size.y, 0.0)
+		var slope_length := sqrt(run * run + rise * rise)
+		slope.size = Vector3(size.x, 0.12, slope_length)
+		collision.shape = slope
+		collision.rotation.x = -atan2(rise, run)
+		body.add_child(collision, false, Node.INTERNAL_MODE_BACK)
+		collision.set_meta("ws_kit_generated", true)
 
 
 ## a hollow shell: floor, ceiling and four walls around an open interior.
