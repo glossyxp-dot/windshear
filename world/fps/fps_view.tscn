@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://world/fps/fps_view.gd" id="1_view"]
 [ext_resource type="Script" path="res://addons/windshear/movement/lancer_controller.gd" id="2_player"]
 [ext_resource type="Script" path="res://world/fps/fps_head.gd" id="3_head"]
-[ext_resource type="Environment" path="res://assets/environments/section_light.tres" id="4_environment"]
+[ext_resource type="Environment" path="res://assets/environments/act0_day_light.tres" id="4_environment"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
