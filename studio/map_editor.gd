@@ -1340,6 +1340,7 @@ func _build_explorer_group(col: VBoxContainer) -> void:
 	_explorer_list.add_theme_color_override("font_selected_color", Color.WHITE)
 	_explorer_list.add_theme_color_override("font_hovered_color", Color.WHITE)
 	_explorer_list.item_selected.connect(_on_explorer_selected)
+	_explorer_list.item_activated.connect(_on_explorer_selected)
 	col.add_child(_explorer_list)
 	var tree_row := HBoxContainer.new()
 	tree_row.add_theme_constant_override("separation", 2)
@@ -1381,10 +1382,9 @@ func _refresh_explorer() -> void:
 	_explorer_nodes.clear()
 	if _world == null:
 		return
-	var selected_index := -1
 	var needle := _explorer_filter_edit.text.strip_edges().to_lower() \
 		if _explorer_filter_edit != null else ""
-	_add_explorer_children(_world, 0, needle, selected_index)
+	var selected_index := _add_explorer_children(_world, 0, needle, -1)
 	if selected_index >= 0:
 		_explorer_list.select(selected_index)
 
