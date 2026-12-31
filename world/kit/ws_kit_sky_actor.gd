@@ -173,16 +173,107 @@ func _mesh_box(size: Vector3, at: Vector3, material: Material) -> MeshInstance3D
 	return instance
 
 
+func _flat_material(tint: Color, metal: bool = false) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if metal:
+		material.metallic = 0.55
+		material.roughness = 0.32
+	return material
+
+
+func _flat_mesh(points: Array, material: Material) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for point in points:
+		st.add_vertex(point)
+	st.generate_normals()
+	var instance := MeshInstance3D.new()
+	instance.mesh = st.commit()
+	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_root.add_child(instance)
+	return instance
+
+
+func _rounded_mesh(mesh: PrimitiveMesh, at: Vector3, rot: Vector3,
+		material: Material, scale: Vector3 = Vector3.ONE) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = at
+	instance.rotation = rot
+	instance.scale = scale
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_root.add_child(instance)
+	return instance
+
+
 func _build_jet() -> void:
-	var body_mat := _material(color)
-	var dark_mat := _material(color.darkened(0.22))
-	var glow_mat := _material(Color(1.0, 0.58, 0.22), true)
-	_mesh_box(Vector3(7.2, 0.46, 2.0), Vector3.ZERO, body_mat)
-	_mesh_box(Vector3(6.75, 0.30, 1.1), Vector3(0.12, 0.02, 0.0), dark_mat)
-	_mesh_box(Vector3(1.9, 0.14, 9.4), Vector3(-0.2, 0.0, 0.0), body_mat)
-	_mesh_box(Vector3(1.3, 0.12, 3.6), Vector3(-3.0, 0.18, 0.0), dark_mat)
-	_mesh_box(Vector3(0.22, 1.35, 1.1), Vector3(-3.0, 0.75, 0.0), dark_mat)
-	_mesh_box(Vector3(0.42, 0.42, 0.42), Vector3(-3.75, 0.0, 0.0), glow_mat)
+	var body_mat := _flat_material(color, true)
+	var dark_mat := _flat_material(color.darkened(0.26), true)
+	var glass_mat := _flat_material(Color(0.10, 0.17, 0.24), true)
+	glass_mat.emission_enabled = true
+	glass_mat.emission = Color(0.12, 0.20, 0.32)
+	glass_mat.emission_energy_multiplier = 0.55
+	var glow_mat := _material(Color(1.0, 0.55, 0.20), true)
+
+	# sleek fuselage, nose cone, canopy and engine nozzle
+	var body := CapsuleMesh.new()
+	body.radius = 0.48
+	body.height = 6.6
+	body.radial_segments = 16
+	body.rings = 6
+	_rounded_mesh(body, Vector3(-0.1, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5), body_mat,
+		Vector3(1.0, 1.0, 0.82))
+	var nose := CylinderMesh.new()
+	nose.top_radius = 0.02
+	nose.bottom_radius = 0.46
+	nose.height = 1.9
+	nose.radial_segments = 16
+	nose.rings = 3
+	_rounded_mesh(nose, Vector3(3.75, 0.0, 0.0), Vector3(0.0, 0.0, -PI * 0.5), body_mat,
+		Vector3(1.0, 1.0, 0.84))
+	var canopy := SphereMesh.new()
+	canopy.radius = 0.42
+	canopy.height = 0.72
+	canopy.radial_segments = 12
+	canopy.rings = 6
+	_rounded_mesh(canopy, Vector3(1.15, 0.30, 0.0), Vector3.ZERO, glass_mat,
+		Vector3(1.55, 0.62, 0.62))
+	var nozzle := CylinderMesh.new()
+	nozzle.top_radius = 0.40
+	nozzle.bottom_radius = 0.50
+	nozzle.height = 0.85
+	nozzle.radial_segments = 14
+	_rounded_mesh(nozzle, Vector3(-3.55, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5), dark_mat)
+	var flame := SphereMesh.new()
+	flame.radius = 0.36
+	flame.height = 0.7
+	_rounded_mesh(flame, Vector3(-4.05, 0.0, 0.0), Vector3.ZERO, glow_mat,
+		Vector3(0.9, 0.75, 0.75))
+
+	# swept delta wings, horizontal stabilisers and twin vertical fins
+	for side in [-1.0, 1.0]:
+		_flat_mesh([
+			Vector3(1.25, 0.06, 0.42 * side), Vector3(-1.95, 0.06, 0.42 * side),
+			Vector3(-0.55, 0.06, 4.65 * side),
+			Vector3(-1.95, 0.06, 0.42 * side), Vector3(-2.55, 0.06, 4.65 * side),
+			Vector3(-0.55, 0.06, 4.65 * side),
+		], body_mat)
+		_flat_mesh([
+			Vector3(-2.45, 0.10, 0.36 * side), Vector3(-3.55, 0.10, 0.36 * side),
+			Vector3(-2.95, 0.10, 1.65 * side),
+			Vector3(-3.55, 0.10, 0.36 * side), Vector3(-3.75, 0.10, 1.65 * side),
+			Vector3(-2.95, 0.10, 1.65 * side),
+		], dark_mat)
+		_flat_mesh([
+			Vector3(-2.30, 0.28, 0.34 * side), Vector3(-3.65, 0.28, 0.34 * side),
+			Vector3(-3.05, 1.95, 0.34 * side),
+			Vector3(-3.65, 0.28, 0.34 * side), Vector3(-3.82, 1.95, 0.34 * side),
+			Vector3(-3.05, 1.95, 0.34 * side),
+		], dark_mat)
 
 
 func _build_tracers() -> void:
