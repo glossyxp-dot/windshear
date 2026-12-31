@@ -69,14 +69,14 @@ var _rain_button: Button
 var _rain_particles: GPUParticles3D
 var _elements: Array = []
 var _element_offset := 0
-var _face_opt: OptionButton
-var _captured_faces: Dictionary = {}
+var _window: Window
 const CAPTURE_FACES := ["front", "right", "back", "left", "top", "bottom"]
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	get_window().set("gui_embed_subwindows", false)
 	_build_view()
 	_build_camera()
 	_build_environment()
@@ -103,7 +103,7 @@ func _build_view() -> void:
 	_viewport_container.anchor_bottom = 1.0
 	_viewport_container.offset_left = 0.0
 	_viewport_container.offset_top = 0.0
-	_viewport_container.offset_right = -PANEL_WIDTH
+	_viewport_container.offset_right = 0.0
 	_viewport_container.offset_bottom = 0.0
 	_viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_viewport_container)
@@ -212,16 +212,26 @@ func _build_ui() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
 
+	_window = Window.new()
+	_window.name = "SkyboxWindow"
+	_window.title = "WindShear Skybox Creator"
+	_window.size = Vector2i(456, 540)
+	_window.content_scale_size = Vector2i(int(PANEL_WIDTH), 270)
+	_window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	_window.min_size = Vector2i(280, 300)
+	_window.close_requested.connect(_on_window_closed)
+	add_child(_window)
+
 	var panel_root := Control.new()
 	panel_root.name = "PanelRoot"
-	panel_root.anchor_left = 1.0
+	panel_root.theme = _theme
+	panel_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	panel_root.anchor_left = 0.0
 	panel_root.anchor_right = 1.0
 	panel_root.anchor_top = 0.0
 	panel_root.anchor_bottom = 1.0
-	panel_root.offset_left = -PANEL_WIDTH
-	panel_root.offset_right = 0.0
 	panel_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.add_child(panel_root)
+	_window.add_child(panel_root)
 
 	var panel := PanelContainer.new()
 	panel.theme = _theme
@@ -249,13 +259,9 @@ func _build_ui() -> void:
 	column.add_child(_note_label(
 		"pictures are copied into assets/textures/skyboxes; saved skyboxes go to data/skyboxes"))
 	column.add_child(_button("import 3D element...", _open_element_dialog))
-	_face_opt = _make_option(CAPTURE_FACES)
-	column.add_child(_labeled_row("side", _face_opt))
-	column.add_child(_button("capture this side", _capture_selected_face))
-	column.add_child(_button("clear captured sides", _capture_selected_face_reset))
 	column.add_child(_button("export 3D skybox", _bake_elements))
 	column.add_child(_note_label(
-		"capture sides individually or auto-capture the whole 3D scene into a 4x3 skybox"))
+		"the full 3D scene is captured into a 4x3 skybox and exported"))
 
 	column.add_child(_note_label("look"))
 	_sun_pitch_edit = _labeled_field_row(column, "sun pitch", "-40")
@@ -503,38 +509,13 @@ func _capture_face(index: int, face_size: int = 512) -> Image:
 	return image
 
 
-## stores the currently selected side image.
-func _capture_selected_face() -> void:
-	if _face_opt == null:
-		return
-	var index := _face_opt.selected
-	var image := await _capture_face(index)
-	if image == null:
-		_set_status("could not capture that side")
-		return
-	_captured_faces[CAPTURE_FACES[index]] = image
-	_set_status("captured " + str(CAPTURE_FACES[index]) + " side")
-
-
-func _capture_selected_face_reset() -> void:
-	_captured_faces.clear()
-	_set_status("cleared captured sides")
-
-
-## assembles the six sides into the 4x3 cubic template, saves the image and
-## the Sky resource in the shared folders, and shows it in the preview.
+## assembles the six sides of the full 3D scene into the 4x3 cubic template,
+## saves the image and the Sky resource in the shared folders, and shows it.
 func _bake_elements() -> void:
 	var face_size := 512
 	var faces: Array = []
 	for i in 6:
-		var key := str(CAPTURE_FACES[i])
-		if _captured_faces.has(key) and _captured_faces[key] is Image:
-			var saved: Image = (_captured_faces[key] as Image).duplicate()
-			if saved.get_width() != face_size or saved.get_height() != face_size:
-				saved.resize(face_size, face_size)
-			faces.append(saved)
-		else:
-			faces.append(await _capture_face(i, face_size))
+		faces.append(await _capture_face(i, face_size))
 	var sheet := Image.create(face_size * 4, face_size * 3, false,
 		Image.FORMAT_RGBA8)
 	sheet.fill(Color.BLACK)
@@ -767,7 +748,19 @@ func _process(delta: float) -> void:
 	_camera.rotation = Vector3(_pitch, _yaw, 0.0)
 
 
+func _on_window_closed() -> void:
+	if _window != null:
+		_window.hide()
+	_set_status("side panel hidden, Tab shows it again")
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo \
+			and key.physical_keycode == KEY_TAB and _window != null:
+		_window.visible = not _window.visible
+		get_viewport().set_input_as_handled()
+		return
 	var button := event as InputEventMouseButton
 	if button != null:
 		if button.pressed:
