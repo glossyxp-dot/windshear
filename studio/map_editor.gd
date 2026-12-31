@@ -38,6 +38,7 @@ const KitLadder := preload("res://world/kit/ws_kit_ladder.gd")
 const KitVehicle := preload("res://world/kit/ws_kit_vehicle.gd")
 const KitDecal := preload("res://world/kit/ws_kit_decal.gd")
 const KitSky := preload("res://world/kit/ws_kit_sky.gd")
+const KitSkyActor := preload("res://world/kit/ws_kit_sky_actor.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -92,7 +93,7 @@ const TAB_GROUPS := ["piece", "block", "model", "fx", "decal", "sky",
 	"terrain", "parts", "point", "explorer", "scene"]
 
 ## the particle effects in the order the dropdown shows them.
-const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire"]
+const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire", "artillery", "tracers"]
 
 ## the terrain brush modes in the order the dropdown shows them.
 const BRUSH_MODES := ["raise", "lower", "smooth", "flatten"]
@@ -1102,6 +1103,9 @@ func _build_sky_group(col: VBoxContainer) -> void:
 	col.add_child(_button("sky panorama...", _open_sky_texture_dialog))
 	col.add_child(_note_label(
 		"imported skyboxes are saved under data/skyboxes"))
+	col.add_child(_note_label("sky animation: flying actors and gunfire"))
+	col.add_child(_button("add jet flyby", _add_jet_flyby))
+	col.add_child(_button("add tracer fire", _add_tracer_fire))
 
 
 ## the terrain tab: drop a sculptable height field and shape it with a brush.
@@ -2874,6 +2878,31 @@ func _add_particles() -> void:
 	_select(particles)
 	_mark_dirty()
 	_set_status("added " + str(particles.name))
+
+
+## drops a looping fighter-jet flyby high over the picked spot.
+func _add_jet_flyby() -> void:
+	_add_sky_actor(0)
+
+
+## drops a looping burst of tracer rounds high over the picked spot.
+func _add_tracer_fire() -> void:
+	_add_sky_actor(1)
+
+
+func _add_sky_actor(kind: int) -> void:
+	if _world == null:
+		return
+	var actor := KitSkyActor.new()
+	actor.name = _unique_name("Jet" if kind == 0 else "Tracers")
+	actor.set("kind", kind)
+	actor.position = _last_pick + Vector3(0.0, 18.0, 0.0)
+	_push_undo()
+	_world.add_child(actor)
+	actor.owner = _world
+	_select(actor)
+	_mark_dirty()
+	_set_status("added " + str(actor.name) + " in the sky")
 
 
 ## adds a sculptable terrain patch at the last picked spot.

@@ -23,6 +23,7 @@ const StudioTheme := preload("res://studio/studio_theme.gd")
 const Surface := preload("res://addons/windshear/render/ws_surface.gd")
 const ToolSplash := preload("res://studio/tool_splash.gd")
 const ModelLoader := preload("res://world/kit/ws_model_loader.gd")
+const KitParticles := preload("res://world/kit/ws_kit_particles.gd")
 
 const PANEL_WIDTH := 228.0
 const PANEL_FONT := 7
@@ -67,10 +68,19 @@ var _brightness_edit: LineEdit
 var _contrast_edit: LineEdit
 var _saturation_edit: LineEdit
 var _fog_edit: LineEdit
+var _fog_button: Button
+var _fog_enabled := false
+var _overcast_edit: LineEdit
 var _rain_button: Button
 var _rain_particles: GPUParticles3D
 var _elements: Array = []
 var _element_offset := 0
+var _element_opt: OptionButton
+var _element_x_edit: LineEdit
+var _element_y_edit: LineEdit
+var _element_z_edit: LineEdit
+var _element_scale_edit: LineEdit
+var _fx_offset := 0
 var _window: Window
 const CAPTURE_FACES := ["front", "right", "back", "left", "top", "bottom"]
 
@@ -303,6 +313,18 @@ func _build_ui() -> void:
 	column.add_child(_note_label(
 		"pictures are copied into assets/textures/skyboxes; saved skyboxes go to data/skyboxes"))
 	column.add_child(_button("import 3D element...", _open_element_dialog))
+	column.add_child(_note_label("3D elements: pick one, then move or resize it"))
+	_element_opt = _make_option(["none"])
+	_element_opt.item_selected.connect(_on_element_selected)
+	column.add_child(_labeled_row("element", _element_opt))
+	_element_x_edit = _labeled_field_row(column, "x", "0.00")
+	_element_y_edit = _labeled_field_row(column, "y", "0.50")
+	_element_z_edit = _labeled_field_row(column, "z", "-6.00")
+	_element_scale_edit = _labeled_field_row(column, "scale", "1.00")
+	column.add_child(_button("apply element", _apply_element_transform))
+	column.add_child(_button("remove element", _remove_element))
+	column.add_child(_button("add artillery smoke", _add_artillery_smoke))
+	column.add_child(_button("add fog/cloud patch", _add_cloud_patch))
 	column.add_child(_button("export 3D skybox", _bake_elements))
 	column.add_child(_note_label(
 		"the full 3D scene is captured into a 4x3 skybox and exported"))
@@ -315,6 +337,11 @@ func _build_ui() -> void:
 	_contrast_edit = _labeled_field_row(column, "contrast", "1.00")
 	_saturation_edit = _labeled_field_row(column, "saturation", "1.00")
 	_fog_edit = _labeled_field_row(column, "fog", "0.00")
+	_overcast_edit = _labeled_field_row(column, "overcast", "0.00")
+	_fog_button = _button("fog: off")
+	_fog_button.toggle_mode = true
+	_fog_button.pressed.connect(_on_fog_toggled)
+	column.add_child(_fog_button)
 	column.add_child(_button("apply look", _apply_look))
 	_rain_button = _button("rain: off")
 	_rain_button.toggle_mode = true
@@ -554,9 +581,125 @@ func _import_3d_element(source: String) -> void:
 	_subviewport.add_child(model)
 	var spread := float(_element_offset % 5) - 2.0
 	_element_offset += 1
+	model.name = "Element%d" % _element_offset
 	model.position = Vector3(spread * 0.9, 0.5, -6.0)
 	_elements.append(model)
+	_refresh_element_options()
+	_element_opt.select(_elements.size())
+	_load_element_fields(model)
 	_set_status("added 3D element " + source.get_file())
+
+
+func _on_element_selected(index: int) -> void:
+	var element := _element_at(index - 1)
+	if element != null:
+		_load_element_fields(element)
+
+
+func _element_at(index: int) -> Node3D:
+	if index < 0 or index >= _elements.size():
+		return null
+	var element := _elements[index] as Node3D
+	if element == null or not is_instance_valid(element):
+		return null
+	return element
+
+
+func _refresh_element_options() -> void:
+	if _element_opt == null:
+		return
+	_element_opt.clear()
+	_element_opt.add_item("none")
+	for i in _elements.size():
+		var element := _elements[i] as Node3D
+		var label := "element %d" % (i + 1)
+		if element != null:
+			label = str(element.name)
+		_element_opt.add_item(label)
+
+
+func _load_element_fields(element: Node3D) -> void:
+	if _element_x_edit == null:
+		return
+	_element_x_edit.text = "%.2f" % element.position.x
+	_element_y_edit.text = "%.2f" % element.position.y
+	_element_z_edit.text = "%.2f" % element.position.z
+	_element_scale_edit.text = "%.2f" % element.scale.x
+
+
+func _apply_element_transform() -> void:
+	if _element_opt == null:
+		return
+	var element := _element_at(_element_opt.selected - 1)
+	if element == null:
+		_set_status("pick a 3D element first")
+		return
+	element.position = Vector3(
+		_parse_number(_element_x_edit, element.position.x),
+		_parse_number(_element_y_edit, element.position.y),
+		_parse_number(_element_z_edit, element.position.z))
+	var factor := maxf(_parse_number(_element_scale_edit, element.scale.x), 0.01)
+	element.scale = Vector3.ONE * factor
+	_set_status("element moved and resized")
+
+
+func _remove_element() -> void:
+	if _element_opt == null:
+		return
+	var index := _element_opt.selected - 1
+	var element := _element_at(index)
+	if element == null:
+		_set_status("pick a 3D element first")
+		return
+	_elements.remove_at(index)
+	element.queue_free()
+	_refresh_element_options()
+	_element_opt.select(0)
+	_set_status("element removed")
+
+
+## adds an artillery smoke column out near the horizon, ready to move and size.
+func _add_artillery_smoke() -> void:
+	var smoke := KitParticles.new()
+	_fx_offset += 1
+	smoke.name = "ArtillerySmoke%d" % _fx_offset
+	smoke.set("effect", KitParticles.Effect.ARTILLERY)
+	smoke.set("amount", 160)
+	smoke.set("lifetime", 8.0)
+	smoke.set("speed", 2.4)
+	smoke.set("size", 2.8)
+	smoke.set("emission_radius", 1.0)
+	smoke.set("color", Color(0.82, 0.82, 0.80, 0.55))
+	smoke.set("gravity", Vector3(0.25, 0.35, 0.0))
+	smoke.position = Vector3(14.0 if _fx_offset % 2 == 0 else -14.0, 3.0, -28.0)
+	_subviewport.add_child(smoke)
+	_elements.append(smoke)
+	_refresh_element_options()
+	_element_opt.select(_elements.size())
+	_load_element_fields(smoke)
+	_set_status("added artillery smoke")
+
+
+## adds a soft fog/cloud bank in the sky, ready to move and size.
+func _add_cloud_patch() -> void:
+	var cloud := KitParticles.new()
+	_fx_offset += 1
+	cloud.name = "CloudBank%d" % _fx_offset
+	cloud.set("effect", KitParticles.Effect.SMOKE)
+	cloud.set("amount", 180)
+	cloud.set("lifetime", 12.0)
+	cloud.set("speed", 0.4)
+	cloud.set("size", 5.0)
+	cloud.set("emission_radius", 4.0)
+	cloud.set("color", Color(0.92, 0.93, 0.94, 0.35))
+	cloud.set("gravity", Vector3(0.16, 0.04, 0.0))
+	cloud.position = Vector3(0.0, 5.0, -30.0)
+	_subviewport.add_child(cloud)
+	_elements.append(cloud)
+	_refresh_element_options()
+	_element_opt.select(_elements.size())
+	_load_element_fields(cloud)
+	_set_status("added fog/cloud patch")
 
 
 ## applies the look fields to the sun and environment.
@@ -575,10 +718,24 @@ func _apply_look() -> void:
 		_environment.adjustment_saturation = maxf(
 			_parse_number(_saturation_edit, 1.0), 0.0)
 		var fog := maxf(_parse_number(_fog_edit, 0.0), 0.0)
-		_environment.fog_enabled = fog > 0.0
-		_environment.fog_density = maxf(fog, 0.0001)
-		_environment.fog_light_color = Color(0.78, 0.84, 0.9)
+		var overcast := clampf(_parse_number(_overcast_edit, 0.0), 0.0, 1.0)
+		if overcast > 0.0:
+			_environment.adjustment_saturation = maxf(
+				_parse_number(_saturation_edit, 1.0), 0.0) * (1.0 - overcast * 0.62)
+			_environment.adjustment_brightness = maxf(
+				_parse_number(_brightness_edit, 1.0), 0.0) * (1.0 - overcast * 0.12)
+			_environment.ambient_light_energy = 0.35 + overcast * 0.35
+		_environment.fog_enabled = _fog_enabled or fog > 0.0 or overcast > 0.0
+		_environment.fog_density = maxf(maxf(fog, overcast * 0.03), 0.0001)
+		_environment.fog_light_color = Color(0.78, 0.84, 0.9).lerp(
+			Color(0.66, 0.70, 0.74), overcast)
 	_set_status("look applied")
+
+
+func _on_fog_toggled() -> void:
+	_fog_enabled = _fog_button.button_pressed
+	_fog_button.text = "fog: on" if _fog_enabled else "fog: off"
+	_apply_look()
 
 
 func _parse_number(edit: LineEdit, fallback: float) -> float:

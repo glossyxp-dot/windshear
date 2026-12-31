@@ -80,7 +80,7 @@ const KitTerrain := preload("res://world/kit/ws_kit_terrain.gd")
 const KitParticles := preload("res://world/kit/ws_kit_particles.gd")
 
 ## the particle effects the live map tab can drop.
-const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire"]
+const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire", "artillery", "tracers"]
 ## the texture formats the studio can copy into the project.
 const TEXTURE_EXTENSIONS := ["jpg", "jpeg", "png", "webp"]
 

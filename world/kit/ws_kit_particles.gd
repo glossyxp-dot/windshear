@@ -33,6 +33,8 @@ enum Effect {
 	WIND,
 	SMOKE,
 	FIRE,
+	ARTILLERY,
+	TRACERS,
 }
 
 ## the look of the effect. changing it rebuilds the emitter.
@@ -155,6 +157,16 @@ func _build_process_material() -> ParticleProcessMaterial:
 			material.direction = Vector3(0.0, 1.0, 0.0)
 			material.spread = 20.0
 			material.gravity = gravity + Vector3(0.0, 1.2, 0.0)
+		Effect.ARTILLERY:
+			material.direction = Vector3(0.0, 1.0, 0.0)
+			material.spread = 38.0
+			material.gravity = gravity + Vector3(0.0, 0.12, 0.0)
+		Effect.TRACERS:
+			material.direction = Vector3(0.0, 0.0, -1.0)
+			material.spread = 5.0
+			material.gravity = gravity
+			material.scale_min = maxf(size * 0.6, 0.01)
+			material.scale_max = maxf(size * 0.9, 0.01)
 		_:
 			material.direction = Vector3(0.0, 1.0, 0.0)
 			material.spread = 45.0
@@ -177,8 +189,30 @@ func _build_draw_pass() -> Mesh:
 		var texture := WsSurface.load_texture_file(texture_path, texture_resolution)
 		if texture != null:
 			material.albedo_texture = texture
+	else:
+		material.albedo_texture = _soft_sprite()
 	quad.material = material
 	return quad
+
+
+## a soft round puff for smoke, dust and fire. generated so every particle
+## effect in every tool gets the same smooth billboard instead of a square.
+func _soft_sprite() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.42, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.55),
+		Color(1.0, 1.0, 1.0, 0.0),
+	])
+	var sprite := GradientTexture2D.new()
+	sprite.gradient = gradient
+	sprite.width = 64
+	sprite.height = 64
+	sprite.fill = GradientTexture2D.FILL_RADIAL
+	sprite.fill_from = Vector2(0.5, 0.5)
+	sprite.fill_to = Vector2(1.0, 0.5)
+	return sprite
 
 
 ## removes the generated emitter.
