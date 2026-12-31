@@ -294,6 +294,11 @@ var _explorer_filter_edit: LineEdit
 var _prefab_opt: OptionButton
 var _prefab_paths: Array = []
 var _prefab_name_edit: LineEdit
+var _paint_texture := ""
+var _paint_tint := Color.WHITE
+var _paint_tiling := 0.5
+var _paint_resolution := 0
+var _paint_palette := 0
 var _ladder_size_edits: Array = []
 var _ladder_speed_edit: LineEdit
 var _vehicle_size_edits: Array = []
@@ -1123,6 +1128,30 @@ func _build_block_group(col: VBoxContainer) -> void:
 	col.add_child(_labeled_row("pos",
 		_make_list_triple(_block_pos_edits, [0.0, 2.0, 0.0], FIELD_STEP)))
 	col.add_child(_button("add block", _add_block))
+	col.add_child(_note_label("stretch in place: opposite face stays fixed"))
+	var stretch_row := HBoxContainer.new()
+	stretch_row.add_theme_constant_override("separation", 2)
+	col.add_child(stretch_row)
+	for axis in range(3):
+		var minus := _button("-%s" % ["X", "Y", "Z"][axis])
+		minus.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		minus.pressed.connect(_stretch_selected_block.bind(axis, -1.0))
+		stretch_row.add_child(minus)
+		var plus := _button("+%s" % ["X", "Y", "Z"][axis])
+		plus.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		plus.pressed.connect(_stretch_selected_block.bind(axis, 1.0))
+		stretch_row.add_child(plus)
+	col.add_child(_button("copy material", _copy_material_from_selection))
+	col.add_child(_button("paste material", _paste_material_to_selection))
+	col.add_child(_note_label("CSG: select two or more blocks"))
+	var csg_row := HBoxContainer.new()
+	csg_row.add_theme_constant_override("separation", 2)
+	col.add_child(csg_row)
+	for op in [["union", 0], ["subtract", 1], ["intersect", 2]]:
+		var csg_button := _button(str(op[0]))
+		csg_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		csg_button.pressed.connect(_csg_selected_blocks.bind(int(op[1])))
+		csg_row.add_child(csg_button)
 
 
 ## the model tab: import a model, override a texture or clear it.
@@ -1234,6 +1263,12 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label("drops at the last picked spot"))
 	col.add_child(_note_label(
 		"select a point to edit its id and its own fields in the piece tab"))
+
+
+func _play_here() -> void:
+	Engine.set_meta("ws_play_here", _camera.global_transform if _camera != null
+		else Transform3D.IDENTITY)
+	get_tree().change_scene_to_file("res://studio/studio.tscn")
 
 
 ## the explorer tab: every piece in the room, ready to click and select.
@@ -1468,6 +1503,7 @@ func _build_scene_group(col: VBoxContainer) -> void:
 
 	col.add_child(_button("reload from disk", _reload_scene))
 	col.add_child(_button("refresh cache", _refresh_asset_cache))
+	col.add_child(_button("play here", _play_here))
 	_scene_id_edit = _labeled_field_row(col, "section", "", 0.0)
 	_scene_name_edit = _labeled_field_row(col, "name", "", 0.0)
 	_scene_objective_edit = _labeled_field_row(col, "objective", "", 0.0)
@@ -2979,6 +3015,89 @@ func _add_block() -> void:
 	_select(block)
 	_mark_dirty()
 	_set_status("added " + str(block.name))
+
+
+func _stretch_selected_block(axis: int, direction: float) -> void:
+	if _selected == null or not (_selected is KitBlock):
+		_set_status("select a block to stretch")
+		return
+	var block := _selected as KitBlock
+	var step := 0.5
+	var size := block.size
+	var delta := direction * step
+	size[axis] = maxf(size[axis] + delta, 0.05)
+	var actual := size[axis] - block.size[axis]
+	block.size = size
+	block.position[axis] += actual * 0.5 * direction
+	_mark_dirty()
+	_set_status("stretched block")
+
+
+func _copy_material_from_selection() -> void:
+	if _selected == null:
+		_set_status("select a block or model first")
+		return
+	if not (_selected is KitBlock or _selected is KitProp):
+		_set_status("select a block or model first")
+		return
+	_paint_texture = str(_selected.get("texture_path"))
+	_paint_tint = _selected.get("texture_tint")
+	_paint_tiling = float(_selected.get("texture_tiling"))
+	_paint_resolution = int(_selected.get("texture_resolution"))
+	if _selected is KitBlock:
+		_paint_palette = int((_selected as KitBlock).palette)
+	_set_status("material copied")
+
+
+func _paste_material_to_selection() -> void:
+	if _selected == null or not (_selected is KitBlock or _selected is KitProp):
+		_set_status("select a block or model to paint")
+		return
+	_selected.set("texture_path", _paint_texture)
+	_selected.set("texture_tint", _paint_tint)
+	_selected.set("texture_tiling", _paint_tiling)
+	_selected.set("texture_resolution", _paint_resolution)
+	if _selected is KitBlock:
+		(_selected as KitBlock).set("palette", _paint_palette)
+	_mark_dirty()
+	_set_status("material pasted")
+
+
+func _csg_selected_blocks(operation: int) -> void:
+	var blocks: Array = []
+	for raw in _selection:
+		if raw is KitBlock:
+			blocks.append(raw)
+	if blocks.size() < 2:
+		_set_status("select two or more blocks for CSG")
+		return
+	var combiner := CSGCombiner3D.new()
+	combiner.name = _unique_name("CSG")
+	_push_undo()
+	_world.add_child(combiner)
+	combiner.position = Vector3.ZERO
+	for i in blocks.size():
+		var block := blocks[i] as KitBlock
+		var box := CSGBox3D.new()
+		box.size = block.size
+		box.position = block.global_position
+		box.rotation = block.global_rotation
+		if operation == 0:
+			box.operation = CSGShape3D.OPERATION_UNION
+		elif operation == 1:
+			box.operation = CSGShape3D.OPERATION_UNION if i == 0 \
+				else CSGShape3D.OPERATION_SUBTRACTION
+		else:
+			box.operation = CSGShape3D.OPERATION_UNION if i == 0 \
+				else CSGShape3D.OPERATION_INTERSECTION
+		combiner.add_child(box)
+		box.owner = _world
+	for block in blocks:
+		(block as Node).queue_free()
+	combiner.set_meta("ws_generated", true)
+	_select(combiner)
+	_mark_dirty()
+	_set_status("CSG " + ["union", "subtract", "intersect"][clampi(operation, 0, 2)])
 
 
 ## adds a skybox/environment to the room.

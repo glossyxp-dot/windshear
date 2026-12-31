@@ -190,6 +190,10 @@ func _ready() -> void:
 	_refresh_hud()
 	_setup_camera_fx()
 	_refresh_skybox_list()
+	if Engine.has_meta("ws_play_here") and _player != null:
+		var play_tf := Engine.get_meta("ws_play_here") as Transform3D
+		Engine.remove_meta("ws_play_here")
+		_player.global_position = play_tf.origin + Vector3(0.0, 1.2, 0.0)
 	StudioWidgets.add_workspace_bar(self, "Play")
 	add_child(ToolSplash.new())
 

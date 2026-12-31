@@ -32,6 +32,7 @@ const ToolSplash := preload("res://studio/tool_splash.gd")
 const StudioWidgets := preload("res://studio/studio_widgets.gd")
 ## the runtime model loader.
 const ModelLoader := preload("res://world/kit/ws_model_loader.gd")
+const CameraFX := preload("res://studio/camera_fx.gd")
 
 ## the panel width in studio units.
 const PANEL_WIDTH := 228.0
@@ -292,6 +293,11 @@ func _build_camera() -> void:
 	_preview_cam.current = false
 	_preview_cam.keep_aspect = Camera3D.KEEP_WIDTH
 	_subviewport.add_child(_preview_cam)
+	var fx := CameraFX.new()
+	fx.name = "ViewmodelCameraFX"
+	fx.camera = _preview_cam
+	fx.set("tweak", get_node_or_null("/root/WsTweak"))
+	_preview_cam.add_child(fx)
 	_apply_camera_transform()
 
 
