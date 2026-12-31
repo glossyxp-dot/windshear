@@ -26,6 +26,20 @@ enum Kind {
 	TRACERS,
 }
 
+## how tracer fire is timed.
+enum BurstMode {
+	AUTO,
+	BURSTS,
+}
+
+## the built-in synthesized sounds these actors can make.
+enum SoundKind {
+	NONE,
+	LIGHT_GUN,
+	HEAVY_CANNON,
+	JET_ROAR,
+}
+
 @export var kind: Kind = Kind.JET:
 	set(value):
 		kind = value
@@ -43,7 +57,7 @@ enum Kind {
 		travel = maxf(value, 2.0)
 		_refresh()
 
-## how long to wait between passes, in seconds.
+## how long to wait between passes or bursts, in seconds.
 @export var interval := 3.0:
 	set(value):
 		interval = maxf(value, 0.0)
@@ -61,9 +75,48 @@ enum Kind {
 		playing = value
 		_refresh()
 
+## continuous fire or single bursts.
+@export var burst_mode: BurstMode = BurstMode.AUTO:
+	set(value):
+		burst_mode = value
+		_refresh()
+
+## rounds fired per second while firing.
+@export var rate_of_fire := 8.0:
+	set(value):
+		rate_of_fire = clampf(value, 0.5, 60.0)
+		_refresh()
+
+## how many rounds are in one burst.
+@export var burst_count := 6:
+	set(value):
+		burst_count = clampi(value, 1, 32)
+		_refresh()
+
+## seconds of quiet between bursts.
+@export var burst_pause := 2.5:
+	set(value):
+		burst_pause = maxf(value, 0.0)
+		_refresh()
+
+## the synthesized sound played with the fire or the jet.
+@export var sound_kind: SoundKind = SoundKind.LIGHT_GUN:
+	set(value):
+		sound_kind = value
+		_refresh()
+
+## the volume of the built-in sound in decibels.
+@export_range(-40.0, 12.0, 0.5) var sound_volume_db := -8.0:
+	set(value):
+		sound_volume_db = value
+		_refresh()
+
 var _time := 0.0
+var _fire_acc := 0.0
 var _root: Node3D
 var _tracers: Array = []
+var _audio: AudioStreamPlayer3D
+var _was_firing := false
 
 
 func _ready() -> void:
@@ -73,9 +126,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not playing:
+		if _audio != null:
+			_audio.stop()
 		return
 	_time += delta
-	_animate()
+	_animate(delta)
 
 
 func _refresh() -> void:
@@ -90,7 +145,8 @@ func _refresh() -> void:
 		_build_jet()
 	else:
 		_build_tracers()
-	_animate()
+	_build_audio()
+	_animate(0.0)
 
 
 func _material(tint: Color, emissive: bool = false) -> StandardMaterial3D:
@@ -131,14 +187,75 @@ func _build_jet() -> void:
 
 func _build_tracers() -> void:
 	var tracer_mat := _material(Color(1.0, 0.86, 0.5), true)
-	for i in 9:
+	var count := maxi(int(burst_count), 9)
+	for i in count:
 		var tracer := _mesh_box(Vector3(2.8, 0.055, 0.055), Vector3.ZERO, tracer_mat)
 		_tracers.append(tracer)
 
 
-func _animate() -> void:
+func _build_audio() -> void:
+	if sound_kind == SoundKind.NONE:
+		return
+	var stream := _make_sound(sound_kind)
+	if stream == null:
+		return
+	_audio = AudioStreamPlayer3D.new()
+	_audio.name = "SkySound"
+	_audio.stream = stream
+	_audio.volume_db = sound_volume_db
+	_audio.max_distance = 600.0
+	_audio.unit_size = 60.0
+	_audio.set_meta("ws_sky_generated", true)
+	_root.add_child(_audio)
+
+
+func _make_sound(kind_value: SoundKind) -> AudioStreamWAV:
+	var rate := 22050
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 90210 + int(kind_value) * 131
+	var duration := 0.14
+	var base_freq := 150.0
+	var decay := 55.0
+	match kind_value:
+		SoundKind.LIGHT_GUN:
+			duration = 0.09
+			decay = 70.0
+			base_freq = 220.0
+		SoundKind.HEAVY_CANNON:
+			duration = 0.32
+			decay = 22.0
+			base_freq = 85.0
+		SoundKind.JET_ROAR:
+			duration = 1.8
+			decay = 1.1
+			base_freq = 55.0
+	var count := int(duration * rate)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	for i in count:
+		var t := float(i) / float(rate)
+		var env := exp(-t * decay)
+		var noise := rng.randf_range(-1.0, 1.0)
+		var tone := sin(TAU * base_freq * t * (1.0 + 0.18 * noise))
+		var value := (noise * 0.72 + tone * 0.28) * env
+		var sample := int(clampf(value, -1.0, 1.0) * 26000.0)
+		data.encode_s16(i * 2, sample)
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = false
+	stream.data = data
+	if kind_value == SoundKind.JET_ROAR:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_begin = 0
+		stream.loop_end = count
+	return stream
+
+
+func _animate(delta: float = 0.0) -> void:
 	if _root == null:
 		return
+	var firing := false
 	if kind == Kind.JET:
 		var span := travel * 2.0
 		var cycle_time := span / maxf(speed, 1.0) + interval
@@ -147,17 +264,50 @@ func _animate() -> void:
 		_root.visible = active
 		if active:
 			_root.position = Vector3(-travel + t * speed, 0.0, 0.0)
+		firing = active
 	else:
 		var span := travel * 2.0
-		for i in _tracers.size():
-			var tracer: Node3D = _tracers[i]
-			var phase := float(i) / maxf(float(_tracers.size()), 1.0)
-			var along := fposmod(_time * speed * 3.2 + phase * span, span)
-			tracer.position = Vector3(
-				-travel + along,
-				sin(float(i) * 2.1) * 0.10,
-				cos(float(i) * 1.7) * 0.55)
-			tracer.visible = playing
+		var tracer_speed := maxf(speed, 1.0) * 3.2
+		if burst_mode == BurstMode.AUTO:
+			firing = true
+			for i in _tracers.size():
+				var tracer: Node3D = _tracers[i]
+				var phase := float(i) / maxf(float(_tracers.size()), 1.0)
+				var along := fposmod(_time * tracer_speed + phase * span, span)
+				tracer.position = Vector3(-travel + along, sin(float(i) * 2.1) * 0.10,
+					cos(float(i) * 1.7) * 0.55)
+				tracer.visible = true
+		else:
+			var burst_len := float(burst_count) / maxf(rate_of_fire, 0.5)
+			var cycle := burst_len + burst_pause
+			var ct := fposmod(_time, cycle)
+			firing = ct < burst_len
+			var travel_time := span / tracer_speed
+			for i in _tracers.size():
+				var tracer: Node3D = _tracers[i]
+				var round_index := i % maxi(burst_count, 1)
+				var launch := float(round_index) / maxf(rate_of_fire, 0.5)
+				var age := ct - launch
+				var live := firing and age >= 0.0 and age <= travel_time
+				tracer.visible = live
+				if live:
+					tracer.position = Vector3(-travel + age * tracer_speed,
+						sin(float(i) * 2.1) * 0.10, cos(float(i) * 1.7) * 0.55)
+	if _audio != null:
+		if kind == Kind.JET:
+			if firing and not _audio.playing:
+				_audio.play()
+			elif not firing and _audio.playing:
+				_audio.stop()
+		else:
+			if firing and delta > 0.0:
+				_fire_acc += delta * rate_of_fire
+				if _fire_acc >= 1.0:
+					_fire_acc = fmod(_fire_acc, 1.0)
+					_audio.play()
+			else:
+				_fire_acc = 0.0
+	_was_firing = firing
 
 
 func _clear() -> void:
@@ -166,4 +316,5 @@ func _clear() -> void:
 			remove_child(child)
 			child.queue_free()
 	_root = null
+	_audio = null
 	_tracers.clear()

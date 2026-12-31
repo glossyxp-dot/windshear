@@ -79,7 +79,18 @@ var _element_opt: OptionButton
 var _element_x_edit: LineEdit
 var _element_y_edit: LineEdit
 var _element_z_edit: LineEdit
+var _element_rot_x_edit: LineEdit
+var _element_rot_y_edit: LineEdit
+var _element_rot_z_edit: LineEdit
 var _element_scale_edit: LineEdit
+var _elem_amount_edit: LineEdit
+var _elem_life_edit: LineEdit
+var _elem_speed_edit: LineEdit
+var _elem_size_edit: LineEdit
+var _elem_radius_edit: LineEdit
+var _elem_color_edit: LineEdit
+var _elem_gravity_edit: Array = []
+var _loading_element := false
 var _fx_offset := 0
 var _window: Window
 const CAPTURE_FACES := ["front", "right", "back", "left", "top", "bottom"]
@@ -320,11 +331,28 @@ func _build_ui() -> void:
 	_element_x_edit = _labeled_field_row(column, "x", "0.00")
 	_element_y_edit = _labeled_field_row(column, "y", "0.50")
 	_element_z_edit = _labeled_field_row(column, "z", "-6.00")
+	_element_rot_x_edit = _labeled_field_row(column, "rot x", "0.00")
+	_element_rot_y_edit = _labeled_field_row(column, "rot y", "0.00")
+	_element_rot_z_edit = _labeled_field_row(column, "rot z", "0.00")
 	_element_scale_edit = _labeled_field_row(column, "scale", "1.00")
 	column.add_child(_button("apply element", _apply_element_transform))
 	column.add_child(_button("remove element", _remove_element))
+	column.add_child(_note_label("particle / cloud element"))
+	_elem_amount_edit = _labeled_field_row(column, "density", "160")
+	_elem_life_edit = _labeled_field_row(column, "life", "8.00")
+	_elem_speed_edit = _labeled_field_row(column, "speed", "2.40")
+	_elem_size_edit = _labeled_field_row(column, "size", "2.80")
+	_elem_radius_edit = _labeled_field_row(column, "reach", "1.00")
+	_elem_color_edit = _labeled_field_row(column, "color", "d1d1cc")
+	for axis in ["gx", "gy", "gz"]:
+		_elem_gravity_edit.append(_labeled_field_row(column, axis, "0.00"))
+	column.add_child(_button("apply particles", _apply_particle_properties))
 	column.add_child(_button("add artillery smoke", _add_artillery_smoke))
 	column.add_child(_button("add fog/cloud patch", _add_cloud_patch))
+	for edit in [_element_x_edit, _element_y_edit, _element_z_edit,
+			_element_rot_x_edit, _element_rot_y_edit, _element_rot_z_edit,
+			_element_scale_edit]:
+		(edit as LineEdit).text_changed.connect(_on_element_field_changed)
 	column.add_child(_button("export 3D skybox", _bake_elements))
 	column.add_child(_note_label(
 		"the full 3D scene is captured into a 4x3 skybox and exported"))
@@ -621,10 +649,31 @@ func _refresh_element_options() -> void:
 func _load_element_fields(element: Node3D) -> void:
 	if _element_x_edit == null:
 		return
+	_loading_element = true
 	_element_x_edit.text = "%.2f" % element.position.x
 	_element_y_edit.text = "%.2f" % element.position.y
 	_element_z_edit.text = "%.2f" % element.position.z
+	_element_rot_x_edit.text = "%.2f" % element.rotation_degrees.x
+	_element_rot_y_edit.text = "%.2f" % element.rotation_degrees.y
+	_element_rot_z_edit.text = "%.2f" % element.rotation_degrees.z
 	_element_scale_edit.text = "%.2f" % element.scale.x
+	if element is KitParticles:
+		var particles: KitParticles = element as KitParticles
+		_elem_amount_edit.text = str(particles.amount)
+		_elem_life_edit.text = "%.2f" % particles.lifetime
+		_elem_speed_edit.text = "%.2f" % particles.speed
+		_elem_size_edit.text = "%.2f" % particles.size
+		_elem_radius_edit.text = "%.2f" % particles.emission_radius
+		_elem_color_edit.text = particles.color.to_html(false)
+		(_elem_gravity_edit[0] as LineEdit).text = "%.2f" % particles.gravity.x
+		(_elem_gravity_edit[1] as LineEdit).text = "%.2f" % particles.gravity.y
+		(_elem_gravity_edit[2] as LineEdit).text = "%.2f" % particles.gravity.z
+	_loading_element = false
+
+
+func _on_element_field_changed(_text: String) -> void:
+	if not _loading_element:
+		_apply_element_transform()
 
 
 func _apply_element_transform() -> void:
@@ -638,9 +687,36 @@ func _apply_element_transform() -> void:
 		_parse_number(_element_x_edit, element.position.x),
 		_parse_number(_element_y_edit, element.position.y),
 		_parse_number(_element_z_edit, element.position.z))
+	element.rotation_degrees = Vector3(
+		_parse_number(_element_rot_x_edit, element.rotation_degrees.x),
+		_parse_number(_element_rot_y_edit, element.rotation_degrees.y),
+		_parse_number(_element_rot_z_edit, element.rotation_degrees.z))
 	var factor := maxf(_parse_number(_element_scale_edit, element.scale.x), 0.01)
 	element.scale = Vector3.ONE * factor
 	_set_status("element moved and resized")
+
+
+func _apply_particle_properties() -> void:
+	if _element_opt == null:
+		return
+	var element := _element_at(_element_opt.selected - 1)
+	if element == null or not (element is KitParticles):
+		_set_status("pick a particle or cloud element first")
+		return
+	var particles: KitParticles = element as KitParticles
+	particles.amount = maxi(int(round(_parse_number(_elem_amount_edit, 160.0))), 1)
+	particles.lifetime = maxf(_parse_number(_elem_life_edit, 8.0), 0.05)
+	particles.speed = maxf(_parse_number(_elem_speed_edit, 2.4), 0.0)
+	particles.size = maxf(_parse_number(_elem_size_edit, 2.8), 0.01)
+	particles.emission_radius = maxf(_parse_number(_elem_radius_edit, 1.0), 0.0)
+	var hex := _elem_color_edit.text.strip_edges()
+	if hex.length() == 6 or hex.length() == 8:
+		particles.color = Color.from_string(hex, particles.color)
+	particles.gravity = Vector3(
+		_parse_number(_elem_gravity_edit[0] as LineEdit, 0.0),
+		_parse_number(_elem_gravity_edit[1] as LineEdit, 0.0),
+		_parse_number(_elem_gravity_edit[2] as LineEdit, 0.0))
+	_set_status("particle settings applied")
 
 
 func _remove_element() -> void:

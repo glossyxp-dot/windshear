@@ -94,6 +94,8 @@ const TAB_GROUPS := ["piece", "block", "model", "fx", "decal", "sky",
 
 ## the particle effects in the order the dropdown shows them.
 const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire", "artillery", "tracers"]
+const SKY_ACTOR_BURST := ["auto", "bursts"]
+const SKY_ACTOR_SOUNDS := ["none", "light gun", "heavy cannon", "jet roar"]
 
 ## the terrain brush modes in the order the dropdown shows them.
 const BRUSH_MODES := ["raise", "lower", "smooth", "flatten"]
@@ -255,6 +257,14 @@ var _piece_sky_ground_edit: LineEdit
 var _piece_sky_energy_edit: LineEdit
 var _piece_sky_ambient_edit: LineEdit
 var _piece_sky_fog_edit: LineEdit
+var _piece_actor_rows: Array = []
+var _piece_actor_burst_opt: OptionButton
+var _piece_actor_rate_edit: LineEdit
+var _piece_actor_count_edit: LineEdit
+var _piece_actor_pause_edit: LineEdit
+var _piece_actor_sound_opt: OptionButton
+var _piece_actor_color_edit: LineEdit
+var _piece_actor_volume_edit: LineEdit
 var _sky_mode_opt: OptionButton
 var _skybox_opt: OptionButton
 var _skybox_paths: Array = []
@@ -994,6 +1004,26 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_sky_fog_edit = _labeled_field_row(col, "fog", "0.00", 0.005)
 	_piece_sky_rows.append(_piece_sky_fog_edit.get_parent() as Control)
 
+	# sky actor controls: jet / tracer timing, colour and sound.
+	_piece_actor_burst_opt = _make_option(SKY_ACTOR_BURST)
+	var actor_burst_row := _labeled_row("fire", _piece_actor_burst_opt)
+	col.add_child(actor_burst_row)
+	_piece_actor_rows.append(actor_burst_row)
+	_piece_actor_rate_edit = _labeled_field_row(col, "rate", "8.00", 0.5)
+	_piece_actor_rows.append(_piece_actor_rate_edit.get_parent() as Control)
+	_piece_actor_count_edit = _labeled_field_row(col, "burst", "6", 1.0)
+	_piece_actor_rows.append(_piece_actor_count_edit.get_parent() as Control)
+	_piece_actor_pause_edit = _labeled_field_row(col, "pause", "2.50", 0.1)
+	_piece_actor_rows.append(_piece_actor_pause_edit.get_parent() as Control)
+	_piece_actor_sound_opt = _make_option(SKY_ACTOR_SOUNDS)
+	var actor_sound_row := _labeled_row("sound", _piece_actor_sound_opt)
+	col.add_child(actor_sound_row)
+	_piece_actor_rows.append(actor_sound_row)
+	_piece_actor_volume_edit = _labeled_field_row(col, "vol db", "-8.0", 0.5)
+	_piece_actor_rows.append(_piece_actor_volume_edit.get_parent() as Control)
+	_piece_actor_color_edit = _labeled_field_row(col, "color", "dbe6f7", 0.0)
+	_piece_actor_rows.append(_piece_actor_color_edit.get_parent() as Control)
+
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 2)
 	col.add_child(buttons)
@@ -1536,6 +1566,7 @@ func _update_selection_ui() -> void:
 	var is_vehicle := has_selection and _selected is KitVehicle
 	var is_decal := has_selection and _selected is KitDecal
 	var is_sky := has_selection and _selected is KitSky
+	var is_actor := has_selection and _selected is KitSkyActor
 	for row in _piece_block_rows:
 		(row as Control).visible = is_block
 	for row in _piece_prop_rows:
@@ -1556,8 +1587,19 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_decal
 	for row in _piece_sky_rows:
 		(row as Control).visible = is_sky
+	for row in _piece_actor_rows:
+		(row as Control).visible = is_actor
 
-	if is_block:
+	if is_actor:
+		var actor: KitSkyActor = _selected as KitSkyActor
+		_piece_actor_burst_opt.selected = int(actor.burst_mode)
+		_piece_actor_rate_edit.text = "%.2f" % actor.rate_of_fire
+		_piece_actor_count_edit.text = str(actor.burst_count)
+		_piece_actor_pause_edit.text = "%.2f" % actor.burst_pause
+		_piece_actor_sound_opt.selected = int(actor.sound_kind)
+		_piece_actor_volume_edit.text = "%.1f" % actor.sound_volume_db
+		_piece_actor_color_edit.text = actor.color.to_html(false)
+	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
 		_piece_palette_opt.selected = int(block.palette)
@@ -2293,6 +2335,15 @@ func _apply_transform() -> void:
 		decal.texture_resolution = clampi(
 			int(round(_parse_edit(_piece_resolution_edit, 0.0))), 0, 4096)
 		decal.opacity = clampf(_parse_edit(_piece_decal_opacity_edit, 1.0), 0.0, 1.0)
+	elif _selected is KitSkyActor:
+		var actor: KitSkyActor = _selected as KitSkyActor
+		actor.set("burst_mode", _piece_actor_burst_opt.selected)
+		actor.rate_of_fire = _parse_edit(_piece_actor_rate_edit, 8.0)
+		actor.burst_count = int(round(_parse_edit(_piece_actor_count_edit, 6.0)))
+		actor.burst_pause = _parse_edit(_piece_actor_pause_edit, 2.5)
+		actor.set("sound_kind", _piece_actor_sound_opt.selected)
+		actor.sound_volume_db = _parse_edit(_piece_actor_volume_edit, -8.0)
+		actor.color = _parse_color_edit(_piece_actor_color_edit, actor.color)
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		sky.sky_top_color = _parse_color_edit(_piece_sky_top_edit, sky.sky_top_color)
@@ -2481,6 +2532,23 @@ func _duplicate_selected() -> void:
 		new_terrain.texture_resolution = terrain.texture_resolution
 		new_terrain.solid = terrain.solid
 		copy = new_terrain
+	elif _selected is KitSkyActor:
+		var actor: KitSkyActor = _selected as KitSkyActor
+		var new_actor := KitSkyActor.new()
+		new_actor.name = _unique_name("SkyActor")
+		new_actor.set("kind", int(actor.kind))
+		new_actor.speed = actor.speed
+		new_actor.travel = actor.travel
+		new_actor.interval = actor.interval
+		new_actor.color = actor.color
+		new_actor.playing = actor.playing
+		new_actor.set("burst_mode", int(actor.burst_mode))
+		new_actor.rate_of_fire = actor.rate_of_fire
+		new_actor.burst_count = actor.burst_count
+		new_actor.burst_pause = actor.burst_pause
+		new_actor.set("sound_kind", int(actor.sound_kind))
+		new_actor.sound_volume_db = actor.sound_volume_db
+		copy = new_actor
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -2896,6 +2964,11 @@ func _add_sky_actor(kind: int) -> void:
 	var actor := KitSkyActor.new()
 	actor.name = _unique_name("Jet" if kind == 0 else "Tracers")
 	actor.set("kind", kind)
+	if kind == 0:
+		actor.set("sound_kind", KitSkyActor.SoundKind.JET_ROAR)
+	else:
+		actor.set("sound_kind", KitSkyActor.SoundKind.LIGHT_GUN)
+		actor.set("burst_mode", KitSkyActor.BurstMode.AUTO)
 	actor.position = _last_pick + Vector3(0.0, 18.0, 0.0)
 	_push_undo()
 	_world.add_child(actor)
