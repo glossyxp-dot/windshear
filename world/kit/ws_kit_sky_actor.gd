@@ -63,6 +63,30 @@ enum SoundKind {
 		interval = maxf(value, 0.0)
 		_refresh()
 
+## whether the actor or its tracers sway up and down and side to side.
+@export var swing_enabled := false:
+	set(value):
+		swing_enabled = value
+		_refresh()
+
+## how far the swing reaches vertically, in metres.
+@export var swing_height := 2.0:
+	set(value):
+		swing_height = maxf(value, 0.0)
+		_refresh()
+
+## how far the swing reaches sideways, in metres.
+@export var swing_width := 1.0:
+	set(value):
+		swing_width = maxf(value, 0.0)
+		_refresh()
+
+## how fast the swing moves, in radians per second.
+@export var swing_speed := 1.5:
+	set(value):
+		swing_speed = maxf(value, 0.05)
+		_refresh()
+
 ## the tint of the jets or the tracer rounds.
 @export var color := Color(0.86, 0.90, 0.97, 1.0):
 	set(value):
@@ -354,7 +378,12 @@ func _animate(delta: float = 0.0) -> void:
 		var active := t * speed <= span
 		_root.visible = active
 		if active:
-			_root.position = Vector3(-travel + t * speed, 0.0, 0.0)
+			var sway_y := 0.0
+			var sway_z := 0.0
+			if swing_enabled:
+				sway_y = sin(_time * swing_speed) * swing_height
+				sway_z = sin(_time * swing_speed * 0.73) * swing_width
+			_root.position = Vector3(-travel + t * speed, sway_y, sway_z)
 		firing = active
 	else:
 		var span := travel * 2.0
@@ -365,8 +394,12 @@ func _animate(delta: float = 0.0) -> void:
 				var tracer: Node3D = _tracers[i]
 				var phase := float(i) / maxf(float(_tracers.size()), 1.0)
 				var along := fposmod(_time * tracer_speed + phase * span, span)
-				tracer.position = Vector3(-travel + along, sin(float(i) * 2.1) * 0.10,
-					cos(float(i) * 1.7) * 0.55)
+				var sway_y := sin(float(i) * 2.1) * 0.10
+				var sway_z := cos(float(i) * 1.7) * 0.55
+				if swing_enabled:
+					sway_y += sin(_time * swing_speed + float(i) * 0.35) * swing_height
+					sway_z += cos(_time * swing_speed * 0.82 + float(i) * 0.41) * swing_width
+				tracer.position = Vector3(-travel + along, sway_y, sway_z)
 				tracer.visible = true
 		else:
 			var burst_len := float(burst_count) / maxf(rate_of_fire, 0.5)
@@ -382,8 +415,12 @@ func _animate(delta: float = 0.0) -> void:
 				var live := firing and age >= 0.0 and age <= travel_time
 				tracer.visible = live
 				if live:
-					tracer.position = Vector3(-travel + age * tracer_speed,
-						sin(float(i) * 2.1) * 0.10, cos(float(i) * 1.7) * 0.55)
+					var sway_y := sin(float(i) * 2.1) * 0.10
+					var sway_z := cos(float(i) * 1.7) * 0.55
+					if swing_enabled:
+						sway_y += sin(_time * swing_speed + float(i) * 0.35) * swing_height
+						sway_z += cos(_time * swing_speed * 0.82 + float(i) * 0.41) * swing_width
+					tracer.position = Vector3(-travel + age * tracer_speed, sway_y, sway_z)
 	if _audio != null:
 		if kind == Kind.JET:
 			if firing and not _audio.playing:

@@ -265,6 +265,10 @@ var _piece_actor_pause_edit: LineEdit
 var _piece_actor_sound_opt: OptionButton
 var _piece_actor_color_edit: LineEdit
 var _piece_actor_volume_edit: LineEdit
+var _piece_actor_swing_btn: Button
+var _piece_actor_swing_height_edit: LineEdit
+var _piece_actor_swing_width_edit: LineEdit
+var _piece_actor_swing_speed_edit: LineEdit
 var _sky_mode_opt: OptionButton
 var _skybox_opt: OptionButton
 var _skybox_paths: Array = []
@@ -1023,6 +1027,16 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_actor_rows.append(_piece_actor_volume_edit.get_parent() as Control)
 	_piece_actor_color_edit = _labeled_field_row(col, "color", "dbe6f7", 0.0)
 	_piece_actor_rows.append(_piece_actor_color_edit.get_parent() as Control)
+	_piece_actor_swing_btn = _labeled_toggle_row(col, "swing")
+	_piece_actor_swing_btn.button_pressed = false
+	_piece_actor_swing_btn.text = "off"
+	_piece_actor_rows.append(_piece_actor_swing_btn.get_parent() as Control)
+	_piece_actor_swing_height_edit = _labeled_field_row(col, "swing h", "2.00", FIELD_STEP)
+	_piece_actor_rows.append(_piece_actor_swing_height_edit.get_parent() as Control)
+	_piece_actor_swing_width_edit = _labeled_field_row(col, "swing w", "1.00", FIELD_STEP)
+	_piece_actor_rows.append(_piece_actor_swing_width_edit.get_parent() as Control)
+	_piece_actor_swing_speed_edit = _labeled_field_row(col, "swing spd", "1.50", FIELD_STEP)
+	_piece_actor_rows.append(_piece_actor_swing_speed_edit.get_parent() as Control)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 2)
@@ -1599,6 +1613,11 @@ func _update_selection_ui() -> void:
 		_piece_actor_sound_opt.selected = int(actor.sound_kind)
 		_piece_actor_volume_edit.text = "%.1f" % actor.sound_volume_db
 		_piece_actor_color_edit.text = actor.color.to_html(false)
+		_piece_actor_swing_btn.set_pressed_no_signal(actor.swing_enabled)
+		_piece_actor_swing_btn.text = "on" if actor.swing_enabled else "off"
+		_piece_actor_swing_height_edit.text = "%.2f" % actor.swing_height
+		_piece_actor_swing_width_edit.text = "%.2f" % actor.swing_width
+		_piece_actor_swing_speed_edit.text = "%.2f" % actor.swing_speed
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -2344,6 +2363,10 @@ func _apply_transform() -> void:
 		actor.set("sound_kind", _piece_actor_sound_opt.selected)
 		actor.sound_volume_db = _parse_edit(_piece_actor_volume_edit, -8.0)
 		actor.color = _parse_color_edit(_piece_actor_color_edit, actor.color)
+		actor.swing_enabled = _piece_actor_swing_btn.button_pressed
+		actor.swing_height = _parse_edit(_piece_actor_swing_height_edit, 2.0)
+		actor.swing_width = _parse_edit(_piece_actor_swing_width_edit, 1.0)
+		actor.swing_speed = _parse_edit(_piece_actor_swing_speed_edit, 1.5)
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		sky.sky_top_color = _parse_color_edit(_piece_sky_top_edit, sky.sky_top_color)
@@ -2548,6 +2571,10 @@ func _duplicate_selected() -> void:
 		new_actor.burst_pause = actor.burst_pause
 		new_actor.set("sound_kind", int(actor.sound_kind))
 		new_actor.sound_volume_db = actor.sound_volume_db
+		new_actor.swing_enabled = actor.swing_enabled
+		new_actor.swing_height = actor.swing_height
+		new_actor.swing_width = actor.swing_width
+		new_actor.swing_speed = actor.swing_speed
 		copy = new_actor
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
