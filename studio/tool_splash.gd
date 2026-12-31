@@ -81,8 +81,8 @@ func _ready() -> void:
 	fade_shader.code = """
 shader_type canvas_item;
 uniform vec4 fade_color : source_color = vec4(0.99, 0.99, 0.97, 1.0);
-uniform float fade_start = 0.16;
-uniform float fade_end = 0.66;
+uniform float fade_start = 0.10;
+uniform float fade_end = 0.545;
 void fragment() {
 	float t = smoothstep(fade_start, fade_end, UV.x);
 	COLOR = vec4(fade_color.rgb, t);
@@ -99,12 +99,12 @@ void fragment() {
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(fade)
 
-	# the workspace name
+	# the workspace name, in the same system font as the studio controls
 	var title := Label.new()
 	title.text = "Windshear Workspace"
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title_font := FontVariation.new()
-	title_font.base_font = ThemeDB.fallback_font
+	title_font.base_font = _studio_font()
 	title_font.spacing_glyph = 1
 	title.add_theme_font_override("font", title_font)
 	title.add_theme_font_size_override("font_size", 12)
@@ -132,10 +132,20 @@ void fragment() {
 	var hint := Label.new()
 	hint.text = "press space"
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.add_theme_font_override("font", _studio_font())
 	hint.add_theme_font_size_override("font_size", 6)
 	hint.add_theme_color_override("font_color", Color(0.45, 0.47, 0.52))
 	hint.position = Vector2(249.0, 146.0)
 	box.add_child(hint)
+
+
+func _studio_font() -> SystemFont:
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray([
+		"Verdana", "DejaVu Sans", "Liberation Sans", "sans-serif",
+	])
+	font.allow_system_fallback = true
+	return font
 
 
 func _load_texture(path: String) -> Texture2D:
