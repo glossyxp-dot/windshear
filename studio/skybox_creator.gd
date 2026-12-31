@@ -72,6 +72,12 @@ var _fog_button: Button
 var _fog_enabled := false
 var _overcast_edit: LineEdit
 var _rain_button: Button
+var _rain_amount_edit: LineEdit
+var _rain_speed_edit: LineEdit
+var _rain_length_edit: LineEdit
+var _rain_width_edit: LineEdit
+var _rain_color_edit: LineEdit
+var _rain_wind_edit: LineEdit
 var _rain_particles: GPUParticles3D
 var _elements: Array = []
 var _element_offset := 0
@@ -353,6 +359,10 @@ func _build_ui() -> void:
 			_element_rot_x_edit, _element_rot_y_edit, _element_rot_z_edit,
 			_element_scale_edit]:
 		(edit as LineEdit).text_changed.connect(_on_element_field_changed)
+	for edit in [_elem_amount_edit, _elem_life_edit, _elem_speed_edit,
+			_elem_size_edit, _elem_radius_edit, _elem_color_edit,
+			_elem_gravity_edit[0], _elem_gravity_edit[1], _elem_gravity_edit[2]]:
+		(edit as LineEdit).text_changed.connect(_on_particle_field_changed)
 	column.add_child(_button("export 3D skybox", _bake_elements))
 	column.add_child(_note_label(
 		"the full 3D scene is captured into a 4x3 skybox and exported"))
@@ -375,6 +385,17 @@ func _build_ui() -> void:
 	_rain_button.toggle_mode = true
 	_rain_button.pressed.connect(_on_rain_toggled)
 	column.add_child(_rain_button)
+	column.add_child(_note_label("rain shape and motion"))
+	_rain_amount_edit = _labeled_field_row(column, "drops", "500")
+	_rain_speed_edit = _labeled_field_row(column, "speed", "14.00")
+	_rain_length_edit = _labeled_field_row(column, "length", "0.55")
+	_rain_width_edit = _labeled_field_row(column, "width", "0.05")
+	_rain_color_edit = _labeled_field_row(column, "color", "bfd9ff")
+	_rain_wind_edit = _labeled_field_row(column, "wind", "0.00")
+	column.add_child(_button("apply rain", _apply_rain))
+	for edit in [_rain_amount_edit, _rain_speed_edit, _rain_length_edit,
+			_rain_width_edit, _rain_color_edit, _rain_wind_edit]:
+		(edit as LineEdit).text_changed.connect(_on_rain_field_changed)
 
 	_library_opt = _make_option(["none"])
 	column.add_child(_labeled_row("library", _library_opt))
@@ -696,6 +717,14 @@ func _apply_element_transform() -> void:
 	_set_status("element moved and resized")
 
 
+func _on_particle_field_changed(_text: String) -> void:
+	if _loading_element:
+		return
+	var element := _element_at(_element_opt.selected - 1) if _element_opt != null else null
+	if element is KitParticles:
+		_apply_particle_properties()
+
+
 func _apply_particle_properties() -> void:
 	if _element_opt == null:
 		return
@@ -747,7 +776,11 @@ func _add_artillery_smoke() -> void:
 	smoke.set("emission_radius", 1.0)
 	smoke.set("color", Color(0.82, 0.82, 0.80, 0.55))
 	smoke.set("gravity", Vector3(0.25, 0.35, 0.0))
-	smoke.position = Vector3(14.0 if _fx_offset % 2 == 0 else -14.0, 3.0, -28.0)
+	var angle := float(_fx_offset) * 1.7
+	smoke.position = Vector3(
+		cos(angle) * 20.0,
+		2.0 + float(_fx_offset % 3) * 1.4,
+		-30.0 + sin(angle) * 9.0)
 	_subviewport.add_child(smoke)
 	_elements.append(smoke)
 	_refresh_element_options()
@@ -769,7 +802,11 @@ func _add_cloud_patch() -> void:
 	cloud.set("emission_radius", 4.0)
 	cloud.set("color", Color(0.92, 0.93, 0.94, 0.35))
 	cloud.set("gravity", Vector3(0.16, 0.04, 0.0))
-	cloud.position = Vector3(0.0, 5.0, -30.0)
+	var cangle := float(_fx_offset) * 2.3
+	cloud.position = Vector3(
+		cos(cangle) * 24.0,
+		4.0 + float(_fx_offset % 4) * 1.8,
+		-31.0 + sin(cangle) * 10.0)
 	_subviewport.add_child(cloud)
 	_elements.append(cloud)
 	_refresh_element_options()
@@ -834,9 +871,41 @@ func _on_horizon_toggled() -> void:
 func _on_rain_toggled() -> void:
 	var raining := _rain_button.button_pressed
 	_rain_button.text = "rain: on" if raining else "rain: off"
+	_apply_rain()
 	if _rain_particles != null:
 		_rain_particles.emitting = raining
 	_set_status(_rain_button.text)
+
+
+func _on_rain_field_changed(_text: String) -> void:
+	_apply_rain()
+
+
+func _apply_rain() -> void:
+	if _rain_particles == null:
+		return
+	_rain_particles.amount = clampi(int(round(
+		_parse_number(_rain_amount_edit, 500.0))), 1, 5000)
+	var speed := maxf(_parse_number(_rain_speed_edit, 14.0), 0.1)
+	var length := maxf(_parse_number(_rain_length_edit, 0.55), 0.01)
+	var width := maxf(_parse_number(_rain_width_edit, 0.05), 0.005)
+	var wind := _parse_number(_rain_wind_edit, 0.0)
+	var process := _rain_particles.process_material as ParticleProcessMaterial
+	if process != null:
+		process.initial_velocity_min = speed * 0.85
+		process.initial_velocity_max = speed * 1.15
+		process.gravity = Vector3(wind, -4.0, 0.0)
+		process.scale_min = 1.0
+		process.scale_max = 1.0
+	var quad := _rain_particles.draw_pass_1 as QuadMesh
+	if quad != null:
+		quad.size = Vector2(width, length)
+		var material := quad.material as StandardMaterial3D
+		if material != null:
+			var hex := _rain_color_edit.text.strip_edges()
+			if hex.length() == 6 or hex.length() == 8:
+				material.albedo_color = Color.from_string(hex, material.albedo_color)
+	_set_status("rain updated")
 
 
 ## one camera rotation for each cube side, in CAPTURE_FACES order.
