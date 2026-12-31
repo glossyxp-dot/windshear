@@ -84,23 +84,23 @@ func _ready() -> void:
 	box.add_child(sky)
 
 	# fade the sky into the white of the box
-	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.0, 1.0])
-	grad.colors = PackedColorArray([
-		Color(0.99, 0.99, 0.97, 0.0),
-		Color(0.99, 0.99, 0.97, 1.0),
-	])
-	var grad_tex := GradientTexture2D.new()
-	grad_tex.gradient = grad
-	grad_tex.width = 128
-	grad_tex.height = 4
-	grad_tex.fill_from = Vector2(0.0, 0.0)
-	grad_tex.fill_to = Vector2(0.6, 0.0)
-	var fade := TextureRect.new()
+	var fade_shader := Shader.new()
+	fade_shader.code = """
+shader_type canvas_item;
+uniform vec4 fade_color : source_color = vec4(0.99, 0.99, 0.97, 1.0);
+uniform float fade_start = 0.16;
+uniform float fade_end = 0.66;
+void fragment() {
+	float t = smoothstep(fade_start, fade_end, UV.x);
+	COLOR = vec4(fade_color.rgb, t);
+}
+"""
+	var fade_material := ShaderMaterial.new()
+	fade_material.shader = fade_shader
+	var fade := ColorRect.new()
 	fade.name = "Fade"
-	fade.texture = grad_tex
-	fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	fade.stretch_mode = TextureRect.STRETCH_SCALE
+	fade.material = fade_material
+	fade.color = Color.WHITE
 	fade.position = Vector2(1.0, 15.0)
 	fade.size = Vector2(BOX_SIZE.x - 2.0, BOX_SIZE.y - 16.0)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -115,13 +115,21 @@ func _ready() -> void:
 	caption.position = Vector2(8.0, 1.0)
 	box.add_child(caption)
 
-	# the bold italic workspace name
+	# the workspace name
 	var title := Label.new()
 	title.text = "Windshear Workspace"
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title.add_theme_font_override("font", _bold_italic_font())
+	var title_font := FontVariation.new()
+	title_font.base_font = ThemeDB.fallback_font
+	title_font.spacing_glyph = 1
+	title.add_theme_font_override("font", title_font)
 	title.add_theme_font_size_override("font_size", 12)
 	title.add_theme_color_override("font_color", Color(0.08, 0.1, 0.16))
+	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0))
+	title.add_theme_constant_override("outline_size", 0)
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	title.add_theme_constant_override("shadow_offset_x", 0)
+	title.add_theme_constant_override("shadow_offset_y", 0)
 	title.position = Vector2(150.0, 72.0)
 	title.size = Vector2(158.0, 18.0)
 	box.add_child(title)
@@ -152,14 +160,6 @@ func _load_texture(path: String) -> Texture2D:
 		if resource is Texture2D:
 			return resource as Texture2D
 	return null
-
-
-func _bold_italic_font() -> FontVariation:
-	var font := FontVariation.new()
-	font.base_font = ThemeDB.fallback_font
-	font.variation_embolden = 0.9
-	font.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(0.24, 1.0), Vector2.ZERO)
-	return font
 
 
 func _input(event: InputEvent) -> void:
