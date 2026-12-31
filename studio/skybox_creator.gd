@@ -100,6 +100,8 @@ var _elem_speed_edit: LineEdit
 var _elem_size_edit: LineEdit
 var _elem_radius_edit: LineEdit
 var _elem_color_edit: LineEdit
+var _elem_texture_edit: LineEdit
+var _elem_texres_edit: LineEdit
 var _elem_gravity_edit: Array = []
 var _loading_element := false
 var _fx_offset := 0
@@ -358,6 +360,9 @@ func _build_ui() -> void:
 	_elem_size_edit = _labeled_field_row(column, "size", "2.80")
 	_elem_radius_edit = _labeled_field_row(column, "reach", "1.00")
 	_elem_color_edit = _labeled_field_row(column, "color", "d1d1cc")
+	_elem_texture_edit = _labeled_field_row(column, "texture", "")
+	_elem_texres_edit = _labeled_field_row(column, "tex res", "0")
+	column.add_child(_button("particle texture...", _open_particle_texture_dialog))
 	for axis in ["gx", "gy", "gz"]:
 		_elem_gravity_edit.append(_labeled_field_row(column, axis, "0.00"))
 	column.add_child(_button("apply particles", _apply_particle_properties))
@@ -369,6 +374,7 @@ func _build_ui() -> void:
 		(edit as LineEdit).text_changed.connect(_on_element_field_changed)
 	for edit in [_elem_amount_edit, _elem_life_edit, _elem_speed_edit,
 			_elem_size_edit, _elem_radius_edit, _elem_color_edit,
+			_elem_texture_edit, _elem_texres_edit,
 			_elem_gravity_edit[0], _elem_gravity_edit[1], _elem_gravity_edit[2]]:
 		(edit as LineEdit).text_changed.connect(_on_particle_field_changed)
 	column.add_child(_button("export 3D skybox", _bake_elements))
@@ -555,6 +561,33 @@ func _on_file_selected(path: String) -> void:
 		_import_bmp_set(path)
 	elif _dialog_action == "element":
 		_import_3d_element(path)
+	elif _dialog_action == "particle_texture":
+		_apply_particle_texture(path)
+
+
+## opens an image picker for the selected particle/cloud element.
+func _open_particle_texture_dialog() -> void:
+	var element := _element_at(_element_opt.selected - 1) if _element_opt != null else null
+	if element == null or not (element is KitParticles):
+		_set_status("pick a particle or cloud element first")
+		return
+	_dialog_action = "particle_texture"
+	_file_dialog.title = "particle texture"
+	_file_dialog.filters = PackedStringArray([
+		"*.jpg, *.jpeg, *.png, *.webp ; particle textures",
+	])
+	_file_dialog.popup_centered_ratio(0.8)
+
+
+func _apply_particle_texture(source: String) -> void:
+	var dest := _copy_into_sky_folder(source)
+	if dest.is_empty():
+		_set_status("could not use " + source.get_file())
+		return
+	if _elem_texture_edit != null:
+		_elem_texture_edit.text = dest
+	_apply_particle_properties()
+	_set_status("particle texture set to " + dest.get_file())
 
 
 ## reads six sibling BMP faces: <base>_ft/_rt/_bk/_lf/_up/_dn.bmp.
@@ -698,6 +731,8 @@ func _load_element_fields(element: Node3D) -> void:
 		_elem_size_edit.text = "%.2f" % particles.size
 		_elem_radius_edit.text = "%.2f" % particles.emission_radius
 		_elem_color_edit.text = particles.color.to_html(false)
+		_elem_texture_edit.text = particles.texture_path
+		_elem_texres_edit.text = str(particles.texture_resolution)
 		(_elem_gravity_edit[0] as LineEdit).text = "%.2f" % particles.gravity.x
 		(_elem_gravity_edit[1] as LineEdit).text = "%.2f" % particles.gravity.y
 		(_elem_gravity_edit[2] as LineEdit).text = "%.2f" % particles.gravity.z
@@ -760,6 +795,9 @@ func _apply_particle_properties() -> void:
 	var hex := _elem_color_edit.text.strip_edges()
 	if hex.length() == 6 or hex.length() == 8:
 		particles.color = Color.from_string(hex, particles.color)
+	particles.texture_path = _elem_texture_edit.text.strip_edges()
+	particles.texture_resolution = clampi(
+		int(round(_parse_number(_elem_texres_edit, 0.0))), 0, 4096)
 	particles.gravity = Vector3(
 		_parse_number(_elem_gravity_edit[0] as LineEdit, 0.0),
 		_parse_number(_elem_gravity_edit[1] as LineEdit, 0.0),
