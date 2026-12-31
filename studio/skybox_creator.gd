@@ -22,6 +22,7 @@ extends Node3D
 const StudioTheme := preload("res://studio/studio_theme.gd")
 const Surface := preload("res://addons/windshear/render/ws_surface.gd")
 const ToolSplash := preload("res://studio/tool_splash.gd")
+const StudioWidgets := preload("res://studio/studio_widgets.gd")
 const ModelLoader := preload("res://world/kit/ws_model_loader.gd")
 const KitParticles := preload("res://world/kit/ws_kit_particles.gd")
 
@@ -127,6 +128,7 @@ func _ready() -> void:
 	_build_file_dialog()
 	_refresh_library()
 	_apply_default_sky()
+	StudioWidgets.add_workspace_bar(self, "Skybox")
 	add_child(ToolSplash.new())
 
 

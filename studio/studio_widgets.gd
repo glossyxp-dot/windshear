@@ -95,6 +95,42 @@ static func bind_scrub(edit: LineEdit) -> void:
 		edit.accept_event())
 
 
+## adds the shared top-left workspace bar to any tool. clicking a mode swaps
+## to that tool's scene, keeping the same visual language everywhere.
+static func add_workspace_bar(root: Node, current: String) -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.name = "WorkspaceBar"
+	layer.layer = 2000
+	root.add_child(layer)
+	var panel := PanelContainer.new()
+	panel.theme = StudioTheme.build()
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.position = Vector2(4.0, 4.0)
+	layer.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	panel.add_child(row)
+	var destinations := [
+		["Map", "res://studio/map_editor.tscn"],
+		["Play", "res://studio/studio.tscn"],
+		["Character", "res://studio/character_editor.tscn"],
+		["Skybox", "res://studio/skybox_creator.tscn"],
+	]
+	for item in destinations:
+		var button := Button.new()
+		button.text = str(item[0])
+		button.focus_mode = Control.FOCUS_NONE
+		button.custom_minimum_size = Vector2(0.0, 14.0)
+		button.add_theme_font_size_override("font_size", 7)
+		button.disabled = str(item[0]).to_lower() == current.to_lower()
+		var target := str(item[1])
+		button.pressed.connect(func() -> void:
+			if root.is_inside_tree():
+				root.get_tree().change_scene_to_file(target))
+		row.add_child(button)
+	return layer
+
+
 ## explores a directory for files with the given extensions and returns their
 ## paths sorted alphabetically.
 static func scan_files(directory: String, extensions: PackedStringArray) -> PackedStringArray:

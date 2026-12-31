@@ -47,6 +47,7 @@ const SectionScript := preload("res://world/kit/ws_section.gd")
 const Surface := preload("res://addons/windshear/render/ws_surface.gd")
 ## the studio theme.
 const StudioTheme := preload("res://studio/studio_theme.gd")
+const StudioWidgets := preload("res://studio/studio_widgets.gd")
 ## the startup splash.
 const ToolSplash := preload("res://studio/tool_splash.gd")
 
@@ -97,6 +98,8 @@ const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire", "artillery", "tr
 const SKY_ACTOR_KINDS := ["jet", "tracers"]
 const SKY_ACTOR_BURST := ["auto", "bursts"]
 const SKY_ACTOR_SOUNDS := ["none", "light gun", "heavy cannon", "jet roar"]
+const TRIGGER_ACTIONS := ["none", "open_gate", "toggle_emit", "start_vehicle",
+	"teleport", "play_sound"]
 
 ## the terrain brush modes in the order the dropdown shows them.
 const BRUSH_MODES := ["raise", "lower", "smooth", "flatten"]
@@ -277,6 +280,10 @@ var _piece_actor_swing_btn: Button
 var _piece_actor_swing_height_edit: LineEdit
 var _piece_actor_swing_width_edit: LineEdit
 var _piece_actor_swing_speed_edit: LineEdit
+var _piece_trigger_rows: Array = []
+var _piece_trigger_target_edit: LineEdit
+var _piece_trigger_action_opt: OptionButton
+var _piece_trigger_value_edit: LineEdit
 var _sky_mode_opt: OptionButton
 var _skybox_opt: OptionButton
 var _skybox_paths: Array = []
@@ -325,6 +332,7 @@ func _ready() -> void:
 	_update_selection_ui()
 	_refresh_skybox_list()
 	_refresh_explorer()
+	StudioWidgets.add_workspace_bar(self, "Map")
 	add_child(ToolSplash.new())
 	_set_status("editing " + _scene_path.get_file())
 
@@ -1070,6 +1078,15 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_actor_swing_speed_edit = _labeled_field_row(col, "swing spd", "1.50", FIELD_STEP)
 	_piece_actor_rows.append(_piece_actor_swing_speed_edit.get_parent() as Control)
 
+	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
+	_piece_trigger_rows.append(_piece_trigger_target_edit.get_parent() as Control)
+	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
+	var trigger_action_row := _labeled_row("action", _piece_trigger_action_opt)
+	col.add_child(trigger_action_row)
+	_piece_trigger_rows.append(trigger_action_row)
+	_piece_trigger_value_edit = _labeled_field_row(col, "value", "", 0.0)
+	_piece_trigger_rows.append(_piece_trigger_value_edit.get_parent() as Control)
+
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 2)
 	col.add_child(buttons)
@@ -1779,6 +1796,9 @@ func _update_selection_ui() -> void:
 	var is_decal := has_selection and _selected is KitDecal
 	var is_sky := has_selection and _selected is KitSky
 	var is_actor := has_selection and _selected is KitSkyActor
+	var is_triggerable := has_selection and (_selected is KitPoint \
+		or _selected is KitParticles or _selected is KitVehicle \
+		or _selected is KitSkyActor)
 	for row in _piece_block_rows:
 		(row as Control).visible = is_block
 	for row in _piece_prop_rows:
@@ -1801,6 +1821,13 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_sky
 	for row in _piece_actor_rows:
 		(row as Control).visible = is_actor
+	for row in _piece_trigger_rows:
+		(row as Control).visible = is_triggerable
+	if is_triggerable:
+		_piece_trigger_target_edit.text = str(_selected.get("trigger_target"))
+		_piece_trigger_value_edit.text = str(_selected.get("trigger_value"))
+		var action := str(_selected.get("trigger_action"))
+		_piece_trigger_action_opt.selected = maxi(TRIGGER_ACTIONS.find(action), 0)
 
 	if is_actor:
 		var actor: KitSkyActor = _selected as KitSkyActor
@@ -2512,6 +2539,12 @@ func _apply_transform() -> void:
 		_parse_edit(_rot_edits.get("rot_x") as LineEdit, 0.0),
 		_parse_edit(_rot_edits.get("rot_y") as LineEdit, 0.0),
 		_parse_edit(_rot_edits.get("rot_z") as LineEdit, 0.0))
+	if _selected is KitPoint or _selected is KitParticles \
+			or _selected is KitVehicle or _selected is KitSkyActor:
+		_selected.set("trigger_target", _piece_trigger_target_edit.text.strip_edges())
+		_selected.set("trigger_action", TRIGGER_ACTIONS[
+			clampi(_piece_trigger_action_opt.selected, 0, TRIGGER_ACTIONS.size() - 1)])
+		_selected.set("trigger_value", _piece_trigger_value_edit.text.strip_edges())
 	if _selected is KitBlock:
 		var block: KitBlock = _selected as KitBlock
 		block.set("shape", _piece_shape_opt.selected)

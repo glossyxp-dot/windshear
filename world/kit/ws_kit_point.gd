@@ -110,6 +110,12 @@ const PREVIEW_MATERIAL := preload("res://assets/materials/glow.tres")
 ## the kind of anchor: zip, ring or hold.
 @export var anchor_type := "zip"
 
+## visual logic wiring: target node name and the action it runs.
+@export_category("Trigger wiring")
+@export var trigger_target := ""
+@export var trigger_action := ""
+@export var trigger_value := ""
+
 
 func _ready() -> void:
 	if Engine.is_editor_hint():

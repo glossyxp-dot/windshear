@@ -103,6 +103,12 @@ enum Effect {
 		gravity = value
 		_refresh()
 
+## visual logic wiring: target node name and the action it runs.
+@export_category("Trigger wiring")
+@export var trigger_target := ""
+@export var trigger_action := ""
+@export var trigger_value := ""
+
 
 func _ready() -> void:
 	_refresh()

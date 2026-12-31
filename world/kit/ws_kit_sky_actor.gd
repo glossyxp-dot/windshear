@@ -100,6 +100,12 @@ enum SoundKind {
 		playing = value
 		_refresh()
 
+## visual logic wiring: target node name and the action it runs.
+@export_category("Trigger wiring")
+@export var trigger_target := ""
+@export var trigger_action := ""
+@export var trigger_value := ""
+
 ## continuous fire or single bursts.
 @export var burst_mode: BurstMode = BurstMode.AUTO:
 	set(value):

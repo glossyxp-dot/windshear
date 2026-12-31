@@ -69,6 +69,12 @@ const ModelLoader := preload("res://world/kit/ws_model_loader.gd")
 		_refresh()
 
 ## how big the car model is drawn.
+## visual logic wiring: target node name and the action it runs.
+@export_category("Trigger wiring")
+@export var trigger_target := ""
+@export var trigger_action := ""
+@export var trigger_value := ""
+
 @export var model_scale := Vector3.ONE:
 	set(value):
 		model_scale = Vector3(maxf(value.x, 0.01), maxf(value.y, 0.01),

@@ -73,6 +73,7 @@ const StudioTheme := preload("res://studio/studio_theme.gd")
 const CameraFX := preload("res://studio/camera_fx.gd")
 ## the startup splash.
 const ToolSplash := preload("res://studio/tool_splash.gd")
+const StudioWidgets := preload("res://studio/studio_widgets.gd")
 ## the kit nodes the live map tools pick and edit.
 const KitBlock := preload("res://world/kit/ws_kit_block.gd")
 const KitProp := preload("res://world/kit/ws_kit_prop.gd")
@@ -189,6 +190,7 @@ func _ready() -> void:
 	_refresh_hud()
 	_setup_camera_fx()
 	_refresh_skybox_list()
+	StudioWidgets.add_workspace_bar(self, "Play")
 	add_child(ToolSplash.new())
 
 

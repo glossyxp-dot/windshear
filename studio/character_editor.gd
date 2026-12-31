@@ -29,6 +29,7 @@ extends Node3D
 const StudioTheme := preload("res://studio/studio_theme.gd")
 ## the startup splash.
 const ToolSplash := preload("res://studio/tool_splash.gd")
+const StudioWidgets := preload("res://studio/studio_widgets.gd")
 ## the runtime model loader.
 const ModelLoader := preload("res://world/kit/ws_model_loader.gd")
 
@@ -164,6 +165,7 @@ func _ready() -> void:
 	]
 	_refresh_ui()
 	_refresh_skybox_list()
+	StudioWidgets.add_workspace_bar(self, "Character")
 	add_child(ToolSplash.new())
 	_set_status("open a model to begin")
 
