@@ -94,6 +94,7 @@ const TAB_GROUPS := ["piece", "block", "model", "fx", "decal", "sky",
 
 ## the particle effects in the order the dropdown shows them.
 const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire", "artillery", "tracers"]
+const SKY_ACTOR_KINDS := ["jet", "tracers"]
 const SKY_ACTOR_BURST := ["auto", "bursts"]
 const SKY_ACTOR_SOUNDS := ["none", "light gun", "heavy cannon", "jet roar"]
 
@@ -222,6 +223,7 @@ var _piece_speed_edit: LineEdit
 var _piece_psize_edit: LineEdit
 var _piece_radius_edit: LineEdit
 var _piece_color_edit: LineEdit
+var _piece_gravity_edits: Array = []
 var _piece_emit_btn: Button
 var _fx_effect_opt: OptionButton
 var _terrain_size_edits: Array = []
@@ -258,6 +260,11 @@ var _piece_sky_energy_edit: LineEdit
 var _piece_sky_ambient_edit: LineEdit
 var _piece_sky_fog_edit: LineEdit
 var _piece_actor_rows: Array = []
+var _piece_actor_kind_opt: OptionButton
+var _piece_actor_speed_edit: LineEdit
+var _piece_actor_travel_edit: LineEdit
+var _piece_actor_interval_edit: LineEdit
+var _piece_actor_play_btn: Button
 var _piece_actor_burst_opt: OptionButton
 var _piece_actor_rate_edit: LineEdit
 var _piece_actor_count_edit: LineEdit
@@ -987,6 +994,10 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_particle_rows.append(_piece_psize_edit.get_parent() as Control)
 	_piece_color_edit = _labeled_field_row(col, "color", "bfbfb8", 0.0)
 	_piece_particle_rows.append(_piece_color_edit.get_parent() as Control)
+	for axis in ["gx", "gy", "gz"]:
+		var gravity_edit := _labeled_field_row(col, axis, "0.00", FIELD_STEP)
+		_piece_gravity_edits.append(gravity_edit)
+		_piece_particle_rows.append(gravity_edit.get_parent() as Control)
 	_piece_emit_btn = _labeled_toggle_row(col, "emitting")
 	_piece_emit_btn.button_pressed = true
 	_piece_emit_btn.text = "on"
@@ -1009,6 +1020,20 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_sky_rows.append(_piece_sky_fog_edit.get_parent() as Control)
 
 	# sky actor controls: jet / tracer timing, colour and sound.
+	_piece_actor_kind_opt = _make_option(SKY_ACTOR_KINDS)
+	var actor_kind_row := _labeled_row("actor", _piece_actor_kind_opt)
+	col.add_child(actor_kind_row)
+	_piece_actor_rows.append(actor_kind_row)
+	_piece_actor_speed_edit = _labeled_field_row(col, "speed", "42.00", 1.0)
+	_piece_actor_rows.append(_piece_actor_speed_edit.get_parent() as Control)
+	_piece_actor_travel_edit = _labeled_field_row(col, "travel", "90.00", 1.0)
+	_piece_actor_rows.append(_piece_actor_travel_edit.get_parent() as Control)
+	_piece_actor_interval_edit = _labeled_field_row(col, "delay", "3.00", 0.1)
+	_piece_actor_rows.append(_piece_actor_interval_edit.get_parent() as Control)
+	_piece_actor_play_btn = _labeled_toggle_row(col, "playing")
+	_piece_actor_play_btn.button_pressed = true
+	_piece_actor_play_btn.text = "on"
+	_piece_actor_rows.append(_piece_actor_play_btn.get_parent() as Control)
 	_piece_actor_burst_opt = _make_option(SKY_ACTOR_BURST)
 	var actor_burst_row := _labeled_row("fire", _piece_actor_burst_opt)
 	col.add_child(actor_burst_row)
@@ -1606,6 +1631,12 @@ func _update_selection_ui() -> void:
 
 	if is_actor:
 		var actor: KitSkyActor = _selected as KitSkyActor
+		_piece_actor_kind_opt.selected = int(actor.kind)
+		_piece_actor_speed_edit.text = "%.2f" % actor.speed
+		_piece_actor_travel_edit.text = "%.2f" % actor.travel
+		_piece_actor_interval_edit.text = "%.2f" % actor.interval
+		_piece_actor_play_btn.set_pressed_no_signal(actor.playing)
+		_piece_actor_play_btn.text = "on" if actor.playing else "off"
 		_piece_actor_burst_opt.selected = int(actor.burst_mode)
 		_piece_actor_rate_edit.text = "%.2f" % actor.rate_of_fire
 		_piece_actor_count_edit.text = str(actor.burst_count)
@@ -1678,6 +1709,9 @@ func _update_selection_ui() -> void:
 		_piece_psize_edit.text = "%.2f" % particles.size
 		_piece_radius_edit.text = "%.2f" % particles.emission_radius
 		_piece_color_edit.text = particles.color.to_html(false)
+		(_piece_gravity_edits[0] as LineEdit).text = "%.2f" % particles.gravity.x
+		(_piece_gravity_edits[1] as LineEdit).text = "%.2f" % particles.gravity.y
+		(_piece_gravity_edits[2] as LineEdit).text = "%.2f" % particles.gravity.z
 		_piece_emit_btn.set_pressed_no_signal(particles.emitting)
 		_piece_emit_btn.text = "on" if particles.emitting else "off"
 	elif is_point:
@@ -2356,6 +2390,11 @@ func _apply_transform() -> void:
 		decal.opacity = clampf(_parse_edit(_piece_decal_opacity_edit, 1.0), 0.0, 1.0)
 	elif _selected is KitSkyActor:
 		var actor: KitSkyActor = _selected as KitSkyActor
+		actor.set("kind", _piece_actor_kind_opt.selected)
+		actor.speed = _parse_edit(_piece_actor_speed_edit, 42.0)
+		actor.travel = _parse_edit(_piece_actor_travel_edit, 90.0)
+		actor.interval = _parse_edit(_piece_actor_interval_edit, 3.0)
+		actor.playing = _piece_actor_play_btn.button_pressed
 		actor.set("burst_mode", _piece_actor_burst_opt.selected)
 		actor.rate_of_fire = _parse_edit(_piece_actor_rate_edit, 8.0)
 		actor.burst_count = int(round(_parse_edit(_piece_actor_count_edit, 6.0)))
@@ -2407,6 +2446,10 @@ func _apply_transform() -> void:
 		particles.size = maxf(_parse_edit(_piece_psize_edit, 0.12), 0.005)
 		particles.emission_radius = maxf(_parse_edit(_piece_radius_edit, 0.3), 0.0)
 		particles.color = _parse_color_edit(_piece_color_edit, particles.color)
+		particles.gravity = Vector3(
+			_parse_edit(_piece_gravity_edits[0] as LineEdit, 0.0),
+			_parse_edit(_piece_gravity_edits[1] as LineEdit, -0.4),
+			_parse_edit(_piece_gravity_edits[2] as LineEdit, 0.0))
 		particles.emitting = _piece_emit_btn.button_pressed
 	elif _selected is KitPoint:
 		var point: KitPoint = _selected as KitPoint

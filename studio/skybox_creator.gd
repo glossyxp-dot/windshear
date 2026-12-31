@@ -35,6 +35,7 @@ const FIELD_HEIGHT := 16.0
 const LABEL_WIDTH := 42.0
 const SKYBOX_DIR := "res://data/skyboxes"
 const CUBIC_TEMPLATE := "res://assets/textures/skyboxes/cubic_sky_template.png"
+const PARTICLE_EFFECT_NAMES := ["dust", "sparks", "wind", "smoke", "fire", "artillery", "tracers"]
 
 var _theme: Theme
 var _camera: Camera3D
@@ -68,9 +69,12 @@ var _brightness_edit: LineEdit
 var _contrast_edit: LineEdit
 var _saturation_edit: LineEdit
 var _fog_edit: LineEdit
+var _fog_color_edit: LineEdit
 var _fog_button: Button
 var _fog_enabled := false
 var _overcast_edit: LineEdit
+var _fov_edit: LineEdit
+var _spin_speed_edit: LineEdit
 var _rain_button: Button
 var _rain_amount_edit: LineEdit
 var _rain_speed_edit: LineEdit
@@ -89,6 +93,7 @@ var _element_rot_x_edit: LineEdit
 var _element_rot_y_edit: LineEdit
 var _element_rot_z_edit: LineEdit
 var _element_scale_edit: LineEdit
+var _elem_effect_opt: OptionButton
 var _elem_amount_edit: LineEdit
 var _elem_life_edit: LineEdit
 var _elem_speed_edit: LineEdit
@@ -344,6 +349,9 @@ func _build_ui() -> void:
 	column.add_child(_button("apply element", _apply_element_transform))
 	column.add_child(_button("remove element", _remove_element))
 	column.add_child(_note_label("particle / cloud element"))
+	_elem_effect_opt = _make_option(PARTICLE_EFFECT_NAMES)
+	_elem_effect_opt.item_selected.connect(_on_particle_type_selected)
+	column.add_child(_labeled_row("type", _elem_effect_opt))
 	_elem_amount_edit = _labeled_field_row(column, "density", "160")
 	_elem_life_edit = _labeled_field_row(column, "life", "8.00")
 	_elem_speed_edit = _labeled_field_row(column, "speed", "2.40")
@@ -375,6 +383,7 @@ func _build_ui() -> void:
 	_contrast_edit = _labeled_field_row(column, "contrast", "1.00")
 	_saturation_edit = _labeled_field_row(column, "saturation", "1.00")
 	_fog_edit = _labeled_field_row(column, "fog", "0.00")
+	_fog_color_edit = _labeled_field_row(column, "fog col", "c7d6e6")
 	_overcast_edit = _labeled_field_row(column, "overcast", "0.00")
 	_fog_button = _button("fog: off")
 	_fog_button.toggle_mode = true
@@ -410,6 +419,8 @@ func _build_ui() -> void:
 	refresh_button.pressed.connect(_refresh_library)
 	lib_row.add_child(refresh_button)
 
+	_fov_edit = _labeled_field_row(column, "fov", "80.00")
+	_spin_speed_edit = _labeled_field_row(column, "spin spd", "0.12")
 	_auto_button = _button("spin: on")
 	_auto_button.toggle_mode = true
 	_auto_button.button_pressed = true
@@ -680,6 +691,7 @@ func _load_element_fields(element: Node3D) -> void:
 	_element_scale_edit.text = "%.2f" % element.scale.x
 	if element is KitParticles:
 		var particles: KitParticles = element as KitParticles
+		_elem_effect_opt.select(int(particles.effect))
 		_elem_amount_edit.text = str(particles.amount)
 		_elem_life_edit.text = "%.2f" % particles.lifetime
 		_elem_speed_edit.text = "%.2f" % particles.speed
@@ -725,6 +737,11 @@ func _on_particle_field_changed(_text: String) -> void:
 		_apply_particle_properties()
 
 
+func _on_particle_type_selected(_index: int) -> void:
+	if not _loading_element:
+		_apply_particle_properties()
+
+
 func _apply_particle_properties() -> void:
 	if _element_opt == null:
 		return
@@ -733,6 +750,8 @@ func _apply_particle_properties() -> void:
 		_set_status("pick a particle or cloud element first")
 		return
 	var particles: KitParticles = element as KitParticles
+	if _elem_effect_opt != null:
+		particles.set("effect", _elem_effect_opt.selected)
 	particles.amount = maxi(int(round(_parse_number(_elem_amount_edit, 160.0))), 1)
 	particles.lifetime = maxf(_parse_number(_elem_life_edit, 8.0), 0.05)
 	particles.speed = maxf(_parse_number(_elem_speed_edit, 2.4), 0.0)
@@ -840,8 +859,15 @@ func _apply_look() -> void:
 			_environment.ambient_light_energy = 0.35 + overcast * 0.35
 		_environment.fog_enabled = _fog_enabled or fog > 0.0 or overcast > 0.0
 		_environment.fog_density = maxf(maxf(fog, overcast * 0.03), 0.0001)
-		_environment.fog_light_color = Color(0.78, 0.84, 0.9).lerp(
-			Color(0.66, 0.70, 0.74), overcast)
+		var fog_color := Color(0.78, 0.84, 0.9)
+		var fog_hex := _fog_color_edit.text.strip_edges() if _fog_color_edit != null else ""
+		if fog_hex.length() == 6 or fog_hex.length() == 8:
+			fog_color = Color.from_string(fog_hex, fog_color)
+		_environment.fog_light_color = fog_color.lerp(Color(0.66, 0.70, 0.74), overcast)
+	if _camera != null and _fov_edit != null:
+		_camera.fov = clampf(_parse_number(_fov_edit, 80.0), 20.0, 150.0)
+	if _spin_speed_edit != null:
+		_yaw_speed = clampf(_parse_number(_spin_speed_edit, 0.12), 0.0, 4.0)
 	_set_status("look applied")
 
 
