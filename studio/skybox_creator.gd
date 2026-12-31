@@ -56,6 +56,8 @@ var _pitch := 0.05
 var _looking := false
 var _auto_rotate := true
 var _auto_button: Button
+var _horizon_root: Node3D
+var _horizon_button: Button
 var _yaw_speed := 0.12
 var _sun: DirectionalLight3D
 var _sun_pitch_edit: LineEdit
@@ -163,6 +165,47 @@ func _build_environment() -> void:
 	_subviewport.add_child(sun)
 	_environment.adjustment_enabled = true
 	_build_rain()
+	_build_horizon_guide()
+
+
+## a toggleable guide: a fake ground plane at y=0 and a glowing ring that marks
+## the horizon line for the preview.
+func _build_horizon_guide() -> void:
+	_horizon_root = Node3D.new()
+	_horizon_root.name = "HorizonGuide"
+	_subviewport.add_child(_horizon_root)
+
+	var plane := MeshInstance3D.new()
+	plane.name = "GroundGuide"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(400.0, 400.0)
+	plane.mesh = quad
+	plane.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	plane.position = Vector3(0.0, 0.0, 0.0)
+	var plane_material := StandardMaterial3D.new()
+	plane_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	plane_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	plane_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	plane_material.albedo_color = Color(0.32, 0.5, 0.4, 0.3)
+	plane.material_override = plane_material
+	_horizon_root.add_child(plane)
+
+	var ring := MeshInstance3D.new()
+	ring.name = "HorizonLine"
+	var torus := TorusMesh.new()
+	torus.inner_radius = 199.5
+	torus.outer_radius = 200.0
+	torus.rings = 96
+	torus.ring_segments = 4
+	ring.mesh = torus
+	ring.position = Vector3(0.0, 0.02, 0.0)
+	var ring_material := StandardMaterial3D.new()
+	ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_material.albedo_color = Color(1.0, 0.68, 0.32)
+	ring.material_override = ring_material
+	_horizon_root.add_child(ring)
+
+	_horizon_root.visible = false
 
 
 ## a simple rain emitter that can be switched on in the preview.
@@ -296,6 +339,10 @@ func _build_ui() -> void:
 	_auto_button.button_pressed = true
 	_auto_button.pressed.connect(_on_spin_toggled)
 	column.add_child(_auto_button)
+	_horizon_button = _button("horizon: off")
+	_horizon_button.toggle_mode = true
+	_horizon_button.pressed.connect(_on_horizon_toggled)
+	column.add_child(_horizon_button)
 	column.add_child(_note_label("WASD QE move   right-drag look"))
 	_status = _note_label("")
 	column.add_child(_status)
@@ -541,6 +588,14 @@ func _parse_number(edit: LineEdit, fallback: float) -> float:
 	if not text.is_valid_float():
 		return fallback
 	return float(text)
+
+
+func _on_horizon_toggled() -> void:
+	var on := _horizon_button.button_pressed
+	_horizon_button.text = "horizon: on" if on else "horizon: off"
+	if _horizon_root != null:
+		_horizon_root.visible = on
+	_set_status(_horizon_button.text)
 
 
 func _on_rain_toggled() -> void:
