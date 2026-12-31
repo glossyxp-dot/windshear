@@ -93,6 +93,12 @@ var _rain_wind_edit: LineEdit
 var _rain_particles: GPUParticles3D
 var _elements: Array = []
 var _element_offset := 0
+var _gizmo_root: Node3D
+var _gizmo_mode := 0
+var _gizmo_axis := -1
+var _gizmo_dragging := false
+var _gizmo_button: Button
+var _gizmo_modes: Array = [[], [], []]
 var _element_opt: OptionButton
 var _element_x_edit: LineEdit
 var _element_y_edit: LineEdit
@@ -209,6 +215,7 @@ func _build_environment() -> void:
 	_environment.adjustment_enabled = true
 	_build_rain()
 	_build_horizon_guide()
+	_build_gizmo()
 
 
 ## a toggleable guide: a fake ground plane at y=0 and a glowing ring that marks
@@ -249,6 +256,148 @@ func _build_horizon_guide() -> void:
 	_horizon_root.add_child(ring)
 
 	_horizon_root.visible = false
+
+
+func _build_gizmo() -> void:
+	_gizmo_root = Node3D.new()
+	_gizmo_root.name = "ElementGizmo"
+	_gizmo_root.visible = false
+	_subviewport.add_child(_gizmo_root)
+	_gizmo_modes = [[], [], []]
+	var colors := [Color(1.0, 0.25, 0.22), Color(0.30, 0.95, 0.38),
+		Color(0.28, 0.55, 1.0)]
+	var axes := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+	for axis in 3:
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = colors[axis]
+		# move arrow
+		var shaft := MeshInstance3D.new()
+		var cylinder := CylinderMesh.new()
+		cylinder.top_radius = 0.025
+		cylinder.bottom_radius = 0.025
+		cylinder.height = 0.55
+		shaft.mesh = cylinder
+		shaft.material_override = material
+		shaft.position = axes[axis] * 0.45
+		if axis == 0:
+			shaft.rotation.z = -PI * 0.5
+		elif axis == 2:
+			shaft.rotation.x = PI * 0.5
+		_gizmo_root.add_child(shaft)
+		_gizmo_modes[0].append(shaft)
+		var head := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.065
+		cone.height = 0.18
+		head.mesh = cone
+		head.material_override = material
+		head.position = axes[axis] * 0.82
+		if axis == 0:
+			head.rotation.z = -PI * 0.5
+		elif axis == 2:
+			head.rotation.x = PI * 0.5
+		_gizmo_root.add_child(head)
+		_gizmo_modes[0].append(head)
+		# rotation ring
+		var ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.72
+		torus.outer_radius = 0.78
+		torus.rings = 36
+		torus.ring_segments = 4
+		ring.mesh = torus
+		ring.material_override = material
+		if axis == 0:
+			ring.rotation.z = PI * 0.5
+		elif axis == 2:
+			ring.rotation.x = PI * 0.5
+		_gizmo_root.add_child(ring)
+		_gizmo_modes[1].append(ring)
+		# scale handle
+		var handle := MeshInstance3D.new()
+		var cube := BoxMesh.new()
+		cube.size = Vector3.ONE * 0.12
+		handle.mesh = cube
+		handle.material_override = material
+		handle.position = axes[axis] * 0.86
+		_gizmo_root.add_child(handle)
+		_gizmo_modes[2].append(handle)
+	_update_gizmo_mode()
+
+
+func _cycle_gizmo_mode() -> void:
+	_gizmo_mode = (_gizmo_mode + 1) % 3
+	_update_gizmo_mode()
+
+
+func _update_gizmo_mode() -> void:
+	if _gizmo_button != null:
+		_gizmo_button.text = "gizmo: " + ["move", "rotate", "scale"][_gizmo_mode]
+	for mode in 3:
+		for node in _gizmo_modes[mode]:
+			(node as Node3D).visible = mode == _gizmo_mode
+
+
+func _selected_element() -> Node3D:
+	if _element_opt == null:
+		return null
+	return _element_at(_element_opt.selected - 1)
+
+
+func _update_gizmo_transform() -> void:
+	if _gizmo_root == null:
+		return
+	var element := _selected_element()
+	_gizmo_root.visible = element != null
+	if element != null:
+		_gizmo_root.position = element.position
+
+
+func _gizmo_handle_hit(mouse_pos: Vector2) -> int:
+	var element := _selected_element()
+	if element == null or _camera == null or not _gizmo_root.visible:
+		return -1
+	var axes := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+	var origin := _camera.unproject_position(element.position)
+	for axis in 3:
+		var tip := _camera.unproject_position(element.position + axes[axis] * 0.9)
+		var closest := Geometry2D.get_closest_point_to_segment(mouse_pos, origin, tip)
+		if closest.distance_to(mouse_pos) < 14.0:
+			return axis
+	return -1
+
+
+func _begin_gizmo_drag(mouse_pos: Vector2) -> bool:
+	_gizmo_axis = _gizmo_handle_hit(mouse_pos)
+	_gizmo_dragging = _gizmo_axis >= 0
+	return _gizmo_dragging
+
+
+func _drag_gizmo(relative: Vector2) -> void:
+	var element := _selected_element()
+	if element == null or not _gizmo_dragging or _camera == null:
+		return
+	var axes := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+	var axis_vec: Vector3 = axes[_gizmo_axis]
+	if _gizmo_mode == 0:
+		var origin := _camera.unproject_position(element.position)
+		var tip := _camera.unproject_position(element.position + axis_vec)
+		var screen_dir := tip - origin
+		if screen_dir.length() > 0.001:
+			var units := relative.dot(screen_dir.normalized()) / maxf(screen_dir.length(), 1.0)
+			element.position += axis_vec * units
+	elif _gizmo_mode == 1:
+		var rotation := element.rotation_degrees
+		rotation[_gizmo_axis] += relative.x * 0.45
+		element.rotation_degrees = rotation
+	else:
+		var factor := clampf(1.0 + relative.x * 0.01, 0.05, 20.0)
+		var scale_value := element.scale
+		scale_value[_gizmo_axis] = maxf(scale_value[_gizmo_axis] * factor, 0.01)
+		element.scale = scale_value
+	_load_element_fields(element)
 
 
 ## a simple rain emitter that can be switched on in the preview.
@@ -357,6 +506,9 @@ func _build_ui() -> void:
 	_element_rot_y_edit = _labeled_field_row(column, "rot y", "0.00")
 	_element_rot_z_edit = _labeled_field_row(column, "rot z", "0.00")
 	_element_scale_edit = _labeled_field_row(column, "scale", "1.00")
+	_gizmo_button = _button("gizmo: move")
+	_gizmo_button.pressed.connect(_cycle_gizmo_mode)
+	column.add_child(_gizmo_button)
 	column.add_child(_button("apply element", _apply_element_transform))
 	column.add_child(_button("remove element", _remove_element))
 	column.add_child(_note_label("particle / cloud element"))
@@ -1285,6 +1437,7 @@ func _process(delta: float) -> void:
 	if _auto_rotate:
 		_yaw = wrapf(_yaw + delta * _yaw_speed, -PI, PI)
 	_camera.rotation = Vector3(_pitch, _yaw, 0.0)
+	_update_gizmo_transform()
 
 
 func _on_window_closed() -> void:
@@ -1308,8 +1461,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_looking = button.pressed
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _looking \
 				else Input.MOUSE_MODE_VISIBLE
+		elif button.button_index == MOUSE_BUTTON_LEFT:
+			if button.pressed:
+				_begin_gizmo_drag(button.position)
+			else:
+				_gizmo_dragging = false
+				_gizmo_axis = -1
 		return
 	var motion := event as InputEventMouseMotion
+	if motion != null and _gizmo_dragging:
+		_drag_gizmo(motion.relative)
+		return
 	if motion != null and _looking:
 		_yaw = wrapf(_yaw - motion.relative.x * 0.003, -PI, PI)
 		_pitch = clampf(_pitch - motion.relative.y * 0.003, -1.4, 1.4)
