@@ -23,7 +23,7 @@ extends CanvasLayer
 const FADE_TIME := 0.25
 
 ## the box size in screen pixels.
-const BOX_SIZE := Vector2(600.0, 260.0)
+const BOX_SIZE := Vector2(312.0, 168.0)
 
 ## the white box with a drop shadow and a thin dark border.
 class AboutBox extends Control:
@@ -79,7 +79,7 @@ func _ready() -> void:
 	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sky.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	sky.position = Vector2(1.0, 15.0)
-	sky.size = Vector2(320.0, BOX_SIZE.y - 16.0)
+	sky.size = Vector2(170.0, BOX_SIZE.y - 16.0)
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(sky)
 
@@ -110,7 +110,7 @@ func _ready() -> void:
 	var caption := Label.new()
 	caption.text = "About WindShear Workspace"
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption.add_theme_font_size_override("font_size", 8)
+	caption.add_theme_font_size_override("font_size", 7)
 	caption.add_theme_color_override("font_color", Color(0.12, 0.13, 0.16))
 	caption.position = Vector2(8.0, 1.0)
 	box.add_child(caption)
@@ -120,10 +120,10 @@ func _ready() -> void:
 	title.text = "Windshear Workspace"
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title.add_theme_font_override("font", _bold_italic_font())
-	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_font_size_override("font_size", 12)
 	title.add_theme_color_override("font_color", Color(0.08, 0.1, 0.16))
-	title.position = Vector2(338.0, 92.0)
-	title.size = Vector2(250.0, 34.0)
+	title.position = Vector2(150.0, 72.0)
+	title.size = Vector2(158.0, 18.0)
 	box.add_child(title)
 
 	# a small WindShear logo under the text
@@ -132,8 +132,8 @@ func _ready() -> void:
 	logo.texture = _load_texture("res://assets/icon.png")
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.position = Vector2(430.0, 136.0)
-	logo.size = Vector2(56.0, 56.0)
+	logo.position = Vector2(215.0, 98.0)
+	logo.size = Vector2(28.0, 28.0)
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(logo)
 
@@ -142,7 +142,7 @@ func _ready() -> void:
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint.add_theme_font_size_override("font_size", 6)
 	hint.add_theme_color_override("font_color", Color(0.45, 0.47, 0.52))
-	hint.position = Vector2(510.0, 236.0)
+	hint.position = Vector2(249.0, 150.0)
 	box.add_child(hint)
 
 
