@@ -181,6 +181,12 @@ func _ready() -> void:
 	_tweak = get_node_or_null("/root/WsTweak") as Tweak
 	_theme = StudioTheme.build()
 	super._ready()
+	var start_manager := get_node_or_null("/root/WsSections")
+	if start_manager != null:
+		if bool(start_manager.call("load_scene_path",
+				"res://data/sandboxes/sBaseplate.tscn", "")):
+			if has_method("respawn_at_start"):
+				call("respawn_at_start")
 	respawned.connect(_on_respawned)
 	_build_hud()
 	_build_panel()
