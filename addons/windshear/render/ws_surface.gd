@@ -140,6 +140,50 @@ static func make_cubemap_sky_material(texture_path: String) -> ShaderMaterial:
 	return material
 
 
+## builds a cubic sky material from six separate face images (Quake style).
+##
+## paths are in the order front (-Z), right (+X), back (+Z), left (-X),
+## top (+Y), bottom (-Y). the cubemap layer order is right, left, top, bottom,
+## back, front.
+static func make_cubemap_sky_material_from_faces(front_path: String,
+		right_path: String, back_path: String, left_path: String,
+		top_path: String, bottom_path: String) -> ShaderMaterial:
+	var source_paths: Array[String] = [front_path, right_path, back_path,
+		left_path, top_path, bottom_path]
+	var loaded: Array[Image] = []
+	for source_path in source_paths:
+		var image: Image = null
+		if FileAccess.file_exists(source_path):
+			image = Image.load_from_file(ProjectSettings.globalize_path(source_path))
+		if (image == null or image.is_empty()) and ResourceLoader.exists(source_path):
+			var texture := load_texture_file(source_path)
+			if texture != null:
+				image = texture.get_image()
+		if image == null or image.is_empty():
+			return null
+		if image.is_compressed():
+			image.decompress()
+		loaded.append(image)
+	var width := loaded[0].get_width()
+	var height := loaded[0].get_height()
+	if width <= 0 or height <= 0:
+		return null
+	var images: Array[Image] = []
+	# right, left, top, bottom, back, front
+	var order: Array[int] = [1, 3, 4, 5, 2, 0]
+	for index in order:
+		var image: Image = loaded[index]
+		if image.get_width() != width or image.get_height() != height:
+			image.resize(width, height, Image.INTERPOLATE_LANCZOS)
+		images.append(image)
+	var cubemap := Cubemap.new()
+	cubemap.create_from_images(images)
+	var material := ShaderMaterial.new()
+	material.shader = CUBEMAP_SKY_SHADER
+	material.set_shader_parameter("cube_map", cubemap)
+	return material
+
+
 ## every surface material below the given node
 ##
 ## the materials of a piece of the world are files in assets/materials. they are

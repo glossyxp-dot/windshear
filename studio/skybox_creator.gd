@@ -253,6 +253,7 @@ func _build_ui() -> void:
 	_mode_opt = _make_option(["panorama", "cubic 4x3"])
 	column.add_child(_labeled_row("kind", _mode_opt))
 	column.add_child(_button("import image...", _open_image_dialog))
+	column.add_child(_button("import 6x .bmp skybox...", _open_bmp_dialog))
 	column.add_child(_button("use cubic template", _use_cubic_template))
 	_name_edit = _labeled_field_row(column, "name", "my_skybox")
 	column.add_child(_button("save skybox", _save_skybox))
@@ -397,14 +398,91 @@ func _open_image_dialog() -> void:
 		return
 	_dialog_action = "image"
 	_file_dialog.title = "skybox image"
+	_file_dialog.filters = PackedStringArray([
+		"*.jpg, *.jpeg, *.png, *.webp ; sky images",
+	])
+	_file_dialog.popup_centered_ratio(0.8)
+
+
+## opens the picker for a set of six Quake-style skybox BMP files.
+func _open_bmp_dialog() -> void:
+	if _file_dialog == null:
+		return
+	_dialog_action = "bmp"
+	_file_dialog.title = "Quake skybox .bmp set"
+	_file_dialog.filters = PackedStringArray(["*.bmp ; quake skybox faces"])
 	_file_dialog.popup_centered_ratio(0.8)
 
 
 func _on_file_selected(path: String) -> void:
 	if _dialog_action == "image":
 		_import_image(path)
+	elif _dialog_action == "bmp":
+		_import_bmp_set(path)
 	elif _dialog_action == "element":
 		_import_3d_element(path)
+
+
+## reads six sibling BMP faces: <base>_ft/_rt/_bk/_lf/_up/_dn.bmp.
+func _import_bmp_set(source: String) -> void:
+	var file_name := source.get_file()
+	var base := file_name.get_basename()
+	var lower := base.to_lower()
+	for suffix in ["_ft", "_rt", "_bk", "_lf", "_up", "_dn"]:
+		if lower.ends_with(suffix):
+			base = base.substr(0, base.length() - suffix.length())
+			break
+	var folder := source.get_base_dir()
+	var dir := DirAccess.open(folder)
+	if dir == null:
+		_set_status("could not read the bmp folder")
+		return
+	var wanted := {
+		"ft": "", "rt": "", "bk": "", "lf": "", "up": "", "dn": "",
+	}
+	var base_lower := base.to_lower()
+	for raw_file in dir.get_files():
+		var entry := str(raw_file)
+		var entry_lower := entry.to_lower()
+		if not entry_lower.ends_with(".bmp"):
+			continue
+		for key in wanted.keys():
+			if entry_lower == base_lower + "_" + str(key) + ".bmp":
+				wanted[key] = folder.path_join(entry)
+	var missing: PackedStringArray = PackedStringArray()
+	for key in wanted.keys():
+		if str(wanted[key]).is_empty():
+			missing.append("_ " + str(key) + ".bmp")
+	if not missing.is_empty():
+		_set_status("missing bmp sides: " + ", ".join(missing))
+		return
+	var copied := {
+		"ft": "", "rt": "", "bk": "", "lf": "", "up": "", "dn": "",
+	}
+	for key in wanted.keys():
+		var destination := _copy_into_sky_folder(str(wanted[key]))
+		if destination.is_empty():
+			_set_status("could not copy " + str(wanted[key]).get_file())
+			return
+		copied[key] = destination
+	var material := Surface.make_cubemap_sky_material_from_faces(
+		str(copied["ft"]), str(copied["rt"]), str(copied["bk"]),
+		str(copied["lf"]), str(copied["up"]), str(copied["dn"]))
+	if material == null:
+		_set_status("could not build a cubemap from the bmp sides")
+		return
+	var sky := Sky.new()
+	sky.sky_material = material
+	_current_sky = sky
+	_source_path = str(copied["ft"])
+	_show_sky(sky)
+	if _name_edit != null:
+		_name_edit.text = base
+	if _mode_opt != null:
+		_mode_opt.selected = 1
+	if _source_label != null:
+		_source_label.text = "bmp set: " + base
+	_set_status("loaded 6-face bmp skybox " + base)
 
 
 func _open_element_dialog() -> void:
