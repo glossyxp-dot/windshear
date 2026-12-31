@@ -14,10 +14,8 @@
 # You should have received a copy of the GNU General Public License along
 # with this program; if not, see <https://www.gnu.org/licenses/>.
 ##
-## the startup card shown by every WindShear tool: the skeuomorphic logo on a
-## black field with a cool blue glow and drifting sparks. the logo breathes,
-## floats and carries the compass arrows of the icon. it stays until Space is
-## pressed.
+## the startup card shown by every WindShear tool: the logo on solid black with
+## small white triangles spinning around it. it stays until Space is pressed.
 extends CanvasLayer
 
 ## how long the fade out takes after Space.
@@ -60,34 +58,31 @@ class LogoRect extends Control:
 					Color(1.0, 1.0, 1.0, 0.06), 1.0)
 
 
-## the black field with a blue glow, chrome rings and drifting sparks.
-class GlowField extends Control:
+## small white triangles orbiting the logo.
+class Spinner extends Control:
 	var time := 0.0
+	var radius := 100.0
 
 	func _process(delta: float) -> void:
 		time += delta
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.0, 0.0))
-		var mid := size * Vector2(0.5, 0.5)
-		for step in 6:
-			var radius := size.y * (0.16 + 0.10 * step)
-			var alpha := 0.055 * (1.0 - float(step) / 6.0)
-			draw_circle(mid, radius, Color(0.18, 0.45, 0.95, alpha))
-		for i in 4:
-			draw_arc(mid, size.y * (0.28 + 0.09 * i), 0.0, TAU, 96,
-				Color(0.65, 0.78, 1.0, 0.05), 1.0)
-		for i in 46:
-			var fx := float((i * 7919 + 13) % 1000) / 1000.0
-			var fy := float((i * 104729 + 7) % 1000) / 1000.0
-			var speed := 0.012 + float(i % 6) * 0.006
-			var yy := fposmod(fy - time * speed, 1.0)
-			var xx := fx * size.x + sin(time * 0.5 + i * 1.7) * 14.0
-			var r := 0.8 + float(i % 3) * 0.6
-			var pulse := 0.5 + 0.5 * sin(time * 1.4 + i * 0.9)
-			draw_circle(Vector2(xx, yy * size.y), r,
-				Color(0.72, 0.84, 1.0, 0.04 + 0.09 * pulse))
+		var mid := size * 0.5
+		var count := 8
+		var spin := time * 0.7
+		for i in count:
+			var angle := spin + float(i) * TAU / float(count)
+			var radial := Vector2(cos(angle), sin(angle))
+			var tangent := Vector2(-sin(angle), cos(angle))
+			var pos := mid + radial * radius
+			var tip := pos + radial * 5.0
+			var p1 := pos - radial * 2.0 + tangent * 3.4
+			var p2 := pos - radial * 2.0 - tangent * 3.4
+			var alpha := 0.55 + 0.45 * (0.5 + 0.5 * sin(time * 2.2 + float(i) * 0.8))
+			var col := Color(1.0, 1.0, 1.0, alpha)
+			draw_polygon(PackedVector2Array([tip, p1, p2]),
+				PackedColorArray([col, col, col]))
 
 var _card: Control
 var _elapsed := 0.0
@@ -97,7 +92,7 @@ var _logo: Control
 var _title: Label
 var _licence: Label
 var _accent: ColorRect
-var _arrows: Array = []
+var _spinner: Spinner
 
 
 func _ready() -> void:
@@ -108,11 +103,25 @@ func _ready() -> void:
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_card)
 
-	var background := GlowField.new()
+	var background := ColorRect.new()
 	background.name = "Backdrop"
+	background.color = Color.BLACK
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_card.add_child(background)
+
+	_spinner = Spinner.new()
+	_spinner.name = "Orbit"
+	_spinner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_spinner.anchor_left = 0.5
+	_spinner.anchor_top = 0.5
+	_spinner.anchor_right = 0.5
+	_spinner.anchor_bottom = 0.5
+	_spinner.offset_left = -120.0
+	_spinner.offset_top = -134.0
+	_spinner.offset_right = 120.0
+	_spinner.offset_bottom = 106.0
+	_card.add_child(_spinner)
 
 	var logo := LogoRect.new()
 	var texture: Texture2D = null
@@ -133,31 +142,6 @@ func _ready() -> void:
 	logo.offset_bottom = 56.0
 	_card.add_child(logo)
 	_logo = logo
-
-	# the four compass arrows of the icon, gently pulsing outward
-	var arrow_specs := [
-		["\u25b2", Vector2(0.0, -82.0)],
-		["\u25bc", Vector2(0.0, 52.0)],
-		["\u25c0", Vector2(-96.0, -8.0)],
-		["\u25b6", Vector2(96.0, -8.0)],
-	]
-	for spec in arrow_specs:
-		var arrow := Label.new()
-		arrow.text = spec[0]
-		arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		arrow.add_theme_font_size_override("font_size", 10)
-		arrow.add_theme_color_override("font_color", Color(0.74, 0.82, 0.95))
-		arrow.anchor_left = 0.5
-		arrow.anchor_top = 0.5
-		arrow.anchor_right = 0.5
-		arrow.anchor_bottom = 0.5
-		arrow.offset_left = spec[1].x - 8.0
-		arrow.offset_right = spec[1].x + 8.0
-		arrow.offset_top = spec[1].y - 8.0
-		arrow.offset_bottom = spec[1].y + 8.0
-		arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_card.add_child(arrow)
-		_arrows.append(arrow)
 
 	var accent := ColorRect.new()
 	accent.color = Color(0.82, 0.88, 0.98)
@@ -234,10 +218,6 @@ func _animate(delta: float) -> void:
 		_logo.sweep = fposmod(_time / 3.2, 1.0)
 	if _accent != null:
 		_accent.modulate = Color(1.0, 1.0, 1.0, 0.35 + 0.4 * (0.5 + 0.5 * sin(_time * 2.0)))
-	for i in _arrows.size():
-		var arrow: Control = _arrows[i]
-		var pulse := 0.5 + 0.5 * sin(_time * 1.6 + i * 1.5)
-		arrow.modulate = Color(1.0, 1.0, 1.0, (0.35 + 0.5 * pulse) * eased)
 	if _title != null:
 		_title.modulate.a = eased
 	if _licence != null:
