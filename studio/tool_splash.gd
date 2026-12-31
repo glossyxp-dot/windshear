@@ -99,12 +99,12 @@ void fragment() {
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(fade)
 
-	# the workspace name, in the same system font as the studio controls
+	# the workspace name, in the classic Nimbus Mono PS terminal face
 	var title := Label.new()
 	title.text = "Windshear Workspace"
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title_font := FontVariation.new()
-	title_font.base_font = _studio_font()
+	title_font.base_font = _splash_font()
 	title_font.spacing_glyph = 1
 	title.add_theme_font_override("font", title_font)
 	title.add_theme_font_size_override("font_size", 12)
@@ -132,17 +132,17 @@ void fragment() {
 	var hint := Label.new()
 	hint.text = "press space"
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.add_theme_font_override("font", _studio_font())
+	hint.add_theme_font_override("font", _splash_font())
 	hint.add_theme_font_size_override("font_size", 6)
 	hint.add_theme_color_override("font_color", Color(0.45, 0.47, 0.52))
 	hint.position = Vector2(249.0, 146.0)
 	box.add_child(hint)
 
 
-func _studio_font() -> SystemFont:
+func _splash_font() -> SystemFont:
 	var font := SystemFont.new()
 	font.font_names = PackedStringArray([
-		"Verdana", "DejaVu Sans", "Liberation Sans", "sans-serif",
+		"Nimbus Mono PS", "Courier New", "Liberation Mono", "monospace",
 	])
 	font.allow_system_fallback = true
 	return font
