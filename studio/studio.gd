@@ -172,6 +172,7 @@ var _studio_fx_opt: OptionButton
 var _studio_fx: Array = []
 var _skybox_opt: OptionButton
 var _skybox_paths: Array = []
+var _preset_name_edit: LineEdit
 
 
 
@@ -499,6 +500,22 @@ func _build_panel() -> void:
 	load_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	load_button.pressed.connect(_on_load)
 	buttons.add_child(load_button)
+
+	var preset_row := HBoxContainer.new()
+	preset_row.add_theme_constant_override("separation", 2)
+	column.add_child(preset_row)
+	_preset_name_edit = LineEdit.new()
+	_preset_name_edit.text = "default"
+	_preset_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_preset_name_edit.custom_minimum_size = Vector2(0.0, 14.0)
+	_preset_name_edit.add_theme_font_size_override("font_size", 7)
+	preset_row.add_child(_preset_name_edit)
+	var save_preset := _make_panel_button("save preset")
+	save_preset.pressed.connect(_on_save_named_preset)
+	preset_row.add_child(save_preset)
+	var load_preset := _make_panel_button("load preset")
+	load_preset.pressed.connect(_on_load_named_preset)
+	preset_row.add_child(load_preset)
 
 	var map_buttons := HBoxContainer.new()
 	map_buttons.add_theme_constant_override("separation", 2)
@@ -1521,6 +1538,49 @@ func _on_load() -> void:
 		_refresh_status("loaded the saved profile")
 	else:
 		_refresh_status("there is no saved profile yet")
+
+
+func _preset_dir() -> String:
+	return "user://movement_presets"
+
+
+func _preset_path() -> String:
+	var name_text := "default"
+	if _preset_name_edit != null and not _preset_name_edit.text.strip_edges().is_empty():
+		name_text = _preset_name_edit.text.strip_edges().validate_filename()
+	return _preset_dir().path_join(name_text + ".json")
+
+
+func _on_save_named_preset() -> void:
+	if _tweak == null:
+		return
+	_commit_bob_edits()
+	DirAccess.make_dir_recursive_absolute(_preset_dir())
+	if not _tweak.save_profile():
+		_refresh_status("could not save the profile")
+		return
+	var err := DirAccess.copy_absolute(_tweak.profile_file, _preset_path())
+	_refresh_status("saved preset" if err == OK else "could not save the preset")
+
+
+func _on_load_named_preset() -> void:
+	if _tweak == null:
+		return
+	var path := _preset_path()
+	if not FileAccess.file_exists(path):
+		_refresh_status("no preset with that name")
+		return
+	var old_file := _tweak.profile_file
+	_tweak.profile_file = path
+	var ok := _tweak.load_profile()
+	_tweak.profile_file = old_file
+	if ok:
+		_sync_sliders()
+		_sync_bob_edits()
+		_apply_all()
+		_refresh_status("loaded preset")
+	else:
+		_refresh_status("could not load the preset")
 
 
 func _on_close_pressed() -> void:

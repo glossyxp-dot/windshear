@@ -200,6 +200,18 @@ var _piece_palette_opt: OptionButton
 var _piece_solid_btn: Button
 var _piece_ramp_edit: LineEdit
 var _piece_steps_edit: LineEdit
+var _piece_mat_enable_btn: Button
+var _piece_mat_color_edit: LineEdit
+var _piece_mat_rough_edit: LineEdit
+var _piece_mat_metal_edit: LineEdit
+var _piece_mat_emit_edit: LineEdit
+var _piece_mat_emit_energy_edit: LineEdit
+var _piece_uvsx_edit: LineEdit
+var _piece_uvsy_edit: LineEdit
+var _piece_uvox_edit: LineEdit
+var _piece_uvoy_edit: LineEdit
+var _piece_uvrot_edit: LineEdit
+var _piece_triplanar_btn: Button
 var _piece_scale_edit: LineEdit
 var _piece_visible_btn: Button
 var _piece_kind_opt: OptionButton
@@ -935,6 +947,34 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_block_rows.append(_piece_ramp_edit.get_parent() as Control)
 	_piece_steps_edit = _labeled_field_row(col, "steps", "6", 1.0)
 	_piece_block_rows.append(_piece_steps_edit.get_parent() as Control)
+	_piece_mat_enable_btn = _labeled_toggle_row(col, "procedural material")
+	_piece_mat_enable_btn.button_pressed = false
+	_piece_mat_enable_btn.text = "off"
+	_piece_block_rows.append(_piece_mat_enable_btn.get_parent() as Control)
+	_piece_mat_color_edit = _labeled_field_row(col, "mat color", "7c8a98", 0.0)
+	_piece_block_rows.append(_piece_mat_color_edit.get_parent() as Control)
+	_piece_mat_rough_edit = _labeled_field_row(col, "rough", "0.75", 0.05)
+	_piece_block_rows.append(_piece_mat_rough_edit.get_parent() as Control)
+	_piece_mat_metal_edit = _labeled_field_row(col, "metal", "0.00", 0.05)
+	_piece_block_rows.append(_piece_mat_metal_edit.get_parent() as Control)
+	_piece_mat_emit_edit = _labeled_field_row(col, "emission", "000000", 0.0)
+	_piece_block_rows.append(_piece_mat_emit_edit.get_parent() as Control)
+	_piece_mat_emit_energy_edit = _labeled_field_row(col, "glow", "1.00", 0.1)
+	_piece_block_rows.append(_piece_mat_emit_energy_edit.get_parent() as Control)
+	_piece_uvsx_edit = _labeled_field_row(col, "uv sx", "1.00", 0.1)
+	_piece_block_rows.append(_piece_uvsx_edit.get_parent() as Control)
+	_piece_uvsy_edit = _labeled_field_row(col, "uv sy", "1.00", 0.1)
+	_piece_block_rows.append(_piece_uvsy_edit.get_parent() as Control)
+	_piece_uvox_edit = _labeled_field_row(col, "uv ox", "0.00", 0.1)
+	_piece_block_rows.append(_piece_uvox_edit.get_parent() as Control)
+	_piece_uvoy_edit = _labeled_field_row(col, "uv oy", "0.00", 0.1)
+	_piece_block_rows.append(_piece_uvoy_edit.get_parent() as Control)
+	_piece_uvrot_edit = _labeled_field_row(col, "uv rot", "0.00", 5.0)
+	_piece_block_rows.append(_piece_uvrot_edit.get_parent() as Control)
+	_piece_triplanar_btn = _labeled_toggle_row(col, "triplanar")
+	_piece_triplanar_btn.button_pressed = false
+	_piece_triplanar_btn.text = "off"
+	_piece_block_rows.append(_piece_triplanar_btn.get_parent() as Control)
 	_piece_solid_btn = _labeled_toggle_row(col, "solid")
 	var solid_row := _piece_solid_btn.get_parent() as Control
 	_piece_block_rows.append(solid_row)
@@ -1299,6 +1339,17 @@ func _build_explorer_group(col: VBoxContainer) -> void:
 	ungroup_button.pressed.connect(_ungroup_selection)
 	tree_row.add_child(ungroup_button)
 	col.add_child(_button("refresh explorer", _refresh_explorer))
+	var vis_row := HBoxContainer.new()
+	vis_row.add_theme_constant_override("separation", 2)
+	col.add_child(vis_row)
+	var vis_button := _button("hide/show")
+	vis_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vis_button.pressed.connect(_toggle_selected_visibility)
+	vis_row.add_child(vis_button)
+	var lock_button := _button("lock/unlock")
+	lock_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lock_button.pressed.connect(_toggle_selected_lock)
+	vis_row.add_child(lock_button)
 	col.add_child(_note_label("reusable prefabs"))
 	_prefab_name_edit = _labeled_field_row(col, "name", "prefab", 0.0)
 	col.add_child(_button("save selection as prefab", _save_selection_prefab))
@@ -1472,6 +1523,24 @@ func _stamp_prefab() -> void:
 	_mark_dirty()
 	_refresh_explorer()
 	_set_status("stamped " + str(piece.name))
+
+
+func _toggle_selected_visibility() -> void:
+	if _selected == null:
+		_set_status("select a piece first")
+		return
+	_selected.visible = not _selected.visible
+	_refresh_explorer()
+	_set_status("visibility toggled")
+
+
+func _toggle_selected_lock() -> void:
+	if _selected == null:
+		_set_status("select a piece first")
+		return
+	var locked := not bool(_selected.get_meta("ws_locked", false))
+	_selected.set_meta("ws_locked", locked)
+	_set_status("locked" if locked else "unlocked")
 
 
 func _on_explorer_selected(index: int) -> void:
@@ -1891,6 +1960,20 @@ func _update_selection_ui() -> void:
 		_piece_palette_opt.selected = int(block.palette)
 		_piece_ramp_edit.text = "%.2f" % block.ramp_rise
 		_piece_steps_edit.text = str(block.steps)
+		_piece_mat_enable_btn.set_pressed_no_signal(block.custom_material)
+		_piece_mat_enable_btn.text = "on" if block.custom_material else "off"
+		_piece_mat_color_edit.text = block.material_color.to_html(false)
+		_piece_mat_rough_edit.text = "%.2f" % block.material_roughness
+		_piece_mat_metal_edit.text = "%.2f" % block.material_metallic
+		_piece_mat_emit_edit.text = block.material_emission.to_html(false)
+		_piece_mat_emit_energy_edit.text = "%.2f" % block.material_emission_energy
+		_piece_uvsx_edit.text = "%.2f" % block.material_uv_scale.x
+		_piece_uvsy_edit.text = "%.2f" % block.material_uv_scale.y
+		_piece_uvox_edit.text = "%.2f" % block.material_uv_offset.x
+		_piece_uvoy_edit.text = "%.2f" % block.material_uv_offset.y
+		_piece_uvrot_edit.text = "%.2f" % block.material_uv_rotation
+		_piece_triplanar_btn.set_pressed_no_signal(block.material_triplanar)
+		_piece_triplanar_btn.text = "on" if block.material_triplanar else "off"
 		_piece_solid_btn.set_pressed_no_signal(block.solid)
 		_piece_solid_btn.text = "on" if block.solid else "off"
 		_piece_tile_edit.text = "%.2f" % block.texture_tiling
@@ -2565,6 +2648,9 @@ func _apply_transform() -> void:
 	if _selected == null or not is_instance_valid(_selected):
 		_set_status("select a piece first")
 		return
+	if bool(_selected.get_meta("ws_locked", false)):
+		_set_status("that piece is locked")
+		return
 	_push_undo()
 	var pos := Vector3(
 		_parse_edit(_transform_edits.get("pos_x") as LineEdit, 0.0),
@@ -2587,6 +2673,19 @@ func _apply_transform() -> void:
 		block.set("palette", _piece_palette_opt.selected)
 		block.ramp_rise = maxf(_parse_edit(_piece_ramp_edit, 0.0), 0.0)
 		block.steps = clampi(int(round(_parse_edit(_piece_steps_edit, 6.0))), 2, 48)
+		block.custom_material = _piece_mat_enable_btn.button_pressed
+		block.material_color = _parse_color_edit(_piece_mat_color_edit, block.material_color)
+		block.material_roughness = _parse_edit(_piece_mat_rough_edit, 0.75)
+		block.material_metallic = _parse_edit(_piece_mat_metal_edit, 0.0)
+		block.material_emission = _parse_color_edit(_piece_mat_emit_edit,
+			block.material_emission)
+		block.material_emission_energy = _parse_edit(_piece_mat_emit_energy_edit, 1.0)
+		block.material_uv_scale = Vector2(
+			_parse_edit(_piece_uvsx_edit, 1.0), _parse_edit(_piece_uvsy_edit, 1.0))
+		block.material_uv_offset = Vector2(
+			_parse_edit(_piece_uvox_edit, 0.0), _parse_edit(_piece_uvoy_edit, 0.0))
+		block.material_uv_rotation = _parse_edit(_piece_uvrot_edit, 0.0)
+		block.material_triplanar = _piece_triplanar_btn.button_pressed
 		block.solid = _piece_solid_btn.button_pressed
 		block.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 0.5), 0.01)
 		block.texture_tint = _parse_color_edit(_piece_tint_edit, block.texture_tint)
@@ -2784,6 +2883,16 @@ func _duplicate_selected() -> void:
 		new_block.size = block.size
 		new_block.ramp_rise = block.ramp_rise
 		new_block.steps = block.steps
+		new_block.custom_material = block.custom_material
+		new_block.material_color = block.material_color
+		new_block.material_roughness = block.material_roughness
+		new_block.material_metallic = block.material_metallic
+		new_block.material_emission = block.material_emission
+		new_block.material_emission_energy = block.material_emission_energy
+		new_block.material_uv_scale = block.material_uv_scale
+		new_block.material_uv_offset = block.material_uv_offset
+		new_block.material_uv_rotation = block.material_uv_rotation
+		new_block.material_triplanar = block.material_triplanar
 		new_block.texture_path = block.texture_path
 		new_block.texture_tiling = block.texture_tiling
 		new_block.texture_tint = block.texture_tint

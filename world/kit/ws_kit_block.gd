@@ -137,6 +137,50 @@ const PLATFORM_TEXTURE := "res://assets/textures/platform_rock.jpg"
 		solid = value
 		_refresh()
 
+## whether the piece uses the in-editor procedural material below.
+@export var custom_material := false:
+	set(value):
+		custom_material = value
+		_refresh()
+
+## procedural material surface controls.
+@export var material_color := Color(0.48, 0.53, 0.59, 1.0):
+	set(value):
+		material_color = value
+		_refresh()
+@export_range(0.0, 1.0, 0.01) var material_roughness := 0.75:
+	set(value):
+		material_roughness = clampf(value, 0.0, 1.0)
+		_refresh()
+@export_range(0.0, 1.0, 0.01) var material_metallic := 0.0:
+	set(value):
+		material_metallic = clampf(value, 0.0, 1.0)
+		_refresh()
+@export var material_emission := Color(0.0, 0.0, 0.0, 1.0):
+	set(value):
+		material_emission = value
+		_refresh()
+@export_range(0.0, 16.0, 0.1) var material_emission_energy := 1.0:
+	set(value):
+		material_emission_energy = maxf(value, 0.0)
+		_refresh()
+@export var material_uv_scale := Vector2(1.0, 1.0):
+	set(value):
+		material_uv_scale = value
+		_refresh()
+@export var material_uv_offset := Vector2.ZERO:
+	set(value):
+		material_uv_offset = value
+		_refresh()
+@export var material_uv_rotation := 0.0:
+	set(value):
+		material_uv_rotation = value
+		_refresh()
+@export var material_triplanar := false:
+	set(value):
+		material_triplanar = value
+		_refresh()
+
 
 func _ready() -> void:
 	_refresh()
@@ -360,7 +404,21 @@ func _build_hollow_room() -> void:
 ##
 ## a texture path wins over the flat palette colour. the texture is pinned to
 ## the world so a stretched block keeps its scale.
-func _material_for(which: Palette) -> ShaderMaterial:
+func _material_for(which: Palette) -> Material:
+	if custom_material:
+		var custom := StandardMaterial3D.new()
+		custom.albedo_color = material_color
+		custom.roughness = material_roughness
+		custom.metallic = material_metallic
+		custom.emission_enabled = material_emission.r > 0.001 \
+			or material_emission.g > 0.001 or material_emission.b > 0.001
+		custom.emission = material_emission
+		custom.emission_energy_multiplier = material_emission_energy
+		custom.uv1_scale = Vector3(material_uv_scale.x, material_uv_scale.y, 1.0)
+		custom.uv1_offset = Vector3(material_uv_offset.x, material_uv_offset.y, 0.0)
+		custom.uv1_triplanar = material_triplanar
+		custom.uv1_rotation = material_uv_rotation
+		return custom
 	if not texture_path.is_empty() and ResourceLoader.exists(texture_path):
 		return Surface.make_textured_material(texture_path, texture_tint, true,
 			texture_tiling, texture_resolution)
