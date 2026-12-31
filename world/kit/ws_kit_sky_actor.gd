@@ -40,6 +40,16 @@ enum SoundKind {
 	JET_ROAR,
 }
 
+## optional imported fighter-jet model. leave empty to use the built-in jet.
+@export_file("*.glb", "*.gltf", "*.obj") var jet_model_path := "":
+	set(value):
+		jet_model_path = value
+		_refresh()
+@export var jet_model_scale := 1.0:
+	set(value):
+		jet_model_scale = maxf(value, 0.01)
+		_refresh()
+
 @export var kind: Kind = Kind.JET:
 	set(value):
 		kind = value
@@ -242,6 +252,14 @@ func _rounded_mesh(mesh: PrimitiveMesh, at: Vector3, rot: Vector3,
 
 
 func _build_jet() -> void:
+	if not jet_model_path.is_empty() and ResourceLoader.exists(jet_model_path):
+		var model_loader := load("res://world/kit/ws_model_loader.gd")
+		if model_loader != null:
+			var model: Node3D = model_loader.build(jet_model_path)
+			if model != null:
+				model.scale = Vector3.ONE * jet_model_scale
+				_root.add_child(model)
+				return
 	var body_mat := _flat_material(color, true)
 	var dark_mat := _flat_material(color.darkened(0.26), true)
 	var glass_mat := _flat_material(Color(0.10, 0.17, 0.24), true)

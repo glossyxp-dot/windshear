@@ -292,6 +292,8 @@ var _piece_actor_swing_btn: Button
 var _piece_actor_swing_height_edit: LineEdit
 var _piece_actor_swing_width_edit: LineEdit
 var _piece_actor_swing_speed_edit: LineEdit
+var _piece_actor_model_edit: LineEdit
+var _piece_actor_mscale_edit: LineEdit
 var _piece_trigger_rows: Array = []
 var _piece_trigger_target_edit: LineEdit
 var _piece_trigger_action_opt: OptionButton
@@ -1122,6 +1124,18 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_actor_rows.append(_piece_actor_swing_width_edit.get_parent() as Control)
 	_piece_actor_swing_speed_edit = _labeled_field_row(col, "swing spd", "1.50", FIELD_STEP)
 	_piece_actor_rows.append(_piece_actor_swing_speed_edit.get_parent() as Control)
+	_piece_actor_model_edit = _labeled_field_row(col, "jet model", "", 0.0)
+	_piece_actor_rows.append(_piece_actor_model_edit.get_parent() as Control)
+	_piece_actor_mscale_edit = _labeled_field_row(col, "model scale", "1.00", FIELD_STEP)
+	_piece_actor_rows.append(_piece_actor_mscale_edit.get_parent() as Control)
+	var jet_model_row := HBoxContainer.new()
+	jet_model_row.add_theme_constant_override("separation", 2)
+	col.add_child(jet_model_row)
+	var jet_model_btn := _button("jet model...")
+	jet_model_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	jet_model_btn.pressed.connect(_open_jet_model_dialog)
+	jet_model_row.add_child(jet_model_btn)
+	_piece_actor_rows.append(jet_model_row)
 
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_piece_trigger_target_edit.get_parent() as Control)
@@ -1954,6 +1968,8 @@ func _update_selection_ui() -> void:
 		_piece_actor_swing_height_edit.text = "%.2f" % actor.swing_height
 		_piece_actor_swing_width_edit.text = "%.2f" % actor.swing_width
 		_piece_actor_swing_speed_edit.text = "%.2f" % actor.swing_speed
+		_piece_actor_model_edit.text = actor.jet_model_path
+		_piece_actor_mscale_edit.text = "%.2f" % actor.jet_model_scale
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -2749,6 +2765,8 @@ func _apply_transform() -> void:
 		actor.swing_height = _parse_edit(_piece_actor_swing_height_edit, 2.0)
 		actor.swing_width = _parse_edit(_piece_actor_swing_width_edit, 1.0)
 		actor.swing_speed = _parse_edit(_piece_actor_swing_speed_edit, 1.5)
+		actor.jet_model_path = _piece_actor_model_edit.text.strip_edges()
+		actor.jet_model_scale = _parse_edit(_piece_actor_mscale_edit, 1.0)
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		sky.sky_top_color = _parse_color_edit(_piece_sky_top_edit, sky.sky_top_color)
@@ -2972,6 +2990,8 @@ func _duplicate_selected() -> void:
 		new_actor.swing_height = actor.swing_height
 		new_actor.swing_width = actor.swing_width
 		new_actor.swing_speed = actor.swing_speed
+		new_actor.jet_model_path = actor.jet_model_path
+		new_actor.jet_model_scale = actor.jet_model_scale
 		copy = new_actor
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
@@ -3389,6 +3409,29 @@ func _open_particle_decal_dialog() -> void:
 		PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; decals"]))
 
 
+func _open_jet_model_dialog() -> void:
+	if _selected == null or not (_selected is KitSkyActor):
+		_set_status("select a sky actor first")
+		return
+	_open_dialog("jet_model", "jet model",
+		PackedStringArray(["*.glb, *.gltf, *.obj ; models"]))
+
+
+func _apply_jet_model_file(path: String) -> void:
+	if _selected == null or not (_selected is KitSkyActor):
+		return
+	var dest := _copy_into_dir(path, "res://assets/models")
+	if dest.is_empty():
+		_set_status("could not import the jet model")
+		return
+	var actor := _selected as KitSkyActor
+	actor.jet_model_path = dest
+	if _piece_actor_model_edit != null:
+		_piece_actor_model_edit.text = dest
+	_mark_dirty()
+	_set_status("jet model set to " + dest.get_file())
+
+
 ## opens the texture picker for the selected decal.
 func _open_decal_texture_dialog() -> void:
 	if _selected == null or not (_selected is KitDecal):
@@ -3718,6 +3761,8 @@ func _on_file_selected(path: String) -> void:
 		_import_model_file(path, true)
 	elif _dialog_action == "texture":
 		_apply_texture_file(path)
+	elif _dialog_action == "jet_model":
+		_apply_jet_model_file(path)
 	elif _dialog_action == "open_scene":
 		if _load_scene(path):
 			_set_status("editing " + _scene_path.get_file())
@@ -4090,11 +4135,12 @@ func _pick_at(screen_pos: Vector2) -> void:
 
 	# no solid piece in front: try the editor's point and fx markers.
 	var nearest: Node3D = null
-	var nearest_px := 12.0
+	var nearest_score := 1e9
 	if _world != null:
 		for child in _world.get_children():
 			if not (child is KitPoint) and not (child is KitParticles) \
-					and not (child is KitLadder) and not (child is KitDecal):
+					and not (child is KitLadder) and not (child is KitDecal) \
+					and not (child is KitSkyActor):
 				continue
 			var point := child as Node3D
 			if _camera.is_position_behind(point.global_position):
@@ -4104,8 +4150,10 @@ func _pick_at(screen_pos: Vector2) -> void:
 				continue
 			var on_screen := _camera.unproject_position(point.global_position)
 			var px := on_screen.distance_to(screen_pos)
-			if px < nearest_px:
-				nearest_px = px
+			var tolerance := 140.0 if child is KitSkyActor else 12.0
+			var score := px / tolerance
+			if score < 1.0 and score < nearest_score:
+				nearest_score = score
 				nearest = point
 	if nearest != null:
 		_last_pick = nearest.global_position
