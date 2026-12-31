@@ -69,6 +69,9 @@ var _rain_button: Button
 var _rain_particles: GPUParticles3D
 var _elements: Array = []
 var _element_offset := 0
+var _face_opt: OptionButton
+var _captured_faces: Dictionary = {}
+const CAPTURE_FACES := ["front", "right", "back", "left", "top", "bottom"]
 
 
 func _ready() -> void:
@@ -270,9 +273,13 @@ func _build_ui() -> void:
 	column.add_child(_note_label(
 		"pictures are copied into assets/textures/skyboxes; saved skyboxes go to data/skyboxes"))
 	column.add_child(_button("import 3D element...", _open_element_dialog))
-	column.add_child(_button("bake 3D elements to sky", _bake_elements))
+	_face_opt = _make_option(CAPTURE_FACES)
+	column.add_child(_labeled_row("side", _face_opt))
+	column.add_child(_button("capture this side", _capture_selected_face))
+	column.add_child(_button("clear captured sides", _capture_selected_face_reset))
+	column.add_child(_button("export 3D skybox", _bake_elements))
 	column.add_child(_note_label(
-		"3D elements are rasterised into the saved cubic skybox"))
+		"capture sides individually or auto-capture the whole 3D scene into a 4x3 skybox"))
 
 	column.add_child(_note_label("look"))
 	_sun_pitch_edit = _labeled_field_row(column, "sun pitch", "-40")
@@ -484,10 +491,24 @@ func _on_rain_toggled() -> void:
 	_set_status(_rain_button.text)
 
 
-## captures six views of the preview (including the 3D elements and the current
-## sky), assembles the 4x3 cubic template image and makes a sky from it.
-func _bake_elements() -> void:
-	var face_size := 256
+## one camera rotation for each cube side, in CAPTURE_FACES order.
+func _face_rotation(index: int) -> Vector3:
+	match index:
+		1:
+			return Vector3(0.0, -PI * 0.5, 0.0)
+		2:
+			return Vector3(0.0, PI, 0.0)
+		3:
+			return Vector3(0.0, PI * 0.5, 0.0)
+		4:
+			return Vector3(PI * 0.5, 0.0, 0.0)
+		5:
+			return Vector3(-PI * 0.5, 0.0, 0.0)
+	return Vector3.ZERO
+
+
+## renders one side of the current 3D sky scene.
+func _capture_face(index: int, face_size: int = 512) -> Image:
 	var capture := SubViewport.new()
 	capture.size = Vector2i(face_size, face_size)
 	capture.own_world_3d = false
@@ -499,68 +520,88 @@ func _bake_elements() -> void:
 	cam.far = 500.0
 	cam.current = true
 	capture.add_child(cam)
-	var rotations: Array = [
-		Vector3(0.0, 0.0, 0.0),
-		Vector3(0.0, -PI * 0.5, 0.0),
-		Vector3(0.0, PI, 0.0),
-		Vector3(0.0, PI * 0.5, 0.0),
-		Vector3(PI * 0.5, 0.0, 0.0),
-		Vector3(-PI * 0.5, 0.0, 0.0),
-	]
-	var faces: Array = []
-	for rotation in rotations:
-		cam.rotation = rotation as Vector3
-		await RenderingServer.frame_post_draw
-		faces.append(capture.get_texture().get_image())
+	cam.rotation = _face_rotation(index)
+	await RenderingServer.frame_post_draw
+	var image := capture.get_texture().get_image()
 	capture.queue_free()
-	if faces.size() < 6:
-		_set_status("could not capture the preview")
+	return image
+
+
+## stores the currently selected side image.
+func _capture_selected_face() -> void:
+	if _face_opt == null:
 		return
+	var index := _face_opt.selected
+	var image := await _capture_face(index)
+	if image == null:
+		_set_status("could not capture that side")
+		return
+	_captured_faces[CAPTURE_FACES[index]] = image
+	_set_status("captured " + str(CAPTURE_FACES[index]) + " side")
+
+
+func _capture_selected_face_reset() -> void:
+	_captured_faces.clear()
+	_set_status("cleared captured sides")
+
+
+## assembles the six sides into the 4x3 cubic template, saves the image and
+## the Sky resource in the shared folders, and shows it in the preview.
+func _bake_elements() -> void:
+	var face_size := 512
+	var faces: Array = []
+	for i in 6:
+		var key := str(CAPTURE_FACES[i])
+		if _captured_faces.has(key) and _captured_faces[key] is Image:
+			var saved: Image = (_captured_faces[key] as Image).duplicate()
+			if saved.get_width() != face_size or saved.get_height() != face_size:
+				saved.resize(face_size, face_size)
+			faces.append(saved)
+		else:
+			faces.append(await _capture_face(i, face_size))
 	var sheet := Image.create(face_size * 4, face_size * 3, false,
 		Image.FORMAT_RGBA8)
 	sheet.fill(Color.BLACK)
+	# cross layout: [top] above the front, sides left/front/right/back, bottom below.
 	var dests := [
-		Vector2i(0, face_size),
-		Vector2i(face_size, face_size),
-		Vector2i(face_size * 2, face_size),
-		Vector2i(face_size * 3, face_size),
-		Vector2i(face_size * 3, 0),
-		Vector2i(face_size * 3, face_size * 2),
+		Vector2i(face_size, face_size),       # front
+		Vector2i(face_size * 2, face_size),   # right
+		Vector2i(face_size * 3, face_size),   # back
+		Vector2i(0, face_size),               # left
+		Vector2i(face_size, 0),               # top
+		Vector2i(face_size, face_size * 2),   # bottom
 	]
 	for i in 6:
 		var face: Image = faces[i]
 		if face == null:
 			continue
 		face.convert(Image.FORMAT_RGBA8)
-		if face.get_width() != face_size or face.get_height() != face_size:
-			face.resize(face_size, face_size)
 		sheet.blit_rect(face, Rect2i(0, 0, face_size, face_size), dests[i])
 	var base_name := "skybox"
 	if _name_edit != null and not _name_edit.text.strip_edges().is_empty():
 		base_name = _name_edit.text.strip_edges()
-	var target := "res://assets/textures/skyboxes/" + base_name + "_baked.png"
-	DirAccess.make_dir_recursive_absolute(
-		ProjectSettings.globalize_path("res://assets/textures/skyboxes"))
+	var dir := "res://assets/textures/skyboxes"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	var target := dir.path_join(base_name + "_skybox.png")
 	if sheet.save_png(ProjectSettings.globalize_path(target)) != OK:
-		_set_status("could not save the baked skybox")
+		_set_status("could not save the exported skybox image")
 		return
 	var sky := _build_sky_from_file(target, true)
 	if sky == null:
-		_set_status("could not build the baked skybox")
+		_set_status("could not build the exported skybox")
 		return
-	for element in _elements:
-		var node := element as Node
-		if node != null and is_instance_valid(node):
-			node.queue_free()
-	_elements.clear()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SKYBOX_DIR))
+	var target_tres := SKYBOX_DIR.path_join(base_name + "_sky.tres")
+	ResourceSaver.save(sky, target_tres)
 	_current_sky = sky
 	_source_path = target
 	_show_sky(sky)
+	_refresh_library()
 	if _mode_opt != null:
 		_mode_opt.selected = 1
 	if _source_label != null:
-		_source_label.text = "baked: " + target.get_file()
-	_set_status("baked 3D elements into " + target.get_file())
+		_source_label.text = "exported: " + target.get_file()
+	_set_status("exported skybox to " + target + " and " + target_tres)
 
 
 func _import_image(source: String) -> void:
