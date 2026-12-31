@@ -80,7 +80,6 @@ func _ready() -> void:
 	_build_view()
 	_build_camera()
 	_build_environment()
-	_build_scene_markers()
 	_build_ui()
 	_build_file_dialog()
 	_refresh_library()
@@ -164,29 +163,6 @@ func _build_environment() -> void:
 	_subviewport.add_child(sun)
 	_environment.adjustment_enabled = true
 	_build_rain()
-
-
-## a small horizon platform so the sky has something to sit behind.
-func _build_scene_markers() -> void:
-	var ground := MeshInstance3D.new()
-	var ground_mesh := BoxMesh.new()
-	ground_mesh.size = Vector3(30.0, 0.2, 30.0)
-	ground.mesh = ground_mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.18, 0.22, 0.24, 1.0)
-	ground.material_override = material
-	ground.position = Vector3(0.0, -0.6, 0.0)
-	_subviewport.add_child(ground)
-	for i in 3:
-		var box := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.7, 0.7, 0.7)
-		box.mesh = mesh
-		var box_material := StandardMaterial3D.new()
-		box_material.albedo_color = Color(0.55, 0.6, 0.65, 1.0)
-		box.material_override = box_material
-		box.position = Vector3(-2.0 + float(i) * 2.0, 0.0, -2.0)
-		_subviewport.add_child(box)
 
 
 ## a simple rain emitter that can be switched on in the preview.
