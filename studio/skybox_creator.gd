@@ -394,7 +394,7 @@ func _build_file_dialog() -> void:
 	_file_dialog.name = "FileDialog"
 	_file_dialog.access = FileDialog.ACCESS_FILESYSTEM
 	_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	_file_dialog.use_native_dialog = false
+	_file_dialog.use_native_dialog = true
 	_file_dialog.current_dir = ProjectSettings.globalize_path("res://")
 	_file_dialog.filters = PackedStringArray([
 		"*.jpg, *.jpeg, *.png, *.webp ; sky images",
