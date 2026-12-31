@@ -123,13 +123,14 @@ static func make_cubemap_sky_material(texture_path: String) -> ShaderMaterial:
 	var face := mini(width / 4, height / 3)
 	if face <= 0:
 		return null
-	# source cells: front, right, back, left; top and bottom live at column 3.
-	var front := image.get_region(Rect2i(0, face, face, face))
-	var right := image.get_region(Rect2i(face, face, face, face))
-	var back := image.get_region(Rect2i(face * 2, face, face, face))
-	var left := image.get_region(Rect2i(face * 3, face, face, face))
-	var top := image.get_region(Rect2i(face * 3, 0, face, face))
-	var bottom := image.get_region(Rect2i(face * 3, face * 2, face, face))
+	# the cross layout: middle row left, front, right, back; top and bottom
+	# sit above and below the front face.
+	var left := image.get_region(Rect2i(0, face, face, face))
+	var front := image.get_region(Rect2i(face, face, face, face))
+	var right := image.get_region(Rect2i(face * 2, face, face, face))
+	var back := image.get_region(Rect2i(face * 3, face, face, face))
+	var top := image.get_region(Rect2i(face, 0, face, face))
+	var bottom := image.get_region(Rect2i(face, face * 2, face, face))
 	var images: Array[Image] = [right, left, top, bottom, back, front]
 	var cubemap := Cubemap.new()
 	cubemap.create_from_images(images)
