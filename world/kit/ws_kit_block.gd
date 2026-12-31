@@ -38,6 +38,11 @@ enum Shape {
 	WALL,
 	PLATFORM,
 	RAMP,
+	WEDGE,
+	CYLINDER,
+	ARCH,
+	STAIRS,
+	HOLLOW_ROOM,
 }
 
 ## which of the four materials this piece wears
@@ -81,10 +86,16 @@ const PLATFORM_TEXTURE := "res://assets/textures/platform_rock.jpg"
 			maxf(value.z, MIN_SIZE))
 		_refresh()
 
-## how high the ramp goes, in metres. only the ramp reads this.
+## how high the ramp goes, in metres. only the ramp and wedge read this.
 @export var ramp_rise := 3.0:
 	set(value):
 		ramp_rise = maxf(value, 0.0)
+		_refresh()
+
+## how many steps a staircase has.
+@export_range(2, 48, 1) var steps := 6:
+	set(value):
+		steps = clampi(value, 2, 48)
 		_refresh()
 
 ## which material this piece wears.
@@ -149,6 +160,16 @@ func _refresh() -> void:
 	match shape:
 		Shape.RAMP:
 			_build_ramp()
+		Shape.WEDGE:
+			_build_wedge()
+		Shape.CYLINDER:
+			_build_cylinder()
+		Shape.ARCH:
+			_build_arch()
+		Shape.STAIRS:
+			_build_stairs()
+		Shape.HOLLOW_ROOM:
+			_build_hollow_room()
 		_:
 			_build_box(size, Vector3.ZERO, 0.0)
 
@@ -228,6 +249,111 @@ func _build_ramp() -> void:
 		-thickness * sine * 0.5 + run * 0.5)
 
 	_build_box(Vector3(width, thickness, slope_length), offset, -angle)
+
+
+## a triangular wedge with a flat top and sloped front.
+func _build_wedge() -> void:
+	var rise := maxf(ramp_rise, 0.0)
+	if rise <= 0.0:
+		_build_box(size, Vector3.ZERO, 0.0)
+		return
+	var prism := PrismMesh.new()
+	prism.size = Vector3(size.x, rise, size.z)
+	prism.left_to_right = 1.0
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.mesh = prism
+	mesh_instance.material_override = _material_for(palette)
+	add_child(mesh_instance, false, Node.INTERNAL_MODE_BACK)
+	mesh_instance.set_meta("ws_kit_generated", true)
+	if solid:
+		var body := StaticBody3D.new()
+		body.collision_layer = 1
+		body.collision_mask = 1
+		add_child(body, false, Node.INTERNAL_MODE_BACK)
+		body.set_meta("ws_kit_generated", true)
+		var collision := CollisionShape3D.new()
+		var shape := ConvexPolygonShape3D.new()
+		var hx := size.x * 0.5
+		var hz := size.z * 0.5
+		shape.points = PackedVector3Array([
+			Vector3(-hx, -rise * 0.5, -hz), Vector3(hx, -rise * 0.5, -hz),
+			Vector3(-hx, -rise * 0.5, hz), Vector3(-hx, rise * 0.5, hz),
+		])
+		collision.shape = shape
+		body.add_child(collision, false, Node.INTERNAL_MODE_BACK)
+		collision.set_meta("ws_kit_generated", true)
+
+
+## a stand-alone cylinder with a matching cylinder collider.
+func _build_cylinder() -> void:
+	var radius := maxf(size.x, size.z) * 0.5
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = size.y
+	mesh.radial_segments = 20
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = _material_for(palette)
+	add_child(mesh_instance, false, Node.INTERNAL_MODE_BACK)
+	mesh_instance.set_meta("ws_kit_generated", true)
+	if not solid:
+		return
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 1
+	add_child(body, false, Node.INTERNAL_MODE_BACK)
+	body.set_meta("ws_kit_generated", true)
+	var collision := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = radius
+	cylinder.height = size.y
+	collision.shape = cylinder
+	body.add_child(collision, false, Node.INTERNAL_MODE_BACK)
+	collision.set_meta("ws_kit_generated", true)
+
+
+## two pillars and a lintel forming a walk-through arch.
+func _build_arch() -> void:
+	var pillar_width := maxf(size.x * 0.22, 0.1)
+	var pillar_height := size.y * 0.78
+	var pillar_x := (size.x - pillar_width) * 0.5
+	var side := Vector3(pillar_width, pillar_height, size.z)
+	_build_box(side, Vector3(-pillar_x, -size.y * 0.5 + pillar_height * 0.5, 0.0), 0.0)
+	_build_box(side, Vector3(pillar_x, -size.y * 0.5 + pillar_height * 0.5, 0.0), 0.0)
+	_build_box(Vector3(size.x, size.y - pillar_height, size.z),
+		Vector3(0.0, size.y * 0.5 - (size.y - pillar_height) * 0.5, 0.0), 0.0)
+
+
+## a staircase climbing the local positive z direction.
+func _build_stairs() -> void:
+	var count := maxi(steps, 2)
+	var step_h := size.y / float(count)
+	var step_d := size.z / float(count)
+	for i in count:
+		var step_height := step_h * float(i + 1)
+		_build_box(Vector3(size.x, step_height, step_d),
+			Vector3(0.0, -size.y * 0.5 + step_height * 0.5,
+				-size.z * 0.5 + step_d * (float(i) + 0.5)), 0.0)
+
+
+## a hollow shell: floor, ceiling and four walls around an open interior.
+func _build_hollow_room() -> void:
+	var wall := minf(minf(size.x, size.y), size.z) * 0.06
+	if wall <= 0.0:
+		wall = MIN_SIZE
+	_build_box(Vector3(size.x, wall, size.z),
+		Vector3(0.0, -size.y * 0.5 + wall * 0.5, 0.0), 0.0)
+	_build_box(Vector3(size.x, wall, size.z),
+		Vector3(0.0, size.y * 0.5 - wall * 0.5, 0.0), 0.0)
+	_build_box(Vector3(wall, size.y, size.z),
+		Vector3(-size.x * 0.5 + wall * 0.5, 0.0, 0.0), 0.0)
+	_build_box(Vector3(wall, size.y, size.z),
+		Vector3(size.x * 0.5 - wall * 0.5, 0.0, 0.0), 0.0)
+	_build_box(Vector3(size.x, size.y, wall),
+		Vector3(0.0, 0.0, -size.z * 0.5 + wall * 0.5), 0.0)
+	_build_box(Vector3(size.x, size.y, wall),
+		Vector3(0.0, 0.0, size.z * 0.5 - wall * 0.5), 0.0)
 
 
 ## picks the material a piece wears.

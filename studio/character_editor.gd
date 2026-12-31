@@ -111,6 +111,12 @@ var _overlay_enabled := true
 var _anim_opt: OptionButton
 var _anim_speed_edit: LineEdit
 var _anim_time_edit: LineEdit
+var _key_easing_opt: OptionButton
+var _key_loop_btn: Button
+var _part_shape_opt: OptionButton
+var _part_size_edits := {}
+var _part_offset_edits := {}
+var _part_color_edit: LineEdit
 var _play_button: Button
 
 # weapon controls
@@ -564,6 +570,15 @@ func _build_rig_group(col: VBoxContainer) -> void:
 	col.add_child(_button("pose bone", _apply_bone_pose))
 	col.add_child(_button("reset bone", _reset_bone_pose))
 	col.add_child(_button("reset all pose", _reset_all_poses))
+	col.add_child(_note_label("primitive part builder"))
+	_part_shape_opt = _make_option(["box", "sphere", "capsule", "cylinder", "wedge"])
+	col.add_child(_labeled_row("shape", _part_shape_opt))
+	col.add_child(_labeled_row("size",
+		_make_triple(_part_size_edits, "size", 0.25, FIELD_STEP)))
+	col.add_child(_labeled_row("offset",
+		_make_triple(_part_offset_edits, "off", 0.0, FIELD_STEP)))
+	_part_color_edit = _labeled_field_row(col, "color", "8a9bb0", 0.0)
+	col.add_child(_button("add part to bone", _add_primitive_part))
 	var overlay_button := _button("rig overlay on")
 	overlay_button.toggle_mode = true
 	overlay_button.button_pressed = true
@@ -597,6 +612,17 @@ func _build_anim_group(col: VBoxContainer) -> void:
 	stop_button.pressed.connect(_on_stop_pressed)
 	buttons.add_child(stop_button)
 	col.add_child(_button("scrub to time", _apply_anim_time))
+	col.add_child(_note_label("keyframe timeline"))
+	_key_easing_opt = _make_option(["linear", "cubic"])
+	col.add_child(_labeled_row("easing", _key_easing_opt))
+	_key_loop_btn = _button("loop: off")
+	_key_loop_btn.toggle_mode = true
+	_key_loop_btn.pressed.connect(_on_key_loop_toggled)
+	col.add_child(_key_loop_btn)
+	col.add_child(_button("insert rotation key", _insert_rotation_key))
+	col.add_child(_button("insert position key", _insert_position_key))
+	col.add_child(_button("play custom clip", _play_custom_clip))
+	col.add_child(_button("save custom clip", _save_custom_clip))
 	col.add_child(_button("import animation...", _open_animation_dialog))
 	col.add_child(_note_label(
 		"animation files are glb/gltf with a clip; their clips are added to the model"))
@@ -1154,6 +1180,138 @@ func _on_bone_selected(index: int) -> void:
 		return
 	_fill_bone_fields(index)
 	_update_bone_marker()
+
+
+func _add_primitive_part() -> void:
+	if _skeleton == null or _bone_opt == null or _bone_opt.selected < 0:
+		_set_status("select a skeleton bone first")
+		return
+	if _bone_opt.selected >= _skeleton.get_bone_count():
+		_set_status("select a skeleton bone first")
+		return
+	var bone_name := _skeleton.get_bone_name(_bone_opt.selected)
+	var size := _triple_from(_part_size_edits, "size")
+	size = Vector3(maxf(absf(size.x), 0.01), maxf(absf(size.y), 0.01),
+		maxf(absf(size.z), 0.01))
+	var offset := _triple_from(_part_offset_edits, "off")
+	var mesh: PrimitiveMesh
+	match _part_shape_opt.selected:
+		1:
+			var sphere := SphereMesh.new()
+			sphere.radius = 0.5
+			sphere.height = 1.0
+			mesh = sphere
+		2:
+			var capsule := CapsuleMesh.new()
+			capsule.radius = 0.5
+			capsule.height = 1.0
+			mesh = capsule
+		3:
+			var cylinder := CylinderMesh.new()
+			cylinder.top_radius = 0.5
+			cylinder.bottom_radius = 0.5
+			cylinder.height = 1.0
+			mesh = cylinder
+		4:
+			var wedge := PrismMesh.new()
+			wedge.size = Vector3.ONE
+			mesh = wedge
+		_:
+			var box := BoxMesh.new()
+			box.size = Vector3.ONE
+			mesh = box
+	var attachment := BoneAttachment3D.new()
+	attachment.name = "Part_%s_%d" % [bone_name, _skeleton.get_child_count()]
+	attachment.bone_name = bone_name
+	_skeleton.add_child(attachment)
+	attachment.position = offset
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.scale = size
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color.from_string(
+		_part_color_edit.text.strip_edges(), Color(0.54, 0.61, 0.69))
+	instance.material_override = material
+	attachment.add_child(instance)
+	_set_status("added primitive part to " + bone_name)
+
+
+func _ensure_custom_animation() -> Animation:
+	if _anim_player == null:
+		_anim_player = AnimationPlayer.new()
+		_anim_player.name = "CustomAnimationPlayer"
+		if _model != null:
+			_model.add_child(_anim_player)
+	if _anim_player.has_animation("custom"):
+		return _anim_player.get_animation("custom")
+	var anim := Animation.new()
+	anim.length = maxf(_parse_edit(_anim_time_edit, 0.0) + 0.5, 1.0)
+	anim.step = 0.05
+	_anim_player.add_animation("custom", anim)
+	return anim
+
+
+func _selected_animation_bone() -> int:
+	if _skeleton == null or _bone_opt == null or _bone_opt.selected < 0:
+		return -1
+	if _bone_opt.selected >= _skeleton.get_bone_count():
+		return -1
+	return _bone_opt.selected
+
+
+func _insert_rotation_key() -> void:
+	var bone := _selected_animation_bone()
+	if bone < 0:
+		_set_status("select a skeleton bone first")
+		return
+	var anim := _ensure_custom_animation()
+	var track := anim.add_track(Animation.TYPE_ROTATION_3D)
+	anim.track_set_path(track, NodePath("%s:%s" % [
+		_skeleton.name, _skeleton.get_bone_name(bone)]))
+	anim.rotation_track_insert_key(track, maxf(_parse_edit(_anim_time_edit, 0.0), 0.0),
+		_skeleton.get_bone_pose_rotation(bone))
+	anim.loop_mode = Animation.LOOP_LINEAR if _key_loop_btn.button_pressed \
+		else Animation.LOOP_NONE
+	_set_status("rotation key inserted")
+
+
+func _insert_position_key() -> void:
+	var bone := _selected_animation_bone()
+	if bone < 0:
+		_set_status("select a skeleton bone first")
+		return
+	var anim := _ensure_custom_animation()
+	var track := anim.add_track(Animation.TYPE_POSITION_3D)
+	anim.track_set_path(track, NodePath("%s:%s" % [
+		_skeleton.name, _skeleton.get_bone_name(bone)]))
+	anim.position_track_insert_key(track, maxf(_parse_edit(_anim_time_edit, 0.0), 0.0),
+		_skeleton.get_bone_pose_position(bone))
+	_set_status("position key inserted")
+
+
+func _on_key_loop_toggled() -> void:
+	_key_loop_btn.text = "loop: on" if _key_loop_btn.button_pressed else "loop: off"
+
+
+func _play_custom_clip() -> void:
+	if _anim_player == null or not _anim_player.has_animation("custom"):
+		_set_status("insert a keyframe first")
+		return
+	_anim_player.play("custom")
+
+
+func _save_custom_clip() -> void:
+	if _anim_player == null or not _anim_player.has_animation("custom"):
+		_set_status("insert a keyframe first")
+		return
+	var anim := _anim_player.get_animation("custom")
+	var dir_abs := ProjectSettings.globalize_path("res://data/animations")
+	DirAccess.make_dir_recursive_absolute(dir_abs)
+	var path := "res://data/animations/custom_clip.tres"
+	if ResourceSaver.save(anim, path) != OK:
+		_set_status("could not save the animation clip")
+		return
+	_set_status("saved custom clip to data/animations")
 
 
 func _fill_bone_fields(index: int) -> void:

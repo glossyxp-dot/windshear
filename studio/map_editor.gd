@@ -108,7 +108,7 @@ const POINT_KINDS := [
 ]
 
 ## the block shapes in the order the dropdown shows them.
-const BLOCK_SHAPES := ["floor", "wall", "platform", "ramp"]
+const BLOCK_SHAPES := ["floor", "wall", "platform", "ramp", "wedge", "cylinder", "arch", "stairs", "hollow room"]
 
 ## the block materials in the order the dropdown shows them.
 const BLOCK_PALETTES := ["surface", "deep", "charcoal", "glow"]
@@ -196,6 +196,7 @@ var _piece_shape_opt: OptionButton
 var _piece_palette_opt: OptionButton
 var _piece_solid_btn: Button
 var _piece_ramp_edit: LineEdit
+var _piece_steps_edit: LineEdit
 var _piece_scale_edit: LineEdit
 var _piece_visible_btn: Button
 var _piece_kind_opt: OptionButton
@@ -282,6 +283,10 @@ var _skybox_paths: Array = []
 var _skybox_kind_opt: OptionButton
 var _explorer_list: ItemList
 var _explorer_nodes: Array = []
+var _explorer_filter_edit: LineEdit
+var _prefab_opt: OptionButton
+var _prefab_paths: Array = []
+var _prefab_name_edit: LineEdit
 var _ladder_size_edits: Array = []
 var _ladder_speed_edit: LineEdit
 var _vehicle_size_edits: Array = []
@@ -915,6 +920,8 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_block_rows.append(palette_row)
 	_piece_ramp_edit = _labeled_field_row(col, "rise", "0.00", FIELD_STEP)
 	_piece_block_rows.append(_piece_ramp_edit.get_parent() as Control)
+	_piece_steps_edit = _labeled_field_row(col, "steps", "6", 1.0)
+	_piece_block_rows.append(_piece_steps_edit.get_parent() as Control)
 	_piece_solid_btn = _labeled_toggle_row(col, "solid")
 	var solid_row := _piece_solid_btn.get_parent() as Control
 	_piece_block_rows.append(solid_row)
@@ -1215,6 +1222,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 ## the explorer tab: every piece in the room, ready to click and select.
 func _build_explorer_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label("every piece in the room"))
+	_explorer_filter_edit = _labeled_field_row(col, "filter", "", 0.0)
+	_explorer_filter_edit.text_changed.connect(func(_text: String) -> void:
+		_refresh_explorer())
 	_explorer_list = ItemList.new()
 	_explorer_list.name = "ExplorerList"
 	_explorer_list.custom_minimum_size = Vector2(0.0, 130.0)
@@ -1225,7 +1235,25 @@ func _build_explorer_group(col: VBoxContainer) -> void:
 	_explorer_list.add_theme_color_override("font_hovered_color", Color.WHITE)
 	_explorer_list.item_selected.connect(_on_explorer_selected)
 	col.add_child(_explorer_list)
+	var tree_row := HBoxContainer.new()
+	tree_row.add_theme_constant_override("separation", 2)
+	col.add_child(tree_row)
+	var group_button := _button("group")
+	group_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	group_button.pressed.connect(_group_selection)
+	tree_row.add_child(group_button)
+	var ungroup_button := _button("ungroup")
+	ungroup_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ungroup_button.pressed.connect(_ungroup_selection)
+	tree_row.add_child(ungroup_button)
 	col.add_child(_button("refresh explorer", _refresh_explorer))
+	col.add_child(_note_label("reusable prefabs"))
+	_prefab_name_edit = _labeled_field_row(col, "name", "prefab", 0.0)
+	col.add_child(_button("save selection as prefab", _save_selection_prefab))
+	_prefab_opt = _make_option(["none"])
+	col.add_child(_labeled_row("prefab", _prefab_opt))
+	col.add_child(_button("stamp prefab", _stamp_prefab))
+	_refresh_prefab_list()
 
 
 ## rebuilds the explorer list from the room's pieces.
@@ -1237,16 +1265,161 @@ func _refresh_explorer() -> void:
 	if _world == null:
 		return
 	var selected_index := -1
-	for child in _world.get_children():
+	var needle := _explorer_filter_edit.text.strip_edges().to_lower() \
+		if _explorer_filter_edit != null else ""
+	_add_explorer_children(_world, 0, needle, selected_index)
+	if selected_index >= 0:
+		_explorer_list.select(selected_index)
+
+
+func _add_explorer_children(parent: Node, depth: int, needle: String,
+		selected_index: int) -> int:
+	for child in parent.get_children():
 		if not (child is Node3D):
 			continue
 		var piece := child as Node3D
-		var index := _explorer_list.add_item(str(piece.name))
-		_explorer_nodes.append(piece)
-		if piece == _selected:
-			selected_index = index
-	if selected_index >= 0:
-		_explorer_list.select(selected_index)
+		var name_text := str(piece.name)
+		var matches := needle.is_empty() or name_text.to_lower().contains(needle)
+		var has_visible_child := false
+		for grand in piece.get_children():
+			if grand is Node3D and (needle.is_empty() \
+					or str(grand.name).to_lower().contains(needle)):
+				has_visible_child = true
+				break
+		if matches or has_visible_child:
+			var prefix := "  ".repeat(depth)
+			var suffix := "  [hidden]" if not piece.visible else ""
+			var index := _explorer_list.add_item(prefix + name_text + suffix)
+			_explorer_nodes.append(piece)
+			if piece == _selected:
+				selected_index = index
+		if piece.visible or not needle.is_empty():
+			selected_index = _add_explorer_children(piece, depth + 1, needle,
+				selected_index)
+	return selected_index
+
+
+## groups the current selection under a new assembly node.
+func _group_selection() -> void:
+	if _world == null or _selection.is_empty():
+		_set_status("select pieces to group first")
+		return
+	var group := Node3D.new()
+	group.name = _unique_name("Group")
+	_push_undo()
+	_world.add_child(group)
+	group.owner = _world
+	for raw in _selection.duplicate():
+		var node := raw as Node3D
+		if node != null and is_instance_valid(node) and node != group:
+			node.owner = null
+			node.reparent(group, true)
+			node.owner = _world
+	_select(group)
+	_mark_dirty()
+	_refresh_explorer()
+	_set_status("grouped " + str(group.name))
+
+
+## dissolves the selected group back into the world.
+func _ungroup_selection() -> void:
+	if _selected == null or _world == null:
+		return
+	if _selected.get_child_count() == 0:
+		_set_status("selected piece has no children to ungroup")
+		return
+	_push_undo()
+	var group := _selected
+	for child in group.get_children():
+		if child is Node3D:
+			(child as Node3D).owner = null
+			(child as Node3D).reparent(_world, true)
+			(child as Node3D).owner = _world
+	group.queue_free()
+	_selected = null
+	_selection.clear()
+	_update_selection_ui()
+	_refresh_explorer()
+	_mark_dirty()
+	_set_status("ungrouped")
+
+
+func _refresh_prefab_list() -> void:
+	if _prefab_opt == null:
+		return
+	_prefab_opt.clear()
+	_prefab_paths.clear()
+	_prefab_opt.add_item("none")
+	_prefab_paths.append("")
+	var dir := DirAccess.open("res://data/prefabs")
+	if dir == null:
+		return
+	for raw in dir.get_files():
+		var file_name := str(raw)
+		if file_name.ends_with(".tscn") or file_name.ends_with(".scn"):
+			_prefab_paths.append("res://data/prefabs/" + file_name)
+			_prefab_opt.add_item(file_name.get_basename())
+
+
+func _set_owner_recursive(node: Node, owner_node: Node) -> void:
+	node.owner = owner_node
+	for child in node.get_children():
+		_set_owner_recursive(child, owner_node)
+
+
+func _save_selection_prefab() -> void:
+	if _selected == null or not is_instance_valid(_selected):
+		_set_status("select a piece to save as a prefab")
+		return
+	var dir_abs := ProjectSettings.globalize_path("res://data/prefabs")
+	DirAccess.make_dir_recursive_absolute(dir_abs)
+	var base := _prefab_name_edit.text.strip_edges() if _prefab_name_edit != null else ""
+	if base.is_empty():
+		base = "prefab"
+	var path := "res://data/prefabs/" + base + ".tscn"
+	var copy := _selected.duplicate() as Node3D
+	if copy == null:
+		_set_status("could not duplicate the selection")
+		return
+	_set_owner_recursive(copy, copy)
+	var packed := PackedScene.new()
+	if packed.pack(copy) != OK:
+		copy.free()
+		_set_status("could not pack the prefab")
+		return
+	copy.free()
+	if ResourceSaver.save(packed, path) != OK:
+		_set_status("could not save the prefab")
+		return
+	_refresh_prefab_list()
+	for i in _prefab_paths.size():
+		if str(_prefab_paths[i]) == path:
+			_prefab_opt.select(i)
+	_set_status("saved prefab " + base)
+
+
+func _stamp_prefab() -> void:
+	if _world == null or _prefab_opt == null:
+		return
+	var index := _prefab_opt.selected
+	if index <= 0 or index >= _prefab_paths.size():
+		_set_status("pick a prefab first")
+		return
+	var packed := load(str(_prefab_paths[index])) as PackedScene
+	if packed == null:
+		_set_status("could not load that prefab")
+		return
+	var piece := packed.instantiate() as Node3D
+	if piece == null:
+		return
+	_push_undo()
+	_world.add_child(piece)
+	_set_owner_recursive(piece, _world)
+	piece.position = _last_pick
+	_select(piece)
+	_mark_dirty()
+	_refresh_explorer()
+	_set_status("stamped " + str(piece.name))
 
 
 func _on_explorer_selected(index: int) -> void:
@@ -1654,6 +1827,7 @@ func _update_selection_ui() -> void:
 		_piece_shape_opt.selected = int(block.shape)
 		_piece_palette_opt.selected = int(block.palette)
 		_piece_ramp_edit.text = "%.2f" % block.ramp_rise
+		_piece_steps_edit.text = str(block.steps)
 		_piece_solid_btn.set_pressed_no_signal(block.solid)
 		_piece_solid_btn.text = "on" if block.solid else "off"
 		_piece_tile_edit.text = "%.2f" % block.texture_tiling
@@ -2343,6 +2517,7 @@ func _apply_transform() -> void:
 		block.set("shape", _piece_shape_opt.selected)
 		block.set("palette", _piece_palette_opt.selected)
 		block.ramp_rise = maxf(_parse_edit(_piece_ramp_edit, 0.0), 0.0)
+		block.steps = clampi(int(round(_parse_edit(_piece_steps_edit, 6.0))), 2, 48)
 		block.solid = _piece_solid_btn.button_pressed
 		block.texture_tiling = maxf(_parse_edit(_piece_tile_edit, 0.5), 0.01)
 		block.texture_tint = _parse_color_edit(_piece_tint_edit, block.texture_tint)
@@ -2539,6 +2714,7 @@ func _duplicate_selected() -> void:
 		new_block.set("palette", int(block.palette))
 		new_block.size = block.size
 		new_block.ramp_rise = block.ramp_rise
+		new_block.steps = block.steps
 		new_block.texture_path = block.texture_path
 		new_block.texture_tiling = block.texture_tiling
 		new_block.texture_tint = block.texture_tint
