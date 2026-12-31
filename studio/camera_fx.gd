@@ -47,6 +47,8 @@ const TweakScript := preload("res://addons/windshear/core/ws_tweak.gd")
 ## typed or misspelled expression is quietly ignored instead.
 const BOB_IDENTIFIERS := {
 	"phase": true, "speed": true, "ratio": true, "slide": true, "on_floor": true,
+	"crouching": true, "sprinting": true, "wall_kiss_count": true,
+	"on_wall": true, "delta": true,
 	"sin": true, "cos": true, "tan": true, "asin": true, "acos": true,
 	"atan": true, "atan2": true, "sinh": true, "cosh": true, "tanh": true,
 	"asinh": true, "acosh": true, "atanh": true, "sqrt": true, "pow": true,
@@ -76,8 +78,12 @@ var _last_source := {}
 var _valid := {}
 var _numeric := {}
 var _amplitude := {}
-var _input_names := PackedStringArray(["phase", "speed", "ratio", "slide", "on_floor"])
-var _bob_values := [0.0, 0.0, 0.0, 0.0, 0.0]
+var _input_names := PackedStringArray([
+	"phase", "speed", "ratio", "slide", "on_floor",
+	"crouching", "sprinting", "wall_kiss_count", "on_wall", "delta",
+])
+var _bob_values := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var _last_delta := 0.0
 
 var _target := Vector3.ZERO
 var _target_roll := 0.0
@@ -201,15 +207,24 @@ func _targets() -> void:
 	var on_floor := false
 	var ground_speed := 0.0
 	var ratio := 0.0
+	var crouching := false
+	var sprinting := false
+	var wall_kiss_count := 0
+	var on_wall := false
 	if player is Controller:
 		var ctrl := player as Controller
 		sliding = ctrl.sliding
 		on_floor = ctrl.is_on_floor()
+		crouching = ctrl.crouching
+		sprinting = ctrl.sprinting
+		wall_kiss_count = ctrl.wall_kiss_count
+		on_wall = ctrl.is_on_wall()
 		ground_speed = Vector2(ctrl.velocity.x, ctrl.velocity.z).length()
 		var max_speed := tweak.value("max_run_speed") if tweak != null else Tuning.MAX_RUN_SPEED
 		ratio = 0.0 if max_speed <= 0.0 else ground_speed / max_speed
 	elif player is CharacterBody3D:
 		on_floor = (player as CharacterBody3D).is_on_floor()
+		on_wall = (player as CharacterBody3D).is_on_wall()
 
 	# sliding: drop, push forward and roll into the turn.
 	if sliding:
@@ -240,6 +255,11 @@ func _targets() -> void:
 		_bob_values[2] = ratio
 		_bob_values[3] = 1.0 if sliding else 0.0
 		_bob_values[4] = 1.0 if on_floor else 0.0
+		_bob_values[5] = 1.0 if crouching else 0.0
+		_bob_values[6] = 1.0 if sprinting else 0.0
+		_bob_values[7] = float(wall_kiss_count)
+		_bob_values[8] = 1.0 if on_wall else 0.0
+		_bob_values[9] = _last_delta
 		_target.x += _evaluate(_expr_x, "x") * ratio
 		_target.y += _evaluate(_expr_y, "y") * ratio
 		_target_roll += _evaluate(_expr_roll, "roll") * ratio
@@ -264,5 +284,6 @@ func _apply(delta: float) -> void:
 func _process(delta: float) -> void:
 	if camera == null or player == null:
 		return
+	_last_delta = delta
 	_targets()
 	_apply(delta)

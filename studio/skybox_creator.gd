@@ -75,6 +75,13 @@ var _fog_enabled := false
 var _overcast_edit: LineEdit
 var _fov_edit: LineEdit
 var _spin_speed_edit: LineEdit
+var _sky_top_edit: LineEdit
+var _sky_horizon_edit: LineEdit
+var _sky_ground_edit: LineEdit
+var _sun_color_edit: LineEdit
+var _sun_size_edit: LineEdit
+var _star_density_edit: LineEdit
+var _bake_res_edit: LineEdit
 var _rain_button: Button
 var _rain_amount_edit: LineEdit
 var _rain_speed_edit: LineEdit
@@ -396,6 +403,15 @@ func _build_ui() -> void:
 	_fog_button.pressed.connect(_on_fog_toggled)
 	column.add_child(_fog_button)
 	column.add_child(_button("apply look", _apply_look))
+	column.add_child(_note_label("procedural sky builder"))
+	_sky_top_edit = _labeled_field_row(column, "sky top", "618fbf")
+	_sky_horizon_edit = _labeled_field_row(column, "sky hor", "c7d1db")
+	_sky_ground_edit = _labeled_field_row(column, "ground", "292e33")
+	_sun_color_edit = _labeled_field_row(column, "sun col", "fff4d6")
+	_sun_size_edit = _labeled_field_row(column, "sun size", "30.00")
+	_star_density_edit = _labeled_field_row(column, "stars", "0.00")
+	column.add_child(_button("build procedural sky", _build_procedural_sky))
+	_bake_res_edit = _labeled_field_row(column, "bake res", "512")
 	_rain_button = _button("rain: off")
 	_rain_button.toggle_mode = true
 	_rain_button.pressed.connect(_on_rain_toggled)
@@ -915,6 +931,25 @@ func _on_fog_toggled() -> void:
 	_apply_look()
 
 
+func _build_procedural_sky() -> void:
+	var material := ProceduralSkyMaterial.new()
+	material.sky_top_color = Color.from_string(
+		_sky_top_edit.text.strip_edges(), material.sky_top_color)
+	material.sky_horizon_color = Color.from_string(
+		_sky_horizon_edit.text.strip_edges(), material.sky_horizon_color)
+	material.ground_bottom_color = Color.from_string(
+		_sky_ground_edit.text.strip_edges(), material.ground_bottom_color)
+	material.ground_horizon_color = material.sky_horizon_color
+	material.sun_angle_max = clampf(_parse_number(_sun_size_edit, 30.0), 0.0, 100.0)
+	material.sky_energy_multiplier = 1.0 + clampf(
+		_parse_number(_star_density_edit, 0.0), 0.0, 1.0) * 0.25
+	var sky := Sky.new()
+	sky.sky_material = material
+	_current_sky = sky
+	_show_sky(sky)
+	_set_status("procedural sky updated")
+
+
 func _parse_number(edit: LineEdit, fallback: float) -> float:
 	if edit == null:
 		return fallback
@@ -1012,6 +1047,8 @@ func _capture_face(index: int, face_size: int = 512) -> Image:
 ## saves the image and the Sky resource in the shared folders, and shows it.
 func _bake_elements() -> void:
 	var face_size := 512
+	if _bake_res_edit != null:
+		face_size = clampi(int(round(_parse_number(_bake_res_edit, 512.0))), 256, 2048)
 	var faces: Array = []
 	for i in 6:
 		faces.append(await _capture_face(i, face_size))
