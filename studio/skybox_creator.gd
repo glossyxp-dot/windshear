@@ -597,14 +597,15 @@ func _bake_elements() -> void:
 	var sheet := Image.create(face_size * 4, face_size * 3, false,
 		Image.FORMAT_RGBA8)
 	sheet.fill(Color.BLACK)
-	# cross layout: [top] above the front, sides left/front/right/back, bottom below.
+	# cubic template layout: sides front/right/back/left in the middle row,
+	# top above and bottom below the left face in the fourth column.
 	var dests := [
-		Vector2i(face_size, face_size),       # front
-		Vector2i(face_size * 2, face_size),   # right
-		Vector2i(face_size * 3, face_size),   # back
-		Vector2i(0, face_size),               # left
-		Vector2i(face_size, 0),               # top
-		Vector2i(face_size, face_size * 2),   # bottom
+		Vector2i(0, face_size),               # front
+		Vector2i(face_size, face_size),       # right
+		Vector2i(face_size * 2, face_size),   # back
+		Vector2i(face_size * 3, face_size),   # left
+		Vector2i(face_size * 3, 0),           # top
+		Vector2i(face_size * 3, face_size * 2), # bottom
 	]
 	for i in 6:
 		var face: Image = faces[i]
