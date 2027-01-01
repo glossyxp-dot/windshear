@@ -335,6 +335,9 @@ var _cloud_name_edit: LineEdit
 var _cloud_timer: Timer
 var _script_edit: TextEdit
 var _script_template_opt: OptionButton
+var _script_verb_opt: OptionButton
+var _script_target_opt: OptionButton
+var _script_value_edit: LineEdit
 var _script_output: Label
 const SCRIPT_TEMPLATES := {
 	"hide a piece": "hide Block\nprint map script ran",
@@ -1388,6 +1391,14 @@ func _build_script_group(col: VBoxContainer) -> void:
 	_script_template_opt = _make_option(SCRIPT_TEMPLATES.keys())
 	_script_template_opt.item_selected.connect(_on_script_template_selected)
 	col.add_child(_labeled_row("templates", _script_template_opt))
+	col.add_child(_note_label("visual script builder: pick an action, pick a target, type a value, press add step"))
+	_script_verb_opt = _make_option(["hide", "show", "move", "rotate",
+		"color", "emit", "speed", "print"])
+	col.add_child(_labeled_row("do", _script_verb_opt))
+	_script_target_opt = _make_option(["none"])
+	col.add_child(_labeled_row("on", _script_target_opt))
+	_script_value_edit = _labeled_field_row(col, "value", "", 0.0)
+	col.add_child(_button("add step", _add_script_step))
 	_script_edit = TextEdit.new()
 	_script_edit.custom_minimum_size = Vector2(0.0, 110.0)
 	_script_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1416,6 +1427,50 @@ func _on_script_template_selected(index: int) -> void:
 	var keys := SCRIPT_TEMPLATES.keys()
 	if index >= 0 and index < keys.size():
 		_script_edit.text = str(SCRIPT_TEMPLATES[keys[index]])
+
+
+func _refresh_script_targets() -> void:
+	if _script_target_opt == null or _world == null:
+		return
+	_script_target_opt.clear()
+	_script_target_opt.add_item("none")
+	_collect_script_targets(_world)
+
+
+func _collect_script_targets(parent: Node) -> void:
+	for child in parent.get_children():
+		if child is Node3D:
+			_script_target_opt.add_item(str(child.name))
+		_collect_script_targets(child)
+
+
+func _add_script_step() -> void:
+	if _script_edit == null or _script_verb_opt == null:
+		return
+	var verb := str(_script_verb_opt.get_item_text(_script_verb_opt.selected))
+	var target := "none"
+	if _script_target_opt != null and _script_target_opt.selected >= 0:
+		target = _script_target_opt.get_item_text(_script_target_opt.selected)
+	var value := _script_value_edit.text.strip_edges() if _script_value_edit != null else ""
+	var line := ""
+	match verb:
+		"hide", "show":
+			line = "%s %s" % [verb, target]
+		"emit":
+			line = "emit %s %s" % [target, "on" if value.to_lower() != "off" else "off"]
+		"print":
+			line = "print %s" % value
+		_:
+			if value.is_empty():
+				if _script_output != null:
+					_script_output.text = "type a value first"
+				return
+			line = "%s %s %s" % [verb, target, value]
+	if not _script_edit.text.strip_edges().is_empty():
+		_script_edit.text += "\n"
+	_script_edit.text += line
+	if _script_output != null:
+		_script_output.text = "added: " + line
 
 
 func _save_map_script() -> void:
@@ -1863,6 +1918,8 @@ func _on_group_tab(group_name: String) -> void:
 	var tab: Button = _group_tabs.get(group_name)
 	if tab != null:
 		tab.button_pressed = true
+	if group_name == "script":
+		_refresh_script_targets()
 
 
 ## a small panel label in the studio's white.
