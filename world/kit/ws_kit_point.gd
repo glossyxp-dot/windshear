@@ -41,6 +41,7 @@ enum Kind {
 	PARCEL,
 	SPAWN,
 	SPLIT_MARKER,
+	CUSTOM,
 }
 
 ## what the editor's copy of a gate wears.
@@ -109,6 +110,18 @@ const PREVIEW_MATERIAL := preload("res://assets/materials/glow.tres")
 @export_category("Filament anchor")
 ## the kind of anchor: zip, ring or hold.
 @export var anchor_type := "zip"
+
+@export_category("Custom entity")
+## the name the designer gives this entity, built from scratch, e.g. "door",
+## "lift", "teleport pair". the game never reads it; it is the designer's own
+## label for a type they invented. leave it empty for an unnamed marker.
+@export var custom_type := ""
+## arbitrary key/value properties the designer defines for this entity. every
+## value is stored as typed: a whole number, a decimal, true or false, or text.
+## the game ignores the whole bag; a fork reads back whatever it wrote. this is
+## the from-scratch half of a custom entity: the type name says what it is, this
+## says everything about it.
+@export var custom_data: Dictionary = {}
 
 ## visual logic wiring: target node name and the action it runs.
 @export_category("Trigger wiring")
@@ -200,6 +213,7 @@ func _properties_for_other_kinds() -> PackedStringArray:
 		Kind.WIND_VOLUME: ["wind_kind", "wind_strength_mps", "wind_direction_degrees"],
 		Kind.HAZARD_VOLUME: ["hazard_kind", "hazard_damage_per_second"],
 		Kind.FILAMENT_ANCHOR: ["anchor_type"],
+		Kind.CUSTOM: ["custom_type", "custom_data"],
 	}
 	for other_kind in groups.keys():
 		if int(other_kind) == int(kind):
@@ -262,6 +276,9 @@ func to_data(root: Node = null) -> Dictionary:
 			data["hazard_damage_per_second"] = hazard_damage_per_second
 		Kind.FILAMENT_ANCHOR:
 			data["anchor_type"] = anchor_type
+		Kind.CUSTOM:
+			data["custom_type"] = custom_type
+			data["custom_data"] = custom_data.duplicate(true)
 	return data
 
 
@@ -331,4 +348,6 @@ func _kind_name() -> String:
 			return "spawn"
 		Kind.SPLIT_MARKER:
 			return "split_marker"
+		Kind.CUSTOM:
+			return "custom"
 	return "point"

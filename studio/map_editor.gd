@@ -106,6 +106,7 @@ const BRUSH_MODES := ["raise", "lower", "smooth", "flatten"]
 const POINT_KINDS := [
 	"section trigger", "regulation gate", "checkpoint", "wind volume",
 	"hazard volume", "filament anchor", "parcel", "spawn", "split marker",
+	"custom",
 ]
 
 ## the block shapes in the order the dropdown shows them.
@@ -127,6 +128,7 @@ const POINT_KIND_PROPERTIES := {
 	6: [],
 	7: [],
 	8: [],
+	9: ["custom_type"],
 }
 
 var _camera: Camera3D
@@ -227,6 +229,16 @@ var _piece_point_common_rows: Array = []
 var _piece_point_rows: Array = []
 var _point_fields: Dictionary = {}
 var _point_rows: Dictionary = {}
+## the note, property container and add-button row shown only for a custom
+## entity, so the from-scratch fields never clutter the other kinds.
+var _piece_custom_note: Label
+var _piece_custom_box: VBoxContainer
+var _piece_custom_add_row: HBoxContainer
+## the live property rows, each a {"row", "key", "value"} dictionary.
+var _piece_custom_entries: Array = []
+## the point the live rows currently mirror. apply only reads the rows when they
+## belong to the point being applied, so flipping kinds never wipes a bag.
+var _custom_rows_owner: Node
 var _scene_id_edit: LineEdit
 var _scene_name_edit: LineEdit
 var _scene_objective_edit: LineEdit
@@ -1192,6 +1204,7 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_vehicle_rows.append(_row_of(_piece_vehicle_scale_edit))
 
 	_piece_kind_opt = _make_option(POINT_KINDS)
+	_piece_kind_opt.item_selected.connect(_on_point_kind_chosen)
 	var kind_row := _labeled_row("kind", _piece_kind_opt)
 	col.add_child(kind_row)
 	_piece_point_common_rows.append(kind_row)
@@ -1217,6 +1230,27 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_add_point_row(col, "hazard_kind", "hazard", "fall", 0.0)
 	_add_point_row(col, "hazard_damage_per_second", "damage", "0.00", FIELD_STEP)
 	_add_point_row(col, "anchor_type", "anchor", "zip", 0.0)
+
+	# the custom entity: a from-scratch type the designer names and fills with
+	# any properties they like. nothing is preset; the game ignores it, a fork
+	# reads back whatever was written.
+	_add_point_row(col, "custom_type", "type", "", 0.0)
+	_piece_custom_note = _note_label(
+		"custom entity: name your own type, then add as many properties as you like")
+	_piece_custom_note.visible = false
+	col.add_child(_piece_custom_note)
+	_piece_custom_box = VBoxContainer.new()
+	_piece_custom_box.add_theme_constant_override("separation", 2)
+	_piece_custom_box.visible = false
+	col.add_child(_piece_custom_box)
+	_piece_custom_add_row = HBoxContainer.new()
+	_piece_custom_add_row.add_theme_constant_override("separation", 2)
+	_piece_custom_add_row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
+	_piece_custom_add_row.visible = false
+	col.add_child(_piece_custom_add_row)
+	var custom_add := _button("add property", _on_add_custom_property)
+	custom_add.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_piece_custom_add_row.add_child(custom_add)
 
 	# texture controls shared by blocks, models and terrains.
 	_piece_tile_edit = _labeled_field_row(col, "tile", "1.00", FIELD_STEP)
@@ -2758,6 +2792,10 @@ func _update_selection_ui() -> void:
 		_piece_note_edit.text = point.note
 		_fill_point_fields(point)
 		_sync_point_rows(int(point.kind))
+		if int(point.kind) == int(KitPoint.Kind.CUSTOM):
+			_rebuild_custom_property_rows(point.custom_data, point)
+		else:
+			_clear_custom_property_rows()
 	else:
 		_piece_id_edit.text = ""
 		_piece_section_edit.text = ""
@@ -2788,6 +2826,136 @@ func _sync_point_rows(kind: int) -> void:
 		var row: Control = _point_rows[raw_name] as Control
 		if row != null:
 			row.visible = allowed.has(str(raw_name))
+	var is_custom := kind == int(KitPoint.Kind.CUSTOM)
+	if _piece_custom_note != null:
+		_piece_custom_note.visible = is_custom
+	if _piece_custom_box != null:
+		_piece_custom_box.visible = is_custom
+	if _piece_custom_add_row != null:
+		_piece_custom_add_row.visible = is_custom
+
+
+## shows or hides the whole custom entity block at once.
+func _set_custom_ui_visible(on: bool) -> void:
+	if _piece_custom_note != null:
+		_piece_custom_note.visible = on
+	if _piece_custom_box != null:
+		_piece_custom_box.visible = on
+	if _piece_custom_add_row != null:
+		_piece_custom_add_row.visible = on
+
+
+## reacts to the point kind dropdown. the moment "custom" is chosen the editor
+## is shown and refilled from the selected point's preserved properties, so
+## switching to another kind and back never loses what was typed.
+func _on_point_kind_chosen(index: int) -> void:
+	var is_custom := index == int(KitPoint.Kind.CUSTOM)
+	_set_custom_ui_visible(is_custom)
+	if is_custom:
+		if _selected is KitPoint:
+			_rebuild_custom_property_rows((_selected as KitPoint).custom_data,
+				_selected)
+	else:
+		_clear_custom_property_rows()
+
+
+## appends one empty key/value row to the custom entity editor.
+func _on_add_custom_property() -> void:
+	_make_custom_property_row("", "")
+
+
+## builds one key/value row: a name field, a value field and a remove button.
+func _make_custom_property_row(key: String, value: String) -> void:
+	if _piece_custom_box == null:
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
+	# each _add_field call parents its own studio field into the row already.
+	var key_edit := _add_field(row, key, 0.0)
+	var value_edit := _add_field(row, value, 0.0)
+	var remove := _button("x")
+	remove.tooltip_text = "remove this property"
+	remove.pressed.connect(_on_remove_custom_property.bind(row))
+	row.add_child(remove)
+	_piece_custom_box.add_child(row)
+	_piece_custom_entries.append({"row": row, "key": key_edit, "value": value_edit})
+
+
+## drops one property row out of the custom entity editor.
+func _on_remove_custom_property(row: Control) -> void:
+	for index in range(_piece_custom_entries.size() - 1, -1, -1):
+		var entry: Dictionary = _piece_custom_entries[index]
+		if entry.get("row") == row:
+			_piece_custom_entries.remove_at(index)
+			break
+	if is_instance_valid(row):
+		row.queue_free()
+
+
+## empties the custom property editor and forgets which point it mirrored.
+func _clear_custom_property_rows() -> void:
+	for entry in _piece_custom_entries:
+		var row := (entry as Dictionary).get("row") as Control
+		if row != null and is_instance_valid(row):
+			row.queue_free()
+	_piece_custom_entries.clear()
+	_custom_rows_owner = null
+
+
+## fills the custom property editor from a dictionary of properties and marks
+## it as mirroring [param owner], so apply knows the rows belong to it.
+func _rebuild_custom_property_rows(data: Dictionary, owner: Node = null) -> void:
+	_clear_custom_property_rows()
+	for raw_key in data.keys():
+		var key := str(raw_key)
+		var value: Variant = data[raw_key]
+		_make_custom_property_row(key, _custom_value_to_text(value))
+	_custom_rows_owner = owner
+
+
+## renders one stored property value as editor text.
+func _custom_value_to_text(value: Variant) -> String:
+	if value is bool:
+		return "true" if value else "false"
+	if value is int:
+		return str(value)
+	if value is float:
+		return "%.4f" % value
+	return str(value)
+
+
+## reads the custom property rows back into a dictionary. a value that is a
+## whole number, a decimal, or true/false is stored with that type; anything
+## else is stored as text.
+func _collect_custom_data() -> Dictionary:
+	var data := {}
+	for entry in _piece_custom_entries:
+		var dict := entry as Dictionary
+		var key_edit := dict.get("key") as LineEdit
+		var value_edit := dict.get("value") as LineEdit
+		if key_edit == null or value_edit == null:
+			continue
+		var key := key_edit.text.strip_edges()
+		if key.is_empty():
+			continue
+		data[key] = _parse_custom_value(value_edit.text)
+	return data
+
+
+## turns one typed value of text into the value a property stores.
+func _parse_custom_value(raw: String) -> Variant:
+	var text := raw.strip_edges()
+	var lowered := text.to_lower()
+	if lowered == "true":
+		return true
+	if lowered == "false":
+		return false
+	if text.is_valid_int():
+		return int(text)
+	if text.is_valid_float():
+		return float(text)
+	return text
 
 
 ## puts a message in the panel status line.
@@ -3922,6 +4090,13 @@ func _apply_transform() -> void:
 		var allowed: Array = POINT_KIND_PROPERTIES.get(_piece_kind_opt.selected, [])
 		for raw_name in allowed:
 			_apply_point_field(point, str(raw_name))
+		if int(point.kind) == int(KitPoint.Kind.CUSTOM):
+			# only read the rows when they mirror this point; otherwise refill
+			# them from the bag the point already carries, so flipping away to
+			# another kind and back never wipes what was typed.
+			if _custom_rows_owner != point:
+				_rebuild_custom_property_rows(point.custom_data, point)
+			point.custom_data = _collect_custom_data()
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -4293,6 +4468,8 @@ func _copy_point_fields(source: KitPoint, target: KitPoint) -> void:
 	target.hazard_kind = source.hazard_kind
 	target.hazard_damage_per_second = source.hazard_damage_per_second
 	target.anchor_type = source.anchor_type
+	target.custom_type = source.custom_type
+	target.custom_data = source.custom_data.duplicate(true)
 	target.trigger_target = source.trigger_target
 	target.trigger_action = source.trigger_action
 	target.trigger_value = source.trigger_value
