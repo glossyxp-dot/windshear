@@ -510,11 +510,17 @@ func _build_environment() -> void:
 	sun.directional_shadow_max_distance = 60.0
 	_subviewport.add_child(sun)
 
-	var environment := load("res://assets/environments/act0_day_light.tres") as Environment
-	if environment == null:
-		environment = load("res://assets/environments/section_light.tres") as Environment
+	var base_environment := load("res://assets/environments/act0_day_light.tres") as Environment
+	if base_environment == null:
+		base_environment = load("res://assets/environments/section_light.tres") as Environment
+	if base_environment == null:
+		return
+	# the shared act0 lighting carries distance fog; the editor preview should
+	# show the sky clearly, so the editor works on its own copy with fog off.
+	var environment := base_environment.duplicate() as Environment
 	if environment == null:
 		return
+	environment.fog_enabled = false
 	var world_environment := WorldEnvironment.new()
 	world_environment.name = "EditorEnvironment"
 	world_environment.environment = environment
