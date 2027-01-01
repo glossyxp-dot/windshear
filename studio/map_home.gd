@@ -43,30 +43,27 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
+	var panel := PanelContainer.new()
+	panel.theme = _theme
+	panel.anchor_left = 0.24
+	panel.anchor_right = 0.76
+	panel.anchor_top = 0.16
+	panel.anchor_bottom = 0.86
+	add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 3)
+	panel.add_child(column)
 	var title := Label.new()
 	title.text = "WINDSHEAR MAPS"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 12)
+	title.add_theme_font_size_override("font_size", 11)
 	title.add_theme_color_override("font_color", Color.WHITE)
-	title.anchor_left = 0.25
-	title.anchor_right = 0.75
-	title.offset_top = 38.0
-	title.offset_bottom = 58.0
-	add_child(title)
-
-	var panel := PanelContainer.new()
-	panel.theme = _theme
-	panel.anchor_left = 0.22
-	panel.anchor_right = 0.78
-	panel.anchor_top = 0.18
-	panel.anchor_bottom = 0.88
-	add_child(panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 2)
-	panel.add_child(column)
+	column.add_child(title)
 	var sub := Label.new()
 	sub.text = "your autosaved maps"
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 7)
+	sub.add_theme_color_override("font_color", Color(0.82, 0.84, 0.88))
 	column.add_child(sub)
 	_list = ItemList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
