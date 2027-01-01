@@ -255,8 +255,9 @@ static func build() -> Theme:
 		theme.set_icon(icon_name, "HScrollBar", empty)
 
 	# --- dropdown arrows and checkboxes from the kit -------------------
-	var arrow_rect := Rect2i(maxi(spin_image.get_width() - 14, 0), 0,
-		14, spin_image.get_height())
+	var arrow_h := maxi(spin_image.get_height() / 2, 1)
+	var arrow_rect := Rect2i(maxi(spin_image.get_width() - 14, 0),
+		spin_image.get_height() - arrow_h, 14, arrow_h)
 	var option_arrow := spin_image.get_region(arrow_rect)
 	theme.set_icon("arrow", "OptionButton", _texture(option_arrow))
 	theme.set_icon("arrow_mirrored", "OptionButton", _texture(option_arrow))
