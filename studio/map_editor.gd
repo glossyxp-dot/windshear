@@ -91,7 +91,7 @@ const UNDO_LIMIT := 24
 
 ## the panel tabs, in the order they sit on the top edge.
 const TAB_GROUPS := ["piece", "block", "model", "fx", "decal", "sky",
-	"terrain", "parts", "point", "explorer", "scene"]
+	"terrain", "parts", "point", "script", "explorer", "scene"]
 
 ## the particle effects in the order the dropdown shows them.
 const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire", "artillery", "tracers"]
@@ -333,6 +333,16 @@ var _tutorial_steps: Array = []
 var _tutorial_step := 0
 var _cloud_name_edit: LineEdit
 var _cloud_timer: Timer
+var _script_edit: TextEdit
+var _script_template_opt: OptionButton
+var _script_output: Label
+const SCRIPT_TEMPLATES := {
+	"hide a piece": "hide Block\nprint map script ran",
+	"recolor a piece": "color Block #ff8844",
+	"move and spin": "move Block 0 2 0\nrotate Block 0 45 0",
+	"turn particles off": "emit Particles off",
+	"show a hidden piece": "show Block",
+}
 var _cloud_open_name := ""
 const CLOUD_DIR := "user://windshear_cloud_maps"
 
@@ -926,6 +936,7 @@ func _build_panel(root: Control) -> void:
 	_build_terrain_group(_group_rows["terrain"] as VBoxContainer)
 	_build_parts_group(_group_rows["parts"] as VBoxContainer)
 	_build_point_group(_group_rows["point"] as VBoxContainer)
+	_build_script_group(_group_rows["script"] as VBoxContainer)
 	_build_explorer_group(_group_rows["explorer"] as VBoxContainer)
 	_build_scene_group(_group_rows["scene"] as VBoxContainer)
 
@@ -1325,9 +1336,8 @@ func _build_sky_group(col: VBoxContainer) -> void:
 	col.add_child(_button("sky panorama...", _open_sky_texture_dialog))
 	col.add_child(_note_label(
 		"imported skyboxes are saved under data/skyboxes"))
-	col.add_child(_note_label("sky animation: flying actors and gunfire"))
-	col.add_child(_button("add jet flyby", _add_jet_flyby))
-	col.add_child(_button("add tracer fire", _add_tracer_fire))
+	col.add_child(_note_label("sky actors: add one, then tune its kind, model, effects and script on the piece tab"))
+	col.add_child(_button("add sky actor", _add_jet_flyby))
 
 
 ## the terrain tab: drop a sculptable height field and shape it with a brush.
@@ -1369,6 +1379,124 @@ func _play_here() -> void:
 	Engine.set_meta("ws_play_here", _camera.global_transform if _camera != null
 		else Transform3D.IDENTITY)
 	get_tree().change_scene_to_file("res://studio/studio.tscn")
+
+
+## the script tab: a tiny plain-English command list saved with the map.
+func _build_script_group(col: VBoxContainer) -> void:
+	col.add_child(_note_label(
+		"simple commands, one per line:\nmove NAME x y z\nrotate NAME x y z\ncolor NAME #rrggbb\nshow NAME / hide NAME\nemit NAME on|off\nspeed NAME value\nprint hello"))
+	_script_template_opt = _make_option(SCRIPT_TEMPLATES.keys())
+	_script_template_opt.item_selected.connect(_on_script_template_selected)
+	col.add_child(_labeled_row("templates", _script_template_opt))
+	_script_edit = TextEdit.new()
+	_script_edit.custom_minimum_size = Vector2(0.0, 110.0)
+	_script_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_script_edit.add_theme_font_size_override("font_size", 7)
+	if _world != null:
+		_script_edit.text = str(_world.get_meta("ws_script", ""))
+	col.add_child(_script_edit)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	col.add_child(row)
+	var apply_button := _button("save script")
+	apply_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	apply_button.pressed.connect(_save_map_script)
+	row.add_child(apply_button)
+	var run_button := _button("run once")
+	run_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	run_button.pressed.connect(_run_map_script)
+	row.add_child(run_button)
+	_script_output = _note_label("script ready")
+	col.add_child(_script_output)
+
+
+func _on_script_template_selected(index: int) -> void:
+	if _script_edit == null:
+		return
+	var keys := SCRIPT_TEMPLATES.keys()
+	if index >= 0 and index < keys.size():
+		_script_edit.text = str(SCRIPT_TEMPLATES[keys[index]])
+
+
+func _save_map_script() -> void:
+	if _world == null or _script_edit == null:
+		return
+	_world.set_meta("ws_script", _script_edit.text)
+	_mark_dirty()
+	if _script_output != null:
+		_script_output.text = "script saved with the map"
+
+
+func _run_map_script() -> void:
+	if _world == null or _script_edit == null:
+		return
+	var messages: Array = []
+	for raw_line in _script_edit.text.split("\n"):
+		var line := str(raw_line).strip_edges()
+		if line.is_empty() or line.begins_with("#"):
+			continue
+		var parts := line.split(" ", false)
+		var command := str(parts[0]).to_lower()
+		if command == "print":
+			var spoken := " ".join(parts.slice(1))
+			messages.append(spoken)
+			continue
+		if parts.size() < 2:
+			messages.append("missing name")
+			continue
+		var node := _world.find_child(str(parts[1]), true, false) as Node3D
+		if node == null:
+			messages.append("not found: " + str(parts[1]))
+			continue
+		match command:
+			"hide":
+				node.visible = false
+			"show":
+				node.visible = true
+			"emit":
+				if parts.size() >= 3 and node is KitParticles:
+					(node as KitParticles).emitting = str(parts[2]).to_lower() != "off"
+			"move":
+				if parts.size() >= 5:
+					node.position = Vector3(float(parts[2]), float(parts[3]), float(parts[4]))
+			"rotate":
+				if parts.size() >= 5:
+					node.rotation_degrees = Vector3(float(parts[2]), float(parts[3]), float(parts[4]))
+			"color":
+				if parts.size() >= 3:
+					var picked := Color.from_string(str(parts[2]), Color.WHITE)
+					_apply_color_to_node(node, picked)
+			"speed":
+				if parts.size() >= 3:
+					var value := float(parts[2])
+					if node is KitVehicle:
+						(node as KitVehicle).drive_speed = value
+					elif node is KitSkyActor:
+						(node as KitSkyActor).speed = value
+					elif node is KitParticles:
+						(node as KitParticles).speed = value
+			_:
+				messages.append("unknown command: " + command)
+	if _script_output != null:
+		_script_output.text = "ran: " + (", ".join(messages) if not messages.is_empty() else "ok")
+	_mark_dirty()
+
+
+func _apply_color_to_node(node: Node3D, color: Color) -> void:
+	if node is KitBlock:
+		(node as KitBlock).texture_tint = color
+	elif node is KitProp:
+		(node as KitProp).texture_tint = color
+	elif node is KitTerrain:
+		(node as KitTerrain).texture_tint = color
+	elif node is KitDecal:
+		(node as KitDecal).texture_tint = color
+	elif node is KitParticles:
+		(node as KitParticles).color = color
+	elif node is KitVehicle:
+		(node as KitVehicle).color = color
+	elif node is KitSkyActor:
+		(node as KitSkyActor).color = color
 
 
 ## the explorer tab: every piece in the room, ready to click and select.
