@@ -36,7 +36,8 @@ const FIELD_HEIGHT := 16.0
 const LABEL_WIDTH := 42.0
 const SKYBOX_DIR := "res://data/skyboxes"
 const CUBIC_TEMPLATE := "res://assets/textures/skyboxes/cubic_sky_template.png"
-const PARTICLE_EFFECT_NAMES := ["dust", "sparks", "wind", "smoke", "fire", "artillery", "tracers"]
+const PARTICLE_EFFECT_NAMES := ["dust", "sparks", "wind", "smoke", "fire",
+	"artillery", "tracers", "rain"]
 
 var _theme: Theme
 var _camera: Camera3D
@@ -91,6 +92,11 @@ var _rain_length_edit: LineEdit
 var _rain_width_edit: LineEdit
 var _rain_color_edit: LineEdit
 var _rain_wind_edit: LineEdit
+var _rain_texture_edit: LineEdit
+var _rain_texres_edit: LineEdit
+var _rain_texture_cache_path := ""
+var _rain_texture_cache_res := -1
+var _rain_texture_cache: Texture2D = null
 var _rain_particles: GPUParticles3D
 var _elements: Array = []
 var _element_offset := 0
@@ -439,7 +445,9 @@ func _drag_gizmo(relative: Vector2) -> void:
 	_load_element_fields(element)
 
 
-## a simple rain emitter that can be switched on in the preview.
+## a simple rain emitter that can be switched on in the preview. each drop is
+## a thin box lined up with its fall direction, so it never billboards to the
+## camera and stays readable from any view.
 func _build_rain() -> void:
 	_rain_particles = GPUParticles3D.new()
 	_rain_particles.name = "PreviewRain"
@@ -456,20 +464,43 @@ func _build_rain() -> void:
 	process.initial_velocity_min = 12.0
 	process.initial_velocity_max = 16.0
 	process.gravity = Vector3(0, -4, 0)
-	process.scale_min = 0.03
-	process.scale_max = 0.05
+	process.scale_min = 1.0
+	process.scale_max = 1.0
+	process.particle_flag_align_y = true
 	_rain_particles.process_material = process
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1, 1)
+	var streak := BoxMesh.new()
+	streak.size = Vector3(0.05, 0.55, 0.05)
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	material.vertex_color_use_as_albedo = true
 	material.albedo_color = Color(0.75, 0.85, 1.0, 0.45)
-	quad.material = material
-	_rain_particles.draw_pass_1 = quad
+	material.albedo_texture = _rain_soft_sprite()
+	streak.material = material
+	_rain_particles.draw_pass_1 = streak
 	_rain_particles.position = Vector3(0, 9, 0)
 	_subviewport.add_child(_rain_particles)
+
+
+## a soft drop picture used by the rain when no texture file is chosen.
+func _rain_soft_sprite() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.65),
+		Color(1.0, 1.0, 1.0, 0.0),
+	])
+	var sprite := GradientTexture2D.new()
+	sprite.gradient = gradient
+	sprite.width = 64
+	sprite.height = 64
+	sprite.fill = GradientTexture2D.FILL_RADIAL
+	sprite.fill_from = Vector2(0.5, 0.5)
+	sprite.fill_to = Vector2(1.0, 0.5)
+	return sprite
 
 
 func _build_ui() -> void:
@@ -577,6 +608,7 @@ func _build_ui() -> void:
 	_elem_texture_edit = _labeled_field_row(column, "texture", "")
 	_elem_texres_edit = _labeled_field_row(column, "tex res", "0")
 	column.add_child(_button("particle texture...", _open_particle_texture_dialog))
+	column.add_child(_button("clear particle texture", _clear_particle_texture))
 	for axis in ["gx", "gy", "gz"]:
 		_elem_gravity_edit.append(_labeled_field_row(column, axis, "0.00"))
 	column.add_child(_button("apply particles", _apply_particle_properties))
@@ -630,9 +662,14 @@ func _build_ui() -> void:
 	_rain_width_edit = _labeled_field_row(column, "width", "0.05")
 	_rain_color_edit = _labeled_field_row(column, "color", "bfd9ff")
 	_rain_wind_edit = _labeled_field_row(column, "wind", "0.00")
+	_rain_texture_edit = _labeled_field_row(column, "rain tex", "")
+	_rain_texres_edit = _labeled_field_row(column, "rain res", "0")
+	column.add_child(_button("rain texture...", _open_rain_texture_dialog))
+	column.add_child(_button("clear rain texture", _clear_rain_texture))
 	column.add_child(_button("apply rain", _apply_rain))
 	for edit in [_rain_amount_edit, _rain_speed_edit, _rain_length_edit,
-			_rain_width_edit, _rain_color_edit, _rain_wind_edit]:
+			_rain_width_edit, _rain_color_edit, _rain_wind_edit,
+			_rain_texture_edit, _rain_texres_edit]:
 		(edit as LineEdit).text_changed.connect(_on_rain_field_changed)
 
 	_library_opt = _make_option(["none"])
@@ -797,6 +834,8 @@ func _on_file_selected(path: String) -> void:
 		_import_3d_element(path)
 	elif _dialog_action == "particle_texture":
 		_apply_particle_texture(path)
+	elif _dialog_action == "rain_texture":
+		_apply_rain_texture(path)
 
 
 ## opens an image picker for the selected particle/cloud element.
@@ -822,6 +861,52 @@ func _apply_particle_texture(source: String) -> void:
 		_elem_texture_edit.text = dest
 	_apply_particle_properties()
 	_set_status("particle texture set to " + dest.get_file())
+
+
+## removes the override texture from the selected particle element.
+func _clear_particle_texture() -> void:
+	var element := _element_at(_element_opt.selected - 1) if _element_opt != null else null
+	if element == null or not (element is KitParticles):
+		_set_status("pick a particle or cloud element first")
+		return
+	if _elem_texture_edit != null:
+		_elem_texture_edit.text = ""
+	_apply_particle_properties()
+	_set_status("cleared particle texture")
+
+
+## opens an image picker for the rain preview drops.
+func _open_rain_texture_dialog() -> void:
+	if _file_dialog == null:
+		return
+	_dialog_action = "rain_texture"
+	_file_dialog.title = "rain texture"
+	_file_dialog.filters = PackedStringArray([
+		"*.jpg, *.jpeg, *.png, *.webp ; rain textures",
+	])
+	_file_dialog.popup_centered_ratio(0.8)
+
+
+## copies an image into the sky folder and puts it on the rain drops.
+func _apply_rain_texture(source: String) -> void:
+	var dest := _copy_into_sky_folder(source)
+	if dest.is_empty():
+		_set_status("could not use " + source.get_file())
+		return
+	if _rain_texture_edit != null:
+		_rain_texture_edit.text = dest
+	_rain_texture_cache_path = ""
+	_apply_rain()
+	_set_status("rain texture set to " + dest.get_file())
+
+
+## removes the override texture from the rain drops.
+func _clear_rain_texture() -> void:
+	if _rain_texture_edit != null:
+		_rain_texture_edit.text = ""
+	_rain_texture_cache_path = ""
+	_apply_rain()
+	_set_status("cleared rain texture")
 
 
 ## reads six sibling BMP faces: <base>_ft/_rt/_bk/_lf/_up/_dn.bmp.
@@ -1327,10 +1412,12 @@ func _apply_rain() -> void:
 		process.gravity = Vector3(wind, -4.0, 0.0)
 		process.scale_min = 1.0
 		process.scale_max = 1.0
-	var quad := _rain_particles.draw_pass_1 as QuadMesh
-	if quad != null:
-		quad.size = Vector2(width, length)
-		var material := quad.material as StandardMaterial3D
+	if process != null:
+		process.particle_flag_align_y = true
+	var streak := _rain_particles.draw_pass_1 as PrimitiveMesh
+	if streak != null:
+		streak.set("size", Vector3(width, length, width))
+		var material := streak.material as StandardMaterial3D
 		if material != null:
 			var hex := _rain_color_edit.text.strip_edges()
 			if hex.length() == 6 or hex.length() == 8:
@@ -1338,6 +1425,20 @@ func _apply_rain() -> void:
 				if hex.length() == 6:
 					parsed.a = material.albedo_color.a
 				material.albedo_color = parsed
+			var path := _rain_texture_edit.text.strip_edges() \
+				if _rain_texture_edit != null else ""
+			var resolution := clampi(
+				int(round(_parse_number(_rain_texres_edit, 0.0))), 0, 4096)
+			if path != _rain_texture_cache_path \
+					or resolution != _rain_texture_cache_res:
+				_rain_texture_cache_path = path
+				_rain_texture_cache_res = resolution
+				_rain_texture_cache = null
+				if not path.is_empty():
+					_rain_texture_cache = Surface.load_texture_file(
+						path, resolution)
+			material.albedo_texture = _rain_texture_cache \
+				if _rain_texture_cache != null else _rain_soft_sprite()
 	_set_status("rain updated")
 
 

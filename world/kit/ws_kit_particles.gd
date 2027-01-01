@@ -14,7 +14,8 @@
 # You should have received a copy of the GNU General Public License along
 # with this program; if not, see <https://www.gnu.org/licenses/>.
 ##
-## a particle emitter in the room: dust, sparks, wind, smoke or fire.
+## a particle emitter in the room: dust, sparks, wind, smoke, fire, artillery,
+## tracers or rain.
 ##
 ## the map editor places it and edits its numbers. the game and the studio play
 ## it. the emitter and its material are internal children, so they never end up
@@ -25,6 +26,8 @@ class_name WSKitParticles
 
 ## the surface helper, for loading a particle texture if one is set.
 const WsSurface := preload("res://addons/windshear/render/ws_surface.gd")
+## how wide a streak particle is next to its length.
+const STREAK_WIDTH_RATIO := 0.09
 
 ## the kind of effect this node makes.
 enum Effect {
@@ -35,7 +38,32 @@ enum Effect {
 	FIRE,
 	ARTILLERY,
 	TRACERS,
+	RAIN,
 }
+
+## good starting numbers for a freshly dropped effect, keyed by field name.
+static func defaults_for(effect_kind: int) -> Dictionary:
+	if effect_kind == Effect.RAIN:
+		return {
+			"amount": 420,
+			"lifetime": 1.05,
+			"speed": 12.0,
+			"size": 0.55,
+			"emission_radius": 2.5,
+			"color": Color(0.75, 0.85, 1.0, 0.55),
+			"gravity": Vector3(0.0, -2.0, 0.0),
+		}
+	if effect_kind == Effect.TRACERS:
+		return {
+			"amount": 28,
+			"lifetime": 0.65,
+			"speed": 18.0,
+			"size": 0.3,
+			"emission_radius": 0.15,
+			"color": Color(1.0, 0.78, 0.35, 0.9),
+			"gravity": Vector3.ZERO,
+		}
+	return {}
 
 ## the look of the effect. changing it rebuilds the emitter.
 @export var effect: Effect = Effect.DUST:
@@ -135,6 +163,11 @@ func _refresh() -> void:
 	emitter.set_meta("ws_kit_generated", true)
 
 
+## true for effects drawn as streaks along their direction of travel.
+func _is_streak_effect() -> bool:
+	return effect == Effect.RAIN or effect == Effect.TRACERS
+
+
 ## the process material: direction, spread, speed and gravity for each effect.
 func _build_process_material() -> ParticleProcessMaterial:
 	var material := ParticleProcessMaterial.new()
@@ -173,32 +206,52 @@ func _build_process_material() -> ParticleProcessMaterial:
 			material.gravity = gravity
 			material.scale_min = maxf(size * 0.6, 0.01)
 			material.scale_max = maxf(size * 0.9, 0.01)
+		Effect.RAIN:
+			material.direction = Vector3(0.0, -1.0, 0.0)
+			material.spread = 4.0
+			material.gravity = gravity + Vector3(0.0, -2.0, 0.0)
+			material.particle_flag_align_y = true
 		_:
 			material.direction = Vector3(0.0, 1.0, 0.0)
 			material.spread = 45.0
 			material.gravity = gravity
+	if effect == Effect.TRACERS:
+		material.particle_flag_align_y = true
 	return material
 
 
-## the quad every particle is drawn with.
+## the mesh every particle is drawn with. soft effects face the camera, while
+## rain and tracers are thin boxes lined up with their flight direction so a
+## streak never turns to stare at the player.
 func _build_draw_pass() -> Mesh:
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1.0, 1.0)
+	var mesh: PrimitiveMesh
+	if _is_streak_effect():
+		var box := BoxMesh.new()
+		box.size = Vector3(STREAK_WIDTH_RATIO, 1.0, STREAK_WIDTH_RATIO)
+		mesh = box
+	else:
+		var quad := QuadMesh.new()
+		quad.size = Vector2(1.0, 1.0)
+		mesh = quad
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	material.billboard_keep_scale = true
+	if _is_streak_effect():
+		material.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	else:
+		material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		material.billboard_keep_scale = true
 	material.vertex_color_use_as_albedo = true
 	material.albedo_color = color
 	if not texture_path.is_empty():
 		var texture := WsSurface.load_texture_file(texture_path, texture_resolution)
 		if texture != null:
 			material.albedo_texture = texture
-	else:
+	if material.albedo_texture == null:
 		material.albedo_texture = _soft_sprite()
-	quad.material = material
-	return quad
+	mesh.material = material
+	return mesh
 
 
 ## a soft round puff for smoke, dust and fire. generated so every particle

@@ -94,10 +94,8 @@ const TAB_GROUPS := ["piece", "block", "model", "fx", "decal", "sky",
 	"terrain", "parts", "point", "script", "explorer", "scene"]
 
 ## the particle effects in the order the dropdown shows them.
-const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire", "artillery", "tracers"]
-const SKY_ACTOR_KINDS := ["jet", "tracers"]
-const SKY_ACTOR_BURST := ["auto", "bursts"]
-const SKY_ACTOR_SOUNDS := ["none", "light gun", "heavy cannon", "jet roar"]
+const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire", "artillery",
+	"tracers", "rain"]
 const TRIGGER_ACTIONS := ["none", "open_gate", "toggle_emit", "start_vehicle",
 	"teleport", "play_sound"]
 
@@ -246,6 +244,8 @@ var _piece_radius_edit: LineEdit
 var _piece_color_edit: LineEdit
 var _piece_gravity_edits: Array = []
 var _piece_emit_btn: Button
+var _piece_particle_texture_edit: LineEdit
+var _piece_particle_texres_edit: LineEdit
 var _fx_effect_opt: OptionButton
 var _terrain_size_edits: Array = []
 var _terrain_cells_edit: LineEdit
@@ -281,24 +281,34 @@ var _piece_sky_energy_edit: LineEdit
 var _piece_sky_ambient_edit: LineEdit
 var _piece_sky_fog_edit: LineEdit
 var _piece_actor_rows: Array = []
-var _piece_actor_kind_opt: OptionButton
-var _piece_actor_speed_edit: LineEdit
+var _piece_actor_model_edit: LineEdit
+var _piece_actor_mscale_edit: LineEdit
+var _piece_actor_mrot_edits: Dictionary = {}
 var _piece_actor_travel_edit: LineEdit
+var _piece_actor_duration_edit: LineEdit
 var _piece_actor_interval_edit: LineEdit
+var _piece_actor_arc_edit: LineEdit
 var _piece_actor_play_btn: Button
-var _piece_actor_burst_opt: OptionButton
-var _piece_actor_rate_edit: LineEdit
-var _piece_actor_count_edit: LineEdit
-var _piece_actor_pause_edit: LineEdit
-var _piece_actor_sound_opt: OptionButton
-var _piece_actor_color_edit: LineEdit
+var _piece_actor_sound_edit: LineEdit
 var _piece_actor_volume_edit: LineEdit
+var _piece_actor_pitch_edit: LineEdit
+var _piece_actor_loop_btn: Button
+var _piece_actor_color_edit: LineEdit
 var _piece_actor_swing_btn: Button
 var _piece_actor_swing_height_edit: LineEdit
 var _piece_actor_swing_width_edit: LineEdit
 var _piece_actor_swing_speed_edit: LineEdit
-var _piece_actor_model_edit: LineEdit
-var _piece_actor_mscale_edit: LineEdit
+var _piece_actor_ab_btn: Button
+var _piece_actor_ab_tex_edit: LineEdit
+var _piece_actor_ab_color_edit: LineEdit
+var _piece_actor_ab_amount_edit: LineEdit
+var _piece_actor_ab_life_edit: LineEdit
+var _piece_actor_ab_speed_edit: LineEdit
+var _piece_actor_ab_size_edit: LineEdit
+var _piece_actor_ab_spread_edit: LineEdit
+var _piece_actor_ab_radius_edit: LineEdit
+var _piece_actor_ab_offset_edits: Dictionary = {}
+var _piece_actor_ab_gravity_edits: Dictionary = {}
 var _piece_trigger_rows: Array = []
 var _piece_trigger_target_edit: LineEdit
 var _piece_trigger_action_opt: OptionButton
@@ -719,8 +729,13 @@ func _refresh_point_markers() -> void:
 	if _world == null:
 		return
 	for child in _world.get_children():
-		if not (child is KitPoint) and not (child is KitParticles) \
-				and not (child is KitLadder) and not (child is KitDecal):
+		var show_marker := child is KitPoint or child is KitParticles \
+			or child is KitLadder or child is KitDecal
+		if child is KitSkyActor:
+			# a blank actor has no model yet, so the editor marker is the only
+			# thing showing where it sits until a model file is chosen.
+			show_marker = not (child as KitSkyActor).has_model()
+		if not show_marker:
 			continue
 		var node := child as Node3D
 		var marker := MeshInstance3D.new()
@@ -1209,6 +1224,14 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_emit_btn.button_pressed = true
 	_piece_emit_btn.text = "on"
 	_piece_particle_rows.append(_row_of(_piece_emit_btn))
+	_piece_particle_texture_edit = _labeled_field_row(col, "texture", "", 0.0)
+	_piece_particle_texture_edit.tooltip_text = "picture drawn on every particle of this effect"
+	_piece_particle_rows.append(_row_of(_piece_particle_texture_edit))
+	_piece_particle_rows.append(_button_pair(col, "texture file...",
+		_open_particle_texture_dialog, "clear texture", _clear_texture))
+	_piece_particle_texres_edit = _labeled_field_row(col, "tex res", "0", 16.0)
+	_piece_particle_texres_edit.tooltip_text = "particle picture pixels: 0 keeps the source size"
+	_piece_particle_rows.append(_row_of(_piece_particle_texres_edit))
 
 	_piece_decal_opacity_edit = _labeled_field_row(col, "opacity", "1.00", 0.05)
 	_piece_decal_rows.append(_row_of(_piece_decal_opacity_edit))
@@ -1230,42 +1253,39 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_sky_fog_edit = _labeled_field_row(col, "fog", "0.00", 0.005)
 	_piece_sky_rows.append(_row_of(_piece_sky_fog_edit))
 
-	# sky actor controls: jet / tracer timing, colour and sound.
-	_piece_actor_kind_opt = _make_option(SKY_ACTOR_KINDS)
-	var actor_kind_row := _labeled_row("actor", _piece_actor_kind_opt)
-	col.add_child(actor_kind_row)
-	_piece_actor_rows.append(actor_kind_row)
-	_piece_actor_speed_edit = _labeled_field_row(col, "speed", "42.00", 1.0)
-	_piece_actor_rows.append(_row_of(_piece_actor_speed_edit))
+	# sky actor controls: a blank actor built entirely from chosen files, with
+	# flight timing and an optional afterburner particle plume.
+	var actor_note := _note_label(
+		"sky actor starts blank: pick a model file to draw it, then add a sound file and afterburner files")
+	col.add_child(actor_note)
+	_piece_actor_rows.append(actor_note)
+	_piece_actor_model_edit = _labeled_field_row(col, "model", "", 0.0)
+	_piece_actor_rows.append(_row_of(_piece_actor_model_edit))
+	_piece_actor_rows.append(_button_pair(col, "model file...",
+		_open_jet_model_dialog, "clear model", _clear_actor_model))
+	_piece_actor_mscale_edit = _labeled_field_row(col, "scale", "1.00", FIELD_STEP)
+	_piece_actor_rows.append(_row_of(_piece_actor_mscale_edit))
+	var mrot_row := _labeled_row("model rot",
+		_make_triple(_piece_actor_mrot_edits, "mrot", 0.0, ROT_STEP))
+	col.add_child(mrot_row)
+	_piece_actor_rows.append(mrot_row)
 	_piece_actor_travel_edit = _labeled_field_row(col, "travel", "90.00", 1.0)
 	_piece_actor_rows.append(_row_of(_piece_actor_travel_edit))
+	_piece_actor_duration_edit = _labeled_field_row(col, "duration", "4.50", 0.25)
+	_piece_actor_rows.append(_row_of(_piece_actor_duration_edit))
 	_piece_actor_interval_edit = _labeled_field_row(col, "delay", "3.00", 0.1)
 	_piece_actor_rows.append(_row_of(_piece_actor_interval_edit))
+	_piece_actor_arc_edit = _labeled_field_row(col, "arc", "0.00", FIELD_STEP)
+	_piece_actor_rows.append(_row_of(_piece_actor_arc_edit))
 	_piece_actor_play_btn = _labeled_toggle_row(col, "playing")
 	_piece_actor_play_btn.button_pressed = true
 	_piece_actor_play_btn.text = "on"
 	_piece_actor_rows.append(_row_of(_piece_actor_play_btn))
-	_piece_actor_burst_opt = _make_option(SKY_ACTOR_BURST)
-	var actor_burst_row := _labeled_row("fire", _piece_actor_burst_opt)
-	col.add_child(actor_burst_row)
-	_piece_actor_rows.append(actor_burst_row)
-	_piece_actor_rate_edit = _labeled_field_row(col, "rate", "8.00", 0.5)
-	_piece_actor_rows.append(_row_of(_piece_actor_rate_edit))
-	_piece_actor_count_edit = _labeled_field_row(col, "burst", "6", 1.0)
-	_piece_actor_rows.append(_row_of(_piece_actor_count_edit))
-	_piece_actor_pause_edit = _labeled_field_row(col, "pause", "2.50", 0.1)
-	_piece_actor_rows.append(_row_of(_piece_actor_pause_edit))
-	_piece_actor_sound_opt = _make_option(SKY_ACTOR_SOUNDS)
-	var actor_sound_row := _labeled_row("sound", _piece_actor_sound_opt)
-	col.add_child(actor_sound_row)
-	_piece_actor_rows.append(actor_sound_row)
-	_piece_actor_volume_edit = _labeled_field_row(col, "vol db", "-8.0", 0.5)
-	_piece_actor_rows.append(_row_of(_piece_actor_volume_edit))
-	_piece_actor_color_edit = _labeled_field_row(col, "color", "dbe6f7", 0.0)
+	_piece_actor_color_edit = _labeled_field_row(col, "tint", "ffffff", 0.0)
 	_piece_actor_rows.append(_row_of(_piece_actor_color_edit))
 	_piece_actor_swing_btn = _labeled_toggle_row(col, "swing")
-	_piece_actor_swing_btn.button_pressed = false
-	_piece_actor_swing_btn.text = "off"
+	_piece_actor_swing_btn.button_pressed = true
+	_piece_actor_swing_btn.text = "on"
 	_piece_actor_rows.append(_row_of(_piece_actor_swing_btn))
 	_piece_actor_swing_height_edit = _labeled_field_row(col, "swing h", "2.00", FIELD_STEP)
 	_piece_actor_rows.append(_row_of(_piece_actor_swing_height_edit))
@@ -1273,18 +1293,49 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_actor_rows.append(_row_of(_piece_actor_swing_width_edit))
 	_piece_actor_swing_speed_edit = _labeled_field_row(col, "swing spd", "1.50", FIELD_STEP)
 	_piece_actor_rows.append(_row_of(_piece_actor_swing_speed_edit))
-	_piece_actor_model_edit = _labeled_field_row(col, "jet model", "", 0.0)
-	_piece_actor_rows.append(_row_of(_piece_actor_model_edit))
-	_piece_actor_mscale_edit = _labeled_field_row(col, "model scale", "1.00", FIELD_STEP)
-	_piece_actor_rows.append(_row_of(_piece_actor_mscale_edit))
-	var jet_model_row := HBoxContainer.new()
-	jet_model_row.add_theme_constant_override("separation", 2)
-	col.add_child(jet_model_row)
-	var jet_model_btn := _button("jet model...")
-	jet_model_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	jet_model_btn.pressed.connect(_open_jet_model_dialog)
-	jet_model_row.add_child(jet_model_btn)
-	_piece_actor_rows.append(jet_model_row)
+	_piece_actor_sound_edit = _labeled_field_row(col, "sound", "", 0.0)
+	_piece_actor_rows.append(_row_of(_piece_actor_sound_edit))
+	_piece_actor_rows.append(_button_pair(col, "sound file...",
+		_open_actor_sound_dialog, "clear sound", _clear_actor_sound))
+	_piece_actor_volume_edit = _labeled_field_row(col, "vol db", "-8.0", 0.5)
+	_piece_actor_rows.append(_row_of(_piece_actor_volume_edit))
+	_piece_actor_pitch_edit = _labeled_field_row(col, "pitch", "1.00", 0.05)
+	_piece_actor_rows.append(_row_of(_piece_actor_pitch_edit))
+	_piece_actor_loop_btn = _labeled_toggle_row(col, "sound loop")
+	_piece_actor_loop_btn.button_pressed = true
+	_piece_actor_loop_btn.text = "on"
+	_piece_actor_rows.append(_row_of(_piece_actor_loop_btn))
+	_piece_actor_ab_btn = _labeled_toggle_row(col, "burner")
+	_piece_actor_ab_btn.button_pressed = false
+	_piece_actor_ab_btn.text = "off"
+	_piece_actor_rows.append(_row_of(_piece_actor_ab_btn))
+	_piece_actor_ab_tex_edit = _labeled_field_row(col, "burner tex", "", 0.0)
+	_piece_actor_rows.append(_row_of(_piece_actor_ab_tex_edit))
+	_piece_actor_rows.append(_button_pair(col, "burner file...",
+		_open_actor_afterburner_texture_dialog, "clear burner", _clear_actor_afterburner_texture))
+	_piece_actor_ab_color_edit = _labeled_field_row(col, "burner col", "ff8c2e", 0.0)
+	_piece_actor_rows.append(_row_of(_piece_actor_ab_color_edit))
+	_piece_actor_ab_amount_edit = _labeled_field_row(col, "burner amt", "48", 1.0)
+	_piece_actor_rows.append(_row_of(_piece_actor_ab_amount_edit))
+	_piece_actor_ab_life_edit = _labeled_field_row(col, "burner life", "0.55", 0.05)
+	_piece_actor_rows.append(_row_of(_piece_actor_ab_life_edit))
+	_piece_actor_ab_speed_edit = _labeled_field_row(col, "burner spd", "8.00", 0.25)
+	_piece_actor_rows.append(_row_of(_piece_actor_ab_speed_edit))
+	_piece_actor_ab_size_edit = _labeled_field_row(col, "burner size", "0.55", FIELD_STEP)
+	_piece_actor_rows.append(_row_of(_piece_actor_ab_size_edit))
+	_piece_actor_ab_spread_edit = _labeled_field_row(col, "burner cone", "12.00", 1.0)
+	_piece_actor_rows.append(_row_of(_piece_actor_ab_spread_edit))
+	_piece_actor_ab_radius_edit = _labeled_field_row(col, "burner rad", "0.12", FIELD_STEP)
+	_piece_actor_rows.append(_row_of(_piece_actor_ab_radius_edit))
+	var ab_offset_row := _labeled_row("burner pos",
+		_make_triple(_piece_actor_ab_offset_edits, "aboff", 0.0, FIELD_STEP))
+	(_piece_actor_ab_offset_edits["aboff_x"] as LineEdit).text = "-3.40"
+	col.add_child(ab_offset_row)
+	_piece_actor_rows.append(ab_offset_row)
+	var ab_gravity_row := _labeled_row("burner grav",
+		_make_triple(_piece_actor_ab_gravity_edits, "abgrav", 0.0, FIELD_STEP))
+	col.add_child(ab_gravity_row)
+	_piece_actor_rows.append(ab_gravity_row)
 
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
@@ -1391,11 +1442,11 @@ func _build_fx_group(col: VBoxContainer) -> void:
 	_fx_effect_opt = _make_option(FX_EFFECTS)
 	col.add_child(_labeled_row("effect", _fx_effect_opt))
 	col.add_child(_button("add particles", _add_particles))
-	col.add_child(_button("particle decal...", _open_particle_decal_dialog))
+	col.add_child(_button("particle texture...", _open_particle_texture_dialog))
 	col.add_child(_note_label(
-		"drops at the last picked spot; select it to tune density, speed, reach and length"))
+		"drops at the last picked spot; select it to tune density, speed, reach, length and its particle texture"))
 	col.add_child(_note_label(
-		"dust, sparks, wind, smoke and fire are built in"))
+		"dust, sparks, wind, smoke, fire, artillery, tracers and rain are built in"))
 
 
 ## the decal tab: drop a flat picture on a surface.
@@ -1429,8 +1480,9 @@ func _build_sky_group(col: VBoxContainer) -> void:
 	col.add_child(_button("sky panorama...", _open_sky_texture_dialog))
 	col.add_child(_note_label(
 		"imported skyboxes are saved under data/skyboxes"))
-	col.add_child(_note_label("sky actors: add one, then tune its kind, model, effects and script on the piece tab"))
-	col.add_child(_button("add sky actor", _add_jet_flyby))
+	col.add_child(_note_label(
+		"sky actors start blank: add one, then choose its model, sound and afterburner files and tune its flight on the piece tab"))
+	col.add_child(_button("add blank sky actor", _add_sky_actor))
 
 
 ## the terrain tab: drop a sculptable height field and shape it with a brush.
@@ -2175,6 +2227,21 @@ func _button(text: String, callback: Callable = Callable()) -> Button:
 	return button
 
 
+## a row of two equal panel buttons, added to a tab column.
+func _button_pair(col: VBoxContainer, first_text: String, first_callback: Callable,
+		second_text: String, second_callback: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	col.add_child(row)
+	var first := _button(first_text, first_callback)
+	first.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(first)
+	var second := _button(second_text, second_callback)
+	second.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(second)
+	return row
+
+
 ## a dropdown in the studio's button style.
 func _make_option(items: Array) -> OptionButton:
 	var option := OptionButton.new()
@@ -2255,6 +2322,23 @@ func _make_triple(store: Dictionary, prefix: String, value: float,
 		var edit := _add_field(row, "%.2f" % value, step)
 		store["%s_%s" % [prefix, axis]] = edit
 	return row
+
+
+## writes a vector into three value fields stored under a prefix.
+func _set_triple(store: Dictionary, prefix: String, value: Vector3) -> void:
+	var axes := ["x", "y", "z"]
+	for i in 3:
+		var edit: LineEdit = store.get("%s_%s" % [prefix, axes[i]]) as LineEdit
+		if edit != null:
+			edit.text = "%.2f" % value[i]
+
+
+## reads a vector out of three value fields stored under a prefix.
+func _parse_triple(store: Dictionary, prefix: String, fallback: Vector3) -> Vector3:
+	return Vector3(
+		_parse_edit(store.get(prefix + "_x") as LineEdit, fallback.x),
+		_parse_edit(store.get(prefix + "_y") as LineEdit, fallback.y),
+		_parse_edit(store.get(prefix + "_z") as LineEdit, fallback.z))
 
 
 ## three value fields in a list, with the given starting numbers.
@@ -2412,26 +2496,38 @@ func _update_selection_ui() -> void:
 
 	if is_actor:
 		var actor: KitSkyActor = _selected as KitSkyActor
-		_piece_actor_kind_opt.selected = int(actor.kind)
-		_piece_actor_speed_edit.text = "%.2f" % actor.speed
+		_piece_actor_model_edit.text = actor.model_path
+		_piece_actor_mscale_edit.text = "%.2f" % actor.model_scale
+		_set_triple(_piece_actor_mrot_edits, "mrot", actor.model_rotation_degrees)
 		_piece_actor_travel_edit.text = "%.2f" % actor.travel
+		_piece_actor_duration_edit.text = "%.2f" % actor.travel_duration
 		_piece_actor_interval_edit.text = "%.2f" % actor.interval
+		_piece_actor_arc_edit.text = "%.2f" % actor.arc_height
 		_piece_actor_play_btn.set_pressed_no_signal(actor.playing)
 		_piece_actor_play_btn.text = "on" if actor.playing else "off"
-		_piece_actor_burst_opt.selected = int(actor.burst_mode)
-		_piece_actor_rate_edit.text = "%.2f" % actor.rate_of_fire
-		_piece_actor_count_edit.text = str(actor.burst_count)
-		_piece_actor_pause_edit.text = "%.2f" % actor.burst_pause
-		_piece_actor_sound_opt.selected = int(actor.sound_kind)
-		_piece_actor_volume_edit.text = "%.1f" % actor.sound_volume_db
 		_piece_actor_color_edit.text = actor.color.to_html(false)
 		_piece_actor_swing_btn.set_pressed_no_signal(actor.swing_enabled)
 		_piece_actor_swing_btn.text = "on" if actor.swing_enabled else "off"
 		_piece_actor_swing_height_edit.text = "%.2f" % actor.swing_height
 		_piece_actor_swing_width_edit.text = "%.2f" % actor.swing_width
 		_piece_actor_swing_speed_edit.text = "%.2f" % actor.swing_speed
-		_piece_actor_model_edit.text = actor.jet_model_path
-		_piece_actor_mscale_edit.text = "%.2f" % actor.jet_model_scale
+		_piece_actor_sound_edit.text = actor.sound_path
+		_piece_actor_volume_edit.text = "%.1f" % actor.sound_volume_db
+		_piece_actor_pitch_edit.text = "%.2f" % actor.sound_pitch
+		_piece_actor_loop_btn.set_pressed_no_signal(actor.sound_loop)
+		_piece_actor_loop_btn.text = "on" if actor.sound_loop else "off"
+		_piece_actor_ab_btn.set_pressed_no_signal(actor.afterburner_enabled)
+		_piece_actor_ab_btn.text = "on" if actor.afterburner_enabled else "off"
+		_piece_actor_ab_tex_edit.text = actor.afterburner_texture_path
+		_piece_actor_ab_color_edit.text = actor.afterburner_color.to_html(false)
+		_piece_actor_ab_amount_edit.text = str(actor.afterburner_amount)
+		_piece_actor_ab_life_edit.text = "%.2f" % actor.afterburner_lifetime
+		_piece_actor_ab_speed_edit.text = "%.2f" % actor.afterburner_speed
+		_piece_actor_ab_size_edit.text = "%.2f" % actor.afterburner_size
+		_piece_actor_ab_spread_edit.text = "%.2f" % actor.afterburner_spread
+		_piece_actor_ab_radius_edit.text = "%.2f" % actor.afterburner_radius
+		_set_triple(_piece_actor_ab_offset_edits, "aboff", actor.afterburner_offset)
+		_set_triple(_piece_actor_ab_gravity_edits, "abgrav", actor.afterburner_gravity)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -2517,6 +2613,8 @@ func _update_selection_ui() -> void:
 		(_piece_gravity_edits[2] as LineEdit).text = "%.2f" % particles.gravity.z
 		_piece_emit_btn.set_pressed_no_signal(particles.emitting)
 		_piece_emit_btn.text = "on" if particles.emitting else "off"
+		_piece_particle_texture_edit.text = particles.texture_path
+		_piece_particle_texres_edit.text = str(particles.texture_resolution)
 	elif is_point:
 		var point: KitPoint = _selected as KitPoint
 		_piece_kind_opt.selected = int(point.kind)
@@ -3565,24 +3663,39 @@ func _apply_transform() -> void:
 		decal.opacity = clampf(_parse_edit(_piece_decal_opacity_edit, 1.0), 0.0, 1.0)
 	elif _selected is KitSkyActor:
 		var actor: KitSkyActor = _selected as KitSkyActor
-		actor.set("kind", _piece_actor_kind_opt.selected)
-		actor.speed = _parse_edit(_piece_actor_speed_edit, 42.0)
 		actor.travel = _parse_edit(_piece_actor_travel_edit, 90.0)
+		actor.travel_duration = _parse_edit(_piece_actor_duration_edit, 4.5)
 		actor.interval = _parse_edit(_piece_actor_interval_edit, 3.0)
+		actor.arc_height = _parse_edit(_piece_actor_arc_edit, 0.0)
 		actor.playing = _piece_actor_play_btn.button_pressed
-		actor.set("burst_mode", _piece_actor_burst_opt.selected)
-		actor.rate_of_fire = _parse_edit(_piece_actor_rate_edit, 8.0)
-		actor.burst_count = int(round(_parse_edit(_piece_actor_count_edit, 6.0)))
-		actor.burst_pause = _parse_edit(_piece_actor_pause_edit, 2.5)
-		actor.set("sound_kind", _piece_actor_sound_opt.selected)
-		actor.sound_volume_db = _parse_edit(_piece_actor_volume_edit, -8.0)
 		actor.color = _parse_color_edit(_piece_actor_color_edit, actor.color)
 		actor.swing_enabled = _piece_actor_swing_btn.button_pressed
 		actor.swing_height = _parse_edit(_piece_actor_swing_height_edit, 2.0)
 		actor.swing_width = _parse_edit(_piece_actor_swing_width_edit, 1.0)
 		actor.swing_speed = _parse_edit(_piece_actor_swing_speed_edit, 1.5)
-		actor.jet_model_path = _piece_actor_model_edit.text.strip_edges()
-		actor.jet_model_scale = _parse_edit(_piece_actor_mscale_edit, 1.0)
+		actor.sound_path = _piece_actor_sound_edit.text.strip_edges()
+		actor.sound_volume_db = _parse_edit(_piece_actor_volume_edit, -8.0)
+		actor.sound_pitch = _parse_edit(_piece_actor_pitch_edit, 1.0)
+		actor.sound_loop = _piece_actor_loop_btn.button_pressed
+		actor.afterburner_enabled = _piece_actor_ab_btn.button_pressed
+		actor.afterburner_texture_path = _piece_actor_ab_tex_edit.text.strip_edges()
+		actor.afterburner_color = _parse_color_edit(
+			_piece_actor_ab_color_edit, actor.afterburner_color)
+		actor.afterburner_amount = int(round(
+			_parse_edit(_piece_actor_ab_amount_edit, 48.0)))
+		actor.afterburner_lifetime = _parse_edit(_piece_actor_ab_life_edit, 0.55)
+		actor.afterburner_speed = _parse_edit(_piece_actor_ab_speed_edit, 8.0)
+		actor.afterburner_size = _parse_edit(_piece_actor_ab_size_edit, 0.55)
+		actor.afterburner_spread = _parse_edit(_piece_actor_ab_spread_edit, 12.0)
+		actor.afterburner_radius = _parse_edit(_piece_actor_ab_radius_edit, 0.12)
+		actor.afterburner_offset = _parse_triple(_piece_actor_ab_offset_edits,
+			"aboff", actor.afterburner_offset)
+		actor.afterburner_gravity = _parse_triple(_piece_actor_ab_gravity_edits,
+			"abgrav", actor.afterburner_gravity)
+		actor.model_scale = _parse_edit(_piece_actor_mscale_edit, 1.0)
+		actor.model_rotation_degrees = _parse_triple(_piece_actor_mrot_edits,
+			"mrot", actor.model_rotation_degrees)
+		actor.model_path = _piece_actor_model_edit.text.strip_edges()
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		if _sky_mode_opt != null:
@@ -3630,6 +3743,9 @@ func _apply_transform() -> void:
 			_parse_edit(_piece_gravity_edits[1] as LineEdit, -0.4),
 			_parse_edit(_piece_gravity_edits[2] as LineEdit, 0.0))
 		particles.emitting = _piece_emit_btn.button_pressed
+		particles.texture_resolution = clampi(
+			int(round(_parse_edit(_piece_particle_texres_edit, 0.0))), 0, 4096)
+		particles.texture_path = _piece_particle_texture_edit.text.strip_edges()
 	elif _selected is KitPoint:
 		var point: KitPoint = _selected as KitPoint
 		point.set("kind", _piece_kind_opt.selected)
@@ -3906,24 +4022,34 @@ func _duplicate_selected() -> void:
 		var actor: KitSkyActor = _selected as KitSkyActor
 		var new_actor := KitSkyActor.new()
 		new_actor.name = _unique_name("SkyActor")
-		new_actor.set("kind", int(actor.kind))
-		new_actor.speed = actor.speed
 		new_actor.travel = actor.travel
+		new_actor.travel_duration = actor.travel_duration
 		new_actor.interval = actor.interval
+		new_actor.arc_height = actor.arc_height
 		new_actor.color = actor.color
 		new_actor.playing = actor.playing
-		new_actor.set("burst_mode", int(actor.burst_mode))
-		new_actor.rate_of_fire = actor.rate_of_fire
-		new_actor.burst_count = actor.burst_count
-		new_actor.burst_pause = actor.burst_pause
-		new_actor.set("sound_kind", int(actor.sound_kind))
-		new_actor.sound_volume_db = actor.sound_volume_db
 		new_actor.swing_enabled = actor.swing_enabled
 		new_actor.swing_height = actor.swing_height
 		new_actor.swing_width = actor.swing_width
 		new_actor.swing_speed = actor.swing_speed
-		new_actor.jet_model_path = actor.jet_model_path
-		new_actor.jet_model_scale = actor.jet_model_scale
+		new_actor.sound_path = actor.sound_path
+		new_actor.sound_volume_db = actor.sound_volume_db
+		new_actor.sound_pitch = actor.sound_pitch
+		new_actor.sound_loop = actor.sound_loop
+		new_actor.afterburner_enabled = actor.afterburner_enabled
+		new_actor.afterburner_texture_path = actor.afterburner_texture_path
+		new_actor.afterburner_offset = actor.afterburner_offset
+		new_actor.afterburner_color = actor.afterburner_color
+		new_actor.afterburner_amount = actor.afterburner_amount
+		new_actor.afterburner_lifetime = actor.afterburner_lifetime
+		new_actor.afterburner_speed = actor.afterburner_speed
+		new_actor.afterburner_size = actor.afterburner_size
+		new_actor.afterburner_spread = actor.afterburner_spread
+		new_actor.afterburner_radius = actor.afterburner_radius
+		new_actor.afterburner_gravity = actor.afterburner_gravity
+		new_actor.model_scale = actor.model_scale
+		new_actor.model_rotation_degrees = actor.model_rotation_degrees
+		new_actor.model_path = actor.model_path
 		new_actor.trigger_target = actor.trigger_target
 		new_actor.trigger_action = actor.trigger_action
 		new_actor.trigger_value = actor.trigger_value
@@ -4402,36 +4528,157 @@ func _add_decal() -> void:
 	_set_status("added " + str(decal.name))
 
 
-## opens the texture picker for the selected particle's decal sprite.
-func _open_particle_decal_dialog() -> void:
+## opens the texture picker for the selected particle effect.
+func _open_particle_texture_dialog() -> void:
 	if _selected == null or not (_selected is KitParticles):
 		_set_status("select a particle effect first")
 		return
-	_open_dialog("texture", "particle decal",
-		PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; decals"]))
+	_open_dialog("texture", "particle texture",
+		PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; particle textures"]))
 
 
+## old name kept for callers that still ask for the particle decal picker.
+func _open_particle_decal_dialog() -> void:
+	_open_particle_texture_dialog()
+
+
+## opens the file picker for the selected sky actor's model.
 func _open_jet_model_dialog() -> void:
 	if _selected == null or not (_selected is KitSkyActor):
 		_set_status("select a sky actor first")
 		return
-	_open_dialog("jet_model", "jet model",
+	_open_dialog("jet_model", "sky actor model",
 		PackedStringArray(["*.glb, *.gltf, *.obj ; models"]))
 
 
+## copies a model file into the project and puts it on the selected sky actor.
 func _apply_jet_model_file(path: String) -> void:
 	if _selected == null or not (_selected is KitSkyActor):
 		return
+	var ext := path.get_extension().to_lower()
+	if ext != "glb" and ext != "gltf" and ext != "obj":
+		_set_status("actor model must be .glb, .gltf or .obj")
+		return
 	var dest := _copy_into_dir(path, "res://assets/models")
 	if dest.is_empty():
-		_set_status("could not import the jet model")
+		_set_status("could not import the actor model")
 		return
+	if ext == "obj":
+		_copy_obj_companions(path)
+	elif ext == "gltf":
+		_copy_gltf_companions(path)
+	_push_undo()
 	var actor := _selected as KitSkyActor
-	actor.jet_model_path = dest
+	actor.model_path = dest
 	if _piece_actor_model_edit != null:
 		_piece_actor_model_edit.text = dest
 	_mark_dirty()
-	_set_status("jet model set to " + dest.get_file())
+	_refresh_point_markers()
+	_set_status("actor model set to " + dest.get_file())
+
+
+## clears the selected sky actor's model file.
+func _clear_actor_model() -> void:
+	if _selected == null or not (_selected is KitSkyActor):
+		_set_status("select a sky actor first")
+		return
+	_push_undo()
+	var actor := _selected as KitSkyActor
+	actor.model_path = ""
+	if _piece_actor_model_edit != null:
+		_piece_actor_model_edit.text = ""
+	_mark_dirty()
+	_refresh_point_markers()
+	_set_status("cleared the actor model")
+
+
+## opens the file picker for the selected sky actor's sound.
+func _open_actor_sound_dialog() -> void:
+	if _selected == null or not (_selected is KitSkyActor):
+		_set_status("select a sky actor first")
+		return
+	_open_dialog("actor_sound", "sky actor sound",
+		PackedStringArray(["*.ogg, *.wav, *.mp3 ; sounds"]))
+
+
+## copies a sound file into the project and puts it on the selected sky actor.
+func _apply_actor_sound_file(path: String) -> void:
+	if _selected == null or not (_selected is KitSkyActor):
+		return
+	var ext := path.get_extension().to_lower()
+	if ext != "ogg" and ext != "wav" and ext != "mp3":
+		_set_status("actor sound must be .ogg, .wav or .mp3")
+		return
+	var dest := _copy_into_dir(path, "res://assets/sounds")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var actor := _selected as KitSkyActor
+	actor.sound_path = dest
+	if _piece_actor_sound_edit != null:
+		_piece_actor_sound_edit.text = dest
+	_mark_dirty()
+	_set_status("actor sound set to " + dest.get_file())
+
+
+## clears the selected sky actor's sound file.
+func _clear_actor_sound() -> void:
+	if _selected == null or not (_selected is KitSkyActor):
+		_set_status("select a sky actor first")
+		return
+	_push_undo()
+	var actor := _selected as KitSkyActor
+	actor.sound_path = ""
+	if _piece_actor_sound_edit != null:
+		_piece_actor_sound_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the actor sound")
+
+
+## opens the file picker for the selected sky actor's afterburner texture.
+func _open_actor_afterburner_texture_dialog() -> void:
+	if _selected == null or not (_selected is KitSkyActor):
+		_set_status("select a sky actor first")
+		return
+	_open_dialog("actor_afterburner_texture", "afterburner texture",
+		PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; textures"]))
+
+
+## copies an image into the project and puts it on the selected sky actor's
+## afterburner particles.
+func _apply_actor_afterburner_texture(path: String) -> void:
+	if _selected == null or not (_selected is KitSkyActor):
+		return
+	var ext := path.get_extension().to_lower()
+	if ext != "jpg" and ext != "jpeg" and ext != "png" and ext != "webp":
+		_set_status("afterburner texture must be .jpg, .png or .webp")
+		return
+	var dest := _copy_into_dir(path, "res://assets/textures")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var actor := _selected as KitSkyActor
+	actor.afterburner_texture_path = dest
+	if _piece_actor_ab_tex_edit != null:
+		_piece_actor_ab_tex_edit.text = dest
+	_mark_dirty()
+	_set_status("afterburner texture set to " + dest.get_file())
+
+
+## clears the afterburner texture on the selected sky actor.
+func _clear_actor_afterburner_texture() -> void:
+	if _selected == null or not (_selected is KitSkyActor):
+		_set_status("select a sky actor first")
+		return
+	_push_undo()
+	var actor := _selected as KitSkyActor
+	actor.afterburner_texture_path = ""
+	if _piece_actor_ab_tex_edit != null:
+		_piece_actor_ab_tex_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the afterburner texture")
 
 
 ## opens the texture picker for the selected decal.
@@ -4490,7 +4737,11 @@ func _add_particles() -> void:
 		return
 	var particles := KitParticles.new()
 	particles.name = _unique_name("Particles")
-	particles.set("effect", _fx_effect_opt.selected)
+	var effect_index := _fx_effect_opt.selected
+	particles.set("effect", effect_index)
+	var defaults := KitParticles.defaults_for(effect_index)
+	for key in defaults.keys():
+		particles.set(str(key), defaults[key])
 	particles.position = _last_pick
 	_push_undo()
 	_world.add_child(particles)
@@ -4500,34 +4751,21 @@ func _add_particles() -> void:
 	_set_status("added " + str(particles.name))
 
 
-## drops a looping fighter-jet flyby high over the picked spot.
-func _add_jet_flyby() -> void:
-	_add_sky_actor(0)
-
-
-## drops a looping burst of tracer rounds high over the picked spot.
-func _add_tracer_fire() -> void:
-	_add_sky_actor(1)
-
-
-func _add_sky_actor(kind: int) -> void:
+## drops a blank sky actor high over the picked spot. it stays empty until a
+## model, sound or afterburner file is chosen on the piece tab.
+func _add_sky_actor() -> void:
 	if _world == null:
 		return
 	var actor := KitSkyActor.new()
-	actor.name = _unique_name("Jet" if kind == 0 else "Tracers")
-	actor.set("kind", kind)
-	if kind == 0:
-		actor.set("sound_kind", KitSkyActor.SoundKind.JET_ROAR)
-	else:
-		actor.set("sound_kind", KitSkyActor.SoundKind.LIGHT_GUN)
-		actor.set("burst_mode", KitSkyActor.BurstMode.AUTO)
+	actor.name = _unique_name("SkyActor")
 	actor.position = _last_pick + Vector3(0.0, 18.0, 0.0)
 	_push_undo()
 	_world.add_child(actor)
 	actor.owner = _world
 	_select(actor)
 	_mark_dirty()
-	_set_status("added " + str(actor.name) + " in the sky")
+	_refresh_point_markers()
+	_set_status("added blank sky actor; pick a model file on the piece tab")
 
 
 ## adds a sculptable terrain patch at the last picked spot.
@@ -4768,6 +5006,10 @@ func _on_file_selected(path: String) -> void:
 		_apply_texture_file(path)
 	elif _dialog_action == "jet_model":
 		_apply_jet_model_file(path)
+	elif _dialog_action == "actor_sound":
+		_apply_actor_sound_file(path)
+	elif _dialog_action == "actor_afterburner_texture":
+		_apply_actor_afterburner_texture(path)
 	elif _dialog_action == "open_scene":
 		if _load_scene(path):
 			_set_status("editing " + _scene_path.get_file())
@@ -4901,14 +5143,14 @@ func _copy_gltf_companions(source: String) -> void:
 ## copies a texture into the project and puts it on the selected piece.
 func _apply_texture_file(source: String) -> void:
 	if _selected == null:
-		_set_status("select a block or model first")
+		_set_status("select a textured piece first")
 		return
 	var ext := source.get_extension().to_lower()
 	if ext != "jpg" and ext != "jpeg" and ext != "png" and ext != "webp":
 		_set_status("texture must be .jpg, .png or .webp")
 		return
 	if not _takes_texture():
-		_set_status("only blocks and models take a texture")
+		_set_status("only textured pieces and particles take a texture")
 		return
 	var dest := _copy_into_dir(source, "res://assets/textures")
 	if dest.is_empty():
@@ -4917,6 +5159,7 @@ func _apply_texture_file(source: String) -> void:
 	_push_undo()
 	_set_piece_texture(dest)
 	_mark_dirty()
+	_update_selection_ui()
 	_set_status("texture " + dest.get_file())
 
 
@@ -4949,13 +5192,13 @@ func _set_piece_texture(path: String) -> void:
 			sky.set("mode", 1)
 
 
-## removes the override texture from the selected block or model.
+## removes the override texture from the selected piece.
 func _clear_texture() -> void:
 	if _selected == null or not is_instance_valid(_selected):
-		_set_status("select a block or model first")
+		_set_status("select a textured piece first")
 		return
 	if not _takes_texture():
-		_set_status("only blocks and models take a texture")
+		_set_status("only textured pieces and particles take a texture")
 		return
 	_push_undo()
 	_set_piece_texture("")
@@ -5028,7 +5271,7 @@ func _start_tutorial() -> void:
 		["block", "2 / 8  Shape the block\nSelect it and use the piece tab to move, rotate or stretch it. Recolor, CSG and new primitives live here too."],
 		["model", "3 / 8  Add a model\nUse the model tab to import a glb, gltf or obj prop into the room."],
 		["fx", "4 / 8  Add effects\nUse the fx tab to drop particles. Tune density, speed, size, colour and gravity in the piece tab."],
-		["sky", "5 / 8  Build a sky\nUse the sky tab to add a procedural sky, apply a saved skybox, or add jet and tracer sky actors."],
+		["sky", "5 / 8  Build a sky\nUse the sky tab to add a procedural sky, apply a saved skybox, or add a blank sky actor and give it a model file on the piece tab."],
 		["point", "6 / 8  Add a trigger or point\nUse the point tab to place a section trigger, checkpoint or other section point."],
 		["explorer", "7 / 8  Organise it\nUse the explorer tab to search, select, group, hide, lock or save prefabs."],
 		["scene", "8 / 8  Save your first map\nUse the scene tab and save. Your tutorial disappears once the map is saved."],

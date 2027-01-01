@@ -1,4 +1,4 @@
-# WindShear — an animated actor that lives in the sky
+# WindShear — a file-driven animated actor that lives in the sky
 # Copyright (C) 2026 the WindShear contributors
 #
 # This program is free software; you can redistribute it and/or modify it
@@ -14,101 +14,179 @@
 # You should have received a copy of the GNU General Public License along
 # with this program; if not, see <https://www.gnu.org/licenses/>.
 ##
-## a fighter-jet flyby or a burst of tracer rounds in the sky. the map editor
-## drops it as a normal piece; it plays automatically when the section starts.
+## a blank, file-driven actor that crosses the sky. the map editor drops it as
+## a normal piece; every visual and sound comes from the files chosen for it:
+## the model file draws it, the sound file plays while it is on screen and the
+## afterburner texture (with a soft fallback) feeds its exhaust particles.
+## nothing is drawn or played until those files are set. every generated node
+## is internal, so the saved scene keeps only the actor's numbers and paths.
 @tool
 extends Node3D
 class_name WSKitSkyActor
 
-## what flies across the sky.
-enum Kind {
-	JET,
-	TRACERS,
-}
+## the surface helper, for loading the afterburner texture and its fallback.
+const Surface := preload("res://addons/windshear/render/ws_surface.gd")
+## the runtime model loader, for glb, gltf and obj model files.
+const ModelLoader := preload("res://world/kit/ws_model_loader.gd")
 
-## how tracer fire is timed.
-enum BurstMode {
-	AUTO,
-	BURSTS,
-}
-
-## the built-in synthesized sounds these actors can make.
-enum SoundKind {
-	NONE,
-	LIGHT_GUN,
-	HEAVY_CANNON,
-	JET_ROAR,
-}
-
-## optional imported fighter-jet model. leave empty to use the built-in jet.
-@export_file("*.glb", "*.gltf", "*.obj") var jet_model_path := "":
+## an imported model file. leave empty for an actor that draws nothing.
+@export_file("*.glb", "*.gltf", "*.obj") var model_path := "":
 	set(value):
-		jet_model_path = value
+		model_path = value
 		_refresh()
-@export var jet_model_scale := 1.0:
+## how big the model is drawn.
+@export var model_scale := 1.0:
 	set(value):
-		jet_model_scale = maxf(value, 0.01)
+		model_scale = maxf(value, 0.01)
+		_refresh()
+## degrees added to the model's orientation, for lining its nose up with the
+## flight path. only the model is turned; the path stays along the local X.
+@export var model_rotation_degrees := Vector3.ZERO:
+	set(value):
+		model_rotation_degrees = value
 		_refresh()
 
-@export var kind: Kind = Kind.JET:
+## an optional audio file played while the actor is on screen.
+@export_file("*.ogg", "*.wav", "*.mp3") var sound_path := "":
 	set(value):
-		kind = value
+		sound_path = value
+		_refresh()
+## the volume of the sound file in decibels.
+@export_range(-40.0, 12.0, 0.5) var sound_volume_db := -8.0:
+	set(value):
+		sound_volume_db = value
+		_refresh()
+## the playback pitch of the sound file.
+@export_range(0.1, 4.0, 0.05) var sound_pitch := 1.0:
+	set(value):
+		sound_pitch = clampf(value, 0.1, 4.0)
+		_refresh()
+## whether the sound file starts again whenever it ends during a pass.
+@export var sound_loop := true:
+	set(value):
+		sound_loop = value
 		_refresh()
 
-## how fast the actor crosses the sky, in metres per second.
-@export var speed := 42.0:
+## a tint multiplied onto the model's materials. white leaves the file alone.
+@export var color := Color(1.0, 1.0, 1.0, 1.0):
 	set(value):
-		speed = maxf(value, 1.0)
+		color = value
 		_refresh()
 
-## how far either side of the origin the run travels.
+## how far either side of the origin the run travels, in metres.
 @export var travel := 90.0:
 	set(value):
 		travel = maxf(value, 2.0)
 		_refresh()
-
-## how long to wait between passes or bursts, in seconds.
+## how long one pass takes from one end to the other, in seconds.
+@export var travel_duration := 4.5:
+	set(value):
+		travel_duration = maxf(value, 0.05)
+		_refresh()
+## how long to wait between passes, in seconds.
 @export var interval := 3.0:
 	set(value):
 		interval = maxf(value, 0.0)
 		_refresh()
+## how high the straight flight path arcs at the middle of a pass, in metres.
+@export var arc_height := 0.0:
+	set(value):
+		arc_height = value
+		_refresh()
+## whether the actor is playing.
+@export var playing := true:
+	set(value):
+		playing = value
+		_refresh()
 
-## whether the actor or its tracers sway up and down and side to side.
-## on by default so sky actors always animate themselves.
+## whether the actor or its afterburner sways up and down and side to side.
 @export var swing_enabled := true:
 	set(value):
 		swing_enabled = value
 		_refresh()
-
 ## how far the swing reaches vertically, in metres.
 @export var swing_height := 2.0:
 	set(value):
 		swing_height = maxf(value, 0.0)
 		_refresh()
-
 ## how far the swing reaches sideways, in metres.
 @export var swing_width := 1.0:
 	set(value):
 		swing_width = maxf(value, 0.0)
 		_refresh()
-
 ## how fast the swing moves, in radians per second.
 @export var swing_speed := 1.5:
 	set(value):
 		swing_speed = maxf(value, 0.05)
 		_refresh()
 
-## the tint of the jets or the tracer rounds.
-@export var color := Color(0.86, 0.90, 0.97, 1.0):
+## whether the jet's exhaust emits particles.
+@export var afterburner_enabled := false:
 	set(value):
-		color = value
+		afterburner_enabled = value
+		_refresh()
+## an optional picture for the afterburner particles. a soft glow is used when
+## this is empty or cannot be read.
+@export_file("*.jpg", "*.jpeg", "*.png", "*.webp") var afterburner_texture_path := "":
+	set(value):
+		afterburner_texture_path = value
+		_refresh()
+## where the exhaust sits on the model, in model space, before model scale and
+## model rotation are applied.
+@export var afterburner_offset := Vector3(-3.4, 0.0, 0.0):
+	set(value):
+		afterburner_offset = value
+		_refresh()
+## the tint of the exhaust particles.
+@export var afterburner_color := Color(1.0, 0.55, 0.18, 1.0):
+	set(value):
+		afterburner_color = Color(
+			clampf(value.r, 0.0, 1.0), clampf(value.g, 0.0, 1.0),
+			clampf(value.b, 0.0, 1.0), clampf(value.a, 0.0, 1.0))
+		_refresh()
+## how many exhaust particles are alive at once.
+@export var afterburner_amount := 48:
+	set(value):
+		afterburner_amount = clampi(value, 1, 512)
+		_refresh()
+## how long each exhaust particle lives, in seconds.
+@export var afterburner_lifetime := 0.55:
+	set(value):
+		afterburner_lifetime = maxf(value, 0.05)
+		_refresh()
+## how fast an exhaust particle leaves the nozzle, in metres per second.
+@export var afterburner_speed := 8.0:
+	set(value):
+		afterburner_speed = maxf(value, 0.0)
+		_refresh()
+## how big an exhaust particle is, in metres.
+@export var afterburner_size := 0.55:
+	set(value):
+		afterburner_size = maxf(value, 0.01)
+		_refresh()
+## the cone of the exhaust plume, in degrees.
+@export var afterburner_spread := 12.0:
+	set(value):
+		afterburner_spread = clampf(value, 0.0, 180.0)
+		_refresh()
+## how far around the nozzle an exhaust particle starts, in metres.
+@export var afterburner_radius := 0.12:
+	set(value):
+		afterburner_radius = maxf(value, 0.0)
+		_refresh()
+## extra acceleration on every exhaust particle, in metres per second squared.
+@export var afterburner_gravity := Vector3.ZERO:
+	set(value):
+		afterburner_gravity = value
 		_refresh()
 
-## whether the actor is playing.
-@export var playing := true:
+## the current crossing speed in metres per second, derived from [member travel]
+## and [member travel_duration]. setting it retimes the pass to that speed.
+var speed: float:
+	get:
+		return (travel * 2.0) / maxf(travel_duration, 0.05)
 	set(value):
-		playing = value
-		_refresh()
+		travel_duration = maxf((travel * 2.0) / maxf(value, 0.1), 0.05)
 
 ## visual logic wiring: target node name and the action it runs.
 @export_category("Trigger wiring")
@@ -116,48 +194,13 @@ enum SoundKind {
 @export var trigger_action := ""
 @export var trigger_value := ""
 
-## continuous fire or single bursts.
-@export var burst_mode: BurstMode = BurstMode.AUTO:
-	set(value):
-		burst_mode = value
-		_refresh()
-
-## rounds fired per second while firing.
-@export var rate_of_fire := 8.0:
-	set(value):
-		rate_of_fire = clampf(value, 0.5, 60.0)
-		_refresh()
-
-## how many rounds are in one burst.
-@export var burst_count := 6:
-	set(value):
-		burst_count = clampi(value, 1, 32)
-		_refresh()
-
-## seconds of quiet between bursts.
-@export var burst_pause := 2.5:
-	set(value):
-		burst_pause = maxf(value, 0.0)
-		_refresh()
-
-## the synthesized sound played with the fire or the jet.
-@export var sound_kind: SoundKind = SoundKind.LIGHT_GUN:
-	set(value):
-		sound_kind = value
-		_refresh()
-
-## the volume of the built-in sound in decibels.
-@export_range(-40.0, 12.0, 0.5) var sound_volume_db := -8.0:
-	set(value):
-		sound_volume_db = value
-		_refresh()
-
 var _time := 0.0
-var _fire_acc := 0.0
 var _root: Node3D
-var _tracers: Array = []
+var _model_pivot: Node3D
+var _emitter: GPUParticles3D
 var _audio: AudioStreamPlayer3D
-var _was_firing := false
+var _has_model := false
+var _was_running := false
 
 
 func _ready() -> void:
@@ -167,13 +210,23 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not playing:
-		if _audio != null:
+		if _audio != null and _audio.playing:
 			_audio.stop()
+		if _emitter != null and _emitter.emitting:
+			_emitter.emitting = false
+		_was_running = false
 		return
 	_time += delta
-	_animate(delta)
+	_animate()
 
 
+## true when the chosen model file was read and is being drawn.
+func has_model() -> bool:
+	return _has_model
+
+
+## rebuilds the generated model, exhaust and sound from the current files and
+## numbers.
 func _refresh() -> void:
 	if not is_inside_tree():
 		return
@@ -182,292 +235,266 @@ func _refresh() -> void:
 	_root.name = "Generated"
 	_root.set_meta("ws_sky_generated", true)
 	add_child(_root, false, Node.INTERNAL_MODE_BACK)
-	if kind == Kind.JET:
-		_build_jet()
-	else:
-		_build_tracers()
+	_build_model()
+	_build_afterburner()
 	_build_audio()
-	_animate(0.0)
+	_was_running = false
+	_animate()
 
 
-func _material(tint: Color, emissive: bool = false) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = tint
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED \
-		if emissive else BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	if emissive:
-		material.emission_enabled = true
-		material.emission = tint
-		material.emission_energy_multiplier = 2.5
-	return material
-
-
-func _mesh_box(size: Vector3, at: Vector3, material: Material) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var instance := MeshInstance3D.new()
-	instance.mesh = mesh
-	instance.material_override = material
-	instance.position = at
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_root.add_child(instance)
-	return instance
-
-
-func _flat_material(tint: Color, metal: bool = false) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = tint
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	if metal:
-		material.metallic = 0.55
-		material.roughness = 0.32
-	return material
-
-
-func _flat_mesh(points: Array, material: Material) -> MeshInstance3D:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for point in points:
-		st.add_vertex(point)
-	st.generate_normals()
-	var instance := MeshInstance3D.new()
-	instance.mesh = st.commit()
-	instance.material_override = material
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_root.add_child(instance)
-	return instance
-
-
-func _rounded_mesh(mesh: PrimitiveMesh, at: Vector3, rot: Vector3,
-		material: Material, scale: Vector3 = Vector3.ONE) -> MeshInstance3D:
-	var instance := MeshInstance3D.new()
-	instance.mesh = mesh
-	instance.material_override = material
-	instance.position = at
-	instance.rotation = rot
-	instance.scale = scale
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_root.add_child(instance)
-	return instance
-
-
-func _build_jet() -> void:
-	if not jet_model_path.is_empty() and ResourceLoader.exists(jet_model_path):
-		var model_loader := load("res://world/kit/ws_model_loader.gd")
-		if model_loader != null:
-			var model: Node3D = model_loader.build(jet_model_path)
-			if model != null:
-				model.scale = Vector3.ONE * jet_model_scale
-				_root.add_child(model)
-				return
-	var body_mat := _flat_material(color, true)
-	var dark_mat := _flat_material(color.darkened(0.26), true)
-	var glass_mat := _flat_material(Color(0.10, 0.17, 0.24), true)
-	glass_mat.emission_enabled = true
-	glass_mat.emission = Color(0.12, 0.20, 0.32)
-	glass_mat.emission_energy_multiplier = 0.55
-	var glow_mat := _material(Color(1.0, 0.55, 0.20), true)
-
-	# sleek fuselage, nose cone, canopy and engine nozzle
-	var body := CapsuleMesh.new()
-	body.radius = 0.48
-	body.height = 6.6
-	body.radial_segments = 16
-	body.rings = 6
-	_rounded_mesh(body, Vector3(-0.1, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5), body_mat,
-		Vector3(1.0, 1.0, 0.82))
-	var nose := CylinderMesh.new()
-	nose.top_radius = 0.02
-	nose.bottom_radius = 0.46
-	nose.height = 1.9
-	nose.radial_segments = 16
-	nose.rings = 3
-	_rounded_mesh(nose, Vector3(3.75, 0.0, 0.0), Vector3(0.0, 0.0, -PI * 0.5), body_mat,
-		Vector3(1.0, 1.0, 0.84))
-	var canopy := SphereMesh.new()
-	canopy.radius = 0.42
-	canopy.height = 0.72
-	canopy.radial_segments = 12
-	canopy.rings = 6
-	_rounded_mesh(canopy, Vector3(1.15, 0.30, 0.0), Vector3.ZERO, glass_mat,
-		Vector3(1.55, 0.62, 0.62))
-	var nozzle := CylinderMesh.new()
-	nozzle.top_radius = 0.40
-	nozzle.bottom_radius = 0.50
-	nozzle.height = 0.85
-	nozzle.radial_segments = 14
-	_rounded_mesh(nozzle, Vector3(-3.55, 0.0, 0.0), Vector3(0.0, 0.0, PI * 0.5), dark_mat)
-	var flame := SphereMesh.new()
-	flame.radius = 0.36
-	flame.height = 0.7
-	_rounded_mesh(flame, Vector3(-4.05, 0.0, 0.0), Vector3.ZERO, glow_mat,
-		Vector3(0.9, 0.75, 0.75))
-
-	# swept delta wings, horizontal stabilisers and twin vertical fins
-	for side in [-1.0, 1.0]:
-		_flat_mesh([
-			Vector3(1.25, 0.06, 0.42 * side), Vector3(-1.95, 0.06, 0.42 * side),
-			Vector3(-0.55, 0.06, 4.65 * side),
-			Vector3(-1.95, 0.06, 0.42 * side), Vector3(-2.55, 0.06, 4.65 * side),
-			Vector3(-0.55, 0.06, 4.65 * side),
-		], body_mat)
-		_flat_mesh([
-			Vector3(-2.45, 0.10, 0.36 * side), Vector3(-3.55, 0.10, 0.36 * side),
-			Vector3(-2.95, 0.10, 1.65 * side),
-			Vector3(-3.55, 0.10, 0.36 * side), Vector3(-3.75, 0.10, 1.65 * side),
-			Vector3(-2.95, 0.10, 1.65 * side),
-		], dark_mat)
-		_flat_mesh([
-			Vector3(-2.30, 0.28, 0.34 * side), Vector3(-3.65, 0.28, 0.34 * side),
-			Vector3(-3.05, 1.95, 0.34 * side),
-			Vector3(-3.65, 0.28, 0.34 * side), Vector3(-3.82, 1.95, 0.34 * side),
-			Vector3(-3.05, 1.95, 0.34 * side),
-		], dark_mat)
-
-
-func _build_tracers() -> void:
-	var tracer_mat := _material(Color(1.0, 0.86, 0.5), true)
-	var count := maxi(int(burst_count), 9)
-	for i in count:
-		var tracer := _mesh_box(Vector3(2.8, 0.055, 0.055), Vector3.ZERO, tracer_mat)
-		_tracers.append(tracer)
-
-
-func _build_audio() -> void:
-	if sound_kind == SoundKind.NONE:
+## builds the model pivot and loads the chosen model file into it.
+func _build_model() -> void:
+	_model_pivot = Node3D.new()
+	_model_pivot.name = "Model"
+	_model_pivot.rotation_degrees = model_rotation_degrees
+	_model_pivot.set_meta("ws_sky_generated", true)
+	_root.add_child(_model_pivot)
+	_has_model = false
+	if model_path.is_empty():
 		return
-	var stream := _make_sound(sound_kind)
+	var model := ModelLoader.build(model_path)
+	if model == null:
+		return
+	model.scale = Vector3.ONE * model_scale
+	_model_pivot.add_child(model)
+	_has_model = true
+	if not color.is_equal_approx(Color.WHITE):
+		_tint_node(model, color)
+
+
+## multiplies a tint onto every material under a loaded model.
+func _tint_node(node: Node, tint: Color) -> void:
+	if node is MeshInstance3D:
+		var instance := node as MeshInstance3D
+		var mesh := instance.mesh
+		if mesh != null:
+			for surface in mesh.get_surface_count():
+				var material: Material = instance.get_active_material(surface)
+				if material == null:
+					material = mesh.surface_get_material(surface)
+				var copy: Material = null
+				if material == null:
+					var plain := StandardMaterial3D.new()
+					plain.albedo_color = tint
+					plain.roughness = 0.55
+					copy = plain
+				else:
+					copy = material.duplicate() as Material
+					if copy != null:
+						_tint_material(copy, tint)
+				if copy == null:
+					continue
+				instance.set_surface_override_material(surface, copy)
+	for child in node.get_children():
+		_tint_node(child, tint)
+
+
+## tints one material copy in place.
+func _tint_material(material: Material, tint: Color) -> void:
+	if material is BaseMaterial3D:
+		var base := material as BaseMaterial3D
+		base.albedo_color = _multiply_color(base.albedo_color, tint)
+	elif material is ShaderMaterial:
+		var shader_material := material as ShaderMaterial
+		var current: Variant = shader_material.get_shader_parameter("albedo_color")
+		if current is Color:
+			shader_material.set_shader_parameter("albedo_color",
+				_multiply_color(current as Color, tint))
+
+
+## multiplies two colours channel by channel.
+func _multiply_color(base: Color, tint: Color) -> Color:
+	return Color(base.r * tint.r, base.g * tint.g, base.b * tint.b,
+		base.a * tint.a)
+
+
+## builds the afterburner emitter at the model's exhaust when the model exists
+## and the afterburner is switched on.
+func _build_afterburner() -> void:
+	if not afterburner_enabled or not _has_model or _model_pivot == null:
+		return
+	_emitter = GPUParticles3D.new()
+	_emitter.name = "Afterburner"
+	_emitter.set_meta("ws_sky_generated", true)
+	_emitter.amount = maxi(afterburner_amount, 1)
+	_emitter.lifetime = maxf(afterburner_lifetime, 0.05)
+	_emitter.local_coords = false
+	_emitter.emitting = false
+	_emitter.one_shot = false
+	_emitter.explosiveness = 0.0
+	_emitter.randomness = 0.35
+	var pivot_basis := Basis.from_euler(model_rotation_degrees * (PI / 180.0))
+	_emitter.transform = Transform3D(pivot_basis,
+		pivot_basis * (afterburner_offset * model_scale))
+	_emitter.process_material = _build_burn_material()
+	_emitter.draw_pass_1 = _build_burn_draw_pass()
+	var reach := maxf(afterburner_speed, 1.0) * maxf(afterburner_lifetime, 0.05) \
+		+ afterburner_size + afterburner_offset.length() * model_scale + 2.0
+	_emitter.visibility_aabb = AABB(Vector3(-reach, -reach, -reach),
+		Vector3(reach * 2.0, reach * 2.0, reach * 2.0))
+	_root.add_child(_emitter)
+
+
+## the process material for the exhaust plume: a backward cone that shrinks
+## and fades out over each particle's life.
+func _build_burn_material() -> ParticleProcessMaterial:
+	var material := ParticleProcessMaterial.new()
+	material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	material.emission_sphere_radius = maxf(afterburner_radius * model_scale, 0.0)
+	material.direction = Vector3(-1.0, 0.0, 0.0)
+	material.spread = afterburner_spread
+	material.initial_velocity_min = afterburner_speed * 0.65
+	material.initial_velocity_max = afterburner_speed * 1.25
+	material.gravity = afterburner_gravity
+	material.scale_min = afterburner_size * 0.75
+	material.scale_max = afterburner_size * 1.25
+	material.color = afterburner_color
+	var curve := Curve.new()
+	curve.add_point(Vector2(0.0, 1.0))
+	curve.add_point(Vector2(0.45, 0.72))
+	curve.add_point(Vector2(1.0, 0.12))
+	var curve_texture := CurveTexture.new()
+	curve_texture.curve = curve
+	material.scale_curve = curve_texture
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	ramp.colors = PackedColorArray([
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.65),
+		Color(1.0, 1.0, 1.0, 0.0),
+	])
+	var ramp_texture := GradientTexture1D.new()
+	ramp_texture.gradient = ramp
+	material.color_ramp = ramp_texture
+	return material
+
+
+## the billboarded quad each exhaust particle is drawn with.
+func _build_burn_draw_pass() -> Mesh:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.0, 1.0)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.billboard_keep_scale = true
+	material.vertex_color_use_as_albedo = true
+	material.albedo_color = Color.WHITE
+	var texture: Texture2D = null
+	if not afterburner_texture_path.is_empty():
+		texture = Surface.load_texture_file(afterburner_texture_path)
+	if texture == null:
+		texture = _soft_sprite()
+	material.albedo_texture = texture
+	quad.material = material
+	return quad
+
+
+## a soft round puff used when no afterburner texture file is chosen.
+func _soft_sprite() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.42, 1.0])
+	gradient.colors = PackedColorArray([
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.55),
+		Color(1.0, 1.0, 1.0, 0.0),
+	])
+	var sprite := GradientTexture2D.new()
+	sprite.gradient = gradient
+	sprite.width = 64
+	sprite.height = 64
+	sprite.fill = GradientTexture2D.FILL_RADIAL
+	sprite.fill_from = Vector2(0.5, 0.5)
+	sprite.fill_to = Vector2(1.0, 0.5)
+	return sprite
+
+
+## builds the 3D sound player from the chosen sound file.
+func _build_audio() -> void:
+	if sound_path.is_empty():
+		return
+	var stream := _load_audio(sound_path)
 	if stream == null:
 		return
 	_audio = AudioStreamPlayer3D.new()
 	_audio.name = "SkySound"
 	_audio.stream = stream
 	_audio.volume_db = sound_volume_db
+	_audio.pitch_scale = sound_pitch
 	_audio.max_distance = 600.0
 	_audio.unit_size = 60.0
 	_audio.set_meta("ws_sky_generated", true)
 	_root.add_child(_audio)
 
 
-func _make_sound(kind_value: SoundKind) -> AudioStreamWAV:
-	var rate := 22050
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 90210 + int(kind_value) * 131
-	var duration := 0.14
-	var base_freq := 150.0
-	var decay := 55.0
-	match kind_value:
-		SoundKind.LIGHT_GUN:
-			duration = 0.09
-			decay = 70.0
-			base_freq = 220.0
-		SoundKind.HEAVY_CANNON:
-			duration = 0.32
-			decay = 22.0
-			base_freq = 85.0
-		SoundKind.JET_ROAR:
-			duration = 1.8
-			decay = 1.1
-			base_freq = 55.0
-	var count := int(duration * rate)
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	for i in count:
-		var t := float(i) / float(rate)
-		var env := exp(-t * decay)
-		var noise := rng.randf_range(-1.0, 1.0)
-		var tone := sin(TAU * base_freq * t * (1.0 + 0.18 * noise))
-		var value := (noise * 0.72 + tone * 0.28) * env
-		var sample := int(clampf(value, -1.0, 1.0) * 26000.0)
-		data.encode_s16(i * 2, sample)
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = rate
-	stream.stereo = false
-	stream.data = data
-	if kind_value == SoundKind.JET_ROAR:
-		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		stream.loop_begin = 0
-		stream.loop_end = count
-	return stream
+## loads an audio file, imported or raw, as an audio stream.
+func _load_audio(path: String) -> AudioStream:
+	if ResourceLoader.exists(path):
+		var resource: Resource = load(path)
+		if resource is AudioStream:
+			return resource as AudioStream
+	if not FileAccess.file_exists(path):
+		return null
+	var absolute := ProjectSettings.globalize_path(path)
+	var ext := path.get_extension().to_lower()
+	var raw: Resource = null
+	match ext:
+		"wav":
+			raw = AudioStreamWAV.load_from_file(absolute)
+		"ogg":
+			raw = AudioStreamOggVorbis.load_from_file(absolute)
+		"mp3":
+			raw = AudioStreamMP3.load_from_file(absolute)
+		_:
+			return null
+	if raw is AudioStream:
+		return raw as AudioStream
+	return null
 
 
-func _animate(delta: float = 0.0) -> void:
+## moves the actor along its path, runs the exhaust and plays or stops sound.
+func _animate() -> void:
 	if _root == null:
 		return
-	var firing := false
-	if kind == Kind.JET:
-		var span := travel * 2.0
-		var cycle_time := span / maxf(speed, 1.0) + interval
-		var t := fposmod(_time, cycle_time)
-		var active := t * speed <= span
-		_root.visible = active
-		if active:
-			var sway_y := 0.0
-			var sway_z := 0.0
-			if swing_enabled:
-				sway_y = sin(_time * swing_speed) * swing_height
-				sway_z = sin(_time * swing_speed * 0.73) * swing_width
-			_root.position = Vector3(-travel + t * speed, sway_y, sway_z)
-		firing = active
-	else:
-		var span := travel * 2.0
-		var tracer_speed := maxf(speed, 1.0) * 3.2
-		if burst_mode == BurstMode.AUTO:
-			firing = true
-			for i in _tracers.size():
-				var tracer: Node3D = _tracers[i]
-				var phase := float(i) / maxf(float(_tracers.size()), 1.0)
-				var along := fposmod(_time * tracer_speed + phase * span, span)
-				var sway_y := sin(float(i) * 2.1) * 0.10
-				var sway_z := cos(float(i) * 1.7) * 0.55
-				if swing_enabled:
-					sway_y += sin(_time * swing_speed + float(i) * 0.35) * swing_height
-					sway_z += cos(_time * swing_speed * 0.82 + float(i) * 0.41) * swing_width
-				tracer.position = Vector3(-travel + along, sway_y, sway_z)
-				tracer.visible = true
-		else:
-			var burst_len := float(burst_count) / maxf(rate_of_fire, 0.5)
-			var cycle := burst_len + burst_pause
-			var ct := fposmod(_time, cycle)
-			firing = ct < burst_len
-			var travel_time := span / tracer_speed
-			for i in _tracers.size():
-				var tracer: Node3D = _tracers[i]
-				var round_index := i % maxi(burst_count, 1)
-				var launch := float(round_index) / maxf(rate_of_fire, 0.5)
-				var age := ct - launch
-				var live := firing and age >= 0.0 and age <= travel_time
-				tracer.visible = live
-				if live:
-					var sway_y := sin(float(i) * 2.1) * 0.10
-					var sway_z := cos(float(i) * 1.7) * 0.55
-					if swing_enabled:
-						sway_y += sin(_time * swing_speed + float(i) * 0.35) * swing_height
-						sway_z += cos(_time * swing_speed * 0.82 + float(i) * 0.41) * swing_width
-					tracer.position = Vector3(-travel + age * tracer_speed, sway_y, sway_z)
+	var span := travel * 2.0
+	var flight_time := maxf(travel_duration, 0.05)
+	var cycle_time := flight_time + interval
+	var t := fposmod(_time, cycle_time)
+	var active := t <= flight_time
+	_root.visible = active
+	if active:
+		var progress := clampf(t / flight_time, 0.0, 1.0)
+		var y := sin(progress * PI) * arc_height
+		var z := 0.0
+		if swing_enabled:
+			y += sin(_time * swing_speed) * swing_height
+			z += sin(_time * swing_speed * 0.73) * swing_width
+		_root.position = Vector3(-travel + span * progress, y, z)
+	var running := active and playing
+	if _emitter != null:
+		var want_emitting := running and afterburner_enabled and _has_model
+		if _emitter.emitting != want_emitting:
+			_emitter.emitting = want_emitting
 	if _audio != null:
-		if kind == Kind.JET:
-			if firing and not _audio.playing:
+		if running:
+			if not _was_running:
 				_audio.play()
-			elif not firing and _audio.playing:
-				_audio.stop()
-		else:
-			if firing and delta > 0.0:
-				_fire_acc += delta * rate_of_fire
-				if _fire_acc >= 1.0:
-					_fire_acc = fmod(_fire_acc, 1.0)
-					_audio.play()
-			else:
-				_fire_acc = 0.0
-	_was_firing = firing
+			elif sound_loop and not _audio.playing:
+				_audio.play()
+		elif _audio.playing:
+			_audio.stop()
+	_was_running = running
 
 
+## removes the generated children.
 func _clear() -> void:
 	for child in get_children(true):
 		if child.get_meta("ws_sky_generated", false):
 			remove_child(child)
 			child.queue_free()
 	_root = null
+	_model_pivot = null
+	_emitter = null
 	_audio = null
-	_tracers.clear()
+	_has_model = false

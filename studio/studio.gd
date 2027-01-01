@@ -91,7 +91,8 @@ const DEFAULT_ENVIRONMENT_PATH := "res://assets/environments/act0_day_light.tres
 const BASEPLATE_PATH := "res://data/sandboxes/sBaseplate.tscn"
 
 ## the particle effects the live map tab can drop.
-const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire", "artillery", "tracers"]
+const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire", "artillery",
+	"tracers", "rain"]
 ## the texture formats the studio can copy into the project.
 const TEXTURE_EXTENSIONS := ["jpg", "jpeg", "png", "webp"]
 
@@ -582,7 +583,8 @@ func _build_map_group(rows_root: VBoxContainer) -> void:
 	_map_target_label = _make_label("target: none", PANEL_FONT)
 	_map_target_label.clip_text = true
 	group_rows.add_child(_map_target_label)
-	group_rows.add_child(_make_label("look at a block, model or terrain, then pick", STAT_FONT))
+	group_rows.add_child(_make_label(
+		"look at a block, model, terrain or particle, then pick", STAT_FONT))
 
 	var pick_row := HBoxContainer.new()
 	pick_row.add_theme_constant_override("separation", 2)
@@ -1000,19 +1002,74 @@ func _pick_map_target() -> void:
 	query.collision_mask = 1
 	query.collide_with_areas = false
 	var hit := space.intersect_ray(query)
+	var hit_node: Node3D = null
+	var hit_distance := 500.0
+	if not hit.is_empty():
+		hit_distance = from.distance_to(hit["position"])
+		var node := hit["collider"] as Node
+		while node != null:
+			if node is KitBlock or node is KitProp or node is KitTerrain:
+				hit_node = node as Node3D
+				break
+			node = node.get_parent()
+	var particle := _particle_near_crosshair(center, hit_distance)
+	if particle != null:
+		_map_target = particle
+		_refresh_map_target_label()
+		_refresh_status("target " + str(particle.name))
+		return
+	if hit_node != null:
+		_map_target = hit_node
+		_refresh_map_target_label()
+		_refresh_status("target " + str(hit_node.name))
+		return
 	if hit.is_empty():
 		_refresh_status("nothing under the crosshair")
-		return
-	var collider: Node = hit["collider"] as Node
-	var node := collider
-	while node != null:
-		if node is KitBlock or node is KitProp or node is KitTerrain:
-			_map_target = node as Node3D
-			_refresh_map_target_label()
-			_refresh_status("target " + str(node.name))
-			return
-		node = node.get_parent()
-	_refresh_status("that is not a textured piece")
+	else:
+		_refresh_status("that is not a textured piece")
+
+
+## returns the particle effect closest to the crosshair in the running map.
+func _particle_near_crosshair(center: Vector2, max_distance: float) -> KitParticles:
+	if _camera == null:
+		return null
+	var section: Node = null
+	var manager := get_node_or_null("/root/WsSections")
+	if manager != null:
+		section = manager.get("current_section") as Node
+	var found: Array = []
+	if section != null:
+		_collect_particles(section, found)
+	for raw_fx in _studio_fx:
+		var fx := raw_fx as KitParticles
+		if fx != null and is_instance_valid(fx) and not found.has(fx):
+			found.append(fx)
+	var best: KitParticles = null
+	var best_screen := 44.0
+	for raw_node in found:
+		var particles := raw_node as KitParticles
+		if particles == null or not particles.is_visible_in_tree():
+			continue
+		var world_pos := particles.global_position
+		if _camera.is_position_behind(world_pos):
+			continue
+		var distance := _camera.global_position.distance_to(world_pos)
+		if distance > max_distance:
+			continue
+		var screen := _camera.unproject_position(world_pos)
+		var offset := center.distance_to(screen)
+		if offset < best_screen:
+			best_screen = offset
+			best = particles
+	return best
+
+
+## collects every particle node below a map root.
+func _collect_particles(node: Node, out: Array) -> void:
+	for child in node.get_children():
+		if child is KitParticles:
+			out.append(child)
+		_collect_particles(child, out)
 
 
 ## copies a texture file into the project and returns its res:// path.
@@ -1116,6 +1173,11 @@ func _apply_map_texture_look() -> void:
 		if _map_tint_edit != null:
 			terrain.texture_tint = _parse_studio_color(_map_tint_edit.text,
 				terrain.texture_tint)
+	elif _map_target is KitParticles:
+		var particles: KitParticles = _map_target as KitParticles
+		if _map_tint_edit != null:
+			particles.color = _parse_studio_color(_map_tint_edit.text,
+				particles.color)
 	else:
 		_refresh_status("this target has no texture scale")
 		return
@@ -1135,8 +1197,13 @@ func _add_studio_particles() -> void:
 		return
 	var fx := KitParticles.new()
 	fx.name = "StudioParticles_%02d" % (_studio_fx.size() + 1)
+	var effect_index := 0
 	if _studio_fx_opt != null:
-		fx.set("effect", _studio_fx_opt.selected)
+		effect_index = _studio_fx_opt.selected
+	fx.set("effect", effect_index)
+	var defaults := KitParticles.defaults_for(effect_index)
+	for key in defaults.keys():
+		fx.set(str(key), defaults[key])
 	if _has_map_target():
 		fx.position = _map_target.global_position
 		fx.position.y += 0.3
@@ -1144,9 +1211,8 @@ func _add_studio_particles() -> void:
 		fx.position = (_player as Node3D).global_position + Vector3(0.0, 0.5, 0.0)
 	section.add_child(fx)
 	_studio_fx.append(fx)
-	var effect_index := 0
-	if _studio_fx_opt != null:
-		effect_index = _studio_fx_opt.selected
+	_map_target = fx
+	_refresh_map_target_label()
 	_refresh_status("added %s particles" % str(FX_EFFECTS[effect_index]))
 
 
