@@ -398,7 +398,7 @@ func _build_ui() -> void:
 
 func _build_readout(root: Control) -> void:
 	var box := VBoxContainer.new()
-	box.position = Vector2(3.0, 3.0)
+	box.position = Vector2(3.0, 24.0)
 	box.add_theme_constant_override("separation", 0)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(box)
@@ -1273,9 +1273,16 @@ func _insert_rotation_key() -> void:
 		_set_status("select a skeleton bone first")
 		return
 	var anim := _ensure_custom_animation()
-	var track := anim.add_track(Animation.TYPE_ROTATION_3D)
-	anim.track_set_path(track, NodePath("%s:%s" % [
-		_skeleton.name, _skeleton.get_bone_name(bone)]))
+	var path := NodePath("%s:%s" % [_skeleton.name, _skeleton.get_bone_name(bone)])
+	var track := -1
+	for i in anim.get_track_count():
+		if anim.track_get_type(i) == Animation.TYPE_ROTATION_3D \
+				and anim.track_get_path(i) == path:
+			track = i
+			break
+	if track < 0:
+		track = anim.add_track(Animation.TYPE_ROTATION_3D)
+		anim.track_set_path(track, path)
 	anim.rotation_track_insert_key(track, maxf(_parse_edit(_anim_time_edit, 0.0), 0.0),
 		_skeleton.get_bone_pose_rotation(bone))
 	anim.loop_mode = Animation.LOOP_LINEAR if _key_loop_btn.button_pressed \
@@ -1289,9 +1296,16 @@ func _insert_position_key() -> void:
 		_set_status("select a skeleton bone first")
 		return
 	var anim := _ensure_custom_animation()
-	var track := anim.add_track(Animation.TYPE_POSITION_3D)
-	anim.track_set_path(track, NodePath("%s:%s" % [
-		_skeleton.name, _skeleton.get_bone_name(bone)]))
+	var path := NodePath("%s:%s" % [_skeleton.name, _skeleton.get_bone_name(bone)])
+	var track := -1
+	for i in anim.get_track_count():
+		if anim.track_get_type(i) == Animation.TYPE_POSITION_3D \
+				and anim.track_get_path(i) == path:
+			track = i
+			break
+	if track < 0:
+		track = anim.add_track(Animation.TYPE_POSITION_3D)
+		anim.track_set_path(track, path)
 	anim.position_track_insert_key(track, maxf(_parse_edit(_anim_time_edit, 0.0), 0.0),
 		_skeleton.get_bone_pose_position(bone))
 	_set_status("position key inserted")

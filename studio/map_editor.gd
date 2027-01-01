@@ -733,7 +733,7 @@ func _build_ui() -> void:
 ## how many pieces the room holds.
 func _build_readout(root: Control) -> void:
 	var box := VBoxContainer.new()
-	box.position = Vector2(3.0, 3.0)
+	box.position = Vector2(3.0, 24.0)
 	box.add_theme_constant_override("separation", 0)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(box)
@@ -806,7 +806,16 @@ func _build_panel(root: Control) -> void:
 	_editor_window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	_editor_window.min_size = Vector2i(280, 300)
 	_editor_window.close_requested.connect(_on_editor_window_closed)
+	_editor_window.size_changed.connect(_sync_panel_window_height)
 	add_child(_editor_window)
+	_sync_panel_window_height.call_deferred()
+
+
+func _sync_panel_window_height() -> void:
+	if _editor_window == null:
+		return
+	_editor_window.content_scale_size = Vector2i(
+		int(PANEL_WIDTH), maxi(270, int(round(_editor_window.size.y * 0.5))))
 
 	var panel_root := Control.new()
 	panel_root.name = "PanelRoot"
@@ -936,6 +945,11 @@ func _build_piece_group(col: VBoxContainer) -> void:
 		_make_triple(_rot_edits, "rot", 0.0, ROT_STEP)))
 	col.add_child(_labeled_row("size",
 		_make_triple(_transform_edits, "size", 1.0, FIELD_STEP)))
+	for store in [_transform_edits, _rot_edits]:
+		for edit in (store as Dictionary).values():
+			if edit is LineEdit:
+				(edit as LineEdit).text_submitted.connect(func(_text: String) -> void:
+					_apply_transform())
 
 	_piece_shape_opt = _make_option(BLOCK_SHAPES)
 	var shape_row := _labeled_row("shape", _piece_shape_opt)

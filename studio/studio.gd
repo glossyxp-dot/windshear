@@ -274,7 +274,7 @@ func _build_hud() -> void:
 
 	# top left: a dark tab sitting on the beveled panel with the speed bar.
 	var box := VBoxContainer.new()
-	box.position = Vector2(3.0, 3.0)
+	box.position = Vector2(3.0, 24.0)
 	box.add_theme_constant_override("separation", 0)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud_root.add_child(box)
@@ -1159,8 +1159,10 @@ func _make_bob_row(axis: String, label: String) -> Control:
 		edit.tooltip_text = "bob amplitude in metres, or an expression using phase, speed, ratio, slide, on_floor"
 	edit.text_submitted.connect(_on_bob_submitted.bind(axis))
 	edit.focus_exited.connect(_on_bob_focus_exited.bind(axis))
+	edit.text_changed.connect(_on_bob_text_changed.bind(axis))
 	row.add_child(edit)
 	_bob_edits[axis] = edit
+	_refresh_bob_colors()
 
 	var reset_button := Button.new()
 	reset_button.theme_type_variation = "StudioCheck"
@@ -1175,10 +1177,35 @@ func _make_bob_row(axis: String, label: String) -> Control:
 
 
 ## keeps a bob expression in the tuning table, live for the camera rig.
+func _bob_expression_valid(text: String) -> bool:
+	var trimmed := text.strip_edges()
+	if trimmed.is_empty():
+		return false
+	if trimmed.is_valid_float():
+		return true
+	var validator := CameraFX.new()
+	return validator._expression_allowed(trimmed)
+
+
+func _refresh_bob_colors() -> void:
+	var valid_color := Color.WHITE
+	var invalid_color := Color(1.0, 0.28, 0.28)
+	for axis in _bob_edits.keys():
+		var edit := _bob_edits[axis] as LineEdit
+		if edit != null:
+			edit.add_theme_color_override("font_color",
+				valid_color if _bob_expression_valid(edit.text) else invalid_color)
+
+
+func _on_bob_text_changed(_text: String, _axis: String) -> void:
+	_refresh_bob_colors()
+
+
 func _on_bob_submitted(text: String, axis: String) -> void:
 	if _tweak == null:
 		return
 	_tweak.bob_expressions[axis] = text.strip_edges()
+	_refresh_bob_colors()
 	_refresh_status("bob %s saved" % axis)
 
 

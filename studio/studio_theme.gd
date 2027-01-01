@@ -98,8 +98,14 @@ class KitBox extends StyleBox:
 					Rect2(xs[col], ys[row], ws[col], hs[row]))
 
 
-## builds the theme the studio controls share.
+static var _cached_theme: Theme = null
+
+
+## builds the theme the studio controls share, reusing the parsed reference
+## sheet and the theme between scenes instead of slicing the SVG again.
 static func build() -> Theme:
+	if _cached_theme != null:
+		return _cached_theme
 	var sheet := _read_sheet()
 	var theme := Theme.new()
 	theme.default_font_size = 7
@@ -125,6 +131,8 @@ static func build() -> Theme:
 		Rect2(240.0, 135.6063, 480.0, 268.7874), Vector2i(240, 134))
 	# the checkbox, with its X mark (item 24) included.
 	var check_image := _cut(sheet, [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24],
+		Rect2(285.8065, 193.929, 19.2126, 19.2126), Vector2i(9, 9))
+	var check_off := _cut(sheet, [12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
 		Rect2(285.8065, 193.929, 19.2126, 19.2126), Vector2i(9, 9))
 	# the two tabs, without their baked labels.
 	var tab_off := _cut(sheet, range(25, 35),
@@ -245,6 +253,22 @@ static func build() -> Theme:
 			"decrement", "decrement_highlight", "decrement_pressed"]:
 		theme.set_icon(icon_name, "VScrollBar", empty)
 		theme.set_icon(icon_name, "HScrollBar", empty)
+
+	# --- dropdown arrows and checkboxes from the kit -------------------
+	var arrow_rect := Rect2i(maxi(spin_image.get_width() - 14, 0), 0,
+		14, spin_image.get_height())
+	var option_arrow := spin_image.get_region(arrow_rect)
+	theme.set_icon("arrow", "OptionButton", _texture(option_arrow))
+	theme.set_icon("arrow_mirrored", "OptionButton", _texture(option_arrow))
+	theme.set_icon("checked", "CheckBox", _texture(check_image))
+	theme.set_icon("unchecked", "CheckBox", _texture(check_off))
+	theme.set_icon("checked_disabled", "CheckBox", _texture(check_image))
+	theme.set_icon("unchecked_disabled", "CheckBox", _texture(check_off))
+	theme.set_stylebox("normal", "CheckBox", StyleBoxEmpty.new())
+	theme.set_stylebox("hover", "CheckBox", StyleBoxEmpty.new())
+	theme.set_stylebox("pressed", "CheckBox", StyleBoxEmpty.new())
+	theme.set_stylebox("focus", "CheckBox", StyleBoxEmpty.new())
+	_cached_theme = theme
 	return theme
 
 

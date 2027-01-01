@@ -369,6 +369,27 @@ func _gizmo_handle_hit(mouse_pos: Vector2) -> int:
 	return -1
 
 
+func _pick_element_at(mouse_pos: Vector2) -> void:
+	if _camera == null or _element_opt == null:
+		return
+	var best := -1
+	var best_px := 60.0
+	for i in _elements.size():
+		var element := _element_at(i)
+		if element == null or _camera.is_position_behind(element.global_position):
+			continue
+		var screen := _camera.unproject_position(element.global_position)
+		var px := screen.distance_to(mouse_pos)
+		if px < best_px:
+			best_px = px
+			best = i
+	if best < 0:
+		return
+	_element_opt.select(best + 1)
+	_load_element_fields(_elements[best] as Node3D)
+	_set_status("selected " + str((_elements[best] as Node3D).name))
+
+
 func _begin_gizmo_drag(mouse_pos: Vector2) -> bool:
 	_gizmo_axis = _gizmo_handle_hit(mouse_pos)
 	_gizmo_dragging = _gizmo_axis >= 0
@@ -455,7 +476,16 @@ func _build_ui() -> void:
 	_window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	_window.min_size = Vector2i(280, 300)
 	_window.close_requested.connect(_on_window_closed)
+	_window.size_changed.connect(_sync_panel_window_height)
 	add_child(_window)
+	_sync_panel_window_height.call_deferred()
+
+
+func _sync_panel_window_height() -> void:
+	if _window == null:
+		return
+	_window.content_scale_size = Vector2i(
+		int(PANEL_WIDTH), maxi(270, int(round(_window.size.y * 0.5))))
 
 	var panel_root := Control.new()
 	panel_root.name = "PanelRoot"
@@ -1463,7 +1493,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				else Input.MOUSE_MODE_VISIBLE
 		elif button.button_index == MOUSE_BUTTON_LEFT:
 			if button.pressed:
-				_begin_gizmo_drag(button.position)
+				if not _begin_gizmo_drag(button.position):
+					_pick_element_at(button.position)
 			else:
 				_gizmo_dragging = false
 				_gizmo_axis = -1
