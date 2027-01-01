@@ -82,6 +82,9 @@ const KitParticles := preload("res://world/kit/ws_kit_particles.gd")
 const KitDecal := preload("res://world/kit/ws_kit_decal.gd")
 const KitVehicle := preload("res://world/kit/ws_kit_vehicle.gd")
 const KitSkyActor := preload("res://world/kit/ws_kit_sky_actor.gd")
+const KitSky := preload("res://world/kit/ws_kit_sky.gd")
+## the default lighting resource used when a map has no sky of its own.
+const DEFAULT_ENVIRONMENT_PATH := "res://assets/environments/section_light.tres"
 ## the map the studio starts on when the map editor did not hand one over.
 const BASEPLATE_PATH := "res://data/sandboxes/sBaseplate.tscn"
 
@@ -202,6 +205,7 @@ func _ready() -> void:
 	_build_panel()
 	_build_file_dialog()
 	_load_saved_profile()
+	_adopt_map_environment()
 	_apply_all()
 	_refresh_section_labels()
 	_refresh_hud()
@@ -666,12 +670,113 @@ func _refresh_skybox_list() -> void:
 	var dir := DirAccess.open("res://data/skyboxes")
 	if dir == null:
 		return
-	for raw_file in dir.get_files():
+	var files: Array = Array(dir.get_files())
+	files.sort()
+	for raw_file in files:
 		var file_name := str(raw_file)
 		if not file_name.ends_with(".tres"):
 			continue
 		_skybox_opt.add_item(file_name.get_basename())
 		_skybox_paths.append("res://data/skyboxes/" + file_name)
+	_sync_skybox_choice(_map_skybox_path())
+
+
+## the current map's root node, when a map is loaded.
+func _current_map_section() -> Node:
+	var manager := get_node_or_null("/root/WsSections")
+	if manager == null:
+		return null
+	return manager.get("current_section") as Node
+
+
+## collects every WSKitSky node under a map root.
+func _collect_map_skies(parent: Node, skies: Array) -> void:
+	for child in parent.get_children():
+		if child is KitSky:
+			skies.append(child)
+		_collect_map_skies(child, skies)
+
+
+## the first WSKitSky in the running map, or null when the map has none.
+func _find_map_sky() -> KitSky:
+	var section := _current_map_section()
+	if section == null:
+		return null
+	var skies: Array = []
+	_collect_map_skies(section, skies)
+	for raw_sky in skies:
+		var sky := raw_sky as KitSky
+		if sky == null:
+			continue
+		if not sky.skybox_path.is_empty():
+			return sky
+	if skies.is_empty():
+		return null
+	return skies[0] as KitSky
+
+
+## the saved skybox path the running map currently uses.
+func _map_skybox_path() -> String:
+	var sky := _find_map_sky()
+	return sky.skybox_path if sky != null else ""
+
+
+## selects a saved skybox in the panel dropdown without applying it.
+func _sync_skybox_choice(path: String) -> void:
+	if _skybox_opt == null:
+		return
+	var index := _skybox_paths.find(path)
+	_skybox_opt.select(index if index >= 0 else 0)
+
+
+## a private copy of the default lighting so the studio knobs never mutate the
+## shared project resource.
+func _make_default_environment() -> Environment:
+	var shared := load(DEFAULT_ENVIRONMENT_PATH) as Environment
+	if shared != null:
+		var copy := shared.duplicate() as Environment
+		if copy != null:
+			return copy
+	var fresh := Environment.new()
+	fresh.background_mode = Environment.BG_COLOR
+	fresh.background_color = Color(0.08, 0.09, 0.11)
+	fresh.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	fresh.ambient_light_color = Color(0.72, 0.8, 0.92)
+	fresh.ambient_light_energy = 0.35
+	return fresh
+
+
+## makes the studio's Environment the one active environment for the map.
+##
+## a map can carry a WSKitSky node that builds its own WorldEnvironment. the
+## studio takes that environment onto its own Environment node and turns off
+## the sky node's internal one, so the map sky is drawn and the panel knobs
+## keep editing the environment that is actually active.
+func _adopt_map_environment() -> void:
+	var world_env := get_node_or_null("Environment") as WorldEnvironment
+	if world_env == null:
+		return
+	var section := _current_map_section()
+	var skies: Array = []
+	if section != null:
+		_collect_map_skies(section, skies)
+	var chosen: KitSky = null
+	for raw_sky in skies:
+		var sky := raw_sky as KitSky
+		if sky == null or not is_instance_valid(sky):
+			continue
+		sky.take_environment()
+		if chosen == null \
+				or (chosen.skybox_path.is_empty() and not sky.skybox_path.is_empty()):
+			chosen = sky
+	var adopted: Environment = null
+	if chosen != null:
+		adopted = chosen.current_environment()
+	if adopted == null:
+		adopted = _make_default_environment()
+	world_env.environment = adopted
+	if _skybox_opt != null and not _skybox_paths.is_empty():
+		_sync_skybox_choice(_map_skybox_path())
 
 
 ## applies a skybox made by the skybox creator to the running world.
@@ -689,11 +794,31 @@ func _apply_studio_skybox() -> void:
 		_refresh_status("could not load " + path.get_file())
 		return
 	var world_env := get_node_or_null("Environment") as WorldEnvironment
-	if world_env == null or world_env.environment == null:
+	if world_env == null:
 		_refresh_status("no environment to put the skybox on")
 		return
-	world_env.environment.background_mode = Environment.BG_SKY
-	world_env.environment.sky = loaded as Sky
+	# remember the choice on the running map as well, so a map sky node and
+	# the active studio environment always describe the same sky.
+	var section := _current_map_section()
+	var sky := _find_map_sky()
+	if section != null and sky == null:
+		var created := KitSky.new()
+		created.name = "Sky"
+		created.supplies_environment = false
+		section.add_child(created)
+		sky = created
+	if sky != null and is_instance_valid(sky):
+		if sky.supplies_environment:
+			sky.supplies_environment = false
+		sky.skybox_path = path
+		# the sky node rebuilt its environment around the new sky. adopt that
+		# rebuilt environment so the studio keeps exactly one active one.
+		_adopt_map_environment()
+	else:
+		if world_env.environment == null:
+			world_env.environment = _make_default_environment()
+		world_env.environment.background_mode = Environment.BG_SKY
+		world_env.environment.sky = loaded as Sky
 	_refresh_status("skybox " + path.get_file().get_basename())
 
 
@@ -1030,6 +1155,8 @@ func _import_map_file(path: String) -> bool:
 		return false
 	_studio_fx.clear()
 	_forget_map_target()
+	_adopt_map_environment()
+	_apply_world()
 	respawn_at_start()
 	_run_map_script()
 	_refresh_section_labels()
@@ -1048,6 +1175,8 @@ func _on_load_sandbox_pressed() -> void:
 		return
 	_studio_fx.clear()
 	_forget_map_target()
+	_adopt_map_environment()
+	_apply_world()
 	respawn_at_start()
 	_run_map_script()
 	_refresh_section_labels()

@@ -98,9 +98,37 @@ enum Mode {
 		skybox_path = value
 		_refresh()
 
+## whether this node adds its own WorldEnvironment to the world. a host such
+## as the Play studio or the map editor turns this off and uses
+## [method take_environment] as the one shared environment instead.
+var supplies_environment := true:
+	set(value):
+		if supplies_environment == value:
+			return
+		supplies_environment = value
+		_refresh()
+
+## the Environment built by the last refresh.
+var _environment: Environment = null
+
 
 func _ready() -> void:
 	_refresh()
+
+
+## stops adding an internal WorldEnvironment and returns the environment this
+## sky describes, so a host can make it the one active environment.
+func take_environment() -> Environment:
+	if supplies_environment:
+		supplies_environment = false
+	elif _environment == null and is_inside_tree():
+		_refresh()
+	return _environment
+
+
+## the environment built by the last refresh, without building a second one.
+func current_environment() -> Environment:
+	return _environment
 
 
 ## rebuilds the sky and environment.
@@ -146,6 +174,9 @@ func _refresh() -> void:
 			gradient.ground_energy_multiplier = sky_energy
 			sky.sky_material = gradient
 	environment.sky = sky
+	_environment = environment
+	if not supplies_environment:
+		return
 
 	var world_environment := WorldEnvironment.new()
 	world_environment.name = "SkyEnvironment"

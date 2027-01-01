@@ -510,22 +510,77 @@ func _build_environment() -> void:
 	sun.directional_shadow_max_distance = 60.0
 	_subviewport.add_child(sun)
 
-	var base_environment := load("res://assets/environments/act0_day_light.tres") as Environment
-	if base_environment == null:
-		base_environment = load("res://assets/environments/section_light.tres") as Environment
-	if base_environment == null:
-		return
-	# the shared act0 lighting carries distance fog; the editor preview should
-	# show the sky clearly, so the editor works on its own copy with fog off.
-	var environment := base_environment.duplicate() as Environment
+	var environment := _make_editor_environment()
 	if environment == null:
 		return
-	environment.fog_enabled = false
 	var world_environment := WorldEnvironment.new()
 	world_environment.name = "EditorEnvironment"
 	world_environment.environment = environment
 	_editor_environment = world_environment
 	_subviewport.add_child(world_environment)
+
+
+## a clean private copy of the editor's daylight, with distance fog off so the
+## sky stays easy to see while designing.
+func _make_editor_environment() -> Environment:
+	var base_environment := load(
+		"res://assets/environments/act0_day_light.tres") as Environment
+	if base_environment == null:
+		base_environment = load(
+			"res://assets/environments/section_light.tres") as Environment
+	if base_environment == null:
+		return null
+	var environment := base_environment.duplicate() as Environment
+	if environment != null:
+		environment.fog_enabled = false
+	return environment
+
+
+## collects every WSKitSky node under a root.
+func _collect_kit_skies(parent: Node, skies: Array) -> void:
+	for child in parent.get_children():
+		if child is KitSky:
+			skies.append(child)
+		_collect_kit_skies(child, skies)
+
+
+## keeps the editor's Environment as the only active one and previews the
+## map's sky node in it.
+##
+## a KitSky inside the edited scene builds its own WorldEnvironment. the editor
+## suppresses that internal environment and takes the sky node's Environment
+## onto its own EditorEnvironment, so saving the scene never stores the editor
+## light and the viewport always shows the sky that will be played.
+func _adopt_editor_sky_environment() -> void:
+	if _editor_environment == null:
+		return
+	var chosen: KitSky = null
+	if _world != null and is_instance_valid(_world):
+		var skies: Array = []
+		_collect_kit_skies(_world, skies)
+		for raw_sky in skies:
+			var sky := raw_sky as KitSky
+			if sky == null or not is_instance_valid(sky):
+				continue
+			sky.take_environment()
+			if sky == _selected:
+				chosen = sky
+		if chosen == null:
+			for raw_sky in skies:
+				var sky := raw_sky as KitSky
+				if sky == null or not is_instance_valid(sky):
+					continue
+				if chosen == null \
+						or (chosen.skybox_path.is_empty() \
+						and not sky.skybox_path.is_empty()):
+					chosen = sky
+	var environment: Environment = null
+	if chosen != null:
+		environment = chosen.current_environment()
+	if environment == null:
+		environment = _make_editor_environment()
+	if environment != null:
+		_editor_environment.environment = environment
 
 
 ## the box that highlights the selected piece.
@@ -738,6 +793,7 @@ func _load_scene(path: String) -> bool:
 	_selected = null
 	_world = replacement
 	_subviewport.add_child(_world)
+	_adopt_editor_sky_environment()
 	_scene_path = resolved
 	_cloud_saved_path = resolved if resolved.begins_with(CLOUD_DIR) else ""
 	_cloud_name = resolved.get_file().get_basename()
@@ -849,7 +905,7 @@ func _build_hint_strip(root: Control) -> void:
 	root.add_child(hint_panel)
 
 	var hint := _label(
-		"LMB pick / drag gizmo   RMB look   WASD QE fly   Shift fast   type or use arrows",
+		"LMB pick / drag gizmo / marquee   RMB look   WASD QE fly   Shift fast   Ctrl+G group   Ctrl+A all",
 		HINT_FONT)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -868,6 +924,7 @@ func _build_panel(root: Control) -> void:
 	_editor_window.min_size = Vector2i(280, 300)
 	_editor_window.close_requested.connect(_on_editor_window_closed)
 	_editor_window.size_changed.connect(_sync_panel_window_height)
+	_editor_window.window_input.connect(_on_editor_window_input)
 	add_child(_editor_window)
 	_sync_panel_window_height.call_deferred()
 
@@ -1242,7 +1299,7 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	buttons.add_child(delete_button)
 	col.add_child(_note_label(
 		"arrows nudge, F focus, Home frame all, Ctrl+Z undo, Ctrl+Y redo, "
-		+ "Del remove, Ctrl+S save"))
+		+ "Del remove, Ctrl+D copy, Ctrl+G group, Ctrl+A select all, Ctrl+S save"))
 
 
 ## the block tab: pick a shape and drop a new box in the room.
@@ -1707,6 +1764,7 @@ func _group_selection() -> void:
 		return
 	var group := Node3D.new()
 	group.name = _unique_name("Group")
+	group.set_meta("ws_group", true)
 	_push_undo()
 	_world.add_child(group)
 	group.owner = _world
@@ -1722,12 +1780,25 @@ func _group_selection() -> void:
 	_set_status("grouped " + str(group.name))
 
 
+## true when a node is a designer group rather than a kit piece with its own
+## internal model children.
+func _is_group_node(node: Node3D) -> bool:
+	if node == null or not is_instance_valid(node):
+		return false
+	if node.has_meta("ws_group"):
+		return true
+	return node.get_script() == null and str(node.name).begins_with("Group")
+
+
 ## dissolves the selected group back into the world.
 func _ungroup_selection() -> void:
 	if _selected == null or _world == null:
 		return
+	if not _is_group_node(_selected):
+		_set_status("select a group to ungroup")
+		return
 	if _selected.get_child_count() == 0:
-		_set_status("selected piece has no children to ungroup")
+		_set_status("selected group is empty")
 		return
 	_push_undo()
 	var group := _selected
@@ -1739,6 +1810,7 @@ func _ungroup_selection() -> void:
 	group.queue_free()
 	_selected = null
 	_selection.clear()
+	_adopt_editor_sky_environment()
 	_update_selection_ui()
 	_refresh_explorer()
 	_mark_dirty()
@@ -1779,11 +1851,33 @@ func _save_selection_prefab() -> void:
 	if base.is_empty():
 		base = "prefab"
 	var path := "res://data/prefabs/" + base + ".tscn"
-	var copy := _selected.duplicate() as Node3D
+	var copy: Node3D = null
+	if _selection.size() > 1:
+		copy = Node3D.new()
+		copy.name = base
+		for raw_node in _selection:
+			var source := raw_node as Node3D
+			if source == null or not is_instance_valid(source):
+				continue
+			var child := source.duplicate() as Node3D
+			if child == null:
+				continue
+			child.name = str(source.name)
+			child.transform = source.transform
+			copy.add_child(child)
+			_set_owner_recursive(child, copy)
+		if copy.get_child_count() == 0:
+			copy.free()
+			_set_status("nothing to save as a prefab")
+			return
+	else:
+		copy = _selected.duplicate() as Node3D
 	if copy == null:
 		_set_status("could not duplicate the selection")
 		return
-	_set_owner_recursive(copy, copy)
+	if copy.get_parent() == null:
+		for child in copy.get_children():
+			_set_owner_recursive(child, copy)
 	var packed := PackedScene.new()
 	if packed.pack(copy) != OK:
 		copy.free()
@@ -1825,26 +1919,47 @@ func _stamp_prefab() -> void:
 
 
 func _toggle_selected_visibility() -> void:
-	if _selected == null:
+	if _selected == null or not is_instance_valid(_selected):
 		_set_status("select a piece first")
 		return
+	var source: Array = _selection if not _selection.is_empty() else [_selected]
+	var target := not _selected.visible
 	_push_undo()
-	_selected.visible = not _selected.visible
+	var changed := 0
+	for raw_node in source:
+		var node := raw_node as Node3D
+		if node == null or not is_instance_valid(node):
+			continue
+		node.visible = target
+		changed += 1
 	_mark_dirty()
 	_refresh_explorer()
-	_set_status("visibility toggled")
+	_set_status(("hid %d pieces" if not target else "showed %d pieces")
+		% changed)
 
 
 func _toggle_selected_lock() -> void:
-	if _selected == null:
+	if _selected == null or not is_instance_valid(_selected):
 		_set_status("select a piece first")
 		return
-	_push_undo()
+	var source: Array = _selection if not _selection.is_empty() else [_selected]
 	var locked := not bool(_selected.get_meta("ws_locked", false))
-	_selected.set_meta("ws_locked", locked)
+	_push_undo()
+	var changed := 0
+	for raw_node in source:
+		var node := raw_node as Node3D
+		if node == null or not is_instance_valid(node):
+			continue
+		node.set_meta("ws_locked", locked)
+		changed += 1
 	_mark_dirty()
 	_refresh_explorer()
-	_set_status("locked" if locked else "unlocked")
+	_update_selection_ui()
+	if changed == 1:
+		_set_status("locked" if locked else "unlocked")
+	else:
+		_set_status("%s %d pieces" % ["locked" if locked else "unlocked",
+			changed])
 
 
 func _on_explorer_selected(index: int) -> void:
@@ -2161,7 +2276,10 @@ func _update_selection_ui() -> void:
 		else:
 			_selected_label.text = "selected: %s" % selected_name
 	if _piece_label != null:
-		_piece_label.text = selected_name
+		if _selection.size() > 1:
+			_piece_label.text = "%d selected (%s)" % [_selection.size(), selected_name]
+		else:
+			_piece_label.text = selected_name
 	if _scene_label != null:
 		_scene_label.text = _scene_path.get_file() + (" *" if _dirty else "")
 	if _hud_title != null:
@@ -2421,6 +2539,8 @@ func _select(node: Node3D) -> void:
 	if node != null:
 		_selection.append(node)
 	_selected = node
+	if node is KitSky:
+		_adopt_editor_sky_environment()
 	if _gizmo != null:
 		_gizmo.visible = node != null
 	_update_selection_ui()
@@ -2440,6 +2560,8 @@ func _set_selection(nodes: Array) -> void:
 		_selected = null
 	else:
 		_selected = _selection[_selection.size() - 1] as Node3D
+	if _selected is KitSky:
+		_adopt_editor_sky_environment()
 	if _gizmo != null:
 		_gizmo.visible = _selected != null
 	_update_selection_ui()
@@ -2909,6 +3031,7 @@ func _restore_entry(entry: Dictionary) -> bool:
 	_selected = null
 	_world = replacement
 	_subviewport.add_child(_world)
+	_adopt_editor_sky_environment()
 	var selected_path := str(entry.get("selected", ""))
 	var restored: Node3D = null
 	if not selected_path.is_empty():
@@ -2919,23 +3042,45 @@ func _restore_entry(entry: Dictionary) -> bool:
 	return true
 
 
-## moves the selected piece by one grid step along a world axis.
+## moves every unlocked selected piece by one grid step along a world axis.
 func _nudge(direction: Vector3) -> void:
 	if _selected == null or not is_instance_valid(_selected):
 		return
-	if bool(_selected.get_meta("ws_locked", false)):
+	var source: Array = _selection if not _selection.is_empty() else [_selected]
+	var targets: Array = []
+	for raw_node in source:
+		var node := raw_node as Node3D
+		if node == null or not is_instance_valid(node):
+			continue
+		if bool(node.get_meta("ws_locked", false)):
+			continue
+		targets.append(node)
+	if targets.is_empty():
 		_set_status("that piece is locked")
 		return
-	var moved := _selected.global_position + direction * _snap_amount()
+	var anchor := targets[0] as Node3D
+	if targets.has(_selected):
+		anchor = _selected
+	var moved := anchor.global_position + direction * _snap_amount()
 	if _snap_enabled:
 		var step := Vector3.ONE * maxf(_snap_step, 0.01)
 		moved = moved.snapped(step)
+	var delta := moved - anchor.global_position
 	_push_undo()
-	_selected.global_position = moved
+	for raw_node in targets:
+		var node := raw_node as Node3D
+		if node == anchor:
+			node.global_position = moved
+		else:
+			node.global_position += delta
 	_mark_dirty()
 	_update_selection_ui()
+	_update_gizmo()
 	_refresh_point_markers()
-	_set_status("moved " + str(_selected.name) + " to " + str(moved))
+	if targets.size() == 1:
+		_set_status("moved " + str(anchor.name) + " to " + str(moved))
+	else:
+		_set_status("moved %d pieces" % targets.size())
 
 
 ## puts the editor camera in front of the selected piece.
@@ -2971,6 +3116,21 @@ func _focus_point(target: Vector3, radius: float) -> void:
 	var forward := -_camera.global_transform.basis.z
 	var distance := clampf(radius * 2.5, 3.0, 120.0)
 	_camera.global_position = target - forward * distance
+
+
+## selects every top-level piece in the room.
+func _select_all_pieces() -> void:
+	if _world == null:
+		return
+	var picked: Array = []
+	for child in _world.get_children():
+		if child is Node3D:
+			picked.append(child)
+	_set_selection(picked)
+	if picked.is_empty():
+		_set_status("the room is empty")
+	else:
+		_set_status("selected all %d pieces" % picked.size())
 
 
 ## frames every piece in the room.
@@ -3097,26 +3257,128 @@ func _current_recolor() -> Color:
 	return Color.WHITE
 
 
-func _apply_recolor(color: Color) -> void:
-	if _selected == null:
+## true when a piece has a tint or material colour the recolor field edits.
+func _can_recolor(piece: Node3D) -> bool:
+	return piece is KitBlock or piece is KitProp or piece is KitTerrain \
+		or piece is KitDecal or piece is KitParticles or piece is KitVehicle \
+		or piece is KitSkyActor
+
+
+## writes one colour onto any recolorable piece.
+func _apply_recolor_to(piece: Node3D, color: Color) -> void:
+	if piece == null or not is_instance_valid(piece):
 		return
-	if _selected is KitBlock:
-		var block := _selected as KitBlock
+	if piece is KitBlock:
+		var block := piece as KitBlock
 		block.texture_tint = color
 		if block.custom_material:
 			block.material_color = color
-	elif _selected is KitProp:
-		(_selected as KitProp).texture_tint = color
-	elif _selected is KitTerrain:
-		(_selected as KitTerrain).texture_tint = color
-	elif _selected is KitDecal:
-		(_selected as KitDecal).texture_tint = color
-	elif _selected is KitParticles:
-		(_selected as KitParticles).color = color
-	elif _selected is KitVehicle:
-		(_selected as KitVehicle).color = color
-	elif _selected is KitSkyActor:
-		(_selected as KitSkyActor).color = color
+	elif piece is KitProp:
+		(piece as KitProp).texture_tint = color
+	elif piece is KitTerrain:
+		(piece as KitTerrain).texture_tint = color
+	elif piece is KitDecal:
+		(piece as KitDecal).texture_tint = color
+	elif piece is KitParticles:
+		(piece as KitParticles).color = color
+	elif piece is KitVehicle:
+		(piece as KitVehicle).color = color
+	elif piece is KitSkyActor:
+		(piece as KitSkyActor).color = color
+
+
+func _apply_recolor(color: Color) -> void:
+	if _selected != null:
+		_apply_recolor_to(_selected, color)
+
+
+## the editable size of a piece, or zero when it has no size fields.
+func _piece_size(piece: Node3D) -> Vector3:
+	if piece == null or not is_instance_valid(piece):
+		return Vector3.ZERO
+	if piece is KitBlock:
+		return (piece as KitBlock).size
+	if piece is KitProp:
+		return (piece as KitProp).collision_size
+	if piece is KitTerrain:
+		return (piece as KitTerrain).size
+	if piece is KitLadder:
+		return (piece as KitLadder).size
+	if piece is KitVehicle:
+		return (piece as KitVehicle).size
+	if piece is KitDecal:
+		var decal_size := (piece as KitDecal).size
+		return Vector3(decal_size.x, decal_size.y, 0.0)
+	return Vector3.ZERO
+
+
+## multiplies a piece's size fields by a scale ratio, keeping valid minimums.
+func _scale_piece_size(piece: Node3D, ratio: Vector3) -> void:
+	if piece == null or not is_instance_valid(piece):
+		return
+	if ratio.is_equal_approx(Vector3.ONE):
+		return
+	if piece is KitBlock:
+		var block := piece as KitBlock
+		block.size = Vector3(
+			maxf(block.size.x * ratio.x, 0.05),
+			maxf(block.size.y * ratio.y, 0.05),
+			maxf(block.size.z * ratio.z, 0.05))
+	elif piece is KitProp:
+		var prop := piece as KitProp
+		prop.collision_size = Vector3(
+			maxf(prop.collision_size.x * ratio.x, 0.05),
+			maxf(prop.collision_size.y * ratio.y, 0.05),
+			maxf(prop.collision_size.z * ratio.z, 0.05))
+	elif piece is KitTerrain:
+		var terrain := piece as KitTerrain
+		terrain.size = Vector3(
+			maxf(terrain.size.x * ratio.x, 0.5),
+			maxf(terrain.size.y * ratio.y, 0.1),
+			maxf(terrain.size.z * ratio.z, 0.5))
+	elif piece is KitLadder:
+		var ladder := piece as KitLadder
+		ladder.size = Vector3(
+			maxf(ladder.size.x * ratio.x, 0.2),
+			maxf(ladder.size.y * ratio.y, 0.5),
+			maxf(ladder.size.z * ratio.z, 0.05))
+	elif piece is KitVehicle:
+		var vehicle := piece as KitVehicle
+		vehicle.size = Vector3(
+			maxf(vehicle.size.x * ratio.x, 0.2),
+			maxf(vehicle.size.y * ratio.y, 0.2),
+			maxf(vehicle.size.z * ratio.z, 0.2))
+	elif piece is KitDecal:
+		var decal := piece as KitDecal
+		decal.size = Vector2(
+			maxf(decal.size.x * ratio.x, 0.05),
+			maxf(decal.size.y * ratio.y, 0.05))
+
+
+## carries one piece's position, rotation and size edit to the rest of a
+## multi-selection around the active piece's old pivot.
+func _apply_multi_transform(old_pivot: Vector3, new_pivot: Vector3,
+		delta_rot: Basis, old_size: Vector3, new_size: Vector3) -> void:
+	if _world == null or _selection.size() <= 1:
+		return
+	var ratio := Vector3.ONE
+	for axis in 3:
+		if absf(old_size[axis]) > 0.0001:
+			ratio[axis] = new_size[axis] / old_size[axis]
+	for raw_node in _selection:
+		var node := raw_node as Node3D
+		if node == null or not is_instance_valid(node) or node == _selected:
+			continue
+		if bool(node.get_meta("ws_locked", false)):
+			continue
+		if not _world.is_ancestor_of(node):
+			continue
+		var old_global := node.global_transform
+		var offset := old_global.origin - old_pivot
+		node.global_transform = Transform3D(
+			delta_rot * old_global.basis,
+			new_pivot + delta_rot * offset)
+		_scale_piece_size(node, ratio)
 
 
 func _apply_transform() -> void:
@@ -3126,6 +3388,9 @@ func _apply_transform() -> void:
 	if bool(_selected.get_meta("ws_locked", false)):
 		_set_status("that piece is locked")
 		return
+	var old_pivot := _selected.global_position
+	var old_rotation := _selected.rotation_degrees
+	var old_size := _piece_size(_selected)
 	var current_color := _current_recolor()
 	var generic_color := _parse_color_edit(_piece_recolor_edit, current_color)
 	var recolor_changed := not generic_color.is_equal_approx(current_color)
@@ -3134,11 +3399,12 @@ func _apply_transform() -> void:
 		_parse_edit(_transform_edits.get("pos_x") as LineEdit, 0.0),
 		_parse_edit(_transform_edits.get("pos_y") as LineEdit, 0.0),
 		_parse_edit(_transform_edits.get("pos_z") as LineEdit, 0.0))
-	_selected.global_position = pos
-	_selected.rotation_degrees = Vector3(
+	var target_rotation := Vector3(
 		_parse_edit(_rot_edits.get("rot_x") as LineEdit, 0.0),
 		_parse_edit(_rot_edits.get("rot_y") as LineEdit, 0.0),
 		_parse_edit(_rot_edits.get("rot_z") as LineEdit, 0.0))
+	_selected.global_position = pos
+	_selected.rotation_degrees = target_rotation
 	if _selected is KitPoint or _selected is KitParticles \
 			or _selected is KitVehicle or _selected is KitSkyActor:
 		_selected.set("trigger_target", _piece_trigger_target_edit.text.strip_edges())
@@ -3283,8 +3549,23 @@ func _apply_transform() -> void:
 		var allowed: Array = POINT_KIND_PROPERTIES.get(_piece_kind_opt.selected, [])
 		for raw_name in allowed:
 			_apply_point_field(point, str(raw_name))
+	if _selection.size() > 1:
+		var delta_rotation := Basis.from_euler(
+			target_rotation * (PI / 180.0)) \
+			* Basis.from_euler(old_rotation * (PI / 180.0)).inverse()
+		_apply_multi_transform(old_pivot, pos, delta_rotation,
+			old_size, _piece_size(_selected))
 	if recolor_changed:
-		_apply_recolor(generic_color)
+		for raw_node in _selection:
+			var recolor_node := raw_node as Node3D
+			if recolor_node == null or not is_instance_valid(recolor_node):
+				continue
+			if bool(recolor_node.get_meta("ws_locked", false)):
+				continue
+			if _can_recolor(recolor_node):
+				_apply_recolor_to(recolor_node, generic_color)
+	if _selected is KitSky:
+		_adopt_editor_sky_environment()
 	_mark_dirty()
 	_update_selection_ui()
 	_refresh_point_markers()
@@ -3353,8 +3634,53 @@ func _delete_selected() -> void:
 		node.queue_free()
 		removed += 1
 	_set_selection([])
+	_adopt_editor_sky_environment()
 	_mark_dirty()
 	_set_status("deleted" if removed == 1 else "deleted %d pieces" % removed)
+
+
+## duplicates every unlocked piece in a multi-selection, keeping each copy
+## under the same parent and offsetting the copies together.
+func _duplicate_selection_group() -> void:
+	if _world == null:
+		return
+	var offset := _snap_amount()
+	var prepared: Array = []
+	for raw_node in _selection:
+		var source := raw_node as Node3D
+		if source == null or not is_instance_valid(source) or source == _world:
+			continue
+		if bool(source.get_meta("ws_locked", false)):
+			continue
+		var copy := source.duplicate() as Node3D
+		if copy == null:
+			continue
+		copy.name = _unique_name(str(source.name).get_slice("_", 0))
+		copy.transform = source.transform
+		copy.position.x += offset
+		var parent_node := source.get_parent()
+		if parent_node == null \
+				or (parent_node != _world and not _world.is_ancestor_of(parent_node)):
+			parent_node = _world
+		prepared.append({"copy": copy, "parent": parent_node})
+	if prepared.is_empty():
+		_set_status("nothing to duplicate")
+		return
+	_push_undo()
+	var copies: Array = []
+	for raw_entry in prepared:
+		var entry: Dictionary = raw_entry
+		var copy := entry.get("copy") as Node3D
+		var parent_node := entry.get("parent") as Node
+		if copy == null or parent_node == null:
+			continue
+		parent_node.add_child(copy)
+		_set_owner_recursive(copy, _world)
+		copies.append(copy)
+	_adopt_editor_sky_environment()
+	_set_selection(copies)
+	_mark_dirty()
+	_set_status("duplicated %d pieces" % copies.size())
 
 
 ## duplicates the selected piece, its transform and every property it carries.
@@ -3363,6 +3689,9 @@ func _duplicate_selected() -> void:
 		_set_status("select a piece first")
 		return
 	if _world == null:
+		return
+	if _selection.size() > 1:
+		_duplicate_selection_group()
 		return
 	var copy: Node3D = null
 	if _selected is KitBlock:
@@ -3477,6 +3806,7 @@ func _duplicate_selected() -> void:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
 		new_sky.name = _unique_name("Sky")
+		new_sky.supplies_environment = false
 		new_sky.set("mode", int(sky.mode))
 		new_sky.sky_top_color = sky.sky_top_color
 		new_sky.sky_horizon_color = sky.sky_horizon_color
@@ -3529,13 +3859,24 @@ func _duplicate_selected() -> void:
 		new_vehicle.trigger_value = vehicle.trigger_value
 		copy = new_vehicle
 	if copy == null:
+		copy = _selected.duplicate() as Node3D
+		if copy != null:
+			copy.name = _unique_name(str(_selected.name).get_slice("_", 0))
+	if copy == null:
 		_set_status("this piece cannot be copied")
 		return
+	if copy is KitSky:
+		(copy as KitSky).supplies_environment = false
 	copy.transform = _selected.transform
 	copy.position.x += _snap_amount()
+	var parent_node := _selected.get_parent()
+	if parent_node == null \
+			or (parent_node != _world and not _world.is_ancestor_of(parent_node)):
+		parent_node = _world
 	_push_undo()
-	_world.add_child(copy)
-	copy.owner = _world
+	parent_node.add_child(copy)
+	_set_owner_recursive(copy, _world)
+	_adopt_editor_sky_environment()
 	_select(copy)
 	_mark_dirty()
 	_set_status("duplicated " + str(copy.name))
@@ -3736,11 +4077,13 @@ func _add_sky() -> void:
 		return
 	var sky := KitSky.new()
 	sky.name = _unique_name("Sky")
+	sky.supplies_environment = false
 	if _sky_mode_opt != null:
 		sky.set("mode", _sky_mode_opt.selected)
 	_push_undo()
 	_world.add_child(sky)
 	sky.owner = _world
+	_adopt_editor_sky_environment()
 	_select(sky)
 	_mark_dirty()
 	_set_status("added " + str(sky.name))
@@ -3843,31 +4186,19 @@ func _apply_skybox_to_world(path: String) -> void:
 	if sky == null:
 		sky = KitSky.new()
 		sky.name = _unique_name("Sky")
+		sky.supplies_environment = false
 		_world.add_child(sky)
 		sky.owner = _world
+	elif sky.supplies_environment:
+		sky.supplies_environment = false
 	sky.skybox_path = path
-	_show_skybox_in_editor(path)
+	_adopt_editor_sky_environment()
 	if not _selection.has(sky):
 		_select(sky)
+	else:
+		_update_selection_ui()
 	_mark_dirty()
 	_set_status("applied skybox " + path.get_file())
-
-
-## puts the saved sky into the editor's own environment so the change shows
-## immediately without waiting for the scene to reload.
-func _show_skybox_in_editor(path: String) -> void:
-	if _editor_environment == null:
-		return
-	var loaded := ResourceLoader.load(path, "",
-		ResourceLoader.CACHE_MODE_IGNORE)
-	if not (loaded is Sky):
-		return
-	var environment: Environment = _editor_environment.environment
-	if environment == null:
-		environment = Environment.new()
-		_editor_environment.environment = environment
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = loaded as Sky
 
 
 ## opens the panorama picker for the selected sky.
@@ -4605,6 +4936,7 @@ func _new_scene() -> void:
 	_selected = null
 	_world = root
 	_subviewport.add_child(_world)
+	_adopt_editor_sky_environment()
 	_cloud_name = _next_cloud_name()
 	_cloud_saved_path = ""
 	_scene_path = CLOUD_DIR.path_join(_cloud_name + ".tscn")
@@ -4667,9 +4999,45 @@ func _commit_snap_step() -> void:
 
 
 ## true when a text field currently has the keyboard focus.
+##
+## the panel lives in its own window, so its viewport has to be checked as
+## well as the main view. without this, typing WASD in a panel field would fly
+## the editor camera behind the panel.
 func _editing_field() -> bool:
 	var focus := get_viewport().gui_get_focus_owner()
-	return focus is LineEdit or focus is TextEdit
+	if focus is LineEdit or focus is TextEdit:
+		return true
+	if _editor_window != null:
+		var panel_focus := _editor_window.gui_get_focus_owner()
+		if panel_focus is LineEdit or panel_focus is TextEdit:
+			return true
+	return false
+
+
+## true when the separate editor panel window currently owns the keyboard.
+func _panel_has_focus() -> bool:
+	return _editor_window != null and _editor_window.visible \
+		and _editor_window.has_focus()
+
+
+## routes keyboard shortcuts typed while the panel window has focus.
+##
+## the main view's _unhandled_input does not see events aimed at the separate
+## panel window, so undo, save, duplicate, delete and the other shortcuts are
+## handled here too.
+func _on_editor_window_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.physical_keycode == KEY_ESCAPE:
+		if _editing_field() and _editor_window != null:
+			_editor_window.gui_release_focus()
+			_editor_window.set_input_as_handled()
+		return
+	if _editing_field():
+		return
+	if _handle_shortcut(key) and _editor_window != null:
+		_editor_window.set_input_as_handled()
 
 
 ## saves the scene and writes the section data beside it.
@@ -4773,9 +5141,9 @@ func _pick_at(screen_pos: Vector2) -> void:
 func _process(delta: float) -> void:
 	if _camera == null:
 		return
-	# typing in a panel field must not fly the camera around.
-	var focus := get_viewport().gui_get_focus_owner()
-	if focus is LineEdit or focus is TextEdit:
+	# typing in a panel field, or working in the separate panel window, must
+	# not fly the camera around.
+	if _editing_field() or _panel_has_focus():
 		_update_gizmo()
 		return
 	var move := Vector3.ZERO
@@ -4890,7 +5258,19 @@ func _handle_shortcut(key: InputEventKey) -> bool:
 				_duplicate_selected()
 				return true
 			KEY_S:
-				_save_scene()
+				if key.shift_pressed:
+					_open_save_as_dialog()
+				else:
+					_save_scene()
+				return true
+			KEY_G:
+				if key.shift_pressed:
+					_ungroup_selection()
+				else:
+					_group_selection()
+				return true
+			KEY_A:
+				_select_all_pieces()
 				return true
 		return false
 	match code:

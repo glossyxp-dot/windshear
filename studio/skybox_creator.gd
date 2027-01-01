@@ -493,6 +493,7 @@ func _build_ui() -> void:
 	_window.min_size = Vector2i(280, 300)
 	_window.close_requested.connect(_on_window_closed)
 	_window.size_changed.connect(_sync_panel_window_height)
+	_window.window_input.connect(_on_window_input)
 	add_child(_window)
 	_sync_panel_window_height.call_deferred()
 
@@ -1591,11 +1592,60 @@ func _set_status(message: String) -> void:
 		_status.tooltip_text = message
 
 
+## true when a text field in either window has the keyboard focus.
+func _editing_field() -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit:
+		return true
+	if _window != null:
+		var panel_focus := _window.gui_get_focus_owner()
+		if panel_focus is LineEdit or panel_focus is TextEdit:
+			return true
+	return false
+
+
+## true when the separate panel window owns the keyboard.
+func _panel_has_focus() -> bool:
+	return _window != null and _window.visible and _window.has_focus()
+
+
+## routes undo, redo and delete typed while the panel window has focus.
+func _on_window_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.physical_keycode == KEY_ESCAPE:
+		if _editing_field() and _window != null:
+			_window.gui_release_focus()
+			_window.set_input_as_handled()
+		return
+	if _editing_field():
+		return
+	var code := key.physical_keycode
+	if code == 0:
+		code = key.keycode
+	var handled := false
+	if key.ctrl_pressed:
+		if code == KEY_Z:
+			if key.shift_pressed:
+				_redo_sky()
+			else:
+				_undo_sky()
+			handled = true
+		elif code == KEY_Y:
+			_redo_sky()
+			handled = true
+	elif code == KEY_DELETE:
+		_remove_element()
+		handled = true
+	if handled and _window != null:
+		_window.set_input_as_handled()
+
+
 func _process(delta: float) -> void:
 	if _camera == null:
 		return
-	var focus := get_viewport().gui_get_focus_owner()
-	if not (focus is LineEdit or focus is TextEdit):
+	if not _editing_field() and not _panel_has_focus():
 		var move := Vector3.ZERO
 		if Input.is_key_pressed(KEY_W):
 			move.z += 1.0
