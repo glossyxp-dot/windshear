@@ -485,13 +485,6 @@ func _build_ui() -> void:
 	add_child(_window)
 	_sync_panel_window_height.call_deferred()
 
-
-func _sync_panel_window_height() -> void:
-	if _window == null:
-		return
-	_window.content_scale_size = Vector2i(
-		int(PANEL_WIDTH), maxi(270, int(round(_window.size.y * 0.5))))
-
 	var panel_root := Control.new()
 	panel_root.name = "PanelRoot"
 	panel_root.theme = _theme
@@ -655,6 +648,13 @@ func _sync_panel_window_height() -> void:
 	column.add_child(_note_label("WASD QE move   right-drag look"))
 	_status = _note_label("")
 	column.add_child(_status)
+
+
+func _sync_panel_window_height() -> void:
+	if _window == null:
+		return
+	_window.content_scale_size = Vector2i(
+		int(PANEL_WIDTH), maxi(270, int(round(_window.size.y * 0.5))))
 
 
 func _label(text: String, font_size: int = PANEL_FONT) -> Label:

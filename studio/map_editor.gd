@@ -840,13 +840,6 @@ func _build_panel(root: Control) -> void:
 	add_child(_editor_window)
 	_sync_panel_window_height.call_deferred()
 
-
-func _sync_panel_window_height() -> void:
-	if _editor_window == null:
-		return
-	_editor_window.content_scale_size = Vector2i(
-		int(PANEL_WIDTH), maxi(270, int(round(_editor_window.size.y * 0.5))))
-
 	var panel_root := Control.new()
 	panel_root.name = "PanelRoot"
 	panel_root.theme = _theme
@@ -953,6 +946,13 @@ func _sync_panel_window_height() -> void:
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.clip_text = true
 	column.add_child(_status)
+
+
+func _sync_panel_window_height() -> void:
+	if _editor_window == null:
+		return
+	_editor_window.content_scale_size = Vector2i(
+		int(PANEL_WIDTH), maxi(270, int(round(_editor_window.size.y * 0.5))))
 
 
 ## the selected piece tab: its transform, properties, apply, duplicate and
