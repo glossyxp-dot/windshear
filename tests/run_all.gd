@@ -18,10 +18,10 @@
 ##
 ## godot --headless --path . res://tests/run_all.tscn
 ##
-## 851 checks in thirteen suites
+## 866 checks in fourteen suites
 ##
 ## the suites cover the things that break a speed game. frame-exact movement.
-## camera behaviour. the performance budget. the code policy.
+## camera behaviour. the performance budget. the code policy. the actors.
 ##
 ## a "does the node exist" test would not catch a one-frame coyote time bug. that
 ## is the bug that ruins a speedrun.
@@ -53,6 +53,7 @@ const SCENE_SUITES := [
 	preload("res://tests/test_level_tools.gd"),
 	preload("res://tests/test_fps_view.gd"),
 	preload("res://tests/test_sandbox.gd"),
+	preload("res://tests/test_actors.gd"),
 ]
 
 

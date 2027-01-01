@@ -131,6 +131,7 @@ static func add_workspace_bar(root: Node, current: String) -> CanvasLayer:
 		["Play", "res://studio/studio.tscn"],
 		["Character", "res://studio/character_editor.tscn"],
 		["Skybox", "res://studio/skybox_creator.tscn"],
+		["Actors", "res://studio/actor_creator.tscn"],
 	]
 	for item in destinations:
 		var button := Button.new()
