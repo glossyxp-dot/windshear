@@ -141,6 +141,7 @@ var _marquee_active := false
 var _marquee_start := Vector2.ZERO
 var _marquee_current := Vector2.ZERO
 var _marquee_moved := false
+var _marquee_additive := false
 var _drag_start_transforms: Array = []
 var _gizmo: MeshInstance3D
 var _transform_gizmo: Node3D
@@ -202,6 +203,8 @@ var _piece_ramp_edit: LineEdit
 var _piece_steps_edit: LineEdit
 var _piece_recolor_rows: Array = []
 var _piece_recolor_edit: LineEdit
+var _piece_name_edit: LineEdit
+var _piece_name_row: Control
 var _piece_mat_enable_btn: Button
 var _piece_mat_color_edit: LineEdit
 var _piece_mat_rough_edit: LineEdit
@@ -394,7 +397,8 @@ func _ready() -> void:
 	_refresh_skybox_list()
 	_refresh_explorer()
 	StudioWidgets.add_workspace_bar(self, "Map")
-	add_child(ToolSplash.new())
+	if StudioWidgets.wants_splash():
+		add_child(ToolSplash.new())
 	_set_status("editing " + _scene_path.get_file())
 	if not FileAccess.file_exists("user://ws_tutorial_done"):
 		_start_tutorial.call_deferred()
@@ -1058,6 +1062,12 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	top_row.add_child(_piece_label)
 
+	_piece_name_edit = _labeled_field_row(col, "name", "", 0.0)
+	_piece_name_row = _row_of(_piece_name_edit)
+	_piece_name_edit.tooltip_text = "rename the selected piece (Enter commits)"
+	_piece_name_edit.text_submitted.connect(func(_text: String) -> void:
+		_apply_piece_name())
+
 	col.add_child(_labeled_row("pos",
 		_make_triple(_transform_edits, "pos", 0.0, FIELD_STEP)))
 	col.add_child(_labeled_row("rot",
@@ -1203,6 +1213,10 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_decal_opacity_edit = _labeled_field_row(col, "opacity", "1.00", 0.05)
 	_piece_decal_rows.append(_row_of(_piece_decal_opacity_edit))
 
+	_sky_mode_opt = _make_option(["procedural", "panorama", "cubemap"])
+	var sky_mode_row := _labeled_row("mode", _sky_mode_opt)
+	col.add_child(sky_mode_row)
+	_piece_sky_rows.append(sky_mode_row)
 	_piece_sky_top_edit = _labeled_field_row(col, "top", "618fbf", 0.0)
 	_piece_sky_rows.append(_row_of(_piece_sky_top_edit))
 	_piece_sky_horizon_edit = _labeled_field_row(col, "horizon", "c7d1db", 0.0)
@@ -1409,6 +1423,7 @@ func _build_sky_group(col: VBoxContainer) -> void:
 	_skybox_opt = _make_option(["none"])
 	col.add_child(_labeled_row("skybox", _skybox_opt))
 	col.add_child(_button("apply skybox", _apply_skybox_choice))
+	col.add_child(_button("clear saved skybox", _clear_skybox_source))
 	col.add_child(_button("refresh library", _refresh_skybox_list))
 	col.add_child(_button("add blank sky", _add_sky))
 	col.add_child(_button("sky panorama...", _open_sky_texture_dialog))
@@ -1460,6 +1475,7 @@ func _play_here() -> void:
 		Engine.set_meta("ws_play_map", _scene_path)
 	Engine.set_meta("ws_play_here", _camera.global_transform if _camera != null
 		else Transform3D.IDENTITY)
+	StudioWidgets.skip_next_splash()
 	get_tree().change_scene_to_file("res://studio/studio.tscn")
 
 
@@ -1778,6 +1794,14 @@ func _group_selection() -> void:
 	_mark_dirty()
 	_refresh_explorer()
 	_set_status("grouped " + str(group.name))
+
+
+## true when a node is one of the editable kit pieces.
+func _is_kit_piece_node(node: Node) -> bool:
+	return node is KitBlock or node is KitProp or node is KitTerrain \
+		or node is KitPoint or node is KitParticles or node is KitDecal \
+		or node is KitLadder or node is KitVehicle or node is KitSkyActor \
+		or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -2270,6 +2294,10 @@ func _update_selection_ui() -> void:
 	var selected_name := "none"
 	if has_selection:
 		selected_name = str(_selected.name)
+	if _piece_name_row != null:
+		_piece_name_row.visible = has_selection and _selected != _world
+	if _piece_name_edit != null and not _piece_name_edit.has_focus():
+		_piece_name_edit.text = selected_name if has_selection and _selected != _world else ""
 	if _selected_label != null:
 		if _selection.size() > 1:
 			_selected_label.text = "selected: %d pieces" % _selection.size()
@@ -2464,6 +2492,11 @@ func _update_selection_ui() -> void:
 		_piece_decal_opacity_edit.text = "%.2f" % decal.opacity
 	elif is_sky:
 		var sky: KitSky = _selected as KitSky
+		if _sky_mode_opt != null:
+			_sky_mode_opt.select(clampi(int(sky.mode), 0, 2))
+		if _skybox_opt != null and not _skybox_paths.is_empty():
+			var sky_index := _skybox_paths.find(sky.skybox_path)
+			_skybox_opt.select(sky_index if sky_index >= 0 else 0)
 		_piece_sky_top_edit.text = sky.sky_top_color.to_html(false)
 		_piece_sky_horizon_edit.text = sky.sky_horizon_color.to_html(false)
 		_piece_sky_ground_edit.text = sky.ground_bottom_color.to_html(false)
@@ -2549,6 +2582,33 @@ func _select(node: Node3D) -> void:
 	_update_gizmo()
 
 
+## toggles one piece in the current selection (Ctrl/Shift-click).
+func _additive_pick(node: Node3D) -> void:
+	if node == null or not is_instance_valid(node) or node == _world:
+		return
+	var picked: Array = _selection.duplicate()
+	if picked.has(node):
+		picked.erase(node)
+	else:
+		picked.append(node)
+	_set_selection(picked)
+	if _selection.is_empty():
+		_set_status("nothing selected")
+	elif _selection.size() == 1:
+		_set_status("selected " + str(_selected.name))
+	else:
+		_set_status("selected %d pieces" % _selection.size())
+
+
+## selects a picked piece, either replacing or extending the selection.
+func _choose_picked(node: Node3D, additive: bool) -> void:
+	if additive:
+		_additive_pick(node)
+		return
+	_select(node)
+	_set_status("selected " + str(node.name))
+
+
 ## replaces the selection with a list of pieces.
 func _set_selection(nodes: Array) -> void:
 	_selection.clear()
@@ -2595,8 +2655,25 @@ func _update_marquee_rect() -> void:
 	_marquee_rect.visible = true
 
 
+## collects the pieces a marquee can pick, descending into designer groups.
+func _collect_marquee_pieces(parent: Node, found: Array) -> void:
+	for child in parent.get_children():
+		if not (child is Node3D) or child == _world:
+			continue
+		var piece := child as Node3D
+		if _is_kit_piece_node(piece):
+			found.append(piece)
+		elif _is_group_node(piece):
+			var before := found.size()
+			_collect_marquee_pieces(piece, found)
+			if found.size() == before:
+				found.append(piece)
+		else:
+			found.append(piece)
+
+
 ## selects every piece whose centre lies inside the marquee rectangle.
-func _finish_marquee() -> void:
+func _finish_marquee(additive: bool = false) -> void:
 	if _world == null or _camera == null:
 		return
 	var a := _viewport_to_container(_marquee_start)
@@ -2604,22 +2681,32 @@ func _finish_marquee() -> void:
 	var rect := Rect2(
 		Vector2(minf(a.x, b.x), minf(a.y, b.y)),
 		Vector2(absf(b.x - a.x), absf(b.y - a.y)))
+	var candidates: Array = []
+	_collect_marquee_pieces(_world, candidates)
 	var picked: Array = []
-	for child in _world.get_children():
-		if not (child is Node3D) or child == _world:
+	for raw_piece in candidates:
+		var piece := raw_piece as Node3D
+		if piece == null or not is_instance_valid(piece):
 			continue
-		var piece := child as Node3D
+		if not piece.is_visible_in_tree():
+			continue
 		if _camera.is_position_behind(piece.global_position):
 			continue
 		var screen := _viewport_to_container(
 			_camera.unproject_position(piece.global_position))
 		if rect.has_point(screen):
 			picked.append(piece)
+	if additive:
+		var combined: Array = _selection.duplicate()
+		for raw_piece in picked:
+			if not combined.has(raw_piece):
+				combined.append(raw_piece)
+		picked = combined
 	_set_selection(picked)
-	if picked.is_empty():
+	if _selection.is_empty():
 		_set_status("nothing selected")
 	else:
-		_set_status("selected %d pieces" % picked.size())
+		_set_status("selected %d pieces" % _selection.size())
 
 
 ## keeps the highlight box and the transform gizmo around the selected piece.
@@ -2942,6 +3029,7 @@ func _exit_tree() -> void:
 
 func _go_home() -> void:
 	_autosave_cloud()
+	StudioWidgets.skip_next_splash()
 	get_tree().change_scene_to_file("res://studio/map_home.tscn")
 
 
@@ -3497,6 +3585,8 @@ func _apply_transform() -> void:
 		actor.jet_model_scale = _parse_edit(_piece_actor_mscale_edit, 1.0)
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
+		if _sky_mode_opt != null:
+			sky.set("mode", _sky_mode_opt.selected)
 		sky.sky_top_color = _parse_color_edit(_piece_sky_top_edit, sky.sky_top_color)
 		sky.sky_horizon_color = _parse_color_edit(_piece_sky_horizon_edit,
 			sky.sky_horizon_color)
@@ -3570,6 +3660,42 @@ func _apply_transform() -> void:
 	_update_selection_ui()
 	_refresh_point_markers()
 	_set_status("applied transform")
+
+
+## renames the selected piece, keeping the name unique among its siblings.
+func _apply_piece_name() -> void:
+	if _selected == null or not is_instance_valid(_selected) or _selected == _world:
+		_set_status("select a piece first")
+		return
+	if _piece_name_edit == null:
+		return
+	var requested := _piece_name_edit.text.strip_edges().validate_node_name()
+	if requested.is_empty():
+		_piece_name_edit.text = str(_selected.name)
+		_set_status("enter a piece name")
+		return
+	if requested == str(_selected.name):
+		return
+	if bool(_selected.get_meta("ws_locked", false)):
+		_piece_name_edit.text = str(_selected.name)
+		_set_status("that piece is locked")
+		return
+	var parent := _selected.get_parent()
+	var final_name := requested
+	if parent != null:
+		var suffix := 2
+		while parent.has_node(NodePath(final_name)) \
+				and parent.get_node(NodePath(final_name)) != _selected:
+			final_name = "%s_%d" % [requested, suffix]
+			suffix += 1
+	_push_undo()
+	_selected.name = final_name
+	_piece_name_edit.text = final_name
+	_mark_dirty()
+	_refresh_explorer()
+	_refresh_point_markers()
+	_update_selection_ui()
+	_set_status("renamed to " + final_name)
 
 
 ## reads a hex colour out of a text field, or returns the fallback.
@@ -4104,15 +4230,21 @@ func _refresh_skybox_list() -> void:
 	_skybox_opt.add_item("none")
 	_skybox_paths.append("")
 	var dir := DirAccess.open("res://data/skyboxes")
-	if dir == null:
-		return
-	for raw_file in dir.get_files():
-		var file_name := str(raw_file)
-		if not file_name.ends_with(".tres"):
-			continue
-		var path := "res://data/skyboxes/" + file_name
-		_skybox_opt.add_item(file_name.get_basename())
-		_skybox_paths.append(path)
+	if dir != null:
+		var files: Array = Array(dir.get_files())
+		files.sort()
+		for raw_file in files:
+			var file_name := str(raw_file)
+			if not file_name.ends_with(".tres"):
+				continue
+			var path := "res://data/skyboxes/" + file_name
+			_skybox_opt.add_item(file_name.get_basename())
+			_skybox_paths.append(path)
+	if _selected is KitSky:
+		var selected_path := (_selected as KitSky).skybox_path
+		var index := _skybox_paths.find(selected_path)
+		if index >= 0:
+			_skybox_opt.select(index)
 
 
 ## applies the skybox picked in the library dropdown.
@@ -4170,6 +4302,34 @@ func _create_skybox_from_image(source: String) -> void:
 	_set_status("saved skybox " + target.get_file())
 
 
+## clears the saved skybox choice from every sky node in the room.
+func _clear_skybox_source() -> void:
+	if _world == null:
+		return
+	var skies: Array = []
+	_collect_kit_skies(_world, skies)
+	var changed := false
+	for raw_sky in skies:
+		var sky := raw_sky as KitSky
+		if sky == null or not is_instance_valid(sky):
+			continue
+		if sky.skybox_path.is_empty():
+			continue
+		if not changed:
+			_push_undo()
+			changed = true
+		sky.skybox_path = ""
+	if _skybox_opt != null and _skybox_opt.item_count > 0:
+		_skybox_opt.select(0)
+	if not changed:
+		_set_status("this room uses no saved skybox")
+		return
+	_adopt_editor_sky_environment()
+	_mark_dirty()
+	_update_selection_ui()
+	_set_status("cleared saved skybox")
+
+
 ## puts a saved skybox resource on the room's sky node.
 func _apply_skybox_to_world(path: String) -> void:
 	if _world == null:
@@ -4177,11 +4337,21 @@ func _apply_skybox_to_world(path: String) -> void:
 	if not ResourceLoader.exists(path):
 		_set_status("could not find " + path.get_file())
 		return
+	if Surface.load_usable_sky(path) == null:
+		_set_status("skybox %s is broken or missing its picture"
+			% path.get_file().get_basename())
+		return
 	var sky: KitSky = null
-	for child in _world.get_children():
-		if child is KitSky:
-			sky = child as KitSky
-			break
+	if _selected is KitSky and is_instance_valid(_selected) \
+			and _world.is_ancestor_of(_selected):
+		sky = _selected as KitSky
+	if sky == null:
+		var skies: Array = []
+		_collect_kit_skies(_world, skies)
+		for raw_sky in skies:
+			sky = raw_sky as KitSky
+			if sky != null:
+				break
 	_push_undo()
 	if sky == null:
 		sky = KitSky.new()
@@ -4773,6 +4943,9 @@ func _set_piece_texture(path: String) -> void:
 		var sky := _selected as KitSky
 		sky.texture_path = path
 		if not path.is_empty():
+			# a panorama texture replaces the saved skybox resource, otherwise
+			# the saved resource would keep taking priority over the picture.
+			sky.skybox_path = ""
 			sky.set("mode", 1)
 
 
@@ -5064,11 +5237,13 @@ func _pick() -> void:
 	if _camera == null:
 		return
 	var mouse := _container_mouse()
+	var additive := Input.is_key_pressed(KEY_CTRL) \
+		or Input.is_key_pressed(KEY_SHIFT)
 	if _viewport_rect().has_point(mouse):
-		_pick_at(_viewport_mouse())
+		_pick_at(_viewport_mouse(), additive)
 		return
 	var center := Vector2(_subviewport.size) * 0.5
-	_pick_at(center)
+	_pick_at(center, additive)
 
 
 ## the part of the screen the 3D view occupies.
@@ -5080,7 +5255,7 @@ func _viewport_rect() -> Rect2:
 
 
 ## selects whatever is under a screen position.
-func _pick_at(screen_pos: Vector2) -> void:
+func _pick_at(screen_pos: Vector2, additive: bool = false) -> void:
 	var from := _camera.project_ray_origin(screen_pos)
 	var direction := _camera.project_ray_normal(screen_pos)
 	var space := _editor_space()
@@ -5098,8 +5273,7 @@ func _pick_at(screen_pos: Vector2) -> void:
 		while node != null:
 			if node is KitBlock or node is KitProp or node is KitTerrain \
 					or node is KitVehicle or node is KitDecal:
-				_select(node as Node3D)
-				_set_status("selected " + str(node.name))
+				_choose_picked(node as Node3D, additive)
 				return
 			if node == _world:
 				break
@@ -5109,12 +5283,14 @@ func _pick_at(screen_pos: Vector2) -> void:
 	var nearest: Node3D = null
 	var nearest_score := 1e9
 	if _world != null:
-		for child in _world.get_children():
-			if not (child is KitPoint) and not (child is KitParticles) \
-					and not (child is KitLadder) and not (child is KitDecal) \
-					and not (child is KitSkyActor):
+		var markers: Array = []
+		_collect_marker_candidates(_world, markers)
+		for raw_marker in markers:
+			var point := raw_marker as Node3D
+			if point == null or not is_instance_valid(point):
 				continue
-			var point := child as Node3D
+			if not point.is_visible_in_tree():
+				continue
 			if _camera.is_position_behind(point.global_position):
 				continue
 			var point_ray_distance := from.distance_to(point.global_position)
@@ -5122,20 +5298,29 @@ func _pick_at(screen_pos: Vector2) -> void:
 				continue
 			var on_screen := _camera.unproject_position(point.global_position)
 			var px := on_screen.distance_to(screen_pos)
-			var tolerance := 140.0 if child is KitSkyActor else 12.0
+			var tolerance := 140.0 if point is KitSkyActor else 12.0
 			var score := px / tolerance
 			if score < 1.0 and score < nearest_score:
 				nearest_score = score
 				nearest = point
 	if nearest != null:
 		_last_pick = nearest.global_position
-		_select(nearest)
-		_set_status("selected " + str(nearest.name))
+		_choose_picked(nearest, additive)
 		return
 	if hit.is_empty():
 		_set_status("nothing under the mouse")
 	else:
 		_set_status("that is not a piece")
+
+
+## collects point, fx, ladder, decal and sky-actor markers anywhere in the room.
+func _collect_marker_candidates(parent: Node, found: Array) -> void:
+	for child in parent.get_children():
+		if child is KitPoint or child is KitParticles or child is KitLadder \
+				or child is KitDecal or child is KitSkyActor:
+			found.append(child)
+		elif child is Node3D and not _is_kit_piece_node(child):
+			_collect_marker_candidates(child, found)
 
 
 func _process(delta: float) -> void:
@@ -5202,6 +5387,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_marquee_start = _viewport_mouse()
 					_marquee_current = _marquee_start
 					_marquee_moved = false
+					_marquee_additive = button.ctrl_pressed or button.shift_pressed
 					if _marquee_rect != null:
 						_marquee_rect.visible = false
 			elif _gizmo_dragging:
@@ -5211,7 +5397,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if _marquee_rect != null:
 					_marquee_rect.visible = false
 				if _marquee_moved:
-					_finish_marquee()
+					_finish_marquee(_marquee_additive)
 				else:
 					get_viewport().gui_release_focus()
 					_pick()

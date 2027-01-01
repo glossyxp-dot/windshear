@@ -95,6 +95,22 @@ static func bind_scrub(edit: LineEdit) -> void:
 		edit.accept_event())
 
 
+## marks the next workspace switch as a transition inside the studio, so the
+## destination skips the startup splash card.
+static func skip_next_splash() -> void:
+	Engine.set_meta("ws_skip_splash", true)
+
+
+## true when the opening workspace should show the startup splash card.
+##
+## reads and clears the transition marker so it applies to exactly one scene.
+static func wants_splash() -> bool:
+	if Engine.has_meta("ws_skip_splash"):
+		Engine.remove_meta("ws_skip_splash")
+		return false
+	return true
+
+
 ## adds the shared top-left workspace bar to any tool. clicking a mode swaps
 ## to that tool's scene, keeping the same visual language everywhere.
 static func add_workspace_bar(root: Node, current: String) -> CanvasLayer:
@@ -126,6 +142,7 @@ static func add_workspace_bar(root: Node, current: String) -> CanvasLayer:
 		var target := str(item[1])
 		button.pressed.connect(func() -> void:
 			if root.is_inside_tree():
+				skip_next_splash()
 				root.get_tree().change_scene_to_file(target))
 		row.add_child(button)
 	return layer

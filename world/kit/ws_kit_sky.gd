@@ -146,10 +146,9 @@ func _refresh() -> void:
 
 	var sky: Sky = null
 	if not skybox_path.is_empty():
-		var loaded: Resource = ResourceLoader.load(skybox_path, "",
-			ResourceLoader.CACHE_MODE_IGNORE)
-		if loaded is Sky:
-			sky = loaded as Sky
+		# reject a saved skybox whose picture went missing; fall through to
+		# the procedural gradient instead of rendering a black backdrop.
+		sky = Surface.load_usable_sky(skybox_path)
 	if sky == null:
 		sky = Sky.new()
 	if sky.sky_material == null:
@@ -159,11 +158,11 @@ func _refresh() -> void:
 				sky.sky_material = cube_material
 		if sky.sky_material == null and mode == Mode.PANORAMA \
 				and not texture_path.is_empty():
-			var material := PanoramaSkyMaterial.new()
 			var texture := Surface.load_texture_file(texture_path, texture_resolution)
 			if texture != null:
+				var material := PanoramaSkyMaterial.new()
 				material.panorama = texture
-			sky.sky_material = material
+				sky.sky_material = material
 		if sky.sky_material == null:
 			var gradient := ProceduralSkyMaterial.new()
 			gradient.sky_top_color = sky_top_color

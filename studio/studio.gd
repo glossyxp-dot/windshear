@@ -83,8 +83,10 @@ const KitDecal := preload("res://world/kit/ws_kit_decal.gd")
 const KitVehicle := preload("res://world/kit/ws_kit_vehicle.gd")
 const KitSkyActor := preload("res://world/kit/ws_kit_sky_actor.gd")
 const KitSky := preload("res://world/kit/ws_kit_sky.gd")
+## the surface helper, for validating saved skybox resources.
+const Surface := preload("res://addons/windshear/render/ws_surface.gd")
 ## the default lighting resource used when a map has no sky of its own.
-const DEFAULT_ENVIRONMENT_PATH := "res://assets/environments/section_light.tres"
+const DEFAULT_ENVIRONMENT_PATH := "res://assets/environments/act0_day_light.tres"
 ## the map the studio starts on when the map editor did not hand one over.
 const BASEPLATE_PATH := "res://data/sandboxes/sBaseplate.tscn"
 
@@ -220,7 +222,8 @@ func _ready() -> void:
 			head.rotation.y = play_tf.basis.get_euler().y
 	_run_map_script()
 	StudioWidgets.add_workspace_bar(self, "Play")
-	add_child(ToolSplash.new())
+	if StudioWidgets.wants_splash():
+		add_child(ToolSplash.new())
 
 
 ## the studio loads its own starting map in _ready, after the panel exists.
@@ -665,19 +668,18 @@ func _refresh_skybox_list() -> void:
 		return
 	_skybox_opt.clear()
 	_skybox_paths.clear()
-	_skybox_opt.add_item("none")
+	_skybox_opt.add_item("default")
 	_skybox_paths.append("")
 	var dir := DirAccess.open("res://data/skyboxes")
-	if dir == null:
-		return
-	var files: Array = Array(dir.get_files())
-	files.sort()
-	for raw_file in files:
-		var file_name := str(raw_file)
-		if not file_name.ends_with(".tres"):
-			continue
-		_skybox_opt.add_item(file_name.get_basename())
-		_skybox_paths.append("res://data/skyboxes/" + file_name)
+	if dir != null:
+		var files: Array = Array(dir.get_files())
+		files.sort()
+		for raw_file in files:
+			var file_name := str(raw_file)
+			if not file_name.ends_with(".tres"):
+				continue
+			_skybox_opt.add_item(file_name.get_basename())
+			_skybox_paths.append("res://data/skyboxes/" + file_name)
 	_sync_skybox_choice(_map_skybox_path())
 
 
@@ -736,14 +738,27 @@ func _make_default_environment() -> Environment:
 	if shared != null:
 		var copy := shared.duplicate() as Environment
 		if copy != null:
+			copy.fog_enabled = false
 			return copy
 	var fresh := Environment.new()
-	fresh.background_mode = Environment.BG_COLOR
-	fresh.background_color = Color(0.08, 0.09, 0.11)
+	fresh.background_mode = Environment.BG_SKY
+	fresh.sky = _make_procedural_sky()
 	fresh.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	fresh.ambient_light_color = Color(0.72, 0.8, 0.92)
 	fresh.ambient_light_energy = 0.35
 	return fresh
+
+
+## a plain day gradient used when no default environment file is readable.
+func _make_procedural_sky() -> Sky:
+	var gradient := ProceduralSkyMaterial.new()
+	gradient.sky_top_color = Color(0.38, 0.56, 0.75)
+	gradient.sky_horizon_color = Color(0.78, 0.82, 0.86)
+	gradient.ground_bottom_color = Color(0.16, 0.18, 0.2)
+	gradient.ground_horizon_color = Color(0.5, 0.54, 0.58)
+	var sky := Sky.new()
+	sky.sky_material = gradient
+	return sky
 
 
 ## makes the studio's Environment the one active environment for the map.
@@ -772,7 +787,8 @@ func _adopt_map_environment() -> void:
 	var adopted: Environment = null
 	if chosen != null:
 		adopted = chosen.current_environment()
-	if adopted == null:
+	if adopted == null or (adopted.background_mode == Environment.BG_SKY \
+			and not Surface.sky_is_usable(adopted.sky)):
 		adopted = _make_default_environment()
 	world_env.environment = adopted
 	if _skybox_opt != null and not _skybox_paths.is_empty():
@@ -784,14 +800,22 @@ func _apply_studio_skybox() -> void:
 	if _skybox_opt == null or _skybox_paths.is_empty():
 		return
 	var index := _skybox_opt.selected
-	if index <= 0 or index >= _skybox_paths.size():
+	if index < 0 or index >= _skybox_paths.size():
 		_refresh_status("pick a saved skybox first")
 		return
+	if index == 0:
+		# back to the map's own sky (or the bright day sky when it has none).
+		var map_sky := _find_map_sky()
+		if map_sky != null and is_instance_valid(map_sky):
+			map_sky.skybox_path = ""
+		_adopt_map_environment()
+		_refresh_status("default sky")
+		return
 	var path := str(_skybox_paths[index])
-	var loaded := ResourceLoader.load(path, "",
-		ResourceLoader.CACHE_MODE_IGNORE)
-	if not (loaded is Sky):
-		_refresh_status("could not load " + path.get_file())
+	var loaded := Surface.load_usable_sky(path)
+	if loaded == null:
+		_refresh_status("skybox %s is broken or missing its picture"
+			% path.get_file().get_basename())
 		return
 	var world_env := get_node_or_null("Environment") as WorldEnvironment
 	if world_env == null:

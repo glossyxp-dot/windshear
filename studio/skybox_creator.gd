@@ -54,6 +54,7 @@ var _file_dialog: FileDialog
 var _dialog_action := ""
 var _current_sky: Sky = null
 var _source_path := ""
+var _baking := false
 var _yaw := 0.0
 var _pitch := 0.05
 var _looking := false
@@ -138,7 +139,8 @@ func _ready() -> void:
 	_refresh_library()
 	_apply_default_sky()
 	StudioWidgets.add_workspace_bar(self, "Skybox")
-	add_child(ToolSplash.new())
+	if StudioWidgets.wants_splash():
+		add_child(ToolSplash.new())
 
 
 func _build_view() -> void:
@@ -645,6 +647,10 @@ func _build_ui() -> void:
 	var refresh_button := _button("refresh")
 	refresh_button.pressed.connect(_refresh_library)
 	lib_row.add_child(refresh_button)
+	var delete_library_button := _button("delete")
+	delete_library_button.tooltip_text = "delete the selected saved skybox"
+	delete_library_button.pressed.connect(_delete_library_skybox)
+	lib_row.add_child(delete_library_button)
 
 	_fov_edit = _labeled_field_row(column, "fov", "80.00")
 	_spin_speed_edit = _labeled_field_row(column, "spin spd", "0.12")
@@ -1374,12 +1380,17 @@ func _capture_face(index: int, face_size: int = 512) -> Image:
 ## assembles the six sides of the full 3D scene into the 4x3 cubic template,
 ## saves the image and the Sky resource in the shared folders, and shows it.
 func _bake_elements() -> void:
+	if _baking:
+		_set_status("already baking the skybox")
+		return
+	_baking = true
 	var face_size := 512
 	if _bake_res_edit != null:
 		face_size = clampi(int(round(_parse_number(_bake_res_edit, 512.0))), 256, 2048)
 	var faces: Array = []
 	for i in 6:
 		faces.append(await _capture_face(i, face_size))
+	_baking = false
 	var sheet := Image.create(face_size * 4, face_size * 3, false,
 		Image.FORMAT_RGBA8)
 	sheet.fill(Color.BLACK)
@@ -1416,11 +1427,13 @@ func _bake_elements() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SKYBOX_DIR))
 	var target_tres := SKYBOX_DIR.path_join(base_name + "_sky.tres")
-	ResourceSaver.save(sky, target_tres)
+	if ResourceSaver.save(sky, target_tres) != OK:
+		_set_status("could not save the exported skybox")
+		return
 	_current_sky = sky
-	_source_path = target
+	_source_path = target_tres
 	_show_sky(sky)
-	_refresh_library()
+	_refresh_library(target_tres)
 	if _mode_opt != null:
 		_mode_opt.selected = 1
 	if _source_label != null:
@@ -1500,6 +1513,9 @@ func _save_skybox() -> void:
 	if _current_sky == null:
 		_set_status("import a skybox first")
 		return
+	if not Surface.sky_is_usable(_current_sky):
+		_set_status("this skybox has no usable picture to save")
+		return
 	var name_text := "my_skybox"
 	if _name_edit != null:
 		name_text = _name_edit.text.strip_edges()
@@ -1518,11 +1534,11 @@ func _save_skybox() -> void:
 	_source_path = target
 	if _source_label != null:
 		_source_label.text = "saved: " + target.get_file()
-	_refresh_library()
+	_refresh_library(target)
 	_set_status("saved " + target.get_file())
 
 
-func _refresh_library() -> void:
+func _refresh_library(select_path: String = "") -> void:
 	if _library_opt == null:
 		return
 	_library_opt.clear()
@@ -1530,14 +1546,20 @@ func _refresh_library() -> void:
 	_library_opt.add_item("none")
 	_library_paths.append("")
 	var dir := DirAccess.open(SKYBOX_DIR)
-	if dir == null:
-		return
-	for raw_file in dir.get_files():
-		var file_name := str(raw_file)
-		if not file_name.ends_with(".tres"):
-			continue
-		_library_opt.add_item(file_name.get_basename())
-		_library_paths.append(SKYBOX_DIR.path_join(file_name))
+	if dir != null:
+		var files: Array = Array(dir.get_files())
+		files.sort()
+		for raw_file in files:
+			var file_name := str(raw_file)
+			if not file_name.ends_with(".tres"):
+				continue
+			_library_opt.add_item(file_name.get_basename())
+			_library_paths.append(SKYBOX_DIR.path_join(file_name))
+	if select_path.is_empty():
+		select_path = _source_path
+	var index := _library_paths.find(select_path)
+	if index > 0:
+		_library_opt.select(index)
 
 
 func _load_library_skybox() -> void:
@@ -1548,12 +1570,12 @@ func _load_library_skybox() -> void:
 		_set_status("pick a saved skybox first")
 		return
 	var path := str(_library_paths[index])
-	var loaded := ResourceLoader.load(path, "",
-		ResourceLoader.CACHE_MODE_IGNORE)
-	if not (loaded is Sky):
-		_set_status("could not load " + path.get_file())
+	var loaded := Surface.load_usable_sky(path)
+	if loaded == null:
+		_set_status("skybox %s is broken or missing its picture"
+			% path.get_file().get_basename())
 		return
-	_current_sky = loaded as Sky
+	_current_sky = loaded
 	_show_sky(_current_sky)
 	_source_path = path
 	if _source_label != null:
@@ -1561,6 +1583,31 @@ func _load_library_skybox() -> void:
 	if _name_edit != null:
 		_name_edit.text = path.get_file().get_basename().trim_suffix("_sky")
 	_set_status("loaded " + path.get_file())
+
+
+## removes the saved skybox picked in the library dropdown.
+func _delete_library_skybox() -> void:
+	if _library_opt == null:
+		return
+	var index := _library_opt.selected
+	if index <= 0 or index >= _library_paths.size():
+		_set_status("pick a saved skybox to delete first")
+		return
+	var path := str(_library_paths[index])
+	var absolute := ProjectSettings.globalize_path(path)
+	if not absolute.begins_with(ProjectSettings.globalize_path(SKYBOX_DIR)):
+		_set_status("that file is outside the skybox library")
+		return
+	if DirAccess.remove_absolute(absolute) != OK:
+		_set_status("could not delete " + path.get_file())
+		return
+	if _source_path == path:
+		_source_path = ""
+	if _source_label != null and _source_label.text.contains(path.get_file()):
+		_source_label.text = "deleted: " + path.get_file()
+	_refresh_library()
+	_library_opt.select(0)
+	_set_status("deleted " + path.get_file())
 
 
 func _on_spin_toggled() -> void:

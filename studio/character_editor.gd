@@ -33,6 +33,10 @@ const StudioWidgets := preload("res://studio/studio_widgets.gd")
 ## the runtime model loader.
 const ModelLoader := preload("res://world/kit/ws_model_loader.gd")
 const CameraFX := preload("res://studio/camera_fx.gd")
+## the surface helper, for validating saved skybox resources.
+const Surface := preload("res://addons/windshear/render/ws_surface.gd")
+## the bright day lighting copied for the preview.
+const DEFAULT_ENVIRONMENT_PATH := "res://assets/environments/act0_day_light.tres"
 
 ## the panel width in studio units.
 const PANEL_WIDTH := 228.0
@@ -168,7 +172,8 @@ func _ready() -> void:
 	_refresh_ui()
 	_refresh_skybox_list()
 	StudioWidgets.add_workspace_bar(self, "Character")
-	add_child(ToolSplash.new())
+	if StudioWidgets.wants_splash():
+		add_child(ToolSplash.new())
 	_set_status("open a model to begin")
 
 
@@ -178,17 +183,18 @@ func _refresh_skybox_list() -> void:
 		return
 	_skybox_opt.clear()
 	_skybox_paths.clear()
-	_skybox_opt.add_item("none")
+	_skybox_opt.add_item("default")
 	_skybox_paths.append("")
 	var dir := DirAccess.open("res://data/skyboxes")
-	if dir == null:
-		return
-	for raw_file in dir.get_files():
-		var file_name := str(raw_file)
-		if not file_name.ends_with(".tres"):
-			continue
-		_skybox_opt.add_item(file_name.get_basename())
-		_skybox_paths.append("res://data/skyboxes/" + file_name)
+	if dir != null:
+		var files: Array = Array(dir.get_files())
+		files.sort()
+		for raw_file in files:
+			var file_name := str(raw_file)
+			if not file_name.ends_with(".tres"):
+				continue
+			_skybox_opt.add_item(file_name.get_basename())
+			_skybox_paths.append("res://data/skyboxes/" + file_name)
 
 
 ## applies a saved skybox to the character preview.
@@ -196,18 +202,24 @@ func _apply_character_skybox() -> void:
 	if _skybox_opt == null or _skybox_paths.is_empty():
 		return
 	var index := _skybox_opt.selected
-	if index <= 0 or index >= _skybox_paths.size():
+	if index < 0 or index >= _skybox_paths.size():
 		_set_status("pick a saved skybox first")
 		return
+	if _world_environment == null:
+		_set_status("no preview environment")
+		return
+	if index == 0:
+		_world_environment.environment = _make_character_environment()
+		_set_status("default preview sky")
+		return
 	var path := str(_skybox_paths[index])
-	var loaded := ResourceLoader.load(path, "",
-		ResourceLoader.CACHE_MODE_IGNORE)
-	if not (loaded is Sky) or _world_environment == null \
-			or _world_environment.environment == null:
-		_set_status("could not load " + path.get_file())
+	var loaded := Surface.load_usable_sky(path)
+	if loaded == null or _world_environment.environment == null:
+		_set_status("skybox %s is broken or missing its picture"
+			% path.get_file().get_basename())
 		return
 	_world_environment.environment.background_mode = Environment.BG_SKY
-	_world_environment.environment.sky = loaded as Sky
+	_world_environment.environment.sky = loaded
 	_set_status("skybox " + path.get_file().get_basename())
 
 
@@ -312,12 +324,7 @@ func _build_environment() -> void:
 	sun.directional_shadow_max_distance = 60.0
 	_subviewport.add_child(sun)
 
-	var shared := load("res://assets/environments/section_light.tres") as Environment
-	if shared == null:
-		return
-	# the character preview edits its own copy of the default lighting so the
-	# skybox dropdown never changes the shared project environment.
-	var environment := shared.duplicate() as Environment
+	var environment := _make_character_environment()
 	if environment == null:
 		return
 	var world_environment := WorldEnvironment.new()
@@ -325,6 +332,31 @@ func _build_environment() -> void:
 	world_environment.environment = environment
 	_world_environment = world_environment
 	_subviewport.add_child(world_environment)
+
+
+## a private copy of the bright day lighting so the skybox dropdown never
+## changes the shared project environment. falls back to a procedural sky.
+func _make_character_environment() -> Environment:
+	var shared := load(DEFAULT_ENVIRONMENT_PATH) as Environment
+	if shared != null:
+		var copy := shared.duplicate() as Environment
+		if copy != null:
+			copy.fog_enabled = false
+			return copy
+	var fresh := Environment.new()
+	fresh.background_mode = Environment.BG_SKY
+	var gradient := ProceduralSkyMaterial.new()
+	gradient.sky_top_color = Color(0.38, 0.56, 0.75)
+	gradient.sky_horizon_color = Color(0.78, 0.82, 0.86)
+	gradient.ground_bottom_color = Color(0.16, 0.18, 0.2)
+	gradient.ground_horizon_color = Color(0.5, 0.54, 0.58)
+	var sky := Sky.new()
+	sky.sky_material = gradient
+	fresh.sky = sky
+	fresh.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	fresh.ambient_light_color = Color(0.72, 0.8, 0.92)
+	fresh.ambient_light_energy = 0.35
+	return fresh
 
 
 ## editor-only helpers: ground disc, camera marker and the model holder.

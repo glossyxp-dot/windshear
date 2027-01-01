@@ -111,6 +111,45 @@ static func _orient_cube_face(image: Image, layer: int) -> void:
 		image.flip_x()
 
 
+## true when a sky resource can actually draw a picture.
+##
+## a saved skybox can lose the picture it points at while the .tres file stays
+## on disk. that leaves a Sky with a material that renders black; every tool
+## checks this before applying a saved sky so the fallback gradient shows.
+static func sky_is_usable(sky: Sky) -> bool:
+	if sky == null or sky.sky_material == null:
+		return false
+	var material := sky.sky_material
+	if material is PanoramaSkyMaterial:
+		return (material as PanoramaSkyMaterial).panorama != null
+	if material is ProceduralSkyMaterial or material is PhysicalSkyMaterial:
+		return true
+	if material is ShaderMaterial:
+		var shader_material := material as ShaderMaterial
+		if shader_material.shader == null:
+			return false
+		if shader_material.shader == CUBEMAP_SKY_SHADER:
+			var cube: Variant = shader_material.get_shader_parameter("cube_map")
+			return cube is Cubemap
+		return true
+	return false
+
+
+## loads a saved skybox and returns it only when it can draw.
+##
+## returns null when the file is missing, is not a Sky, or points at a picture
+## that no longer loads.
+static func load_usable_sky(path: String) -> Sky:
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var loaded: Resource = ResourceLoader.load(path, "",
+		ResourceLoader.CACHE_MODE_IGNORE)
+	if not (loaded is Sky):
+		return null
+	var sky := loaded as Sky
+	return sky if sky_is_usable(sky) else null
+
+
 ## builds a sky material from the six-face cubic template.
 ##
 ## the template is a 4x3 picture: the top row's last cell is the sky (+Y), the
