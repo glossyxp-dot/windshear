@@ -325,6 +325,12 @@ var _viewport_container: TextureRect
 var _subviewport: SubViewport
 var _editor_window: Window
 var _editor_environment: WorldEnvironment
+var _tutorial_layer: CanvasLayer
+var _tutorial_label: Label
+var _tutorial_next: Button
+var _tutorial_back: Button
+var _tutorial_steps: Array = []
+var _tutorial_step := 0
 
 
 
@@ -340,11 +346,14 @@ func _ready() -> void:
 	_build_gizmo()
 	_build_transform_gizmo()
 	var args := OS.get_cmdline_user_args()
-	var first_scene := DEFAULT_SCENE
+	var first_scene := ""
 	if args.size() > 0 and not str(args[0]).is_empty():
 		first_scene = _resolve_scene_path(str(args[0]))
 	_build_markers()
-	_load_scene(first_scene)
+	if first_scene.is_empty():
+		_new_scene()
+	else:
+		_load_scene(first_scene)
 	_build_file_dialog()
 	_build_ui()
 	if _file_dialog != null and _theme != null:
@@ -356,6 +365,8 @@ func _ready() -> void:
 	StudioWidgets.add_workspace_bar(self, "Map")
 	add_child(ToolSplash.new())
 	_set_status("editing " + _scene_path.get_file())
+	if not FileAccess.file_exists("user://ws_tutorial_done"):
+		_start_tutorial.call_deferred()
 
 
 ## the 3D view sits beside the panel instead of under it.
@@ -4062,8 +4073,91 @@ func _save_scene_as(path: String) -> bool:
 	_scene_path = target
 	_dirty = false
 	_update_selection_ui()
+	if _tutorial_layer != null:
+		var done_file := FileAccess.open("user://ws_tutorial_done", FileAccess.WRITE)
+		if done_file != null:
+			done_file.store_string("done")
+			done_file.close()
+		_tutorial_layer.queue_free()
+		_tutorial_layer = null
 	_set_status("saved " + target.get_file())
 	return true
+
+
+## walks a first-time creator across every tool tab until their first map is
+## saved. the guide hides itself permanently after that save.
+func _start_tutorial() -> void:
+	if _tutorial_layer != null:
+		return
+	_tutorial_steps = [
+		["block", "1 / 8  Build the floor\nOpen the block tab, pick a shape and size, then press add block. The world starts empty now."],
+		["block", "2 / 8  Shape the block\nSelect it and use the piece tab to move, rotate or stretch it. Recolor, CSG and new primitives live here too."],
+		["model", "3 / 8  Add a model\nUse the model tab to import a glb, gltf or obj prop into the room."],
+		["fx", "4 / 8  Add effects\nUse the fx tab to drop particles. Tune density, speed, size, colour and gravity in the piece tab."],
+		["sky", "5 / 8  Build a sky\nUse the sky tab to add a procedural sky, apply a saved skybox, or add jet and tracer sky actors."],
+		["point", "6 / 8  Add a trigger or point\nUse the point tab to place a section trigger, checkpoint or other section point."],
+		["explorer", "7 / 8  Organise it\nUse the explorer tab to search, select, group, hide, lock or save prefabs."],
+		["scene", "8 / 8  Save your first map\nUse the scene tab and save. Your tutorial disappears once the map is saved."],
+	]
+	_tutorial_layer = CanvasLayer.new()
+	_tutorial_layer.layer = 3000
+	add_child(_tutorial_layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tutorial_layer.add_child(root)
+	var box := PanelContainer.new()
+	box.theme = _theme
+	box.anchor_left = 0.16
+	box.anchor_right = 0.84
+	box.offset_top = 26.0
+	box.offset_bottom = 106.0
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(box)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	box.add_child(column)
+	_tutorial_label = Label.new()
+	_tutorial_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tutorial_label.add_theme_font_size_override("font_size", 7)
+	_tutorial_label.add_theme_color_override("font_color", Color.WHITE)
+	column.add_child(_tutorial_label)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	column.add_child(row)
+	_tutorial_back = _button("back")
+	_tutorial_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tutorial_back.pressed.connect(_tutorial_step_back)
+	row.add_child(_tutorial_back)
+	_tutorial_next = _button("next")
+	_tutorial_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tutorial_next.pressed.connect(_tutorial_step_next)
+	row.add_child(_tutorial_next)
+	_tutorial_step = 0
+	_show_tutorial_step()
+
+
+func _show_tutorial_step() -> void:
+	if _tutorial_label == null or _tutorial_steps.is_empty():
+		return
+	_tutorial_step = clampi(_tutorial_step, 0, _tutorial_steps.size() - 1)
+	var step: Array = _tutorial_steps[_tutorial_step]
+	_tutorial_label.text = str(step[1])
+	_tutorial_back.disabled = _tutorial_step <= 0
+	_tutorial_next.disabled = _tutorial_step >= _tutorial_steps.size() - 1
+	var tab := str(step[0])
+	if _group_tabs.has(tab):
+		_on_group_tab(tab)
+
+
+func _tutorial_step_back() -> void:
+	_tutorial_step -= 1
+	_show_tutorial_step()
+
+
+func _tutorial_step_next() -> void:
+	_tutorial_step += 1
+	_show_tutorial_step()
 
 
 ## builds a fresh section scene in memory.
@@ -4079,12 +4173,6 @@ func _new_scene() -> void:
 	_selected = null
 	_world = root
 	_subviewport.add_child(_world)
-	var plate := KitBlock.new()
-	plate.name = "Baseplate"
-	plate.size = Vector3(128.0, 1.0, 128.0)
-	plate.position = Vector3(0.0, -0.5, 0.0)
-	_world.add_child(plate)
-	plate.owner = _world
 	_scene_path = "res://data/sandboxes/sNew.tscn"
 	_dirty = true
 	_undo_stack.clear()
