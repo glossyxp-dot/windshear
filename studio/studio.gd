@@ -736,31 +736,7 @@ func _sync_skybox_choice(path: String) -> void:
 ## a private copy of the default lighting so the studio knobs never mutate the
 ## shared project resource.
 func _make_default_environment() -> Environment:
-	var shared := load(DEFAULT_ENVIRONMENT_PATH) as Environment
-	if shared != null:
-		var copy := shared.duplicate() as Environment
-		if copy != null:
-			copy.fog_enabled = false
-			return copy
-	var fresh := Environment.new()
-	fresh.background_mode = Environment.BG_SKY
-	fresh.sky = _make_procedural_sky()
-	fresh.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	fresh.ambient_light_color = Color(0.72, 0.8, 0.92)
-	fresh.ambient_light_energy = 0.35
-	return fresh
-
-
-## a plain day gradient used when no default environment file is readable.
-func _make_procedural_sky() -> Sky:
-	var gradient := ProceduralSkyMaterial.new()
-	gradient.sky_top_color = Color(0.38, 0.56, 0.75)
-	gradient.sky_horizon_color = Color(0.78, 0.82, 0.86)
-	gradient.ground_bottom_color = Color(0.16, 0.18, 0.2)
-	gradient.ground_horizon_color = Color(0.5, 0.54, 0.58)
-	var sky := Sky.new()
-	sky.sky_material = gradient
-	return sky
+	return StudioWidgets.day_environment(DEFAULT_ENVIRONMENT_PATH)
 
 
 ## makes the studio's Environment the one active environment for the map.

@@ -360,27 +360,9 @@ func _build_environment() -> void:
 
 
 ## a private copy of the day lighting so actor previews never alter shared data.
+## falls back to a procedural sky when the project light file is absent.
 func _make_actor_environment() -> Environment:
-	var shared := load(DEFAULT_ENVIRONMENT_PATH) as Environment
-	if shared != null:
-		var copy := shared.duplicate() as Environment
-		if copy != null:
-			copy.fog_enabled = false
-			return copy
-	var fresh := Environment.new()
-	fresh.background_mode = Environment.BG_SKY
-	var gradient := ProceduralSkyMaterial.new()
-	gradient.sky_top_color = Color(0.38, 0.56, 0.75)
-	gradient.sky_horizon_color = Color(0.78, 0.82, 0.86)
-	gradient.ground_bottom_color = Color(0.16, 0.18, 0.2)
-	gradient.ground_horizon_color = Color(0.5, 0.54, 0.58)
-	var sky := Sky.new()
-	sky.sky_material = gradient
-	fresh.sky = sky
-	fresh.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	fresh.ambient_light_color = Color(0.72, 0.8, 0.92)
-	fresh.ambient_light_energy = 0.35
-	return fresh
+	return StudioWidgets.day_environment(DEFAULT_ENVIRONMENT_PATH)
 
 
 ## an editor-only ring and axis cross marking the actor origin.

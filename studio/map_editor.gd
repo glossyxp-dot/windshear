@@ -560,19 +560,22 @@ func _build_environment() -> void:
 
 
 ## a clean private copy of the editor's daylight, with distance fog off so the
-## sky stays easy to see while designing.
+## sky stays easy to see while designing. it prefers the project's day light
+## files and falls back to a procedural sky, so the editor is never left with a
+## black viewport in a project without the WindShear art.
 func _make_editor_environment() -> Environment:
-	var base_environment := load(
-		"res://assets/environments/act0_day_light.tres") as Environment
-	if base_environment == null:
-		base_environment = load(
-			"res://assets/environments/section_light.tres") as Environment
-	if base_environment == null:
-		return null
-	var environment := base_environment.duplicate() as Environment
-	if environment != null:
-		environment.fog_enabled = false
-	return environment
+	for preferred in [
+		"res://assets/environments/act0_day_light.tres",
+		"res://assets/environments/section_light.tres",
+	]:
+		if ResourceLoader.exists(preferred):
+			var base_environment := load(preferred) as Environment
+			if base_environment != null:
+				var environment := base_environment.duplicate() as Environment
+				if environment != null:
+					environment.fog_enabled = false
+					return environment
+	return StudioWidgets.procedural_day_environment()
 
 
 ## collects every WSKitSky node under a root.

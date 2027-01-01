@@ -22,6 +22,40 @@ class_name StudioWidgets
 
 const StudioTheme := preload("res://studio/studio_theme.gd")
 
+## a plain day gradient sky, built in code. every tool uses it as its fallback
+## light so a viewport is always lit and skied, even in a project that has none
+## of the WindShear art files.
+static func procedural_day_environment() -> Environment:
+	var fresh := Environment.new()
+	fresh.background_mode = Environment.BG_SKY
+	var gradient := ProceduralSkyMaterial.new()
+	gradient.sky_top_color = Color(0.38, 0.56, 0.75)
+	gradient.sky_horizon_color = Color(0.78, 0.82, 0.86)
+	gradient.ground_bottom_color = Color(0.16, 0.18, 0.2)
+	gradient.ground_horizon_color = Color(0.5, 0.54, 0.58)
+	var sky := Sky.new()
+	sky.sky_material = gradient
+	fresh.sky = sky
+	fresh.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	fresh.ambient_light_color = Color(0.72, 0.8, 0.92)
+	fresh.ambient_light_energy = 0.35
+	return fresh
+
+
+## returns a private daylight environment for a tool's preview. it prefers the
+## given project file when that file is really present, and otherwise falls back
+## to the procedural day sky, so no tool depends on WindShear's art to draw.
+static func day_environment(preferred_path: String) -> Environment:
+	if not preferred_path.is_empty() and ResourceLoader.exists(preferred_path):
+		var shared := load(preferred_path) as Environment
+		if shared != null:
+			var copy := shared.duplicate() as Environment
+			if copy != null:
+				copy.fog_enabled = false
+				return copy
+	return procedural_day_environment()
+
+
 ## makes a numeric LineEdit with the studio look.
 static func number_field(value: float, step: float = 0.1) -> LineEdit:
 	var edit := LineEdit.new()
