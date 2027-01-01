@@ -5,4 +5,4 @@
 
 [node name="Studio" instance=ExtResource("1_view")]
 script = ExtResource("2_studio")
-section_id = "SB.01"
+section_id = "baseplate"

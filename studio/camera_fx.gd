@@ -126,7 +126,7 @@ func _fx_value(key: String) -> float:
 
 ## true when every name in a bob expression is a known input, helper or
 ## constant, and every other character is a digit, operator or bracket.
-func _expression_allowed(source: String) -> bool:
+static func expression_allowed(source: String) -> bool:
 	var trimmed := source.strip_edges()
 	if trimmed.is_empty():
 		return false
@@ -187,7 +187,7 @@ func _evaluate(expr: Expression, axis: String) -> float:
 		else:
 			_numeric[axis] = false
 			_amplitude[axis] = 0.0
-			_valid[axis] = _expression_allowed(source) \
+			_valid[axis] = expression_allowed(source) \
 				and expr.parse(source, _input_names) == OK
 	if not bool(_valid.get(axis, false)):
 		return 0.0

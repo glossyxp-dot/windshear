@@ -339,6 +339,7 @@ var _script_verb_opt: OptionButton
 var _script_target_opt: OptionButton
 var _script_value_edit: LineEdit
 var _script_output: Label
+var _script_target_names: Array = []
 const SCRIPT_TEMPLATES := {
 	"hide a piece": "hide Block\nprint map script ran",
 	"recolor a piece": "color Block #ff8844",
@@ -346,7 +347,8 @@ const SCRIPT_TEMPLATES := {
 	"turn particles off": "emit Particles off",
 	"show a hidden piece": "show Block",
 }
-var _cloud_open_name := ""
+var _cloud_name := "untitled"
+var _cloud_saved_path := ""
 const CLOUD_DIR := "user://windshear_cloud_maps"
 
 
@@ -367,7 +369,7 @@ func _ready() -> void:
 	if Engine.has_meta("ws_open_map"):
 		first_scene = str(Engine.get_meta("ws_open_map"))
 		Engine.remove_meta("ws_open_map")
-		_cloud_open_name = first_scene.get_file().get_basename()
+		_cloud_name = first_scene.get_file().get_basename()
 	if args.size() > 0 and not str(args[0]).is_empty() and first_scene.is_empty():
 		first_scene = _resolve_scene_path(str(args[0]))
 	_build_markers()
@@ -382,17 +384,18 @@ func _ready() -> void:
 	_cloud_timer = Timer.new()
 	_cloud_timer.one_shot = true
 	_cloud_timer.wait_time = 0.8
-	_cloud_timer.timeout.connect(_autosave_cloud)
+	_cloud_timer.timeout.connect(_on_cloud_timer_timeout)
 	add_child(_cloud_timer)
+	if _dirty:
+		_cloud_timer.start()
 	_sync_scene_meta()
+	_sync_script_editor()
 	_update_selection_ui()
 	_refresh_skybox_list()
 	_refresh_explorer()
 	StudioWidgets.add_workspace_bar(self, "Map")
 	add_child(ToolSplash.new())
 	_set_status("editing " + _scene_path.get_file())
-	if not _cloud_open_name.is_empty() and _cloud_name_edit != null:
-		_cloud_name_edit.text = _cloud_open_name
 	if not FileAccess.file_exists("user://ws_tutorial_done"):
 		_start_tutorial.call_deferred()
 
@@ -709,6 +712,8 @@ func _load_scene(path: String) -> bool:
 	if not FileAccess.file_exists(resolved) and not ResourceLoader.exists(resolved):
 		_set_status("could not find " + resolved.get_file())
 		return false
+	if _dirty and _world != null and resolved != _scene_path:
+		_autosave_cloud()
 	var resource: Resource = ResourceLoader.load(resolved, "PackedScene",
 		ResourceLoader.CACHE_MODE_IGNORE)
 	var packed: PackedScene = resource as PackedScene
@@ -728,7 +733,13 @@ func _load_scene(path: String) -> bool:
 	_world = replacement
 	_subviewport.add_child(_world)
 	_scene_path = resolved
+	_cloud_saved_path = resolved if resolved.begins_with(CLOUD_DIR) else ""
+	_cloud_name = resolved.get_file().get_basename()
+	if _cloud_name_edit != null:
+		_cloud_name_edit.text = _cloud_name
 	_dirty = false
+	if _cloud_timer != null:
+		_cloud_timer.stop()
 	_undo_stack.clear()
 	_redo_stack.clear()
 	_marker_resize_after_load()
@@ -736,6 +747,7 @@ func _load_scene(path: String) -> bool:
 	if _scene_label != null:
 		_scene_label.text = resolved.get_file()
 	_sync_scene_meta()
+	_sync_script_editor()
 	_set_status("editing " + resolved.get_file())
 	return true
 
@@ -1379,6 +1391,10 @@ func _build_point_group(col: VBoxContainer) -> void:
 
 
 func _play_here() -> void:
+	if _world == null:
+		return
+	if _autosave_cloud(true):
+		Engine.set_meta("ws_play_map", _scene_path)
 	Engine.set_meta("ws_play_here", _camera.global_transform if _camera != null
 		else Transform3D.IDENTITY)
 	get_tree().change_scene_to_file("res://studio/studio.tscn")
@@ -1403,9 +1419,8 @@ func _build_script_group(col: VBoxContainer) -> void:
 	_script_edit.custom_minimum_size = Vector2(0.0, 110.0)
 	_script_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_script_edit.add_theme_font_size_override("font_size", 7)
-	if _world != null:
-		_script_edit.text = str(_world.get_meta("ws_script", ""))
 	col.add_child(_script_edit)
+	_sync_script_editor()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 2)
 	col.add_child(row)
@@ -1432,16 +1447,37 @@ func _on_script_template_selected(index: int) -> void:
 func _refresh_script_targets() -> void:
 	if _script_target_opt == null or _world == null:
 		return
+	var names: Array = ["none"]
+	_collect_script_targets(_world, names)
+	if names == _script_target_names:
+		return
+	var keep := ""
+	if _script_target_opt.selected >= 0 \
+			and _script_target_opt.selected < _script_target_names.size():
+		keep = str(_script_target_names[_script_target_opt.selected])
+	_script_target_names = names
 	_script_target_opt.clear()
-	_script_target_opt.add_item("none")
-	_collect_script_targets(_world)
+	for raw_name in names:
+		_script_target_opt.add_item(str(raw_name))
+	var index := names.find(keep)
+	if index >= 0:
+		_script_target_opt.select(index)
 
 
-func _collect_script_targets(parent: Node) -> void:
+func _collect_script_targets(parent: Node, names: Array) -> void:
 	for child in parent.get_children():
 		if child is Node3D:
-			_script_target_opt.add_item(str(child.name))
-		_collect_script_targets(child)
+			names.append(str(child.name))
+		_collect_script_targets(child, names)
+
+
+## puts the current world's saved script into the script editor.
+func _sync_script_editor() -> void:
+	if _script_edit == null:
+		return
+	_script_edit.text = str(_world.get_meta("ws_script", "")) if _world != null else ""
+	if _script_output != null:
+		_script_output.text = "script ready"
 
 
 func _add_script_step() -> void:
@@ -1452,6 +1488,10 @@ func _add_script_step() -> void:
 	if _script_target_opt != null and _script_target_opt.selected >= 0:
 		target = _script_target_opt.get_item_text(_script_target_opt.selected)
 	var value := _script_value_edit.text.strip_edges() if _script_value_edit != null else ""
+	if verb != "print" and (target.is_empty() or target == "none"):
+		if _script_output != null:
+			_script_output.text = "pick a target first"
+		return
 	var line := ""
 	match verb:
 		"hide", "show":
@@ -1469,6 +1509,7 @@ func _add_script_step() -> void:
 	if not _script_edit.text.strip_edges().is_empty():
 		_script_edit.text += "\n"
 	_script_edit.text += line
+	_save_map_script()
 	if _script_output != null:
 		_script_output.text = "added: " + line
 
@@ -1485,6 +1526,8 @@ func _save_map_script() -> void:
 func _run_map_script() -> void:
 	if _world == null or _script_edit == null:
 		return
+	_push_undo()
+	_world.set_meta("ws_script", _script_edit.text)
 	var messages: Array = []
 	for raw_line in _script_edit.text.split("\n"):
 		var line := str(raw_line).strip_edges()
@@ -1532,14 +1575,20 @@ func _run_map_script() -> void:
 						(node as KitParticles).speed = value
 			_:
 				messages.append("unknown command: " + command)
+	_mark_dirty()
+	_update_selection_ui()
+	_refresh_point_markers()
+	_refresh_explorer()
 	if _script_output != null:
 		_script_output.text = "ran: " + (", ".join(messages) if not messages.is_empty() else "ok")
-	_mark_dirty()
 
 
 func _apply_color_to_node(node: Node3D, color: Color) -> void:
 	if node is KitBlock:
-		(node as KitBlock).texture_tint = color
+		var block := node as KitBlock
+		block.texture_tint = color
+		if block.custom_material:
+			block.material_color = color
 	elif node is KitProp:
 		(node as KitProp).texture_tint = color
 	elif node is KitTerrain:
@@ -1719,7 +1768,8 @@ func _save_selection_prefab() -> void:
 		return
 	var dir_abs := ProjectSettings.globalize_path("res://data/prefabs")
 	DirAccess.make_dir_recursive_absolute(dir_abs)
-	var base := _prefab_name_edit.text.strip_edges() if _prefab_name_edit != null else ""
+	var base := _prefab_name_edit.text.strip_edges().validate_filename() \
+		if _prefab_name_edit != null else ""
 	if base.is_empty():
 		base = "prefab"
 	var path := "res://data/prefabs/" + base + ".tscn"
@@ -1772,7 +1822,9 @@ func _toggle_selected_visibility() -> void:
 	if _selected == null:
 		_set_status("select a piece first")
 		return
+	_push_undo()
 	_selected.visible = not _selected.visible
+	_mark_dirty()
 	_refresh_explorer()
 	_set_status("visibility toggled")
 
@@ -1781,8 +1833,11 @@ func _toggle_selected_lock() -> void:
 	if _selected == null:
 		_set_status("select a piece first")
 		return
+	_push_undo()
 	var locked := not bool(_selected.get_meta("ws_locked", false))
 	_selected.set_meta("ws_locked", locked)
+	_mark_dirty()
+	_refresh_explorer()
 	_set_status("locked" if locked else "unlocked")
 
 
@@ -1797,7 +1852,8 @@ func _on_explorer_selected(index: int) -> void:
 ## the scene tab: open, create and save scenes, edit the section root, and
 ## choose the grid step used by the keyboard nudge.
 func _build_scene_group(col: VBoxContainer) -> void:
-	_cloud_name_edit = _labeled_field_row(col, "map name", "untitled", 0.0)
+	_cloud_name_edit = _labeled_field_row(col, "map name", _cloud_name, 0.0)
+	_cloud_name_edit.text_changed.connect(_on_cloud_name_changed)
 	col.add_child(_button("home", _go_home))
 	var file_row := HBoxContainer.new()
 	file_row.add_theme_constant_override("separation", 2)
@@ -2316,6 +2372,7 @@ func _update_selection_ui() -> void:
 		_piece_id_edit.text = ""
 		_piece_section_edit.text = ""
 		_piece_note_edit.text = ""
+	_refresh_script_targets()
 
 
 ## fills the selected point's kind-specific fields from the node.
@@ -2566,6 +2623,9 @@ func _gizmo_hit(screen_pos: Vector2) -> Dictionary:
 func _begin_gizmo_drag(screen_pos: Vector2, hit: Dictionary) -> void:
 	if _selected == null or not is_instance_valid(_selected):
 		return
+	if bool(_selected.get_meta("ws_locked", false)):
+		_set_status("that piece is locked")
+		return
 	_gizmo_dragging = true
 	_gizmo_mode = str(hit.get("mode", "move"))
 	_gizmo_axis = int(hit.get("axis", 0))
@@ -2580,12 +2640,17 @@ func _begin_gizmo_drag(screen_pos: Vector2, hit: Dictionary) -> void:
 		var node := raw_node as Node3D
 		if node == null or not is_instance_valid(node):
 			continue
+		if bool(node.get_meta("ws_locked", false)):
+			continue
 		_drag_start_transforms.append({
 			"node": node,
 			"position": node.global_position,
 			"global": node.global_transform,
 			"scale": node.scale,
 		})
+	if _drag_start_transforms.is_empty():
+		_gizmo_dragging = false
+		return
 	if _gizmo_mode == "move":
 		var axis := _gizmo_axis_vector(_gizmo_axis)
 		var a := _camera.unproject_position(_drag_start_position)
@@ -2668,24 +2733,78 @@ func _mark_dirty() -> void:
 		_cloud_timer.start()
 
 
+## the name under which the map autosaves into the cloud folder.
 func _cloud_map_name() -> String:
-	var map_name := "untitled"
+	var map_name := ""
 	if _cloud_name_edit != null and not _cloud_name_edit.text.strip_edges().is_empty():
 		map_name = _cloud_name_edit.text.strip_edges().validate_filename()
+	elif not _cloud_name.is_empty():
+		map_name = _cloud_name.validate_filename()
+	if map_name.is_empty():
+		map_name = "untitled"
 	return map_name
 
 
-func _autosave_cloud() -> void:
-	if _world == null or not _dirty:
+## picks a default cloud map name that does not overwrite an existing one.
+func _next_cloud_name() -> String:
+	var base := "untitled"
+	if not FileAccess.file_exists(CLOUD_DIR.path_join(base + ".tscn")):
+		return base
+	var index := 2
+	while FileAccess.file_exists(CLOUD_DIR.path_join("%s %d.tscn" % [base, index])):
+		index += 1
+	return "%s %d" % [base, index]
+
+
+func _on_cloud_name_changed(_text: String) -> void:
+	if _world == null:
 		return
+	_mark_dirty()
+
+
+## removes the previous cloud copy after a successful save under another path.
+func _drop_old_cloud_copy(old_path: String, new_path: String) -> void:
+	if old_path.is_empty() or old_path == new_path:
+		return
+	if not old_path.begins_with(CLOUD_DIR):
+		return
+	var abs_old := ProjectSettings.globalize_path(old_path)
+	if FileAccess.file_exists(abs_old):
+		DirAccess.remove_absolute(abs_old)
+
+
+func _on_cloud_timer_timeout() -> void:
+	_autosave_cloud()
+
+
+## writes the edited map into user://windshear_cloud_maps under the map name.
+func _autosave_cloud(force: bool = false) -> bool:
+	if _world == null or not is_instance_valid(_world):
+		return false
+	if not force and not _dirty:
+		return false
+	var map_name := _cloud_map_name()
+	var path := CLOUD_DIR.path_join(map_name + ".tscn")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CLOUD_DIR))
-	var path := CLOUD_DIR.path_join(_cloud_map_name() + ".tscn")
 	var packed := PackedScene.new()
 	if packed.pack(_world) != OK:
-		return
-	if ResourceSaver.save(packed, path) == OK:
-		_dirty = false
-		_set_status("autosaved " + _cloud_map_name())
+		return false
+	var old_cloud := _cloud_saved_path
+	if old_cloud.is_empty() and _scene_path.begins_with(CLOUD_DIR):
+		old_cloud = _scene_path
+	if ResourceSaver.save(packed, path) != OK:
+		_set_status("could not autosave " + map_name)
+		return false
+	_drop_old_cloud_copy(old_cloud, path)
+	_cloud_saved_path = path
+	_cloud_name = map_name
+	_scene_path = path
+	_dirty = false
+	if _cloud_timer != null:
+		_cloud_timer.stop()
+	_update_selection_ui()
+	_set_status("autosaved " + map_name)
+	return true
 
 
 func _exit_tree() -> void:
@@ -2789,12 +2908,17 @@ func _restore_entry(entry: Dictionary) -> bool:
 	if not selected_path.is_empty():
 		restored = _world.get_node_or_null(selected_path) as Node3D
 	_select(restored)
+	_sync_scene_meta()
+	_sync_script_editor()
 	return true
 
 
 ## moves the selected piece by one grid step along a world axis.
 func _nudge(direction: Vector3) -> void:
 	if _selected == null or not is_instance_valid(_selected):
+		return
+	if bool(_selected.get_meta("ws_locked", false)):
+		_set_status("that piece is locked")
 		return
 	var moved := _selected.global_position + direction * _snap_amount()
 	if _snap_enabled:
@@ -2950,7 +3074,8 @@ func _current_recolor() -> Color:
 	if _selected == null:
 		return Color.WHITE
 	if _selected is KitBlock:
-		return (_selected as KitBlock).texture_tint
+		var block := _selected as KitBlock
+		return block.material_color if block.custom_material else block.texture_tint
 	if _selected is KitProp:
 		return (_selected as KitProp).texture_tint
 	if _selected is KitTerrain:
@@ -2995,6 +3120,9 @@ func _apply_transform() -> void:
 	if bool(_selected.get_meta("ws_locked", false)):
 		_set_status("that piece is locked")
 		return
+	var current_color := _current_recolor()
+	var generic_color := _parse_color_edit(_piece_recolor_edit, current_color)
+	var recolor_changed := not generic_color.is_equal_approx(current_color)
 	_push_undo()
 	var pos := Vector3(
 		_parse_edit(_transform_edits.get("pos_x") as LineEdit, 0.0),
@@ -3011,11 +3139,6 @@ func _apply_transform() -> void:
 		_selected.set("trigger_action", TRIGGER_ACTIONS[
 			clampi(_piece_trigger_action_opt.selected, 0, TRIGGER_ACTIONS.size() - 1)])
 		_selected.set("trigger_value", _piece_trigger_value_edit.text.strip_edges())
-	if _selected is KitBlock or _selected is KitProp \
-			or _selected is KitTerrain or _selected is KitDecal \
-			or _selected is KitParticles or _selected is KitVehicle \
-			or _selected is KitSkyActor:
-		_apply_recolor(_parse_color_edit(_piece_recolor_edit, _current_recolor()))
 	if _selected is KitBlock:
 		var block: KitBlock = _selected as KitBlock
 		block.set("shape", _piece_shape_opt.selected)
@@ -3154,6 +3277,8 @@ func _apply_transform() -> void:
 		var allowed: Array = POINT_KIND_PROPERTIES.get(_piece_kind_opt.selected, [])
 		for raw_name in allowed:
 			_apply_point_field(point, str(raw_name))
+	if recolor_changed:
+		_apply_recolor(generic_color)
 	_mark_dirty()
 	_update_selection_ui()
 	_refresh_point_markers()
@@ -3198,14 +3323,23 @@ func _delete_selected() -> void:
 		return
 	if _selected == _world:
 		return
-	_push_undo()
-	var targets: Array = _selection.duplicate()
+	var targets: Array = []
+	var source: Array = _selection if not _selection.is_empty() else [_selected]
+	for raw_node in source:
+		var node := raw_node as Node3D
+		if node == null or not is_instance_valid(node) or node == _world:
+			continue
+		if bool(node.get_meta("ws_locked", false)):
+			continue
+		targets.append(node)
 	if targets.is_empty():
-		targets.append(_selected)
+		_set_status("that piece is locked")
+		return
+	_push_undo()
 	var removed := 0
 	for raw_node in targets:
 		var node := raw_node as Node3D
-		if node == null or not is_instance_valid(node) or node == _world:
+		if node == null or not is_instance_valid(node):
 			continue
 		var parent := node.get_parent()
 		if parent != null:
@@ -3286,8 +3420,12 @@ func _duplicate_selected() -> void:
 		new_particles.emission_radius = particles.emission_radius
 		new_particles.color = particles.color
 		new_particles.texture_path = particles.texture_path
+		new_particles.texture_resolution = particles.texture_resolution
 		new_particles.emitting = particles.emitting
 		new_particles.gravity = particles.gravity
+		new_particles.trigger_target = particles.trigger_target
+		new_particles.trigger_action = particles.trigger_action
+		new_particles.trigger_value = particles.trigger_value
 		copy = new_particles
 	elif _selected is KitTerrain:
 		var terrain: KitTerrain = _selected as KitTerrain
@@ -3325,6 +3463,9 @@ func _duplicate_selected() -> void:
 		new_actor.swing_speed = actor.swing_speed
 		new_actor.jet_model_path = actor.jet_model_path
 		new_actor.jet_model_scale = actor.jet_model_scale
+		new_actor.trigger_target = actor.trigger_target
+		new_actor.trigger_action = actor.trigger_action
+		new_actor.trigger_value = actor.trigger_value
 		copy = new_actor
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
@@ -3340,6 +3481,7 @@ func _duplicate_selected() -> void:
 		new_sky.fog_density = sky.fog_density
 		new_sky.texture_path = sky.texture_path
 		new_sky.texture_resolution = sky.texture_resolution
+		new_sky.skybox_path = sky.skybox_path
 		copy = new_sky
 	elif _selected is KitDecal:
 		var decal: KitDecal = _selected as KitDecal
@@ -3376,6 +3518,9 @@ func _duplicate_selected() -> void:
 		new_vehicle.color = vehicle.color
 		new_vehicle.model_path = vehicle.model_path
 		new_vehicle.model_scale = vehicle.model_scale
+		new_vehicle.trigger_target = vehicle.trigger_target
+		new_vehicle.trigger_action = vehicle.trigger_action
+		new_vehicle.trigger_value = vehicle.trigger_value
 		copy = new_vehicle
 	if copy == null:
 		_set_status("this piece cannot be copied")
@@ -3410,6 +3555,9 @@ func _copy_point_fields(source: KitPoint, target: KitPoint) -> void:
 	target.hazard_kind = source.hazard_kind
 	target.hazard_damage_per_second = source.hazard_damage_per_second
 	target.anchor_type = source.anchor_type
+	target.trigger_target = source.trigger_target
+	target.trigger_action = source.trigger_action
+	target.trigger_value = source.trigger_value
 
 
 ## writes the scene tab's section metadata onto the world root.
@@ -3483,7 +3631,11 @@ func _stretch_selected_block(axis: int, direction: float) -> void:
 	if _selected == null or not (_selected is KitBlock):
 		_set_status("select a block to stretch")
 		return
+	if bool(_selected.get_meta("ws_locked", false)):
+		_set_status("that piece is locked")
+		return
 	var block := _selected as KitBlock
+	_push_undo()
 	var step := 0.5
 	var size := block.size
 	var delta := direction * step
@@ -3492,6 +3644,7 @@ func _stretch_selected_block(axis: int, direction: float) -> void:
 	block.size = size
 	block.position[axis] += actual * 0.5 * direction
 	_mark_dirty()
+	_update_selection_ui()
 	_set_status("stretched block")
 
 
@@ -3515,6 +3668,10 @@ func _paste_material_to_selection() -> void:
 	if _selected == null or not (_selected is KitBlock or _selected is KitProp):
 		_set_status("select a block or model to paint")
 		return
+	if bool(_selected.get_meta("ws_locked", false)):
+		_set_status("that piece is locked")
+		return
+	_push_undo()
 	_selected.set("texture_path", _paint_texture)
 	_selected.set("texture_tint", _paint_tint)
 	_selected.set("texture_tiling", _paint_tiling)
@@ -3522,6 +3679,7 @@ func _paste_material_to_selection() -> void:
 	if _selected is KitBlock:
 		(_selected as KitBlock).set("palette", _paint_palette)
 	_mark_dirty()
+	_update_selection_ui()
 	_set_status("material pasted")
 
 
@@ -3533,6 +3691,10 @@ func _csg_selected_blocks(operation: int) -> void:
 	if blocks.size() < 2:
 		_set_status("select two or more blocks for CSG")
 		return
+	for raw in blocks:
+		if bool((raw as Node).get_meta("ws_locked", false)):
+			_set_status("unlock the blocks before CSG")
+			return
 	var combiner := CSGCombiner3D.new()
 	combiner.name = _unique_name("CSG")
 	_push_undo()
@@ -3903,6 +4065,9 @@ func _sculpt_at(screen_pos: Vector2) -> bool:
 		return false
 	if not (_selected is KitTerrain):
 		_set_status("select a terrain to sculpt")
+		return false
+	if bool(_selected.get_meta("ws_locked", false)):
+		_set_status("that piece is locked")
 		return false
 	if _camera == null:
 		return false
@@ -4315,12 +4480,22 @@ func _save_scene_as(path: String) -> bool:
 	if err != OK:
 		_set_status("could not pack the scene")
 		return false
+	var old_cloud := _cloud_saved_path
+	if old_cloud.is_empty() and _scene_path.begins_with(CLOUD_DIR):
+		old_cloud = _scene_path
 	var save_err := ResourceSaver.save(packed, target)
 	if save_err != OK:
 		_set_status("could not save " + target.get_file())
 		return false
+	_drop_old_cloud_copy(old_cloud, target)
 	_scene_path = target
+	_cloud_saved_path = target if target.begins_with(CLOUD_DIR) else ""
+	_cloud_name = target.get_file().get_basename()
+	if _cloud_name_edit != null:
+		_cloud_name_edit.text = _cloud_name
 	_dirty = false
+	if _cloud_timer != null:
+		_cloud_timer.stop()
 	_update_selection_ui()
 	if _tutorial_layer != null:
 		var done_file := FileAccess.open("user://ws_tutorial_done", FileAccess.WRITE)
@@ -4411,6 +4586,8 @@ func _tutorial_step_next() -> void:
 
 ## builds a fresh section scene in memory.
 func _new_scene() -> void:
+	if _world != null and _dirty:
+		_autosave_cloud()
 	var root := Node3D.new()
 	root.set_script(SectionScript)
 	root.name = "NewSection"
@@ -4422,12 +4599,17 @@ func _new_scene() -> void:
 	_selected = null
 	_world = root
 	_subviewport.add_child(_world)
-	_scene_path = "res://data/sandboxes/sNew.tscn"
-	_dirty = true
+	_cloud_name = _next_cloud_name()
+	_cloud_saved_path = ""
+	_scene_path = CLOUD_DIR.path_join(_cloud_name + ".tscn")
+	if _cloud_name_edit != null:
+		_cloud_name_edit.text = _cloud_name
 	_undo_stack.clear()
 	_redo_stack.clear()
 	_sync_scene_meta()
+	_sync_script_editor()
 	_select(null)
+	_mark_dirty()
 	_set_status("new scene; save as to name it")
 
 

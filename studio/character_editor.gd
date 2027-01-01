@@ -88,6 +88,7 @@ var _hud_title: Label
 var _hud_stats: Label
 var _model_info: Label
 var _rig_info: Label
+var _hud_rig_label: Label
 var _anim_info: Label
 var _file_dialog: FileDialog
 var _dialog_action := ""
@@ -431,9 +432,9 @@ func _build_readout(root: Control) -> void:
 	_hud_title = _label("no model", TITLE_FONT)
 	_hud_title.clip_text = true
 	column.add_child(_hud_title)
-	_rig_info = _label("rig: none", STAT_FONT)
-	_rig_info.clip_text = true
-	column.add_child(_rig_info)
+	_hud_rig_label = _label("rig: none", STAT_FONT)
+	_hud_rig_label.clip_text = true
+	column.add_child(_hud_rig_label)
 	_hud_stats = _label("", STAT_FONT)
 	_hud_stats.clip_text = true
 	column.add_child(_hud_stats)
@@ -1013,6 +1014,7 @@ func _refresh_bone_options() -> void:
 	_bone_opt.clear()
 	if _skeleton == null:
 		_bone_opt.add_item("none")
+		_update_bone_marker()
 		return
 	for i in _skeleton.get_bone_count():
 		_bone_opt.add_item(_skeleton.get_bone_name(i))
@@ -1152,11 +1154,13 @@ func _import_animation_file(path: String) -> void:
 		_anim_player = AnimationPlayer.new()
 		_anim_player.name = "AnimationPlayer"
 		_model.add_child(_anim_player)
-		_anim_players.append(_anim_player)
-	var library := _anim_player.get_animation_library("")
+		if not _anim_players.has(_anim_player):
+			_anim_players.append(_anim_player)
+	var library := _default_animation_library()
 	if library == null:
-		library = AnimationLibrary.new()
-		_anim_player.add_animation_library("", library)
+		temp.queue_free()
+		_set_status("no animation player")
+		return
 	var added := 0
 	for raw_player in players:
 		var source := raw_player as AnimationPlayer
@@ -1244,18 +1248,36 @@ func _add_primitive_part() -> void:
 	_set_status("added primitive part to " + bone_name)
 
 
+## returns the player's default animation library, creating it when missing.
+func _default_animation_library() -> AnimationLibrary:
+	if _anim_player == null:
+		return null
+	var library: AnimationLibrary = null
+	if _anim_player.has_animation_library(""):
+		library = _anim_player.get_animation_library("")
+	if library == null:
+		library = AnimationLibrary.new()
+		_anim_player.add_animation_library("", library)
+	return library
+
+
 func _ensure_custom_animation() -> Animation:
 	if _anim_player == null:
 		_anim_player = AnimationPlayer.new()
 		_anim_player.name = "CustomAnimationPlayer"
 		if _model != null:
 			_model.add_child(_anim_player)
-	if _anim_player.has_animation("custom"):
-		return _anim_player.get_animation("custom")
+		if not _anim_players.has(_anim_player):
+			_anim_players.append(_anim_player)
+	var library := _default_animation_library()
+	if library == null:
+		return null
+	if library.has_animation("custom"):
+		return library.get_animation("custom")
 	var anim := Animation.new()
 	anim.length = maxf(_parse_edit(_anim_time_edit, 0.0) + 0.5, 1.0)
 	anim.step = 0.05
-	_anim_player.add_animation("custom", anim)
+	library.add_animation("custom", anim)
 	return anim
 
 
@@ -1267,13 +1289,26 @@ func _selected_animation_bone() -> int:
 	return _bone_opt.selected
 
 
+## the animation track path to one bone, relative to the player's root node.
+func _bone_track_path(bone: int) -> NodePath:
+	if _skeleton == null or _anim_player == null:
+		return NodePath("")
+	var root_node: Node = _anim_player.get_node_or_null(_anim_player.root_node)
+	if root_node == null:
+		root_node = _anim_player.get_parent()
+	if root_node == null:
+		return NodePath("")
+	var skeleton_path := str(root_node.get_path_to(_skeleton))
+	return NodePath("%s:%s" % [skeleton_path, _skeleton.get_bone_name(bone)])
+
+
 func _insert_rotation_key() -> void:
 	var bone := _selected_animation_bone()
 	if bone < 0:
 		_set_status("select a skeleton bone first")
 		return
 	var anim := _ensure_custom_animation()
-	var path := NodePath("%s:%s" % [_skeleton.name, _skeleton.get_bone_name(bone)])
+	var path := _bone_track_path(bone)
 	var track := -1
 	for i in anim.get_track_count():
 		if anim.track_get_type(i) == Animation.TYPE_ROTATION_3D \
@@ -1296,7 +1331,7 @@ func _insert_position_key() -> void:
 		_set_status("select a skeleton bone first")
 		return
 	var anim := _ensure_custom_animation()
-	var path := NodePath("%s:%s" % [_skeleton.name, _skeleton.get_bone_name(bone)])
+	var path := _bone_track_path(bone)
 	var track := -1
 	for i in anim.get_track_count():
 		if anim.track_get_type(i) == Animation.TYPE_POSITION_3D \
@@ -1308,6 +1343,8 @@ func _insert_position_key() -> void:
 		anim.track_set_path(track, path)
 	anim.position_track_insert_key(track, maxf(_parse_edit(_anim_time_edit, 0.0), 0.0),
 		_skeleton.get_bone_pose_position(bone))
+	anim.loop_mode = Animation.LOOP_LINEAR if _key_loop_btn.button_pressed \
+		else Animation.LOOP_NONE
 	_set_status("position key inserted")
 
 
@@ -1347,7 +1384,8 @@ func _fill_bone_fields(index: int) -> void:
 
 
 func _apply_bone_pose() -> void:
-	if _skeleton == null or _bone_opt == null or _bone_opt.selected < 0:
+	if _skeleton == null or _bone_opt == null or _bone_opt.selected < 0 \
+			or _bone_opt.selected >= _skeleton.get_bone_count():
 		_set_status("no bone selected")
 		return
 	var index := _bone_opt.selected
@@ -1363,7 +1401,8 @@ func _apply_bone_pose() -> void:
 
 
 func _reset_bone_pose() -> void:
-	if _skeleton == null or _bone_opt == null or _bone_opt.selected < 0:
+	if _skeleton == null or _bone_opt == null or _bone_opt.selected < 0 \
+			or _bone_opt.selected >= _skeleton.get_bone_count():
 		return
 	var index := _bone_opt.selected
 	_skeleton.reset_bone_pose(index)
@@ -1389,7 +1428,7 @@ func _on_overlay_toggled(button: Button) -> void:
 	_overlay_enabled = button.button_pressed
 	button.text = "rig overlay on" if _overlay_enabled else "rig overlay off"
 	_overlay.visible = _overlay_enabled
-	_bone_marker.visible = _overlay_enabled and _skeleton != null
+	_update_bone_marker()
 
 
 ## the world position of a bone, or the origin when there is no skeleton.
@@ -1415,10 +1454,21 @@ func _update_bone_marker() -> void:
 func _refresh_overlay() -> void:
 	if _overlay == null:
 		return
+	if _skeleton == null or not _overlay_enabled:
+		_overlay.mesh = null
+		_update_bone_marker()
+		return
+	var has_segment := false
+	for i in _skeleton.get_bone_count():
+		if _skeleton.get_bone_parent(i) >= 0:
+			has_segment = true
+			break
+	if not has_segment:
+		_overlay.mesh = null
+		_update_bone_marker()
+		return
 	var mesh := ImmediateMesh.new()
 	_overlay.mesh = mesh
-	if _skeleton == null or not _overlay_enabled:
-		return
 	mesh.surface_begin(Mesh.PRIMITIVE_LINES)
 	for i in _skeleton.get_bone_count():
 		var parent := _skeleton.get_bone_parent(i)
@@ -1757,10 +1807,11 @@ func _load_setup_file(path: String) -> void:
 			index += 1
 		_restore_weapon_nodes()
 	var anim_name := str(data.get("animation", ""))
-	if not anim_name.is_empty() and _anim_player != null:
+	if not anim_name.is_empty() and _anim_player != null and _anim_opt != null:
 		for i in _anim_opt.item_count:
 			if _anim_opt.get_item_text(i) == anim_name:
-				_anim_opt.selected = i
+				_anim_opt.select(i)
+				_on_animation_selected(i)
 				break
 	_refresh_overlay()
 	_refresh_ui()
@@ -1810,6 +1861,12 @@ func _refresh_ui() -> void:
 		var clip_count := _anim_names.size()
 		var bone_count := _skeleton.get_bone_count() if _skeleton != null else 0
 		_hud_stats.text = "%d bones  %d clips" % [bone_count, clip_count]
+	if _hud_rig_label != null:
+		if _skeleton == null:
+			_hud_rig_label.text = "rig: none"
+		else:
+			_hud_rig_label.text = "rig: %d bones  %d clips" % [
+				_skeleton.get_bone_count(), _anim_names.size()]
 	if _rig_info != null:
 		if _skeleton == null:
 			_rig_info.text = "rig: no skeleton"
@@ -1848,6 +1905,9 @@ func _focus_model() -> void:
 
 
 func _model_aabb(node: Node, parent_xform: Transform3D) -> AABB:
+	var own_xform := parent_xform
+	if node is Node3D:
+		own_xform = parent_xform * (node as Node3D).transform
 	var found := false
 	var low := Vector3.ZERO
 	var high := Vector3.ZERO
@@ -1855,12 +1915,11 @@ func _model_aabb(node: Node, parent_xform: Transform3D) -> AABB:
 		var mesh_instance := node as MeshInstance3D
 		if mesh_instance.mesh != null:
 			var local := mesh_instance.mesh.get_aabb()
-			var xform := parent_xform * mesh_instance.transform
 			for corner in 8:
-				var point := xform * local.position + xform * Vector3(
+				var point := own_xform * (local.position + Vector3(
 					local.size.x * float(corner & 1),
 					local.size.y * float((corner >> 1) & 1),
-					local.size.z * float((corner >> 2) & 1))
+					local.size.z * float((corner >> 2) & 1)))
 				if not found:
 					found = true
 					low = point
@@ -1871,22 +1930,20 @@ func _model_aabb(node: Node, parent_xform: Transform3D) -> AABB:
 					high = Vector3(maxf(high.x, point.x), maxf(high.y, point.y),
 						maxf(high.z, point.z))
 	for child in node.get_children():
-		var child_xform := parent_xform
-		if child is Node3D:
-			child_xform = parent_xform * (child as Node3D).transform
-		var child_bounds := _model_aabb(child, child_xform)
-		if child_bounds.size.length_squared() > 0.0 or child_bounds.position != Vector3.ZERO:
-			if not found:
-				found = true
-				low = child_bounds.position
-				high = child_bounds.position + child_bounds.size
-			elif child_bounds.size.length_squared() > 0.0:
-				low = Vector3(minf(low.x, child_bounds.position.x),
-					minf(low.y, child_bounds.position.y),
-					minf(low.z, child_bounds.position.z))
-				high = Vector3(maxf(high.x, child_bounds.position.x + child_bounds.size.x),
-					maxf(high.y, child_bounds.position.y + child_bounds.size.y),
-					maxf(high.z, child_bounds.position.z + child_bounds.size.z))
+		var child_bounds := _model_aabb(child, own_xform)
+		if child_bounds.size == Vector3.ZERO:
+			continue
+		var child_low := child_bounds.position
+		var child_high := child_bounds.position + child_bounds.size
+		if not found:
+			found = true
+			low = child_low
+			high = child_high
+		else:
+			low = Vector3(minf(low.x, child_low.x), minf(low.y, child_low.y),
+				minf(low.z, child_low.z))
+			high = Vector3(maxf(high.x, child_high.x), maxf(high.y, child_high.y),
+				maxf(high.z, child_high.z))
 	if not found:
 		return AABB()
 	return AABB(low, high - low)

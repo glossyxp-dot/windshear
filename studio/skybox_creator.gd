@@ -349,6 +349,17 @@ func _selected_element() -> Node3D:
 	return _element_at(_element_opt.selected - 1)
 
 
+## converts a point from the root canvas into the preview SubViewport's pixels.
+func _to_viewport_point(point: Vector2) -> Vector2:
+	if _viewport_container != null and _subviewport != null:
+		var owner_size := _viewport_container.size
+		if owner_size.x > 0.0 and owner_size.y > 0.0:
+			return Vector2(
+				point.x * float(_subviewport.size.x) / owner_size.x,
+				point.y * float(_subviewport.size.y) / owner_size.y)
+	return point
+
+
 func _update_gizmo_transform() -> void:
 	if _gizmo_root == null:
 		return
@@ -1083,7 +1094,8 @@ func _apply_element_transform() -> void:
 		_parse_number(_element_rot_y_edit, element.rotation_degrees.y),
 		_parse_number(_element_rot_z_edit, element.rotation_degrees.z))
 	var factor := maxf(_parse_number(_element_scale_edit, element.scale.x), 0.01)
-	element.scale = Vector3.ONE * factor
+	if absf(factor - element.scale.x) > 0.005:
+		element.scale = Vector3.ONE * factor
 	_set_status("element moved and resized")
 
 
@@ -1208,22 +1220,21 @@ func _apply_look() -> void:
 			_parse_number(_sun_pitch_edit, -40.0),
 			_parse_number(_sun_yaw_edit, -30.0), 0.0)
 		_sun.light_energy = maxf(_parse_number(_sun_energy_edit, 0.7), 0.0)
+		var sun_hex := _sun_color_edit.text.strip_edges() \
+			if _sun_color_edit != null else ""
+		if sun_hex.length() == 6 or sun_hex.length() == 8:
+			_sun.light_color = Color.from_string(sun_hex, _sun.light_color)
 	if _environment != null:
 		_environment.adjustment_enabled = true
-		_environment.adjustment_brightness = maxf(
-			_parse_number(_brightness_edit, 1.0), 0.0)
 		_environment.adjustment_contrast = maxf(
 			_parse_number(_contrast_edit, 1.0), 0.0)
-		_environment.adjustment_saturation = maxf(
-			_parse_number(_saturation_edit, 1.0), 0.0)
 		var fog := maxf(_parse_number(_fog_edit, 0.0), 0.0)
 		var overcast := clampf(_parse_number(_overcast_edit, 0.0), 0.0, 1.0)
-		if overcast > 0.0:
-			_environment.adjustment_saturation = maxf(
-				_parse_number(_saturation_edit, 1.0), 0.0) * (1.0 - overcast * 0.62)
-			_environment.adjustment_brightness = maxf(
-				_parse_number(_brightness_edit, 1.0), 0.0) * (1.0 - overcast * 0.12)
-			_environment.ambient_light_energy = 0.35 + overcast * 0.35
+		_environment.adjustment_saturation = maxf(
+			_parse_number(_saturation_edit, 1.0), 0.0) * (1.0 - overcast * 0.62)
+		_environment.adjustment_brightness = maxf(
+			_parse_number(_brightness_edit, 1.0), 0.0) * (1.0 - overcast * 0.12)
+		_environment.ambient_light_energy = 0.35 + overcast * 0.35
 		_environment.fog_enabled = _fog_enabled or fog > 0.0 or overcast > 0.0
 		_environment.fog_density = maxf(maxf(fog, overcast * 0.03), 0.0001)
 		var fog_color := Color(0.78, 0.84, 0.9)
@@ -1316,7 +1327,10 @@ func _apply_rain() -> void:
 		if material != null:
 			var hex := _rain_color_edit.text.strip_edges()
 			if hex.length() == 6 or hex.length() == 8:
-				material.albedo_color = Color.from_string(hex, material.albedo_color)
+				var parsed := Color.from_string(hex, material.albedo_color)
+				if hex.length() == 6:
+					parsed.a = material.albedo_color.a
+				material.albedo_color = parsed
 	_set_status("rain updated")
 
 
@@ -1386,7 +1400,9 @@ func _bake_elements() -> void:
 		sheet.blit_rect(face, Rect2i(0, 0, face_size, face_size), dests[i])
 	var base_name := "skybox"
 	if _name_edit != null and not _name_edit.text.strip_edges().is_empty():
-		base_name = _name_edit.text.strip_edges()
+		base_name = _name_edit.text.strip_edges().trim_suffix(".tres").validate_filename()
+	if base_name.is_empty():
+		base_name = "skybox"
 	var dir := "res://assets/textures/skyboxes"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	var target := dir.path_join(base_name + "_skybox.png")
@@ -1490,11 +1506,17 @@ func _save_skybox() -> void:
 		name_text = "my_skybox"
 	if name_text.ends_with(".tres"):
 		name_text = name_text.get_basename()
+	name_text = name_text.validate_filename()
+	if name_text.is_empty():
+		name_text = "my_skybox"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SKYBOX_DIR))
 	var target := SKYBOX_DIR.path_join(name_text + "_sky.tres")
 	if ResourceSaver.save(_current_sky, target) != OK:
 		_set_status("could not save the skybox")
 		return
+	_source_path = target
+	if _source_label != null:
+		_source_label.text = "saved: " + target.get_file()
 	_refresh_library()
 	_set_status("saved " + target.get_file())
 
@@ -1638,15 +1660,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				else Input.MOUSE_MODE_VISIBLE
 		elif button.button_index == MOUSE_BUTTON_LEFT:
 			if button.pressed:
-				if not _begin_gizmo_drag(button.position):
-					_pick_element_at(button.position)
+				var viewport_pos := _to_viewport_point(button.position)
+				if not _begin_gizmo_drag(viewport_pos):
+					_pick_element_at(viewport_pos)
 			else:
 				_gizmo_dragging = false
 				_gizmo_axis = -1
 		return
 	var motion := event as InputEventMouseMotion
 	if motion != null and _gizmo_dragging:
-		_drag_gizmo(motion.relative)
+		_drag_gizmo(_to_viewport_point(motion.relative))
 		return
 	if motion != null and _looking:
 		_yaw = wrapf(_yaw - motion.relative.x * 0.003, -PI, PI)

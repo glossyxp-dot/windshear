@@ -148,12 +148,17 @@ func _rename_selected() -> void:
 	if index < 0 or index >= _paths.size() or _name_edit.text.strip_edges().is_empty():
 		return
 	var new_name := _name_edit.text.strip_edges().validate_filename()
+	if new_name.is_empty():
+		return
 	var old_path := str(_paths[index])
 	var new_path := CLOUD_DIR.path_join(new_name + ".tscn")
 	if old_path == new_path:
 		return
+	if FileAccess.file_exists(ProjectSettings.globalize_path(new_path)):
+		return
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(old_path),
 			ProjectSettings.globalize_path(new_path)) == OK:
+		_name_edit.text = new_name
 		_refresh_list()
 
 

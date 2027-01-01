@@ -79,6 +79,11 @@ const KitBlock := preload("res://world/kit/ws_kit_block.gd")
 const KitProp := preload("res://world/kit/ws_kit_prop.gd")
 const KitTerrain := preload("res://world/kit/ws_kit_terrain.gd")
 const KitParticles := preload("res://world/kit/ws_kit_particles.gd")
+const KitDecal := preload("res://world/kit/ws_kit_decal.gd")
+const KitVehicle := preload("res://world/kit/ws_kit_vehicle.gd")
+const KitSkyActor := preload("res://world/kit/ws_kit_sky_actor.gd")
+## the map the studio starts on when the map editor did not hand one over.
+const BASEPLATE_PATH := "res://data/sandboxes/sBaseplate.tscn"
 
 ## the particle effects the live map tab can drop.
 const FX_EFFECTS := ["dust", "sparks", "wind", "smoke", "fire", "artillery", "tracers"]
@@ -183,10 +188,15 @@ func _ready() -> void:
 	super._ready()
 	var start_manager := get_node_or_null("/root/WsSections")
 	if start_manager != null:
-		if bool(start_manager.call("load_scene_path",
-				"res://data/sandboxes/sBaseplate.tscn", "")):
-			if has_method("respawn_at_start"):
-				call("respawn_at_start")
+		var start_path := BASEPLATE_PATH
+		if Engine.has_meta("ws_play_map"):
+			start_path = str(Engine.get_meta("ws_play_map"))
+			Engine.remove_meta("ws_play_map")
+		var loaded := bool(start_manager.call("load_scene_path", start_path, ""))
+		if not loaded and start_path != BASEPLATE_PATH:
+			loaded = bool(start_manager.call("load_scene_path", BASEPLATE_PATH, ""))
+		if loaded and has_method("respawn_at_start"):
+			call("respawn_at_start")
 	respawned.connect(_on_respawned)
 	_build_hud()
 	_build_panel()
@@ -201,8 +211,17 @@ func _ready() -> void:
 		var play_tf := Engine.get_meta("ws_play_here") as Transform3D
 		Engine.remove_meta("ws_play_here")
 		_player.global_position = play_tf.origin + Vector3(0.0, 1.2, 0.0)
+		var head := get_node_or_null("Player/Head") as Node3D
+		if head != null:
+			head.rotation.y = play_tf.basis.get_euler().y
+	_run_map_script()
 	StudioWidgets.add_workspace_bar(self, "Play")
 	add_child(ToolSplash.new())
+
+
+## the studio loads its own starting map in _ready, after the panel exists.
+func _start_the_section() -> void:
+	pass
 
 
 ## wires the studio-only camera rig onto the view camera.
@@ -280,7 +299,7 @@ func _build_hud() -> void:
 	_hud_root.add_child(box)
 
 	var tab := Label.new()
-	tab.text = "SB.01"
+	tab.text = "Baseplate"
 	tab.theme_type_variation = ""
 	tab.add_theme_stylebox_override("normal",
 		_theme.get_stylebox("pressed", "StudioTab"))
@@ -305,7 +324,7 @@ func _build_hud() -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_panel.add_child(column)
 
-	_info_label = _make_label("The Movement Room", TITLE_FONT)
+	_info_label = _make_label("Baseplate", TITLE_FONT)
 	_info_label.clip_text = true
 	column.add_child(_info_label)
 
@@ -531,8 +550,8 @@ func _build_panel() -> void:
 	import_button.tooltip_text = "load a Godot scene from disk into the studio"
 	import_button.pressed.connect(_on_import_map_pressed)
 	map_buttons.add_child(import_button)
-	var sandbox_button := _make_panel_button("SB.01")
-	sandbox_button.tooltip_text = "load the movement room again"
+	var sandbox_button := _make_panel_button("Baseplate")
+	sandbox_button.tooltip_text = "load the baseplate again"
 	sandbox_button.pressed.connect(_on_load_sandbox_pressed)
 	map_buttons.add_child(sandbox_button)
 
@@ -1012,26 +1031,28 @@ func _import_map_file(path: String) -> bool:
 	_studio_fx.clear()
 	_forget_map_target()
 	respawn_at_start()
+	_run_map_script()
 	_refresh_section_labels()
 	_refresh_hud()
 	_refresh_status("imported " + path.get_file())
 	return true
 
 
-## puts the built-in movement room back.
+## puts the baseplate map back.
 func _on_load_sandbox_pressed() -> void:
 	var manager := get_node_or_null("/root/WsSections")
 	if manager == null:
 		return
-	if not bool(manager.call("load_section", "SB.01")):
-		_refresh_status("could not load SB.01")
+	if not bool(manager.call("load_scene_path", BASEPLATE_PATH, "")):
+		_refresh_status("could not load Baseplate")
 		return
 	_studio_fx.clear()
 	_forget_map_target()
 	respawn_at_start()
+	_run_map_script()
 	_refresh_section_labels()
 	_refresh_hud()
-	_refresh_status("loaded SB.01")
+	_refresh_status("loaded Baseplate")
 
 
 ## puts the running map's id and name in the HUD.
@@ -1047,11 +1068,84 @@ func _refresh_section_labels() -> void:
 		if not live_name.is_empty():
 			title = live_name
 	if title.is_empty():
-		title = section_name
+		title = "Baseplate" if section_name == "baseplate" else section_name
 	if _tab_label != null:
 		_tab_label.text = section_name
 	if _info_label != null:
 		_info_label.text = title
+
+
+## runs the loaded map's saved script once, so it affects the running map.
+func _run_map_script() -> void:
+	var manager := get_node_or_null("/root/WsSections")
+	if manager == null:
+		return
+	var world := manager.get("current_section") as Node3D
+	if world == null:
+		return
+	var source := str(world.get_meta("ws_script", ""))
+	if source.strip_edges().is_empty():
+		return
+	for raw_line in source.split("\n"):
+		var line := str(raw_line).strip_edges()
+		if line.is_empty() or line.begins_with("#"):
+			continue
+		var parts := line.split(" ", false)
+		var command := str(parts[0]).to_lower()
+		if command == "print":
+			continue
+		if parts.size() < 2:
+			continue
+		var node := world.find_child(str(parts[1]), true, false) as Node3D
+		if node == null:
+			continue
+		match command:
+			"hide":
+				node.visible = false
+			"show":
+				node.visible = true
+			"emit":
+				if parts.size() >= 3 and node is KitParticles:
+					(node as KitParticles).emitting = str(parts[2]).to_lower() != "off"
+			"move":
+				if parts.size() >= 5:
+					node.position = Vector3(float(parts[2]), float(parts[3]), float(parts[4]))
+			"rotate":
+				if parts.size() >= 5:
+					node.rotation_degrees = Vector3(float(parts[2]), float(parts[3]), float(parts[4]))
+			"color":
+				if parts.size() >= 3:
+					_apply_map_color(node, Color.from_string(str(parts[2]), Color.WHITE))
+			"speed":
+				if parts.size() >= 3:
+					var value := float(parts[2])
+					if node is KitVehicle:
+						(node as KitVehicle).drive_speed = value
+					elif node is KitSkyActor:
+						(node as KitSkyActor).speed = value
+					elif node is KitParticles:
+						(node as KitParticles).speed = value
+
+
+## recolors one map piece, matching the map editor's script command.
+func _apply_map_color(node: Node3D, color: Color) -> void:
+	if node is KitBlock:
+		var block := node as KitBlock
+		block.texture_tint = color
+		if block.custom_material:
+			block.material_color = color
+	elif node is KitProp:
+		(node as KitProp).texture_tint = color
+	elif node is KitTerrain:
+		(node as KitTerrain).texture_tint = color
+	elif node is KitDecal:
+		(node as KitDecal).texture_tint = color
+	elif node is KitParticles:
+		(node as KitParticles).color = color
+	elif node is KitVehicle:
+		(node as KitVehicle).color = color
+	elif node is KitSkyActor:
+		(node as KitSkyActor).color = color
 
 
 ## one knob: name, slider, editable value field with arrow strip, and a reset box.
@@ -1183,8 +1277,7 @@ func _bob_expression_valid(text: String) -> bool:
 		return false
 	if trimmed.is_valid_float():
 		return true
-	var validator := CameraFX.new()
-	return validator._expression_allowed(trimmed)
+	return CameraFX.expression_allowed(trimmed)
 
 
 func _refresh_bob_colors() -> void:
@@ -1224,6 +1317,7 @@ func _on_bob_reset(axis: String) -> void:
 	var edit: LineEdit = _bob_edits.get(axis)
 	if edit != null:
 		edit.text = "0"
+	_refresh_bob_colors()
 	_refresh_status("bob %s reset" % axis)
 
 
@@ -1246,6 +1340,7 @@ func _sync_bob_edits() -> void:
 		var edit: LineEdit = _bob_edits[axis]
 		if edit != null:
 			edit.text = String(_tweak.bob_expressions.get(axis, "0"))
+	_refresh_bob_colors()
 
 
 ## switches the panel to one group of knobs.
