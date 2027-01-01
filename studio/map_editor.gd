@@ -479,7 +479,9 @@ func _build_environment() -> void:
 	sun.directional_shadow_max_distance = 60.0
 	_subviewport.add_child(sun)
 
-	var environment := load("res://assets/environments/section_light.tres") as Environment
+	var environment := load("res://assets/environments/act0_day_light.tres") as Environment
+	if environment == null:
+		environment = load("res://assets/environments/section_light.tres") as Environment
 	if environment == null:
 		return
 	var world_environment := WorldEnvironment.new()
