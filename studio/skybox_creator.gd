@@ -119,6 +119,9 @@ var _elem_texres_edit: LineEdit
 var _elem_gravity_edit: Array = []
 var _loading_element := false
 var _fx_offset := 0
+var _sky_undo: Array = []
+var _sky_redo: Array = []
+var _restoring_history := false
 var _window: Window
 const CAPTURE_FACES := ["front", "right", "back", "left", "top", "bottom"]
 
@@ -393,6 +396,8 @@ func _pick_element_at(mouse_pos: Vector2) -> void:
 func _begin_gizmo_drag(mouse_pos: Vector2) -> bool:
 	_gizmo_axis = _gizmo_handle_hit(mouse_pos)
 	_gizmo_dragging = _gizmo_axis >= 0
+	if _gizmo_dragging:
+		_push_sky_undo()
 	return _gizmo_dragging
 
 
@@ -541,6 +546,17 @@ func _sync_panel_window_height() -> void:
 	column.add_child(_gizmo_button)
 	column.add_child(_button("apply element", _apply_element_transform))
 	column.add_child(_button("remove element", _remove_element))
+	var history_row := HBoxContainer.new()
+	history_row.add_theme_constant_override("separation", 2)
+	column.add_child(history_row)
+	var undo_button := _button("undo")
+	undo_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	undo_button.pressed.connect(_undo_sky)
+	history_row.add_child(undo_button)
+	var redo_button := _button("redo")
+	redo_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	redo_button.pressed.connect(_redo_sky)
+	history_row.add_child(redo_button)
 	column.add_child(_note_label("particle / cloud element"))
 	_elem_effect_opt = _make_option(PARTICLE_EFFECT_NAMES)
 	_elem_effect_opt.item_selected.connect(_on_particle_type_selected)
@@ -872,6 +888,7 @@ func _import_3d_element(source: String) -> void:
 		_set_status("could not read " + source.get_file())
 		return
 	_subviewport.add_child(model)
+	_push_sky_undo()
 	var spread := float(_element_offset % 5) - 2.0
 	_element_offset += 1
 	model.name = "Element%d" % _element_offset
@@ -940,8 +957,113 @@ func _load_element_fields(element: Node3D) -> void:
 
 
 func _on_element_field_changed(_text: String) -> void:
-	if not _loading_element:
+	if not _loading_element and not _restoring_history:
 		_apply_element_transform()
+
+
+func _snapshot_sky_state() -> Array:
+	var state: Array = []
+	for i in _elements.size():
+		var node := _element_at(i)
+		if node == null:
+			continue
+		var entry := {
+			"node": node,
+			"pos": node.position,
+			"rot": node.rotation_degrees,
+			"scale": node.scale,
+			"particles": false,
+		}
+		if node is KitParticles:
+			var particles := node as KitParticles
+			entry["particles"] = true
+			entry["effect"] = int(particles.effect)
+			entry["amount"] = particles.amount
+			entry["lifetime"] = particles.lifetime
+			entry["speed"] = particles.speed
+			entry["size"] = particles.size
+			entry["radius"] = particles.emission_radius
+			entry["color"] = particles.color
+			entry["texture_path"] = particles.texture_path
+			entry["texture_resolution"] = particles.texture_resolution
+			entry["gravity"] = particles.gravity
+			entry["emitting"] = particles.emitting
+		state.append(entry)
+	return state
+
+
+func _restore_sky_state(state: Array) -> void:
+	_restoring_history = true
+	var keep: Array = []
+	for entry in state:
+		keep.append(entry["node"])
+	for node in _elements:
+		if node is Node3D and not keep.has(node):
+			var current := node as Node3D
+			if current.get_parent() == _subviewport:
+				_subviewport.remove_child(current)
+	for entry in state:
+		var node := entry["node"] as Node3D
+		if node == null or not is_instance_valid(node):
+			continue
+		if node.get_parent() != _subviewport:
+			_subviewport.add_child(node)
+		node.position = entry["pos"]
+		node.rotation_degrees = entry["rot"]
+		node.scale = entry["scale"]
+		if bool(entry.get("particles", false)) and node is KitParticles:
+			var particles := node as KitParticles
+			particles.set("effect", int(entry["effect"]))
+			particles.amount = int(entry["amount"])
+			particles.lifetime = float(entry["lifetime"])
+			particles.speed = float(entry["speed"])
+			particles.size = float(entry["size"])
+			particles.emission_radius = float(entry["radius"])
+			particles.color = entry["color"]
+			particles.texture_path = str(entry["texture_path"])
+			particles.texture_resolution = int(entry["texture_resolution"])
+			particles.gravity = entry["gravity"]
+			particles.emitting = bool(entry["emitting"])
+	_elements.clear()
+	for entry in state:
+		_elements.append(entry["node"])
+	_refresh_element_options()
+	if _elements.size() > 0:
+		_element_opt.select(_elements.size())
+		_load_element_fields(_element_at(_elements.size() - 1))
+	else:
+		_element_opt.select(0)
+	_update_gizmo_transform()
+	_restoring_history = false
+
+
+func _push_sky_undo() -> void:
+	if _restoring_history:
+		return
+	_sky_undo.append(_snapshot_sky_state())
+	if _sky_undo.size() > 50:
+		_sky_undo.pop_front()
+	_sky_redo.clear()
+
+
+func _undo_sky() -> void:
+	if _sky_undo.is_empty():
+		_set_status("nothing to undo")
+		return
+	_sky_redo.append(_snapshot_sky_state())
+	var state: Array = _sky_undo.pop_back()
+	_restore_sky_state(state)
+	_set_status("undone")
+
+
+func _redo_sky() -> void:
+	if _sky_redo.is_empty():
+		_set_status("nothing to redo")
+		return
+	_sky_undo.append(_snapshot_sky_state())
+	var state: Array = _sky_redo.pop_back()
+	_restore_sky_state(state)
+	_set_status("redone")
 
 
 func _apply_element_transform() -> void:
@@ -951,6 +1073,7 @@ func _apply_element_transform() -> void:
 	if element == null:
 		_set_status("pick a 3D element first")
 		return
+	_push_sky_undo()
 	element.position = Vector3(
 		_parse_number(_element_x_edit, element.position.x),
 		_parse_number(_element_y_edit, element.position.y),
@@ -985,6 +1108,7 @@ func _apply_particle_properties() -> void:
 		_set_status("pick a particle or cloud element first")
 		return
 	var particles: KitParticles = element as KitParticles
+	_push_sky_undo()
 	if _elem_effect_opt != null:
 		particles.set("effect", _elem_effect_opt.selected)
 	particles.amount = maxi(int(round(_parse_number(_elem_amount_edit, 160.0))), 1)
@@ -1013,15 +1137,19 @@ func _remove_element() -> void:
 	if element == null:
 		_set_status("pick a 3D element first")
 		return
+	_push_sky_undo()
 	_elements.remove_at(index)
-	element.queue_free()
+	if element.get_parent() == _subviewport:
+		_subviewport.remove_child(element)
 	_refresh_element_options()
 	_element_opt.select(0)
+	_update_gizmo_transform()
 	_set_status("element removed")
 
 
 ## adds an artillery smoke column out near the horizon, ready to move and size.
 func _add_artillery_smoke() -> void:
+	_push_sky_undo()
 	var smoke := KitParticles.new()
 	_fx_offset += 1
 	smoke.name = "ArtillerySmoke%d" % _fx_offset
@@ -1048,6 +1176,7 @@ func _add_artillery_smoke() -> void:
 
 ## adds a soft fog/cloud bank in the sky, ready to move and size.
 func _add_cloud_patch() -> void:
+	_push_sky_undo()
 	var cloud := KitParticles.new()
 	_fx_offset += 1
 	cloud.name = "CloudBank%d" % _fx_offset
@@ -1483,6 +1612,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		_window.visible = not _window.visible
 		get_viewport().set_input_as_handled()
 		return
+	if key != null and key.pressed and not key.echo:
+		if key.ctrl_pressed and (key.keycode == KEY_Z or key.physical_keycode == KEY_Z):
+			if key.shift_pressed:
+				_redo_sky()
+			else:
+				_undo_sky()
+			get_viewport().set_input_as_handled()
+			return
+		if key.ctrl_pressed and (key.keycode == KEY_Y or key.physical_keycode == KEY_Y):
+			_redo_sky()
+			get_viewport().set_input_as_handled()
+			return
+		if key.keycode == KEY_DELETE or key.physical_keycode == KEY_DELETE:
+			_remove_element()
+			get_viewport().set_input_as_handled()
+			return
 	var button := event as InputEventMouseButton
 	if button != null:
 		if button.pressed:
