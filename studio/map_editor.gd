@@ -200,6 +200,8 @@ var _piece_palette_opt: OptionButton
 var _piece_solid_btn: Button
 var _piece_ramp_edit: LineEdit
 var _piece_steps_edit: LineEdit
+var _piece_recolor_rows: Array = []
+var _piece_recolor_edit: LineEdit
 var _piece_mat_enable_btn: Button
 var _piece_mat_color_edit: LineEdit
 var _piece_mat_rough_edit: LineEdit
@@ -945,6 +947,8 @@ func _build_piece_group(col: VBoxContainer) -> void:
 		_make_triple(_rot_edits, "rot", 0.0, ROT_STEP)))
 	col.add_child(_labeled_row("size",
 		_make_triple(_transform_edits, "size", 1.0, FIELD_STEP)))
+	_piece_recolor_edit = _labeled_field_row(col, "recolor", "ffffff", 0.0)
+	_piece_recolor_rows.append(_piece_recolor_edit.get_parent() as Control)
 	for store in [_transform_edits, _rot_edits]:
 		for edit in (store as Dictionary).values():
 			if edit is LineEdit:
@@ -1932,6 +1936,10 @@ func _update_selection_ui() -> void:
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
+	var is_recolorable := has_selection and (_selected is KitBlock \
+		or _selected is KitProp or _selected is KitTerrain \
+		or _selected is KitDecal or _selected is KitParticles \
+		or _selected is KitVehicle or _selected is KitSkyActor)
 	for row in _piece_block_rows:
 		(row as Control).visible = is_block
 	for row in _piece_prop_rows:
@@ -1956,6 +1964,10 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_actor
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
+	for row in _piece_recolor_rows:
+		(row as Control).visible = is_recolorable
+	if _piece_recolor_edit != null:
+		_piece_recolor_edit.text = _current_recolor().to_html(false)
 	if is_triggerable:
 		_piece_trigger_target_edit.text = str(_selected.get("trigger_target"))
 		_piece_trigger_value_edit.text = str(_selected.get("trigger_value"))
@@ -2674,6 +2686,48 @@ func _copy_relative(source: String, target_dir: String, rel: String) -> String:
 
 ## writes the current transform and piece property fields onto the selected
 ## piece.
+func _current_recolor() -> Color:
+	if _selected == null:
+		return Color.WHITE
+	if _selected is KitBlock:
+		return (_selected as KitBlock).texture_tint
+	if _selected is KitProp:
+		return (_selected as KitProp).texture_tint
+	if _selected is KitTerrain:
+		return (_selected as KitTerrain).texture_tint
+	if _selected is KitDecal:
+		return (_selected as KitDecal).texture_tint
+	if _selected is KitParticles:
+		return (_selected as KitParticles).color
+	if _selected is KitVehicle:
+		return (_selected as KitVehicle).color
+	if _selected is KitSkyActor:
+		return (_selected as KitSkyActor).color
+	return Color.WHITE
+
+
+func _apply_recolor(color: Color) -> void:
+	if _selected == null:
+		return
+	if _selected is KitBlock:
+		var block := _selected as KitBlock
+		block.texture_tint = color
+		if block.custom_material:
+			block.material_color = color
+	elif _selected is KitProp:
+		(_selected as KitProp).texture_tint = color
+	elif _selected is KitTerrain:
+		(_selected as KitTerrain).texture_tint = color
+	elif _selected is KitDecal:
+		(_selected as KitDecal).texture_tint = color
+	elif _selected is KitParticles:
+		(_selected as KitParticles).color = color
+	elif _selected is KitVehicle:
+		(_selected as KitVehicle).color = color
+	elif _selected is KitSkyActor:
+		(_selected as KitSkyActor).color = color
+
+
 func _apply_transform() -> void:
 	if _selected == null or not is_instance_valid(_selected):
 		_set_status("select a piece first")
@@ -2697,6 +2751,11 @@ func _apply_transform() -> void:
 		_selected.set("trigger_action", TRIGGER_ACTIONS[
 			clampi(_piece_trigger_action_opt.selected, 0, TRIGGER_ACTIONS.size() - 1)])
 		_selected.set("trigger_value", _piece_trigger_value_edit.text.strip_edges())
+	if _selected is KitBlock or _selected is KitProp \
+			or _selected is KitTerrain or _selected is KitDecal \
+			or _selected is KitParticles or _selected is KitVehicle \
+			or _selected is KitSkyActor:
+		_apply_recolor(_parse_color_edit(_piece_recolor_edit, _current_recolor()))
 	if _selected is KitBlock:
 		var block: KitBlock = _selected as KitBlock
 		block.set("shape", _piece_shape_opt.selected)
