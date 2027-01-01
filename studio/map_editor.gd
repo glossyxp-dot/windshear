@@ -976,7 +976,7 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	col.add_child(_labeled_row("size",
 		_make_triple(_transform_edits, "size", 1.0, FIELD_STEP)))
 	_piece_recolor_edit = _labeled_field_row(col, "recolor", "ffffff", 0.0)
-	_piece_recolor_rows.append(_piece_recolor_edit.get_parent() as Control)
+	_piece_recolor_rows.append(_row_of(_piece_recolor_edit))
 	for store in [_transform_edits, _rot_edits]:
 		for edit in (store as Dictionary).values():
 			if edit is LineEdit:
@@ -992,73 +992,73 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	col.add_child(palette_row)
 	_piece_block_rows.append(palette_row)
 	_piece_ramp_edit = _labeled_field_row(col, "rise", "0.00", FIELD_STEP)
-	_piece_block_rows.append(_piece_ramp_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_ramp_edit))
 	_piece_steps_edit = _labeled_field_row(col, "steps", "6", 1.0)
-	_piece_block_rows.append(_piece_steps_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_steps_edit))
 	_piece_mat_enable_btn = _labeled_toggle_row(col, "procedural material")
 	_piece_mat_enable_btn.button_pressed = false
 	_piece_mat_enable_btn.text = "off"
-	_piece_block_rows.append(_piece_mat_enable_btn.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_mat_enable_btn))
 	_piece_mat_color_edit = _labeled_field_row(col, "mat color", "7c8a98", 0.0)
-	_piece_block_rows.append(_piece_mat_color_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_mat_color_edit))
 	_piece_mat_rough_edit = _labeled_field_row(col, "rough", "0.75", 0.05)
-	_piece_block_rows.append(_piece_mat_rough_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_mat_rough_edit))
 	_piece_mat_metal_edit = _labeled_field_row(col, "metal", "0.00", 0.05)
-	_piece_block_rows.append(_piece_mat_metal_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_mat_metal_edit))
 	_piece_mat_emit_edit = _labeled_field_row(col, "emission", "000000", 0.0)
-	_piece_block_rows.append(_piece_mat_emit_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_mat_emit_edit))
 	_piece_mat_emit_energy_edit = _labeled_field_row(col, "glow", "1.00", 0.1)
-	_piece_block_rows.append(_piece_mat_emit_energy_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_mat_emit_energy_edit))
 	_piece_uvsx_edit = _labeled_field_row(col, "uv sx", "1.00", 0.1)
-	_piece_block_rows.append(_piece_uvsx_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_uvsx_edit))
 	_piece_uvsy_edit = _labeled_field_row(col, "uv sy", "1.00", 0.1)
-	_piece_block_rows.append(_piece_uvsy_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_uvsy_edit))
 	_piece_uvox_edit = _labeled_field_row(col, "uv ox", "0.00", 0.1)
-	_piece_block_rows.append(_piece_uvox_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_uvox_edit))
 	_piece_uvoy_edit = _labeled_field_row(col, "uv oy", "0.00", 0.1)
-	_piece_block_rows.append(_piece_uvoy_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_uvoy_edit))
 	_piece_uvrot_edit = _labeled_field_row(col, "uv rot", "0.00", 5.0)
-	_piece_block_rows.append(_piece_uvrot_edit.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_uvrot_edit))
 	_piece_triplanar_btn = _labeled_toggle_row(col, "triplanar")
 	_piece_triplanar_btn.button_pressed = false
 	_piece_triplanar_btn.text = "off"
-	_piece_block_rows.append(_piece_triplanar_btn.get_parent() as Control)
+	_piece_block_rows.append(_row_of(_piece_triplanar_btn))
 	_piece_solid_btn = _labeled_toggle_row(col, "solid")
-	var solid_row := _piece_solid_btn.get_parent() as Control
+	var solid_row := _row_of(_piece_solid_btn)
 	_piece_block_rows.append(solid_row)
 	_piece_prop_rows.append(solid_row)
 
 	_piece_scale_edit = _labeled_field_row(col, "scale", "1.00", FIELD_STEP)
-	_piece_prop_rows.append(_piece_scale_edit.get_parent() as Control)
+	_piece_prop_rows.append(_row_of(_piece_scale_edit))
 	_piece_visible_btn = _labeled_toggle_row(col, "visible")
-	_piece_prop_rows.append(_piece_visible_btn.get_parent() as Control)
+	_piece_prop_rows.append(_row_of(_piece_visible_btn))
 	_piece_rigid_btn = _labeled_toggle_row(col, "physics")
-	_piece_prop_rows.append(_piece_rigid_btn.get_parent() as Control)
+	_piece_prop_rows.append(_row_of(_piece_rigid_btn))
 	_piece_mass_edit = _labeled_field_row(col, "mass", "5.00", FIELD_STEP)
-	_piece_prop_rows.append(_piece_mass_edit.get_parent() as Control)
+	_piece_prop_rows.append(_row_of(_piece_mass_edit))
 
 	_piece_climb_edit = _labeled_field_row(col, "climb", "4.00", FIELD_STEP)
-	_piece_ladder_rows.append(_piece_climb_edit.get_parent() as Control)
+	_piece_ladder_rows.append(_row_of(_piece_climb_edit))
 	_piece_ladder_scale_edit = _labeled_field_row(col, "scale", "1.00", FIELD_STEP)
-	_piece_ladder_rows.append(_piece_ladder_scale_edit.get_parent() as Control)
+	_piece_ladder_rows.append(_row_of(_piece_ladder_scale_edit))
 
 	_piece_vehicle_speed_edit = _labeled_field_row(col, "speed", "4.00", FIELD_STEP)
-	_piece_vehicle_rows.append(_piece_vehicle_speed_edit.get_parent() as Control)
+	_piece_vehicle_rows.append(_row_of(_piece_vehicle_speed_edit))
 	_piece_vehicle_travel_edit = _labeled_field_row(col, "travel", "6.00", FIELD_STEP)
-	_piece_vehicle_rows.append(_piece_vehicle_travel_edit.get_parent() as Control)
+	_piece_vehicle_rows.append(_row_of(_piece_vehicle_travel_edit))
 	_piece_vehicle_scale_edit = _labeled_field_row(col, "scale", "1.00", FIELD_STEP)
-	_piece_vehicle_rows.append(_piece_vehicle_scale_edit.get_parent() as Control)
+	_piece_vehicle_rows.append(_row_of(_piece_vehicle_scale_edit))
 
 	_piece_kind_opt = _make_option(POINT_KINDS)
 	var kind_row := _labeled_row("kind", _piece_kind_opt)
 	col.add_child(kind_row)
 	_piece_point_common_rows.append(kind_row)
 	_piece_id_edit = _labeled_field_row(col, "id", "", 0.0)
-	_piece_point_common_rows.append(_piece_id_edit.get_parent() as Control)
+	_piece_point_common_rows.append(_row_of(_piece_id_edit))
 	_piece_section_edit = _labeled_field_row(col, "section", "", 0.0)
-	_piece_point_common_rows.append(_piece_section_edit.get_parent() as Control)
+	_piece_point_common_rows.append(_row_of(_piece_section_edit))
 	_piece_note_edit = _labeled_field_row(col, "note", "", 0.0)
-	_piece_point_common_rows.append(_piece_note_edit.get_parent() as Control)
+	_piece_point_common_rows.append(_row_of(_piece_note_edit))
 
 	# the point rows only matter for the selected point's kind.
 	_add_point_row(col, "start_checkpoint_id", "start id", "", 0.0)
@@ -1078,12 +1078,12 @@ func _build_piece_group(col: VBoxContainer) -> void:
 
 	# texture controls shared by blocks, models and terrains.
 	_piece_tile_edit = _labeled_field_row(col, "tile", "1.00", FIELD_STEP)
-	_piece_texture_rows.append(_piece_tile_edit.get_parent() as Control)
+	_piece_texture_rows.append(_row_of(_piece_tile_edit))
 	_piece_tint_edit = _labeled_field_row(col, "tint", "ffffff", 0.0)
-	_piece_texture_rows.append(_piece_tint_edit.get_parent() as Control)
+	_piece_texture_rows.append(_row_of(_piece_tint_edit))
 	_piece_resolution_edit = _labeled_field_row(col, "res", "0", 16.0)
 	_piece_resolution_edit.tooltip_text = "texture pixels: 0 keeps the source size"
-	_piece_texture_rows.append(_piece_resolution_edit.get_parent() as Control)
+	_piece_texture_rows.append(_row_of(_piece_resolution_edit))
 
 	# particle emitter controls, shown only when a particle node is selected.
 	_piece_effect_opt = _make_option(FX_EFFECTS)
@@ -1091,41 +1091,41 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	col.add_child(fx_effect_row)
 	_piece_particle_rows.append(fx_effect_row)
 	_piece_amount_edit = _labeled_field_row(col, "density", "24", 1.0)
-	_piece_particle_rows.append(_piece_amount_edit.get_parent() as Control)
+	_piece_particle_rows.append(_row_of(_piece_amount_edit))
 	_piece_speed_edit = _labeled_field_row(col, "speed", "0.60", FIELD_STEP)
-	_piece_particle_rows.append(_piece_speed_edit.get_parent() as Control)
+	_piece_particle_rows.append(_row_of(_piece_speed_edit))
 	_piece_radius_edit = _labeled_field_row(col, "reach", "0.30", FIELD_STEP)
-	_piece_particle_rows.append(_piece_radius_edit.get_parent() as Control)
+	_piece_particle_rows.append(_row_of(_piece_radius_edit))
 	_piece_life_edit = _labeled_field_row(col, "length", "1.40", FIELD_STEP)
-	_piece_particle_rows.append(_piece_life_edit.get_parent() as Control)
+	_piece_particle_rows.append(_row_of(_piece_life_edit))
 	_piece_psize_edit = _labeled_field_row(col, "size", "0.12", FIELD_STEP)
-	_piece_particle_rows.append(_piece_psize_edit.get_parent() as Control)
+	_piece_particle_rows.append(_row_of(_piece_psize_edit))
 	_piece_color_edit = _labeled_field_row(col, "color", "bfbfb8", 0.0)
-	_piece_particle_rows.append(_piece_color_edit.get_parent() as Control)
+	_piece_particle_rows.append(_row_of(_piece_color_edit))
 	for axis in ["gx", "gy", "gz"]:
 		var gravity_edit := _labeled_field_row(col, axis, "0.00", FIELD_STEP)
 		_piece_gravity_edits.append(gravity_edit)
-		_piece_particle_rows.append(gravity_edit.get_parent() as Control)
+		_piece_particle_rows.append(_row_of(gravity_edit))
 	_piece_emit_btn = _labeled_toggle_row(col, "emitting")
 	_piece_emit_btn.button_pressed = true
 	_piece_emit_btn.text = "on"
-	_piece_particle_rows.append(_piece_emit_btn.get_parent() as Control)
+	_piece_particle_rows.append(_row_of(_piece_emit_btn))
 
 	_piece_decal_opacity_edit = _labeled_field_row(col, "opacity", "1.00", 0.05)
-	_piece_decal_rows.append(_piece_decal_opacity_edit.get_parent() as Control)
+	_piece_decal_rows.append(_row_of(_piece_decal_opacity_edit))
 
 	_piece_sky_top_edit = _labeled_field_row(col, "top", "618fbf", 0.0)
-	_piece_sky_rows.append(_piece_sky_top_edit.get_parent() as Control)
+	_piece_sky_rows.append(_row_of(_piece_sky_top_edit))
 	_piece_sky_horizon_edit = _labeled_field_row(col, "horizon", "c7d1db", 0.0)
-	_piece_sky_rows.append(_piece_sky_horizon_edit.get_parent() as Control)
+	_piece_sky_rows.append(_row_of(_piece_sky_horizon_edit))
 	_piece_sky_ground_edit = _labeled_field_row(col, "ground", "292e33", 0.0)
-	_piece_sky_rows.append(_piece_sky_ground_edit.get_parent() as Control)
+	_piece_sky_rows.append(_row_of(_piece_sky_ground_edit))
 	_piece_sky_energy_edit = _labeled_field_row(col, "sky", "1.00", 0.1)
-	_piece_sky_rows.append(_piece_sky_energy_edit.get_parent() as Control)
+	_piece_sky_rows.append(_row_of(_piece_sky_energy_edit))
 	_piece_sky_ambient_edit = _labeled_field_row(col, "ambient", "0.35", 0.05)
-	_piece_sky_rows.append(_piece_sky_ambient_edit.get_parent() as Control)
+	_piece_sky_rows.append(_row_of(_piece_sky_ambient_edit))
 	_piece_sky_fog_edit = _labeled_field_row(col, "fog", "0.00", 0.005)
-	_piece_sky_rows.append(_piece_sky_fog_edit.get_parent() as Control)
+	_piece_sky_rows.append(_row_of(_piece_sky_fog_edit))
 
 	# sky actor controls: jet / tracer timing, colour and sound.
 	_piece_actor_kind_opt = _make_option(SKY_ACTOR_KINDS)
@@ -1133,47 +1133,47 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	col.add_child(actor_kind_row)
 	_piece_actor_rows.append(actor_kind_row)
 	_piece_actor_speed_edit = _labeled_field_row(col, "speed", "42.00", 1.0)
-	_piece_actor_rows.append(_piece_actor_speed_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_speed_edit))
 	_piece_actor_travel_edit = _labeled_field_row(col, "travel", "90.00", 1.0)
-	_piece_actor_rows.append(_piece_actor_travel_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_travel_edit))
 	_piece_actor_interval_edit = _labeled_field_row(col, "delay", "3.00", 0.1)
-	_piece_actor_rows.append(_piece_actor_interval_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_interval_edit))
 	_piece_actor_play_btn = _labeled_toggle_row(col, "playing")
 	_piece_actor_play_btn.button_pressed = true
 	_piece_actor_play_btn.text = "on"
-	_piece_actor_rows.append(_piece_actor_play_btn.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_play_btn))
 	_piece_actor_burst_opt = _make_option(SKY_ACTOR_BURST)
 	var actor_burst_row := _labeled_row("fire", _piece_actor_burst_opt)
 	col.add_child(actor_burst_row)
 	_piece_actor_rows.append(actor_burst_row)
 	_piece_actor_rate_edit = _labeled_field_row(col, "rate", "8.00", 0.5)
-	_piece_actor_rows.append(_piece_actor_rate_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_rate_edit))
 	_piece_actor_count_edit = _labeled_field_row(col, "burst", "6", 1.0)
-	_piece_actor_rows.append(_piece_actor_count_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_count_edit))
 	_piece_actor_pause_edit = _labeled_field_row(col, "pause", "2.50", 0.1)
-	_piece_actor_rows.append(_piece_actor_pause_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_pause_edit))
 	_piece_actor_sound_opt = _make_option(SKY_ACTOR_SOUNDS)
 	var actor_sound_row := _labeled_row("sound", _piece_actor_sound_opt)
 	col.add_child(actor_sound_row)
 	_piece_actor_rows.append(actor_sound_row)
 	_piece_actor_volume_edit = _labeled_field_row(col, "vol db", "-8.0", 0.5)
-	_piece_actor_rows.append(_piece_actor_volume_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_volume_edit))
 	_piece_actor_color_edit = _labeled_field_row(col, "color", "dbe6f7", 0.0)
-	_piece_actor_rows.append(_piece_actor_color_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_color_edit))
 	_piece_actor_swing_btn = _labeled_toggle_row(col, "swing")
 	_piece_actor_swing_btn.button_pressed = false
 	_piece_actor_swing_btn.text = "off"
-	_piece_actor_rows.append(_piece_actor_swing_btn.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_swing_btn))
 	_piece_actor_swing_height_edit = _labeled_field_row(col, "swing h", "2.00", FIELD_STEP)
-	_piece_actor_rows.append(_piece_actor_swing_height_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_swing_height_edit))
 	_piece_actor_swing_width_edit = _labeled_field_row(col, "swing w", "1.00", FIELD_STEP)
-	_piece_actor_rows.append(_piece_actor_swing_width_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_swing_width_edit))
 	_piece_actor_swing_speed_edit = _labeled_field_row(col, "swing spd", "1.50", FIELD_STEP)
-	_piece_actor_rows.append(_piece_actor_swing_speed_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_swing_speed_edit))
 	_piece_actor_model_edit = _labeled_field_row(col, "jet model", "", 0.0)
-	_piece_actor_rows.append(_piece_actor_model_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_model_edit))
 	_piece_actor_mscale_edit = _labeled_field_row(col, "model scale", "1.00", FIELD_STEP)
-	_piece_actor_rows.append(_piece_actor_mscale_edit.get_parent() as Control)
+	_piece_actor_rows.append(_row_of(_piece_actor_mscale_edit))
 	var jet_model_row := HBoxContainer.new()
 	jet_model_row.add_theme_constant_override("separation", 2)
 	col.add_child(jet_model_row)
@@ -1184,13 +1184,13 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_actor_rows.append(jet_model_row)
 
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
-	_piece_trigger_rows.append(_piece_trigger_target_edit.get_parent() as Control)
+	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
 	var trigger_action_row := _labeled_row("action", _piece_trigger_action_opt)
 	col.add_child(trigger_action_row)
 	_piece_trigger_rows.append(trigger_action_row)
 	_piece_trigger_value_edit = _labeled_field_row(col, "value", "", 0.0)
-	_piece_trigger_rows.append(_piece_trigger_value_edit.get_parent() as Control)
+	_piece_trigger_rows.append(_row_of(_piece_trigger_value_edit))
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 2)
@@ -1668,10 +1668,22 @@ func _labeled_field_row(col: VBoxContainer, label: String, text: String,
 	row.add_child(_row_label(label))
 	row.move_child(row.get_child(row.get_child_count() - 1), 0)
 	col.add_child(row)
+	edit.set_meta("ws_row", row)
 	return edit
 
 
 ## a row with a name and a small on/off toggle button; returns the button.
+
+
+## returns the labelled row container for a field or toggle button.
+func _row_of(control: Control) -> Control:
+	if control != null and control.has_meta("ws_row"):
+		return control.get_meta("ws_row") as Control
+	if control == null:
+		return null
+	var parent := control.get_parent()
+	return parent as Control
+
 func _labeled_toggle_row(col: VBoxContainer, label: String) -> Button:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 2)
@@ -1683,6 +1695,7 @@ func _labeled_toggle_row(col: VBoxContainer, label: String) -> Button:
 	button.toggled.connect(_on_toggle_text.bind(button))
 	row.add_child(button)
 	col.add_child(row)
+	button.set_meta("ws_row", row)
 	return button
 
 
