@@ -111,7 +111,7 @@ static func add_workspace_bar(root: Node, current: String) -> CanvasLayer:
 	row.add_theme_constant_override("separation", 2)
 	panel.add_child(row)
 	var destinations := [
-		["Map", "res://studio/map_editor.tscn"],
+		["Map", "res://studio/map_home.tscn"],
 		["Play", "res://studio/studio.tscn"],
 		["Character", "res://studio/character_editor.tscn"],
 		["Skybox", "res://studio/skybox_creator.tscn"],

@@ -331,6 +331,10 @@ var _tutorial_next: Button
 var _tutorial_back: Button
 var _tutorial_steps: Array = []
 var _tutorial_step := 0
+var _cloud_name_edit: LineEdit
+var _cloud_timer: Timer
+var _cloud_open_name := ""
+const CLOUD_DIR := "user://windshear_cloud_maps"
 
 
 
@@ -347,7 +351,11 @@ func _ready() -> void:
 	_build_transform_gizmo()
 	var args := OS.get_cmdline_user_args()
 	var first_scene := ""
-	if args.size() > 0 and not str(args[0]).is_empty():
+	if Engine.has_meta("ws_open_map"):
+		first_scene = str(Engine.get_meta("ws_open_map"))
+		Engine.remove_meta("ws_open_map")
+		_cloud_open_name = first_scene.get_file().get_basename()
+	if args.size() > 0 and not str(args[0]).is_empty() and first_scene.is_empty():
 		first_scene = _resolve_scene_path(str(args[0]))
 	_build_markers()
 	if first_scene.is_empty():
@@ -358,6 +366,11 @@ func _ready() -> void:
 	_build_ui()
 	if _file_dialog != null and _theme != null:
 		_file_dialog.theme = _build_dialog_theme()
+	_cloud_timer = Timer.new()
+	_cloud_timer.one_shot = true
+	_cloud_timer.wait_time = 0.8
+	_cloud_timer.timeout.connect(_autosave_cloud)
+	add_child(_cloud_timer)
 	_sync_scene_meta()
 	_update_selection_ui()
 	_refresh_skybox_list()
@@ -365,6 +378,8 @@ func _ready() -> void:
 	StudioWidgets.add_workspace_bar(self, "Map")
 	add_child(ToolSplash.new())
 	_set_status("editing " + _scene_path.get_file())
+	if not _cloud_open_name.is_empty() and _cloud_name_edit != null:
+		_cloud_name_edit.text = _cloud_open_name
 	if not FileAccess.file_exists("user://ws_tutorial_done"):
 		_start_tutorial.call_deferred()
 
@@ -1599,6 +1614,8 @@ func _on_explorer_selected(index: int) -> void:
 ## the scene tab: open, create and save scenes, edit the section root, and
 ## choose the grid step used by the keyboard nudge.
 func _build_scene_group(col: VBoxContainer) -> void:
+	_cloud_name_edit = _labeled_field_row(col, "map name", "untitled", 0.0)
+	col.add_child(_button("home", _go_home))
 	var file_row := HBoxContainer.new()
 	file_row.add_theme_constant_override("separation", 2)
 	col.add_child(file_row)
@@ -2449,6 +2466,38 @@ func _mark_dirty() -> void:
 	_dirty = true
 	if _scene_label != null:
 		_scene_label.text = _scene_path.get_file() + " *"
+	if _cloud_timer != null:
+		_cloud_timer.start()
+
+
+func _cloud_map_name() -> String:
+	var map_name := "untitled"
+	if _cloud_name_edit != null and not _cloud_name_edit.text.strip_edges().is_empty():
+		map_name = _cloud_name_edit.text.strip_edges().validate_filename()
+	return map_name
+
+
+func _autosave_cloud() -> void:
+	if _world == null or not _dirty:
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CLOUD_DIR))
+	var path := CLOUD_DIR.path_join(_cloud_map_name() + ".tscn")
+	var packed := PackedScene.new()
+	if packed.pack(_world) != OK:
+		return
+	if ResourceSaver.save(packed, path) == OK:
+		_dirty = false
+		_set_status("autosaved " + _cloud_map_name())
+
+
+func _exit_tree() -> void:
+	if _dirty:
+		_autosave_cloud()
+
+
+func _go_home() -> void:
+	_autosave_cloud()
+	get_tree().change_scene_to_file("res://studio/map_home.tscn")
 
 
 ## the step a nudge moves by, in metres.
