@@ -40,6 +40,7 @@ const KitDecal := preload("res://world/kit/ws_kit_decal.gd")
 const KitSky := preload("res://world/kit/ws_kit_sky.gd")
 const KitSkyActor := preload("res://world/kit/ws_kit_sky_actor.gd")
 const KitBehavior := preload("res://world/kit/ws_kit_behavior.gd")
+const KitFX := preload("res://world/kit/ws_kit_fx.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -309,6 +310,37 @@ var _piece_behavior_cond_op_opt: OptionButton
 var _piece_behavior_cond_value_edit: LineEdit
 var _piece_behavior_set_var_edit: LineEdit
 var _piece_behavior_set_value_edit: LineEdit
+var _piece_fx_rows: Array = []
+var _piece_fx_target_edit: LineEdit
+var _piece_fx_shape_opt: OptionButton
+var _piece_fx_shape_size_edits: Dictionary = {}
+var _piece_fx_shape_color_edit: LineEdit
+var _piece_fx_glow_btn: Button
+var _piece_fx_glow_color_edit: LineEdit
+var _piece_fx_glow_energy_edit: LineEdit
+var _piece_fx_glow_pulse_btn: Button
+var _piece_fx_glow_pulse_speed_edit: LineEdit
+var _piece_fx_glow_pulse_min_edit: LineEdit
+var _piece_fx_glow_pulse_max_edit: LineEdit
+var _piece_fx_tint_btn: Button
+var _piece_fx_tint_color_edit: LineEdit
+var _piece_fx_fade_btn: Button
+var _piece_fx_fade_alpha_edit: LineEdit
+var _piece_fx_fade_pulse_btn: Button
+var _piece_fx_fade_pulse_speed_edit: LineEdit
+var _piece_fx_fade_pulse_min_edit: LineEdit
+var _piece_fx_fade_pulse_max_edit: LineEdit
+var _piece_fx_bob_btn: Button
+var _piece_fx_bob_height_edit: LineEdit
+var _piece_fx_bob_width_edit: LineEdit
+var _piece_fx_bob_speed_edit: LineEdit
+var _piece_fx_bob_phase_edit: LineEdit
+var _piece_fx_spin_btn: Button
+var _piece_fx_spin_speed_edit: LineEdit
+var _piece_fx_spin_axis_opt: OptionButton
+var _piece_fx_scale_btn: Button
+var _piece_fx_scale_amount_edit: LineEdit
+var _piece_fx_scale_speed_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -1549,6 +1581,87 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_behavior_set_value_edit = _labeled_field_row(col, "to", "", 0.0)
 	_piece_behavior_rows.append(_row_of(_piece_behavior_set_value_edit))
 
+	# effect controls: a stack of independent, tunable modules an object wears.
+	# every module carries its own colour, speed, depth and pulse numbers, so a
+	# designer shapes the look and motion by hand instead of picking a preset.
+	var fx_note := _note_label(
+		"effect: switch on as many modules as you like and tune each one")
+	col.add_child(fx_note)
+	_piece_fx_rows.append(fx_note)
+	_piece_fx_target_edit = _labeled_field_row(col, "target", "", 0.0)
+	_piece_fx_target_edit.tooltip_text = "node to dress, or empty for this effect's own shape"
+	_piece_fx_rows.append(_row_of(_piece_fx_target_edit))
+	_piece_fx_shape_opt = _make_option(KitFX.SHAPE_NAMES)
+	var fx_shape_row := _labeled_row("shape", _piece_fx_shape_opt)
+	col.add_child(fx_shape_row)
+	_piece_fx_rows.append(fx_shape_row)
+	var fx_size_row := _labeled_row("size",
+		_make_triple(_piece_fx_shape_size_edits, "fxsize", 1.0, FIELD_STEP))
+	col.add_child(fx_size_row)
+	_piece_fx_rows.append(fx_size_row)
+	_piece_fx_shape_color_edit = _labeled_field_row(col, "base col", "b3bfc", 0.0)
+	_piece_fx_rows.append(_row_of(_piece_fx_shape_color_edit))
+
+	_piece_fx_glow_btn = _labeled_toggle_row(col, "glow")
+	_piece_fx_rows.append(_row_of(_piece_fx_glow_btn))
+	_piece_fx_glow_color_edit = _labeled_field_row(col, "glow col", "ffd966", 0.0)
+	_piece_fx_rows.append(_row_of(_piece_fx_glow_color_edit))
+	_piece_fx_glow_energy_edit = _labeled_field_row(col, "glow str", "1.00", 0.1)
+	_piece_fx_rows.append(_row_of(_piece_fx_glow_energy_edit))
+	_piece_fx_glow_pulse_btn = _labeled_toggle_row(col, "glow pulse")
+	_piece_fx_rows.append(_row_of(_piece_fx_glow_pulse_btn))
+	_piece_fx_glow_pulse_speed_edit = _labeled_field_row(col, "pulse spd", "1.00", 0.1)
+	_piece_fx_rows.append(_row_of(_piece_fx_glow_pulse_speed_edit))
+	_piece_fx_glow_pulse_min_edit = _labeled_field_row(col, "pulse min", "0.40", 0.05)
+	_piece_fx_rows.append(_row_of(_piece_fx_glow_pulse_min_edit))
+	_piece_fx_glow_pulse_max_edit = _labeled_field_row(col, "pulse max", "1.00", 0.05)
+	_piece_fx_rows.append(_row_of(_piece_fx_glow_pulse_max_edit))
+
+	_piece_fx_tint_btn = _labeled_toggle_row(col, "tint")
+	_piece_fx_rows.append(_row_of(_piece_fx_tint_btn))
+	_piece_fx_tint_color_edit = _labeled_field_row(col, "tint col", "ffffff", 0.0)
+	_piece_fx_rows.append(_row_of(_piece_fx_tint_color_edit))
+
+	_piece_fx_fade_btn = _labeled_toggle_row(col, "fade")
+	_piece_fx_rows.append(_row_of(_piece_fx_fade_btn))
+	_piece_fx_fade_alpha_edit = _labeled_field_row(col, "opacity", "1.00", 0.05)
+	_piece_fx_rows.append(_row_of(_piece_fx_fade_alpha_edit))
+	_piece_fx_fade_pulse_btn = _labeled_toggle_row(col, "fade pulse")
+	_piece_fx_rows.append(_row_of(_piece_fx_fade_pulse_btn))
+	_piece_fx_fade_pulse_speed_edit = _labeled_field_row(col, "fade spd", "1.00", 0.1)
+	_piece_fx_rows.append(_row_of(_piece_fx_fade_pulse_speed_edit))
+	_piece_fx_fade_pulse_min_edit = _labeled_field_row(col, "fade min", "0.30", 0.05)
+	_piece_fx_rows.append(_row_of(_piece_fx_fade_pulse_min_edit))
+	_piece_fx_fade_pulse_max_edit = _labeled_field_row(col, "fade max", "1.00", 0.05)
+	_piece_fx_rows.append(_row_of(_piece_fx_fade_pulse_max_edit))
+
+	_piece_fx_bob_btn = _labeled_toggle_row(col, "bob")
+	_piece_fx_rows.append(_row_of(_piece_fx_bob_btn))
+	_piece_fx_bob_height_edit = _labeled_field_row(col, "bob h", "1.00", FIELD_STEP)
+	_piece_fx_rows.append(_row_of(_piece_fx_bob_height_edit))
+	_piece_fx_bob_width_edit = _labeled_field_row(col, "bob w", "0.50", FIELD_STEP)
+	_piece_fx_rows.append(_row_of(_piece_fx_bob_width_edit))
+	_piece_fx_bob_speed_edit = _labeled_field_row(col, "bob spd", "1.50", FIELD_STEP)
+	_piece_fx_rows.append(_row_of(_piece_fx_bob_speed_edit))
+	_piece_fx_bob_phase_edit = _labeled_field_row(col, "bob phase", "0.00", FIELD_STEP)
+	_piece_fx_rows.append(_row_of(_piece_fx_bob_phase_edit))
+
+	_piece_fx_spin_btn = _labeled_toggle_row(col, "spin")
+	_piece_fx_rows.append(_row_of(_piece_fx_spin_btn))
+	_piece_fx_spin_speed_edit = _labeled_field_row(col, "spin spd", "45.00", 5.0)
+	_piece_fx_rows.append(_row_of(_piece_fx_spin_speed_edit))
+	_piece_fx_spin_axis_opt = _make_option(KitFX.SPIN_AXIS_NAMES)
+	var fx_spin_axis_row := _labeled_row("spin axis", _piece_fx_spin_axis_opt)
+	col.add_child(fx_spin_axis_row)
+	_piece_fx_rows.append(fx_spin_axis_row)
+
+	_piece_fx_scale_btn = _labeled_toggle_row(col, "scale pulse")
+	_piece_fx_rows.append(_row_of(_piece_fx_scale_btn))
+	_piece_fx_scale_amount_edit = _labeled_field_row(col, "scale amt", "0.15", 0.05)
+	_piece_fx_rows.append(_row_of(_piece_fx_scale_amount_edit))
+	_piece_fx_scale_speed_edit = _labeled_field_row(col, "scale spd", "2.00", 0.1)
+	_piece_fx_rows.append(_row_of(_piece_fx_scale_speed_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -1733,6 +1846,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"behaviors make the map react: add one, then pick its event, action and signal names on the piece tab"))
 	col.add_child(_button("add behavior", _add_behavior))
+	col.add_child(_note_label(
+		"effects dress any object: add one, give it a shape or point it at a node, then tune its glow, tint, fade, bob, spin and scale modules"))
+	col.add_child(_button("add effect", _add_fx))
 
 
 func _play_here() -> void:
@@ -2068,7 +2184,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 	return node is KitBlock or node is KitProp or node is KitTerrain \
 		or node is KitPoint or node is KitParticles or node is KitDecal \
 		or node is KitLadder or node is KitVehicle or node is KitSkyActor \
-		or node is KitBehavior or node is KitSky
+		or node is KitBehavior or node is KitFX or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -2669,6 +2785,7 @@ func _update_selection_ui() -> void:
 	var is_sky := has_selection and _selected is KitSky
 	var is_actor := has_selection and _selected is KitSkyActor
 	var is_behavior := has_selection and _selected is KitBehavior
+	var is_fx := has_selection and _selected is KitFX
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -2700,6 +2817,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_actor
 	for row in _piece_behavior_rows:
 		(row as Control).visible = is_behavior
+	for row in _piece_fx_rows:
+		(row as Control).visible = is_fx
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -2795,6 +2914,8 @@ func _update_selection_ui() -> void:
 		_piece_behavior_cond_value_edit.text = behavior.condition_value
 		_piece_behavior_set_var_edit.text = behavior.set_var_name
 		_piece_behavior_set_value_edit.text = behavior.set_var_value
+	elif is_fx:
+		_fill_fx_fields(_selected as KitFX)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -2955,6 +3076,50 @@ func _on_point_kind_chosen(index: int) -> void:
 				_selected)
 	else:
 		_clear_custom_property_rows()
+
+
+## fills the selected effect's module fields from the node.
+func _fill_fx_fields(fx: KitFX) -> void:
+	_piece_fx_target_edit.text = fx.target_name
+	_piece_fx_shape_opt.selected = clampi(int(fx.shape), 0,
+		KitFX.SHAPE_NAMES.size() - 1)
+	_set_triple(_piece_fx_shape_size_edits, "fxsize", fx.shape_size)
+	_piece_fx_shape_color_edit.text = fx.shape_color.to_html(false)
+	_set_fx_toggle(_piece_fx_glow_btn, fx.glow_enabled)
+	_piece_fx_glow_color_edit.text = fx.glow_color.to_html(false)
+	_piece_fx_glow_energy_edit.text = "%.2f" % fx.glow_energy
+	_set_fx_toggle(_piece_fx_glow_pulse_btn, fx.glow_pulse)
+	_piece_fx_glow_pulse_speed_edit.text = "%.2f" % fx.glow_pulse_speed
+	_piece_fx_glow_pulse_min_edit.text = "%.2f" % fx.glow_pulse_min
+	_piece_fx_glow_pulse_max_edit.text = "%.2f" % fx.glow_pulse_max
+	_set_fx_toggle(_piece_fx_tint_btn, fx.tint_enabled)
+	_piece_fx_tint_color_edit.text = fx.tint_color.to_html(false)
+	_set_fx_toggle(_piece_fx_fade_btn, fx.fade_enabled)
+	_piece_fx_fade_alpha_edit.text = "%.2f" % fx.fade_alpha
+	_set_fx_toggle(_piece_fx_fade_pulse_btn, fx.fade_pulse)
+	_piece_fx_fade_pulse_speed_edit.text = "%.2f" % fx.fade_pulse_speed
+	_piece_fx_fade_pulse_min_edit.text = "%.2f" % fx.fade_pulse_min
+	_piece_fx_fade_pulse_max_edit.text = "%.2f" % fx.fade_pulse_max
+	_set_fx_toggle(_piece_fx_bob_btn, fx.bob_enabled)
+	_piece_fx_bob_height_edit.text = "%.2f" % fx.bob_height
+	_piece_fx_bob_width_edit.text = "%.2f" % fx.bob_width
+	_piece_fx_bob_speed_edit.text = "%.2f" % fx.bob_speed
+	_piece_fx_bob_phase_edit.text = "%.2f" % fx.bob_phase
+	_set_fx_toggle(_piece_fx_spin_btn, fx.spin_enabled)
+	_piece_fx_spin_speed_edit.text = "%.2f" % fx.spin_speed
+	_piece_fx_spin_axis_opt.selected = clampi(int(fx.spin_axis), 0,
+		KitFX.SPIN_AXIS_NAMES.size() - 1)
+	_set_fx_toggle(_piece_fx_scale_btn, fx.scale_pulse_enabled)
+	_piece_fx_scale_amount_edit.text = "%.2f" % fx.scale_pulse_amount
+	_piece_fx_scale_speed_edit.text = "%.2f" % fx.scale_pulse_speed
+
+
+## sets a module toggle's state and caption without re-firing its signal.
+func _set_fx_toggle(button: Button, on: bool) -> void:
+	if button == null:
+		return
+	button.set_pressed_no_signal(on)
+	button.text = "on" if on else "off"
 
 
 ## appends one empty key/value row to the custom entity editor.
@@ -4216,6 +4381,40 @@ func _apply_transform() -> void:
 		behavior.condition_value = _piece_behavior_cond_value_edit.text.strip_edges()
 		behavior.set_var_name = _piece_behavior_set_var_edit.text.strip_edges()
 		behavior.set_var_value = _piece_behavior_set_value_edit.text.strip_edges()
+	elif _selected is KitFX:
+		var fx: KitFX = _selected as KitFX
+		fx.target_name = _piece_fx_target_edit.text.strip_edges()
+		fx.shape = clampi(_piece_fx_shape_opt.selected, 0, KitFX.Shape.size() - 1)
+		fx.shape_size = _parse_triple(_piece_fx_shape_size_edits, "fxsize",
+			fx.shape_size)
+		fx.shape_color = _parse_color_edit(_piece_fx_shape_color_edit, fx.shape_color)
+		fx.glow_enabled = _piece_fx_glow_btn.button_pressed
+		fx.glow_color = _parse_color_edit(_piece_fx_glow_color_edit, fx.glow_color)
+		fx.glow_energy = _parse_edit(_piece_fx_glow_energy_edit, 1.0)
+		fx.glow_pulse = _piece_fx_glow_pulse_btn.button_pressed
+		fx.glow_pulse_speed = _parse_edit(_piece_fx_glow_pulse_speed_edit, 1.0)
+		fx.glow_pulse_min = _parse_edit(_piece_fx_glow_pulse_min_edit, 0.4)
+		fx.glow_pulse_max = _parse_edit(_piece_fx_glow_pulse_max_edit, 1.0)
+		fx.tint_enabled = _piece_fx_tint_btn.button_pressed
+		fx.tint_color = _parse_color_edit(_piece_fx_tint_color_edit, fx.tint_color)
+		fx.fade_enabled = _piece_fx_fade_btn.button_pressed
+		fx.fade_alpha = _parse_edit(_piece_fx_fade_alpha_edit, 1.0)
+		fx.fade_pulse = _piece_fx_fade_pulse_btn.button_pressed
+		fx.fade_pulse_speed = _parse_edit(_piece_fx_fade_pulse_speed_edit, 1.0)
+		fx.fade_pulse_min = _parse_edit(_piece_fx_fade_pulse_min_edit, 0.3)
+		fx.fade_pulse_max = _parse_edit(_piece_fx_fade_pulse_max_edit, 1.0)
+		fx.bob_enabled = _piece_fx_bob_btn.button_pressed
+		fx.bob_height = _parse_edit(_piece_fx_bob_height_edit, 1.0)
+		fx.bob_width = _parse_edit(_piece_fx_bob_width_edit, 0.5)
+		fx.bob_speed = _parse_edit(_piece_fx_bob_speed_edit, 1.5)
+		fx.bob_phase = _parse_edit(_piece_fx_bob_phase_edit, 0.0)
+		fx.spin_enabled = _piece_fx_spin_btn.button_pressed
+		fx.spin_speed = _parse_edit(_piece_fx_spin_speed_edit, 45.0)
+		fx.spin_axis = clampi(_piece_fx_spin_axis_opt.selected, 0,
+			KitFX.SpinAxis.size() - 1)
+		fx.scale_pulse_enabled = _piece_fx_scale_btn.button_pressed
+		fx.scale_pulse_amount = _parse_edit(_piece_fx_scale_amount_edit, 0.15)
+		fx.scale_pulse_speed = _parse_edit(_piece_fx_scale_speed_edit, 2.0)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -4507,6 +4706,41 @@ func _duplicate_selected() -> void:
 		new_behavior.set_var_name = behavior.set_var_name
 		new_behavior.set_var_value = behavior.set_var_value
 		copy = new_behavior
+	elif _selected is KitFX:
+		var fx: KitFX = _selected as KitFX
+		var new_fx := KitFX.new()
+		new_fx.name = _unique_name("Effect")
+		new_fx.target_name = fx.target_name
+		new_fx.shape = fx.shape
+		new_fx.shape_size = fx.shape_size
+		new_fx.shape_color = fx.shape_color
+		new_fx.glow_enabled = fx.glow_enabled
+		new_fx.glow_color = fx.glow_color
+		new_fx.glow_energy = fx.glow_energy
+		new_fx.glow_pulse = fx.glow_pulse
+		new_fx.glow_pulse_speed = fx.glow_pulse_speed
+		new_fx.glow_pulse_min = fx.glow_pulse_min
+		new_fx.glow_pulse_max = fx.glow_pulse_max
+		new_fx.tint_enabled = fx.tint_enabled
+		new_fx.tint_color = fx.tint_color
+		new_fx.fade_enabled = fx.fade_enabled
+		new_fx.fade_alpha = fx.fade_alpha
+		new_fx.fade_pulse = fx.fade_pulse
+		new_fx.fade_pulse_speed = fx.fade_pulse_speed
+		new_fx.fade_pulse_min = fx.fade_pulse_min
+		new_fx.fade_pulse_max = fx.fade_pulse_max
+		new_fx.bob_enabled = fx.bob_enabled
+		new_fx.bob_height = fx.bob_height
+		new_fx.bob_width = fx.bob_width
+		new_fx.bob_speed = fx.bob_speed
+		new_fx.bob_phase = fx.bob_phase
+		new_fx.spin_enabled = fx.spin_enabled
+		new_fx.spin_speed = fx.spin_speed
+		new_fx.spin_axis = fx.spin_axis
+		new_fx.scale_pulse_enabled = fx.scale_pulse_enabled
+		new_fx.scale_pulse_amount = fx.scale_pulse_amount
+		new_fx.scale_pulse_speed = fx.scale_pulse_speed
+		copy = new_fx
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -5381,6 +5615,22 @@ func _add_behavior() -> void:
 	_select(behavior)
 	_mark_dirty()
 	_set_status("added a behavior; pick its event, action and signals on the piece tab")
+
+
+## drops a blank effect at the last picked spot. give it a shape to dress
+## itself, or a target name to dress another node, then tune its modules.
+func _add_fx() -> void:
+	if _world == null:
+		return
+	var fx := KitFX.new()
+	fx.name = _unique_name("Effect")
+	fx.position = _last_pick
+	_push_undo()
+	_world.add_child(fx)
+	fx.owner = _world
+	_select(fx)
+	_mark_dirty()
+	_set_status("added an effect; give it a shape or a target, then tune its modules")
 
 
 ## adds a sculptable terrain patch at the last picked spot.
