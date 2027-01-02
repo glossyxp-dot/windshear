@@ -46,6 +46,7 @@ const KitSequence := preload("res://world/kit/ws_kit_sequence.gd")
 const KitNPC := preload("res://world/kit/ws_kit_npc.gd")
 const KitAudio := preload("res://world/kit/ws_kit_audio.gd")
 const KitSpawner := preload("res://world/kit/ws_kit_spawner.gd")
+const KitHealth := preload("res://world/kit/ws_kit_health.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -398,6 +399,18 @@ var _piece_spawner_count_edit: LineEdit
 var _piece_spawner_interval_edit: LineEdit
 var _piece_spawner_spread_edit: LineEdit
 var _piece_spawner_height_edit: LineEdit
+var _piece_health_rows: Array = []
+var _piece_health_max_edit: LineEdit
+var _piece_health_current_edit: LineEdit
+var _piece_health_damage_signal_edit: LineEdit
+var _piece_health_damage_amount_edit: LineEdit
+var _piece_health_hit_signal_edit: LineEdit
+var _piece_health_death_signal_edit: LineEdit
+var _piece_health_destroy_btn: Button
+var _piece_health_drop_edit: LineEdit
+var _piece_health_flash_btn: Button
+var _piece_health_flash_time_edit: LineEdit
+var _piece_health_flash_color_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -1883,6 +1896,40 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_spawner_height_edit = _labeled_field_row(col, "height", "0.00", FIELD_STEP)
 	_piece_spawner_rows.append(_row_of(_piece_spawner_height_edit))
 
+	# health controls: give anything that can be hurt a pool of hit points, a
+	# way to be damaged, and a death that fires a signal and can drop something.
+	var health_note := _note_label("health: hit points, damage and death")
+	col.add_child(health_note)
+	_piece_health_rows.append(health_note)
+	_piece_health_max_edit = _labeled_field_row(col, "max hp", "100", 1.0)
+	_piece_health_rows.append(_row_of(_piece_health_max_edit))
+	_piece_health_current_edit = _labeled_field_row(col, "hp", "100", 1.0)
+	_piece_health_rows.append(_row_of(_piece_health_current_edit))
+	_piece_health_damage_signal_edit = _labeled_field_row(col, "hurt by", "", 0.0)
+	_piece_health_rows.append(_row_of(_piece_health_damage_signal_edit))
+	_piece_health_damage_amount_edit = _labeled_field_row(col, "dmg", "10.00", 1.0)
+	_piece_health_rows.append(_row_of(_piece_health_damage_amount_edit))
+	_piece_health_hit_signal_edit = _labeled_field_row(col, "on hit", "", 0.0)
+	_piece_health_rows.append(_row_of(_piece_health_hit_signal_edit))
+	_piece_health_death_signal_edit = _labeled_field_row(col, "on death", "", 0.0)
+	_piece_health_rows.append(_row_of(_piece_health_death_signal_edit))
+	_piece_health_destroy_btn = _labeled_toggle_row(col, "vanish")
+	_piece_health_destroy_btn.button_pressed = true
+	_piece_health_destroy_btn.text = "on"
+	_piece_health_rows.append(_row_of(_piece_health_destroy_btn))
+	_piece_health_drop_edit = _labeled_field_row(col, "drop", "", 0.0)
+	_piece_health_rows.append(_row_of(_piece_health_drop_edit))
+	_piece_health_rows.append(_button_pair(col, "drop file...",
+		_open_health_drop_dialog, "clear drop", _clear_health_drop))
+	_piece_health_flash_btn = _labeled_toggle_row(col, "flash")
+	_piece_health_flash_btn.button_pressed = true
+	_piece_health_flash_btn.text = "on"
+	_piece_health_rows.append(_row_of(_piece_health_flash_btn))
+	_piece_health_flash_time_edit = _labeled_field_row(col, "flash t", "0.12", 0.01)
+	_piece_health_rows.append(_row_of(_piece_health_flash_time_edit))
+	_piece_health_flash_color_edit = _labeled_field_row(col, "flash col", "ff4033", 0.0)
+	_piece_health_rows.append(_row_of(_piece_health_flash_color_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2085,6 +2132,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"spawners make copies of a prefab: an enemy wave, a rain of pickups, or a repeating hazard, started on its own, on a signal, or on touch"))
 	col.add_child(_button("add spawner", _add_spawner))
+	col.add_child(_note_label(
+		"health gives anything that can be hurt hit points, a way to be damaged, and a death that fires a signal and can drop something"))
+	col.add_child(_button("add health", _add_health))
 
 
 func _play_here() -> void:
@@ -2422,7 +2472,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitLadder or node is KitVehicle or node is KitSkyActor \
 		or node is KitBehavior or node is KitFX or node is KitUIElement \
 		or node is KitSequence or node is KitNPC or node is KitAudio \
-		or node is KitSpawner or node is KitSky
+		or node is KitSpawner or node is KitHealth or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3029,6 +3079,7 @@ func _update_selection_ui() -> void:
 	var is_npc := has_selection and _selected is KitNPC
 	var is_audio := has_selection and _selected is KitAudio
 	var is_spawner := has_selection and _selected is KitSpawner
+	var is_health := has_selection and _selected is KitHealth
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3072,6 +3123,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_audio
 	for row in _piece_spawner_rows:
 		(row as Control).visible = is_spawner
+	for row in _piece_health_rows:
+		(row as Control).visible = is_health
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3180,6 +3233,8 @@ func _update_selection_ui() -> void:
 		_fill_audio_fields(_selected as KitAudio)
 	elif is_spawner:
 		_fill_spawner_fields(_selected as KitSpawner)
+	elif is_health:
+		_fill_health_fields(_selected as KitHealth)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3384,6 +3439,23 @@ func _set_fx_toggle(button: Button, on: bool) -> void:
 		return
 	button.set_pressed_no_signal(on)
 	button.text = "on" if on else "off"
+
+
+## fills the selected health node's fields from the node.
+func _fill_health_fields(health: KitHealth) -> void:
+	_piece_health_max_edit.text = "%.0f" % health.max_health
+	_piece_health_current_edit.text = "%.0f" % health.health
+	_piece_health_damage_signal_edit.text = health.damage_signal
+	_piece_health_damage_amount_edit.text = "%.2f" % health.damage_amount
+	_piece_health_hit_signal_edit.text = health.on_hit_signal
+	_piece_health_death_signal_edit.text = health.on_death_signal
+	_piece_health_destroy_btn.set_pressed_no_signal(health.destroy_on_death)
+	_piece_health_destroy_btn.text = "on" if health.destroy_on_death else "off"
+	_piece_health_drop_edit.text = health.drop_on_death
+	_piece_health_flash_btn.set_pressed_no_signal(health.flash_on_hit)
+	_piece_health_flash_btn.text = "on" if health.flash_on_hit else "off"
+	_piece_health_flash_time_edit.text = "%.2f" % health.flash_time
+	_piece_health_flash_color_edit.text = health.flash_color.to_html(false)
 
 
 ## fills the selected spawner's fields from the node.
@@ -4818,6 +4890,21 @@ func _apply_transform() -> void:
 		spawner.interval = _parse_edit(_piece_spawner_interval_edit, 0.0)
 		spawner.spread_radius = _parse_edit(_piece_spawner_spread_edit, 0.0)
 		spawner.height_offset = _parse_edit(_piece_spawner_height_edit, 0.0)
+	elif _selected is KitHealth:
+		var health: KitHealth = _selected as KitHealth
+		health.max_health = maxf(_parse_edit(_piece_health_max_edit, 100.0), 1.0)
+		health.health = clampf(_parse_edit(_piece_health_current_edit, 100.0),
+			0.0, health.max_health)
+		health.damage_signal = _piece_health_damage_signal_edit.text.strip_edges()
+		health.damage_amount = maxf(_parse_edit(_piece_health_damage_amount_edit, 10.0), 0.0)
+		health.on_hit_signal = _piece_health_hit_signal_edit.text.strip_edges()
+		health.on_death_signal = _piece_health_death_signal_edit.text.strip_edges()
+		health.destroy_on_death = _piece_health_destroy_btn.button_pressed
+		health.drop_on_death = _piece_health_drop_edit.text.strip_edges()
+		health.flash_on_hit = _piece_health_flash_btn.button_pressed
+		health.flash_time = maxf(_parse_edit(_piece_health_flash_time_edit, 0.12), 0.0)
+		health.flash_color = _parse_color_edit(_piece_health_flash_color_edit,
+			health.flash_color)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -5216,6 +5303,22 @@ func _duplicate_selected() -> void:
 		new_spawner.spread_radius = spawner.spread_radius
 		new_spawner.height_offset = spawner.height_offset
 		copy = new_spawner
+	elif _selected is KitHealth:
+		var health: KitHealth = _selected as KitHealth
+		var new_health := KitHealth.new()
+		new_health.name = _unique_name("Health")
+		new_health.max_health = health.max_health
+		new_health.health = health.health
+		new_health.damage_signal = health.damage_signal
+		new_health.damage_amount = health.damage_amount
+		new_health.on_hit_signal = health.on_hit_signal
+		new_health.on_death_signal = health.on_death_signal
+		new_health.destroy_on_death = health.destroy_on_death
+		new_health.drop_on_death = health.drop_on_death
+		new_health.flash_on_hit = health.flash_on_hit
+		new_health.flash_time = health.flash_time
+		new_health.flash_color = health.flash_color
+		copy = new_health
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -6232,6 +6335,65 @@ func _add_spawner() -> void:
 	_set_status("added a spawner; pick its prefab and count on the piece tab")
 
 
+## drops a health node at the last picked spot. give it a pool, a way to be hurt
+## and a death on the piece tab; anything can wear it.
+func _add_health() -> void:
+	if _world == null:
+		return
+	var health := KitHealth.new()
+	health.name = _unique_name("Health")
+	health.position = _last_pick
+	_push_undo()
+	_world.add_child(health)
+	health.owner = _world
+	_select(health)
+	_mark_dirty()
+	_set_status("added a health node; set its pool and signals on the piece tab")
+
+
+## opens the drop picker for the selected health node.
+func _open_health_drop_dialog() -> void:
+	if _selected == null or not (_selected is KitHealth):
+		_set_status("select a health node first")
+		return
+	_open_dialog("health_drop", "drop scene",
+		PackedStringArray(["*.tscn ; scenes"]))
+
+
+## copies a drop scene into the project and puts it on the selected health node.
+func _apply_health_drop(path: String) -> void:
+	if _selected == null or not (_selected is KitHealth):
+		return
+	if path.get_extension().to_lower() != "tscn":
+		_set_status("drop must be a .tscn scene")
+		return
+	var dest := _copy_into_dir(path, "res://data/prefabs")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var health := _selected as KitHealth
+	health.drop_on_death = dest
+	if _piece_health_drop_edit != null:
+		_piece_health_drop_edit.text = dest
+	_mark_dirty()
+	_set_status("drop set to " + dest.get_file())
+
+
+## clears the selected health node's drop.
+func _clear_health_drop() -> void:
+	if _selected == null or not (_selected is KitHealth):
+		_set_status("select a health node first")
+		return
+	_push_undo()
+	var health := _selected as KitHealth
+	health.drop_on_death = ""
+	if _piece_health_drop_edit != null:
+		_piece_health_drop_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the drop")
+
+
 ## opens the prefab picker for the selected spawner.
 func _open_spawner_prefab_dialog() -> void:
 	if _selected == null or not (_selected is KitSpawner):
@@ -6619,6 +6781,8 @@ func _on_file_selected(path: String) -> void:
 		_apply_audio_stream(path)
 	elif _dialog_action == "spawner_prefab":
 		_apply_spawner_prefab(path)
+	elif _dialog_action == "health_drop":
+		_apply_health_drop(path)
 	elif _dialog_action == "actor_blast_texture":
 		_apply_actor_blast_texture(path)
 	elif _dialog_action == "actor_file":
