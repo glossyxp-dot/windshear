@@ -189,6 +189,8 @@ var _preset_name_edit: LineEdit
 
 func _ready() -> void:
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	# the play tool is the only place behavior entities are allowed to act.
+	Engine.set_meta("ws_behaviors_live", true)
 	_tweak = get_node_or_null("/root/WsTweak") as Tweak
 	_theme = StudioTheme.build()
 	super._ready()

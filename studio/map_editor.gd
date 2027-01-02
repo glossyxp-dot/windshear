@@ -39,6 +39,7 @@ const KitVehicle := preload("res://world/kit/ws_kit_vehicle.gd")
 const KitDecal := preload("res://world/kit/ws_kit_decal.gd")
 const KitSky := preload("res://world/kit/ws_kit_sky.gd")
 const KitSkyActor := preload("res://world/kit/ws_kit_sky_actor.gd")
+const KitBehavior := preload("res://world/kit/ws_kit_behavior.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -292,6 +293,17 @@ var _piece_sky_ground_edit: LineEdit
 var _piece_sky_energy_edit: LineEdit
 var _piece_sky_ambient_edit: LineEdit
 var _piece_sky_fog_edit: LineEdit
+var _piece_behavior_rows: Array = []
+var _piece_behavior_enabled_btn: Button
+var _piece_behavior_event_opt: OptionButton
+var _piece_behavior_interval_edit: LineEdit
+var _piece_behavior_signal_in_edit: LineEdit
+var _piece_behavior_signal_out_edit: LineEdit
+var _piece_behavior_action_opt: OptionButton
+var _piece_behavior_target_edit: LineEdit
+var _piece_behavior_move_edits: Dictionary = {}
+var _piece_behavior_speed_edit: LineEdit
+var _piece_behavior_touch_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -405,6 +417,9 @@ const CLOUD_DIR := "user://windshear_cloud_maps"
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# editing a map never runs its behaviors; only the play tool does.
+	if Engine.has_meta("ws_behaviors_live"):
+		Engine.remove_meta("ws_behaviors_live")
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	# let the editor panel live in its own native window when the platform
 	# supports separate windows.
@@ -1478,6 +1493,41 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	col.add_child(blast_gravity_row)
 	_piece_actor_rows.append(blast_gravity_row)
 
+	# behavior controls: a from-scratch logic entity. pick an event, an action
+	# and a signal name; wire behaviors together by signal to make the map react.
+	var behavior_note := _note_label(
+		"behavior: when the event happens, do the action and fire the output signal")
+	col.add_child(behavior_note)
+	_piece_behavior_rows.append(behavior_note)
+	_piece_behavior_enabled_btn = _labeled_toggle_row(col, "enabled")
+	_piece_behavior_enabled_btn.button_pressed = true
+	_piece_behavior_enabled_btn.text = "on"
+	_piece_behavior_rows.append(_row_of(_piece_behavior_enabled_btn))
+	_piece_behavior_event_opt = _make_option(KitBehavior.EVENT_NAMES)
+	var behavior_event_row := _labeled_row("event", _piece_behavior_event_opt)
+	col.add_child(behavior_event_row)
+	_piece_behavior_rows.append(behavior_event_row)
+	_piece_behavior_interval_edit = _labeled_field_row(col, "interval", "2.00", 0.1)
+	_piece_behavior_rows.append(_row_of(_piece_behavior_interval_edit))
+	_piece_behavior_signal_in_edit = _labeled_field_row(col, "wait for", "", 0.0)
+	_piece_behavior_rows.append(_row_of(_piece_behavior_signal_in_edit))
+	_piece_behavior_signal_out_edit = _labeled_field_row(col, "fire", "", 0.0)
+	_piece_behavior_rows.append(_row_of(_piece_behavior_signal_out_edit))
+	_piece_behavior_action_opt = _make_option(KitBehavior.ACTION_NAMES)
+	var behavior_action_row := _labeled_row("action", _piece_behavior_action_opt)
+	col.add_child(behavior_action_row)
+	_piece_behavior_rows.append(behavior_action_row)
+	_piece_behavior_target_edit = _labeled_field_row(col, "target", "", 0.0)
+	_piece_behavior_rows.append(_row_of(_piece_behavior_target_edit))
+	var behavior_move_row := _labeled_row("move to",
+		_make_triple(_piece_behavior_move_edits, "bmove", 0.0, FIELD_STEP))
+	col.add_child(behavior_move_row)
+	_piece_behavior_rows.append(behavior_move_row)
+	_piece_behavior_speed_edit = _labeled_field_row(col, "speed", "1.00", FIELD_STEP)
+	_piece_behavior_rows.append(_row_of(_piece_behavior_speed_edit))
+	_piece_behavior_touch_edit = _labeled_field_row(col, "touch r", "2.00", FIELD_STEP)
+	_piece_behavior_rows.append(_row_of(_piece_behavior_touch_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -1659,6 +1709,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label("drops at the last picked spot"))
 	col.add_child(_note_label(
 		"select a point to edit its id and its own fields in the piece tab"))
+	col.add_child(_note_label(
+		"behaviors make the map react: add one, then pick its event, action and signal names on the piece tab"))
+	col.add_child(_button("add behavior", _add_behavior))
 
 
 func _play_here() -> void:
@@ -1994,7 +2047,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 	return node is KitBlock or node is KitProp or node is KitTerrain \
 		or node is KitPoint or node is KitParticles or node is KitDecal \
 		or node is KitLadder or node is KitVehicle or node is KitSkyActor \
-		or node is KitSky
+		or node is KitBehavior or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -2594,6 +2647,7 @@ func _update_selection_ui() -> void:
 	var is_decal := has_selection and _selected is KitDecal
 	var is_sky := has_selection and _selected is KitSky
 	var is_actor := has_selection and _selected is KitSkyActor
+	var is_behavior := has_selection and _selected is KitBehavior
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -2623,6 +2677,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_sky
 	for row in _piece_actor_rows:
 		(row as Control).visible = is_actor
+	for row in _piece_behavior_rows:
+		(row as Control).visible = is_behavior
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -2697,6 +2753,21 @@ func _update_selection_ui() -> void:
 		_piece_actor_blast_spread_edit.text = "%.2f" % actor.blast_spread
 		_piece_actor_blast_radius_edit.text = "%.2f" % actor.blast_radius
 		_set_triple(_piece_actor_blast_gravity_edits, "bgrav", actor.blast_gravity)
+	elif is_behavior:
+		var behavior: KitBehavior = _selected as KitBehavior
+		_piece_behavior_enabled_btn.set_pressed_no_signal(behavior.enabled)
+		_piece_behavior_enabled_btn.text = "on" if behavior.enabled else "off"
+		_piece_behavior_event_opt.selected = clampi(int(behavior.event), 0,
+			KitBehavior.EVENT_NAMES.size() - 1)
+		_piece_behavior_interval_edit.text = "%.2f" % behavior.interval
+		_piece_behavior_signal_in_edit.text = behavior.signal_in
+		_piece_behavior_signal_out_edit.text = behavior.signal_out
+		_piece_behavior_action_opt.selected = clampi(int(behavior.action), 0,
+			KitBehavior.ACTION_NAMES.size() - 1)
+		_piece_behavior_target_edit.text = behavior.target
+		_set_triple(_piece_behavior_move_edits, "bmove", behavior.move_to)
+		_piece_behavior_speed_edit.text = "%.2f" % behavior.speed
+		_piece_behavior_touch_edit.text = "%.2f" % behavior.touch_size
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -4097,6 +4168,21 @@ func _apply_transform() -> void:
 			if _custom_rows_owner != point:
 				_rebuild_custom_property_rows(point.custom_data, point)
 			point.custom_data = _collect_custom_data()
+	elif _selected is KitBehavior:
+		var behavior: KitBehavior = _selected as KitBehavior
+		behavior.enabled = _piece_behavior_enabled_btn.button_pressed
+		behavior.event = clampi(_piece_behavior_event_opt.selected, 0,
+			KitBehavior.Event.size() - 1)
+		behavior.interval = _parse_edit(_piece_behavior_interval_edit, 2.0)
+		behavior.signal_in = _piece_behavior_signal_in_edit.text.strip_edges()
+		behavior.signal_out = _piece_behavior_signal_out_edit.text.strip_edges()
+		behavior.action = clampi(_piece_behavior_action_opt.selected, 0,
+			KitBehavior.Action.size() - 1)
+		behavior.target = _piece_behavior_target_edit.text.strip_edges()
+		behavior.move_to = _parse_triple(_piece_behavior_move_edits, "bmove",
+			behavior.move_to)
+		behavior.speed = _parse_edit(_piece_behavior_speed_edit, 1.0)
+		behavior.touch_size = _parse_edit(_piece_behavior_touch_edit, 2.0)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -4368,6 +4454,21 @@ func _duplicate_selected() -> void:
 		new_actor.apply_dict(actor.to_dict())
 		new_actor.end_edit()
 		copy = new_actor
+	elif _selected is KitBehavior:
+		var behavior: KitBehavior = _selected as KitBehavior
+		var new_behavior := KitBehavior.new()
+		new_behavior.name = _unique_name("Behavior")
+		new_behavior.enabled = behavior.enabled
+		new_behavior.event = behavior.event
+		new_behavior.interval = behavior.interval
+		new_behavior.signal_in = behavior.signal_in
+		new_behavior.signal_out = behavior.signal_out
+		new_behavior.action = behavior.action
+		new_behavior.target = behavior.target
+		new_behavior.move_to = behavior.move_to
+		new_behavior.speed = behavior.speed
+		new_behavior.touch_size = behavior.touch_size
+		copy = new_behavior
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -5226,6 +5327,22 @@ func _add_sky_actor() -> void:
 	_mark_dirty()
 	_refresh_point_markers()
 	_set_status("added blank sky actor; pick a model file on the piece tab")
+
+
+## drops a blank behavior at the last picked spot. the designer gives it an
+## event, an action and signal names on the piece tab. it only runs in play.
+func _add_behavior() -> void:
+	if _world == null:
+		return
+	var behavior := KitBehavior.new()
+	behavior.name = _unique_name("Behavior")
+	behavior.position = _last_pick
+	_push_undo()
+	_world.add_child(behavior)
+	behavior.owner = _world
+	_select(behavior)
+	_mark_dirty()
+	_set_status("added a behavior; pick its event, action and signals on the piece tab")
 
 
 ## adds a sculptable terrain patch at the last picked spot.
