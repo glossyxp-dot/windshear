@@ -62,6 +62,7 @@ const KitWeapon := preload("res://world/kit/ws_kit_weapon.gd")
 const KitHeal := preload("res://world/kit/ws_kit_heal.gd")
 const KitCheckpoint := preload("res://world/kit/ws_kit_checkpoint.gd")
 const KitBreakable := preload("res://world/kit/ws_kit_breakable.gd")
+const KitPlayerHealth := preload("res://world/kit/ws_kit_player_health.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -557,6 +558,12 @@ var _piece_breakable_size_edits: Dictionary = {}
 var _piece_breakable_color_edit: LineEdit
 var _piece_breakable_signal_edit: LineEdit
 var _piece_breakable_drop_edit: LineEdit
+var _piece_player_health_rows: Array = []
+var _piece_player_health_max_edit: LineEdit
+var _piece_player_health_target_edit: LineEdit
+var _piece_player_health_hurt_edit: LineEdit
+var _piece_player_health_death_edit: LineEdit
+var _piece_player_health_respawn_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -2450,6 +2457,27 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_breakable_rows.append(_button_pair(col, "drop file...",
 		_open_breakable_drop_dialog, "clear drop", _clear_breakable_drop))
 
+	# player health controls: the pool the player carries, so hazards, shots and
+	# anything else that deals damage can hurt them too. every blow and the last
+	# one are announced with a signal, and a signal can put them back up.
+	var player_health_note := _note_label(
+		"player health: the pool the player carries, so they can be hurt")
+	col.add_child(player_health_note)
+	_piece_player_health_rows.append(player_health_note)
+	_piece_player_health_max_edit = _labeled_field_row(col, "max hp", "100", 1.0)
+	_piece_player_health_rows.append(_row_of(_piece_player_health_max_edit))
+	_piece_player_health_target_edit = _labeled_field_row(col, "target", "", 0.0)
+	_piece_player_health_rows.append(_row_of(_piece_player_health_target_edit))
+	_piece_player_health_hurt_edit = _labeled_field_row(col, "on hurt",
+		"player_hurt", 0.0)
+	_piece_player_health_rows.append(_row_of(_piece_player_health_hurt_edit))
+	_piece_player_health_death_edit = _labeled_field_row(col, "on death",
+		"player_died", 0.0)
+	_piece_player_health_rows.append(_row_of(_piece_player_health_death_edit))
+	_piece_player_health_respawn_edit = _labeled_field_row(col, "respawn on",
+		"", 0.0)
+	_piece_player_health_rows.append(_row_of(_piece_player_health_respawn_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2700,6 +2728,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"breakables are solid objects with health that shots and hazards can destroy: crates, barrels, windows and ice"))
 	col.add_child(_button("add breakable", _add_breakable))
+	col.add_child(_note_label(
+		"player health gives the player a pool so hazards, shots and anything else can hurt them, and announces every blow and the last"))
+	col.add_child(_button("add player health", _add_player_health))
 
 
 func _play_here() -> void:
@@ -3042,7 +3073,8 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitProjectile or node is KitShooter or node is KitHazard \
 		or node is KitTeleport or node is KitPlatform or node is KitDoor \
 		or node is KitDialog or node is KitWeapon or node is KitHeal \
-		or node is KitCheckpoint or node is KitBreakable or node is KitSky
+		or node is KitCheckpoint or node is KitBreakable \
+		or node is KitPlayerHealth or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3691,6 +3723,7 @@ func _update_selection_ui() -> void:
 	var is_heal := has_selection and _selected is KitHeal
 	var is_checkpoint := has_selection and _selected is KitCheckpoint
 	var is_breakable := has_selection and _selected is KitBreakable
+	var is_player_health := has_selection and _selected is KitPlayerHealth
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3766,6 +3799,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_checkpoint
 	for row in _piece_breakable_rows:
 		(row as Control).visible = is_breakable
+	for row in _piece_player_health_rows:
+		(row as Control).visible = is_player_health
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3906,6 +3941,8 @@ func _update_selection_ui() -> void:
 		_fill_checkpoint_fields(_selected as KitCheckpoint)
 	elif is_breakable:
 		_fill_breakable_fields(_selected as KitBreakable)
+	elif is_player_health:
+		_fill_player_health_fields(_selected as KitPlayerHealth)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -4310,6 +4347,15 @@ func _fill_breakable_fields(breakable: KitBreakable) -> void:
 	_piece_breakable_color_edit.text = breakable.color.to_html(false)
 	_piece_breakable_signal_edit.text = breakable.break_signal
 	_piece_breakable_drop_edit.text = breakable.drop_on_break
+
+
+## fills the selected player health piece's fields from the node.
+func _fill_player_health_fields(piece: KitPlayerHealth) -> void:
+	_piece_player_health_max_edit.text = "%.0f" % piece.max_health
+	_piece_player_health_target_edit.text = piece.target_name
+	_piece_player_health_hurt_edit.text = piece.hurt_signal
+	_piece_player_health_death_edit.text = piece.death_signal
+	_piece_player_health_respawn_edit.text = piece.respawn_signal
 
 
 ## fills the selected spawner's fields from the node.
@@ -5936,6 +5982,14 @@ func _apply_transform() -> void:
 			breakable.color)
 		breakable.break_signal = _piece_breakable_signal_edit.text.strip_edges()
 		breakable.drop_on_break = _piece_breakable_drop_edit.text.strip_edges()
+	elif _selected is KitPlayerHealth:
+		var piece: KitPlayerHealth = _selected as KitPlayerHealth
+		piece.max_health = maxf(
+			_parse_edit(_piece_player_health_max_edit, 100.0), 1.0)
+		piece.target_name = _piece_player_health_target_edit.text.strip_edges()
+		piece.hurt_signal = _piece_player_health_hurt_edit.text.strip_edges()
+		piece.death_signal = _piece_player_health_death_edit.text.strip_edges()
+		piece.respawn_signal = _piece_player_health_respawn_edit.text.strip_edges()
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -6542,6 +6596,16 @@ func _duplicate_selected() -> void:
 		new_breakable.break_signal = breakable.break_signal
 		new_breakable.drop_on_break = breakable.drop_on_break
 		copy = new_breakable
+	elif _selected is KitPlayerHealth:
+		var piece: KitPlayerHealth = _selected as KitPlayerHealth
+		var new_piece := KitPlayerHealth.new()
+		new_piece.name = _unique_name("PlayerHealth")
+		new_piece.max_health = piece.max_health
+		new_piece.target_name = piece.target_name
+		new_piece.hurt_signal = piece.hurt_signal
+		new_piece.death_signal = piece.death_signal
+		new_piece.respawn_signal = piece.respawn_signal
+		copy = new_piece
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -7855,6 +7919,23 @@ func _add_breakable() -> void:
 	_select(breakable)
 	_mark_dirty()
 	_set_status("added a breakable; set its strength and size on the piece tab")
+
+
+## drops a player health piece at the last picked spot. it fastens a pool onto
+## the player while the map is live, so the things that hurt other things can
+## hurt them too, and it announces every blow and the last with a signal.
+func _add_player_health() -> void:
+	if _world == null:
+		return
+	var piece := KitPlayerHealth.new()
+	piece.name = _unique_name("PlayerHealth")
+	piece.position = _last_pick
+	_push_undo()
+	_world.add_child(piece)
+	piece.owner = _world
+	_select(piece)
+	_mark_dirty()
+	_set_status("added a player health piece; set its pool and signals on the piece tab")
 
 
 ## opens the drop picker for the selected breakable.
