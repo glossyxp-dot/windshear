@@ -226,6 +226,9 @@ var _piece_ramp_edit: LineEdit
 var _piece_steps_edit: LineEdit
 var _piece_recolor_rows: Array = []
 var _piece_recolor_edit: LineEdit
+## true only while the piece tab is being built, so its fields commit on Enter
+## and the tool fields built afterwards keep their own behaviour.
+var _piece_fields_commit := false
 var _piece_name_edit: LineEdit
 var _piece_name_row: Control
 var _piece_mat_enable_btn: Button
@@ -1329,7 +1332,11 @@ func _build_panel(root: Control) -> void:
 		rows_root.add_child(group_rows)
 		_group_rows[str(group_name)] = group_rows
 
+	# the piece tab's fields commit on Enter; the tool tabs built after this
+	# window keep their own handlers, so the flag only covers the piece fields.
+	_piece_fields_commit = true
 	_build_piece_group(_group_rows["piece"] as VBoxContainer)
+	_piece_fields_commit = false
 	_build_block_group(_group_rows["block"] as VBoxContainer)
 	_build_model_group(_group_rows["model"] as VBoxContainer)
 	_build_fx_group(_group_rows["fx"] as VBoxContainer)
@@ -1382,7 +1389,7 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	top_row.add_child(_piece_label)
 
-	_piece_name_edit = _labeled_field_row(col, "name", "", 0.0)
+	_piece_name_edit = _labeled_field_row(col, "name", "", 0.0, false)
 	_piece_name_row = _row_of(_piece_name_edit)
 	_piece_name_edit.tooltip_text = "rename the selected piece (Enter commits)"
 	_piece_name_edit.text_submitted.connect(func(_text: String) -> void:
@@ -3278,7 +3285,7 @@ func _build_scene_group(col: VBoxContainer) -> void:
 
 ## a row with a name and an editable value field; returns the text box.
 func _labeled_field_row(col: VBoxContainer, label: String, text: String,
-		step: float) -> LineEdit:
+		step: float, commits: bool = true) -> LineEdit:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 2)
 	row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
@@ -3287,6 +3294,14 @@ func _labeled_field_row(col: VBoxContainer, label: String, text: String,
 	row.move_child(row.get_child(row.get_child_count() - 1), 0)
 	col.add_child(row)
 	edit.set_meta("ws_row", row)
+	# while the piece tab is being built, every field commits on Enter, exactly
+	# like the position and rotation fields, so typing a value and pressing
+	# Return applies it instead of leaving the designer hunting for the apply
+	# button. tool fields built outside that window keep their own behaviour,
+	# and a field with its own Enter handler (the piece name) opts out.
+	if commits and _piece_fields_commit:
+		edit.text_submitted.connect(func(_text: String) -> void:
+			_apply_transform())
 	return edit
 
 
@@ -3311,6 +3326,12 @@ func _labeled_toggle_row(col: VBoxContainer, label: String) -> Button:
 	button.toggle_mode = true
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.toggled.connect(_on_toggle_text.bind(button))
+	# a piece toggle applies the moment it is flipped, so the designer never has
+	# to reach for the apply button; the fill code uses set_pressed_no_signal,
+	# so filling the panel never trips this.
+	if _piece_fields_commit:
+		button.toggled.connect(func(_pressed: bool) -> void:
+			_apply_transform())
 	row.add_child(button)
 	col.add_child(row)
 	button.set_meta("ws_row", row)
@@ -3433,6 +3454,11 @@ func _make_option(items: Array) -> OptionButton:
 	option.add_theme_font_size_override("font_size", PANEL_FONT)
 	for item in items:
 		option.add_item(str(item))
+	# a piece dropdown applies the moment the designer picks a new entry; the
+	# fill code sets .selected, which does not emit, so filling never trips it.
+	if _piece_fields_commit:
+		option.item_selected.connect(func(_index: int) -> void:
+			_apply_transform())
 	return option
 
 
@@ -3503,6 +3529,13 @@ func _make_triple(store: Dictionary, prefix: String, value: float,
 	for axis in ["x", "y", "z"]:
 		var edit := _add_field(row, "%.2f" % value, step)
 		store["%s_%s" % [prefix, axis]] = edit
+		# a piece vector field commits on Enter like the other piece fields. the
+		# transform pos/rot/size triples are left to their own commit loop, so
+		# they are skipped here to avoid connecting them twice.
+		if _piece_fields_commit and prefix != "pos" \
+				and prefix != "rot" and prefix != "size":
+			edit.text_submitted.connect(func(_text: String) -> void:
+				_apply_transform())
 	return row
 
 
@@ -5972,6 +6005,10 @@ func _parse_color_edit(edit: LineEdit, fallback: Color) -> Color:
 	if not text.begins_with("#"):
 		text = "#" + text
 	if not Color.html_is_valid(text):
+		# the entry is not a colour, so put the field back on the current one.
+		# silently keeping the old value reads as a broken setting; snapping the
+		# field back shows the designer the entry was not accepted.
+		edit.text = fallback.to_html(false)
 		return fallback
 	return Color.html(text)
 
