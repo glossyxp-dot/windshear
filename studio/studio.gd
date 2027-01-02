@@ -191,6 +191,8 @@ func _ready() -> void:
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	# the play tool is the only place behavior entities are allowed to act.
 	Engine.set_meta("ws_behaviors_live", true)
+	# draw the map's interface, if it has one, over the running world.
+	add_child(WSKitUIRoot.new())
 	_tweak = get_node_or_null("/root/WsTweak") as Tweak
 	_theme = StudioTheme.build()
 	super._ready()

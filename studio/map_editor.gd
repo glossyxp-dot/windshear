@@ -41,6 +41,7 @@ const KitSky := preload("res://world/kit/ws_kit_sky.gd")
 const KitSkyActor := preload("res://world/kit/ws_kit_sky_actor.gd")
 const KitBehavior := preload("res://world/kit/ws_kit_behavior.gd")
 const KitFX := preload("res://world/kit/ws_kit_fx.gd")
+const KitUIElement := preload("res://world/kit/ws_kit_ui_element.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -341,6 +342,21 @@ var _piece_fx_spin_axis_opt: OptionButton
 var _piece_fx_scale_btn: Button
 var _piece_fx_scale_amount_edit: LineEdit
 var _piece_fx_scale_speed_edit: LineEdit
+var _piece_ui_rows: Array = []
+var _piece_ui_kind_opt: OptionButton
+var _piece_ui_text_edit: LineEdit
+var _piece_ui_follow_var_edit: LineEdit
+var _piece_ui_texture_edit: LineEdit
+var _piece_ui_rect_x_edit: LineEdit
+var _piece_ui_rect_y_edit: LineEdit
+var _piece_ui_rect_w_edit: LineEdit
+var _piece_ui_rect_h_edit: LineEdit
+var _piece_ui_color_edit: LineEdit
+var _piece_ui_font_size_edit: LineEdit
+var _piece_ui_align_opt: OptionButton
+var _piece_ui_signal_edit: LineEdit
+var _piece_ui_visible_btn: Button
+var _piece_ui_show_var_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -1662,6 +1678,49 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_fx_scale_speed_edit = _labeled_field_row(col, "scale spd", "2.00", 0.1)
 	_piece_fx_rows.append(_row_of(_piece_fx_scale_speed_edit))
 
+	# UI element controls: one modular piece of the interface. a label, button,
+	# panel or image, placed in screen space, with a button firing a signal.
+	var ui_note := _note_label(
+		"UI element: a label, button, panel or image in screen space")
+	col.add_child(ui_note)
+	_piece_ui_rows.append(ui_note)
+	_piece_ui_kind_opt = _make_option(KitUIElement.KIND_NAMES)
+	var ui_kind_row := _labeled_row("kind", _piece_ui_kind_opt)
+	col.add_child(ui_kind_row)
+	_piece_ui_rows.append(ui_kind_row)
+	_piece_ui_text_edit = _labeled_field_row(col, "text", "", 0.0)
+	_piece_ui_rows.append(_row_of(_piece_ui_text_edit))
+	_piece_ui_follow_var_edit = _labeled_field_row(col, "follow var", "", 0.0)
+	_piece_ui_rows.append(_row_of(_piece_ui_follow_var_edit))
+	_piece_ui_texture_edit = _labeled_field_row(col, "image", "", 0.0)
+	_piece_ui_rows.append(_row_of(_piece_ui_texture_edit))
+	_piece_ui_rows.append(_button_pair(col, "image file...",
+		_open_ui_texture_dialog, "clear image", _clear_ui_texture))
+	_piece_ui_rect_x_edit = _labeled_field_row(col, "x", "0.05", 0.01)
+	_piece_ui_rows.append(_row_of(_piece_ui_rect_x_edit))
+	_piece_ui_rect_y_edit = _labeled_field_row(col, "y", "0.05", 0.01)
+	_piece_ui_rows.append(_row_of(_piece_ui_rect_y_edit))
+	_piece_ui_rect_w_edit = _labeled_field_row(col, "w", "0.30", 0.01)
+	_piece_ui_rows.append(_row_of(_piece_ui_rect_w_edit))
+	_piece_ui_rect_h_edit = _labeled_field_row(col, "h", "0.08", 0.01)
+	_piece_ui_rows.append(_row_of(_piece_ui_rect_h_edit))
+	_piece_ui_color_edit = _labeled_field_row(col, "color", "ffffff", 0.0)
+	_piece_ui_rows.append(_row_of(_piece_ui_color_edit))
+	_piece_ui_font_size_edit = _labeled_field_row(col, "font", "12", 1.0)
+	_piece_ui_rows.append(_row_of(_piece_ui_font_size_edit))
+	_piece_ui_align_opt = _make_option(KitUIElement.ALIGN_NAMES)
+	var ui_align_row := _labeled_row("align", _piece_ui_align_opt)
+	col.add_child(ui_align_row)
+	_piece_ui_rows.append(ui_align_row)
+	_piece_ui_signal_edit = _labeled_field_row(col, "signal", "", 0.0)
+	_piece_ui_rows.append(_row_of(_piece_ui_signal_edit))
+	_piece_ui_visible_btn = _labeled_toggle_row(col, "visible")
+	_piece_ui_visible_btn.button_pressed = true
+	_piece_ui_visible_btn.text = "on"
+	_piece_ui_rows.append(_row_of(_piece_ui_visible_btn))
+	_piece_ui_show_var_edit = _labeled_field_row(col, "show when var", "", 0.0)
+	_piece_ui_rows.append(_row_of(_piece_ui_show_var_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -1849,6 +1908,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"effects dress any object: add one, give it a shape or point it at a node, then tune its glow, tint, fade, bob, spin and scale modules"))
 	col.add_child(_button("add effect", _add_fx))
+	col.add_child(_note_label(
+		"UI elements are the interface: add labels, buttons, panels and images, place them in screen space, and fire signals from buttons"))
+	col.add_child(_button("add UI element", _add_ui_element))
 
 
 func _play_here() -> void:
@@ -2184,7 +2246,8 @@ func _is_kit_piece_node(node: Node) -> bool:
 	return node is KitBlock or node is KitProp or node is KitTerrain \
 		or node is KitPoint or node is KitParticles or node is KitDecal \
 		or node is KitLadder or node is KitVehicle or node is KitSkyActor \
-		or node is KitBehavior or node is KitFX or node is KitSky
+		or node is KitBehavior or node is KitFX or node is KitUIElement \
+		or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -2786,6 +2849,7 @@ func _update_selection_ui() -> void:
 	var is_actor := has_selection and _selected is KitSkyActor
 	var is_behavior := has_selection and _selected is KitBehavior
 	var is_fx := has_selection and _selected is KitFX
+	var is_ui_element := has_selection and _selected is KitUIElement
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -2819,6 +2883,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_behavior
 	for row in _piece_fx_rows:
 		(row as Control).visible = is_fx
+	for row in _piece_ui_rows:
+		(row as Control).visible = is_ui_element
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -2916,6 +2982,8 @@ func _update_selection_ui() -> void:
 		_piece_behavior_set_value_edit.text = behavior.set_var_value
 	elif is_fx:
 		_fill_fx_fields(_selected as KitFX)
+	elif is_ui_element:
+		_fill_ui_element_fields(_selected as KitUIElement)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3120,6 +3188,27 @@ func _set_fx_toggle(button: Button, on: bool) -> void:
 		return
 	button.set_pressed_no_signal(on)
 	button.text = "on" if on else "off"
+
+
+## fills the selected UI element's fields from the node.
+func _fill_ui_element_fields(element: KitUIElement) -> void:
+	_piece_ui_kind_opt.selected = clampi(int(element.kind), 0,
+		KitUIElement.KIND_NAMES.size() - 1)
+	_piece_ui_text_edit.text = element.text
+	_piece_ui_follow_var_edit.text = element.follow_var
+	_piece_ui_texture_edit.text = element.texture_path
+	_piece_ui_rect_x_edit.text = "%.2f" % element.rect_x
+	_piece_ui_rect_y_edit.text = "%.2f" % element.rect_y
+	_piece_ui_rect_w_edit.text = "%.2f" % element.rect_w
+	_piece_ui_rect_h_edit.text = "%.2f" % element.rect_h
+	_piece_ui_color_edit.text = element.color.to_html(false)
+	_piece_ui_font_size_edit.text = str(element.font_size)
+	_piece_ui_align_opt.selected = clampi(int(element.align), 0,
+		KitUIElement.ALIGN_NAMES.size() - 1)
+	_piece_ui_signal_edit.text = element.signal_out
+	_piece_ui_visible_btn.set_pressed_no_signal(element.visible_on_start)
+	_piece_ui_visible_btn.text = "on" if element.visible_on_start else "off"
+	_piece_ui_show_var_edit.text = element.show_when_var
 
 
 ## appends one empty key/value row to the custom entity editor.
@@ -4415,6 +4504,22 @@ func _apply_transform() -> void:
 		fx.scale_pulse_enabled = _piece_fx_scale_btn.button_pressed
 		fx.scale_pulse_amount = _parse_edit(_piece_fx_scale_amount_edit, 0.15)
 		fx.scale_pulse_speed = _parse_edit(_piece_fx_scale_speed_edit, 2.0)
+	elif _selected is KitUIElement:
+		var ui: KitUIElement = _selected as KitUIElement
+		ui.kind = clampi(_piece_ui_kind_opt.selected, 0, KitUIElement.Kind.size() - 1)
+		ui.text = _piece_ui_text_edit.text
+		ui.follow_var = _piece_ui_follow_var_edit.text.strip_edges()
+		ui.texture_path = _piece_ui_texture_edit.text.strip_edges()
+		ui.rect_x = clampf(_parse_edit(_piece_ui_rect_x_edit, 0.05), 0.0, 1.0)
+		ui.rect_y = clampf(_parse_edit(_piece_ui_rect_y_edit, 0.05), 0.0, 1.0)
+		ui.rect_w = clampf(_parse_edit(_piece_ui_rect_w_edit, 0.3), 0.01, 1.0)
+		ui.rect_h = clampf(_parse_edit(_piece_ui_rect_h_edit, 0.08), 0.01, 1.0)
+		ui.color = _parse_color_edit(_piece_ui_color_edit, ui.color)
+		ui.font_size = clampi(int(round(_parse_edit(_piece_ui_font_size_edit, 12.0))), 4, 96)
+		ui.align = clampi(_piece_ui_align_opt.selected, 0, KitUIElement.Align.size() - 1)
+		ui.signal_out = _piece_ui_signal_edit.text.strip_edges()
+		ui.visible_on_start = _piece_ui_visible_btn.button_pressed
+		ui.show_when_var = _piece_ui_show_var_edit.text.strip_edges()
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -4741,6 +4846,25 @@ func _duplicate_selected() -> void:
 		new_fx.scale_pulse_amount = fx.scale_pulse_amount
 		new_fx.scale_pulse_speed = fx.scale_pulse_speed
 		copy = new_fx
+	elif _selected is KitUIElement:
+		var ui: KitUIElement = _selected as KitUIElement
+		var new_ui := KitUIElement.new()
+		new_ui.name = _unique_name("UIElement")
+		new_ui.kind = ui.kind
+		new_ui.text = ui.text
+		new_ui.follow_var = ui.follow_var
+		new_ui.texture_path = ui.texture_path
+		new_ui.rect_x = ui.rect_x
+		new_ui.rect_y = ui.rect_y
+		new_ui.rect_w = ui.rect_w
+		new_ui.rect_h = ui.rect_h
+		new_ui.color = ui.color
+		new_ui.font_size = ui.font_size
+		new_ui.align = ui.align
+		new_ui.signal_out = ui.signal_out
+		new_ui.visible_on_start = ui.visible_on_start
+		new_ui.show_when_var = ui.show_when_var
+		copy = new_ui
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -5460,6 +5584,50 @@ func _clear_actor_blast_texture() -> void:
 	_set_status("cleared the explosion texture")
 
 
+## opens the image picker for the selected UI element.
+func _open_ui_texture_dialog() -> void:
+	if _selected == null or not (_selected is KitUIElement):
+		_set_status("select a UI element first")
+		return
+	_open_dialog("ui_texture", "UI image",
+		PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp ; textures"]))
+
+
+## copies an image into the project and puts it on the selected UI element.
+func _apply_ui_texture(path: String) -> void:
+	if _selected == null or not (_selected is KitUIElement):
+		return
+	var ext := path.get_extension().to_lower()
+	if ext != "jpg" and ext != "jpeg" and ext != "png" and ext != "webp":
+		_set_status("UI image must be .jpg, .png or .webp")
+		return
+	var dest := _copy_into_dir(path, "res://assets/textures")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var element := _selected as KitUIElement
+	element.texture_path = dest
+	if _piece_ui_texture_edit != null:
+		_piece_ui_texture_edit.text = dest
+	_mark_dirty()
+	_set_status("UI image set to " + dest.get_file())
+
+
+## clears the image on the selected UI element.
+func _clear_ui_texture() -> void:
+	if _selected == null or not (_selected is KitUIElement):
+		_set_status("select a UI element first")
+		return
+	_push_undo()
+	var element := _selected as KitUIElement
+	element.texture_path = ""
+	if _piece_ui_texture_edit != null:
+		_piece_ui_texture_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the UI image")
+
+
 ## opens the picker for a saved actor definition file.
 func _open_actor_file_dialog() -> void:
 	_open_dialog("actor_file", "load actor file",
@@ -5631,6 +5799,22 @@ func _add_fx() -> void:
 	_select(fx)
 	_mark_dirty()
 	_set_status("added an effect; give it a shape or a target, then tune its modules")
+
+
+## drops a blank UI element marker. place it in screen space on the piece tab,
+## pick its kind, and a button will fire its signal when pressed in play.
+func _add_ui_element() -> void:
+	if _world == null:
+		return
+	var element := KitUIElement.new()
+	element.name = _unique_name("UIElement")
+	element.position = _last_pick
+	_push_undo()
+	_world.add_child(element)
+	element.owner = _world
+	_select(element)
+	_mark_dirty()
+	_set_status("added a UI element; set its kind, text and screen place on the piece tab")
 
 
 ## adds a sculptable terrain patch at the last picked spot.
@@ -5877,6 +6061,8 @@ func _on_file_selected(path: String) -> void:
 		_apply_actor_afterburner_texture(path)
 	elif _dialog_action == "actor_tracer_texture":
 		_apply_actor_tracer_texture(path)
+	elif _dialog_action == "ui_texture":
+		_apply_ui_texture(path)
 	elif _dialog_action == "actor_blast_texture":
 		_apply_actor_blast_texture(path)
 	elif _dialog_action == "actor_file":
