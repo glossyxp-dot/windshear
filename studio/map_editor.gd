@@ -43,6 +43,7 @@ const KitBehavior := preload("res://world/kit/ws_kit_behavior.gd")
 const KitFX := preload("res://world/kit/ws_kit_fx.gd")
 const KitUIElement := preload("res://world/kit/ws_kit_ui_element.gd")
 const KitSequence := preload("res://world/kit/ws_kit_sequence.gd")
+const KitNPC := preload("res://world/kit/ws_kit_npc.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -365,6 +366,18 @@ var _piece_sequence_trigger_opt: OptionButton
 var _piece_sequence_signal_edit: LineEdit
 var _piece_sequence_touch_edit: LineEdit
 var _piece_sequence_loop_btn: Button
+var _piece_npc_rows: Array = []
+var _piece_npc_mode_opt: OptionButton
+var _piece_npc_speed_edit: LineEdit
+var _piece_npc_face_btn: Button
+var _piece_npc_patrol_from_edits: Dictionary = {}
+var _piece_npc_patrol_to_edits: Dictionary = {}
+var _piece_npc_pause_edit: LineEdit
+var _piece_npc_target_edit: LineEdit
+var _piece_npc_range_edit: LineEdit
+var _piece_npc_model_edit: LineEdit
+var _piece_npc_color_edit: LineEdit
+var _piece_npc_size_edits: Dictionary = {}
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -1758,6 +1771,46 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_sequence_loop_btn.text = "off"
 	_piece_sequence_rows.append(_row_of(_piece_sequence_loop_btn))
 
+	# NPC controls: a character that moves on its own. pick what it does, where
+	# it walks, and what it chases or runs from. it wears a model or a capsule.
+	var npc_note := _note_label("NPC: a character that moves on its own")
+	col.add_child(npc_note)
+	_piece_npc_rows.append(npc_note)
+	_piece_npc_mode_opt = _make_option(KitNPC.MODE_NAMES)
+	var npc_mode_row := _labeled_row("does", _piece_npc_mode_opt)
+	col.add_child(npc_mode_row)
+	_piece_npc_rows.append(npc_mode_row)
+	_piece_npc_speed_edit = _labeled_field_row(col, "speed", "3.00", 0.25)
+	_piece_npc_rows.append(_row_of(_piece_npc_speed_edit))
+	_piece_npc_face_btn = _labeled_toggle_row(col, "face way")
+	_piece_npc_face_btn.button_pressed = true
+	_piece_npc_face_btn.text = "on"
+	_piece_npc_rows.append(_row_of(_piece_npc_face_btn))
+	var npc_from_row := _labeled_row("patrol A",
+		_make_triple(_piece_npc_patrol_from_edits, "npca", 0.0, FIELD_STEP))
+	col.add_child(npc_from_row)
+	_piece_npc_rows.append(npc_from_row)
+	var npc_to_row := _labeled_row("patrol B",
+		_make_triple(_piece_npc_patrol_to_edits, "npcb", 10.0, FIELD_STEP))
+	col.add_child(npc_to_row)
+	_piece_npc_rows.append(npc_to_row)
+	_piece_npc_pause_edit = _labeled_field_row(col, "pause", "0.00", 0.1)
+	_piece_npc_rows.append(_row_of(_piece_npc_pause_edit))
+	_piece_npc_target_edit = _labeled_field_row(col, "target", "", 0.0)
+	_piece_npc_rows.append(_row_of(_piece_npc_target_edit))
+	_piece_npc_range_edit = _labeled_field_row(col, "range", "20.00", 1.0)
+	_piece_npc_rows.append(_row_of(_piece_npc_range_edit))
+	_piece_npc_model_edit = _labeled_field_row(col, "model", "", 0.0)
+	_piece_npc_rows.append(_row_of(_piece_npc_model_edit))
+	_piece_npc_rows.append(_button_pair(col, "model file...",
+		_open_npc_model_dialog, "clear model", _clear_npc_model))
+	_piece_npc_color_edit = _labeled_field_row(col, "body col", "8c9eb3", 0.0)
+	_piece_npc_rows.append(_row_of(_piece_npc_color_edit))
+	var npc_size_row := _labeled_row("body size",
+		_make_triple(_piece_npc_size_edits, "npcs", 1.0, FIELD_STEP))
+	col.add_child(npc_size_row)
+	_piece_npc_rows.append(npc_size_row)
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -1951,6 +2004,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"sequences play cutscenes and events: write a timeline of steps, and start it on its own, on a signal, or on touch"))
 	col.add_child(_button("add sequence", _add_sequence))
+	col.add_child(_note_label(
+		"NPCs are characters that move on their own: pick idle, patrol, chase or flee, and give them a model or a body"))
+	col.add_child(_button("add NPC", _add_npc))
 
 
 func _play_here() -> void:
@@ -2287,7 +2343,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitPoint or node is KitParticles or node is KitDecal \
 		or node is KitLadder or node is KitVehicle or node is KitSkyActor \
 		or node is KitBehavior or node is KitFX or node is KitUIElement \
-		or node is KitSequence or node is KitSky
+		or node is KitSequence or node is KitNPC or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -2891,6 +2947,7 @@ func _update_selection_ui() -> void:
 	var is_fx := has_selection and _selected is KitFX
 	var is_ui_element := has_selection and _selected is KitUIElement
 	var is_sequence := has_selection and _selected is KitSequence
+	var is_npc := has_selection and _selected is KitNPC
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -2928,6 +2985,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_ui_element
 	for row in _piece_sequence_rows:
 		(row as Control).visible = is_sequence
+	for row in _piece_npc_rows:
+		(row as Control).visible = is_npc
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3030,6 +3089,8 @@ func _update_selection_ui() -> void:
 		_fill_ui_element_fields(_selected as KitUIElement)
 	elif is_sequence:
 		_fill_sequence_fields(_selected as KitSequence)
+	elif is_npc:
+		_fill_npc_fields(_selected as KitNPC)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3234,6 +3295,23 @@ func _set_fx_toggle(button: Button, on: bool) -> void:
 		return
 	button.set_pressed_no_signal(on)
 	button.text = "on" if on else "off"
+
+
+## fills the selected NPC's fields from the node.
+func _fill_npc_fields(npc: KitNPC) -> void:
+	_piece_npc_mode_opt.selected = clampi(int(npc.mode), 0,
+		KitNPC.MODE_NAMES.size() - 1)
+	_piece_npc_speed_edit.text = "%.2f" % npc.speed
+	_piece_npc_face_btn.set_pressed_no_signal(npc.rotate_to_face)
+	_piece_npc_face_btn.text = "on" if npc.rotate_to_face else "off"
+	_set_triple(_piece_npc_patrol_from_edits, "npca", npc.patrol_from)
+	_set_triple(_piece_npc_patrol_to_edits, "npcb", npc.patrol_to)
+	_piece_npc_pause_edit.text = "%.2f" % npc.patrol_pause
+	_piece_npc_target_edit.text = npc.target_name
+	_piece_npc_range_edit.text = "%.2f" % npc.chase_range
+	_piece_npc_model_edit.text = npc.model_path
+	_piece_npc_color_edit.text = npc.body_color.to_html(false)
+	_set_triple(_piece_npc_size_edits, "npcs", npc.body_size)
 
 
 ## fills the selected sequence's fields from the node.
@@ -4586,6 +4664,21 @@ func _apply_transform() -> void:
 		sequence.signal_in = _piece_sequence_signal_edit.text.strip_edges()
 		sequence.touch_size = _parse_edit(_piece_sequence_touch_edit, 2.0)
 		sequence.loop = _piece_sequence_loop_btn.button_pressed
+	elif _selected is KitNPC:
+		var npc: KitNPC = _selected as KitNPC
+		npc.mode = clampi(_piece_npc_mode_opt.selected, 0, KitNPC.Mode.size() - 1)
+		npc.speed = _parse_edit(_piece_npc_speed_edit, 3.0)
+		npc.rotate_to_face = _piece_npc_face_btn.button_pressed
+		npc.patrol_from = _parse_triple(_piece_npc_patrol_from_edits, "npca",
+			npc.patrol_from)
+		npc.patrol_to = _parse_triple(_piece_npc_patrol_to_edits, "npcb",
+			npc.patrol_to)
+		npc.patrol_pause = _parse_edit(_piece_npc_pause_edit, 0.0)
+		npc.target_name = _piece_npc_target_edit.text.strip_edges()
+		npc.chase_range = _parse_edit(_piece_npc_range_edit, 20.0)
+		npc.model_path = _piece_npc_model_edit.text.strip_edges()
+		npc.body_color = _parse_color_edit(_piece_npc_color_edit, npc.body_color)
+		npc.body_size = _parse_triple(_piece_npc_size_edits, "npcs", npc.body_size)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -4942,6 +5035,22 @@ func _duplicate_selected() -> void:
 		new_sequence.touch_size = sequence.touch_size
 		new_sequence.loop = sequence.loop
 		copy = new_sequence
+	elif _selected is KitNPC:
+		var npc: KitNPC = _selected as KitNPC
+		var new_npc := KitNPC.new()
+		new_npc.name = _unique_name("NPC")
+		new_npc.mode = npc.mode
+		new_npc.speed = npc.speed
+		new_npc.rotate_to_face = npc.rotate_to_face
+		new_npc.patrol_from = npc.patrol_from
+		new_npc.patrol_to = npc.patrol_to
+		new_npc.patrol_pause = npc.patrol_pause
+		new_npc.target_name = npc.target_name
+		new_npc.chase_range = npc.chase_range
+		new_npc.model_path = npc.model_path
+		new_npc.body_color = npc.body_color
+		new_npc.body_size = npc.body_size
+		copy = new_npc
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -5910,6 +6019,70 @@ func _add_sequence() -> void:
 	_set_status("added a sequence; write its timeline on the piece tab")
 
 
+## drops a blank NPC at the last picked spot. pick what it does and where it
+## walks on the piece tab; it wears a model or a plain capsule.
+func _add_npc() -> void:
+	if _world == null:
+		return
+	var npc := KitNPC.new()
+	npc.name = _unique_name("NPC")
+	npc.position = _last_pick
+	_push_undo()
+	_world.add_child(npc)
+	npc.owner = _world
+	_select(npc)
+	_mark_dirty()
+	_set_status("added an NPC; pick its behavior and points on the piece tab")
+
+
+## opens the model picker for the selected NPC.
+func _open_npc_model_dialog() -> void:
+	if _selected == null or not (_selected is KitNPC):
+		_set_status("select an NPC first")
+		return
+	_open_dialog("npc_model", "NPC model",
+		PackedStringArray(["*.glb, *.gltf, *.obj ; models"]))
+
+
+## copies a model into the project and puts it on the selected NPC.
+func _apply_npc_model(path: String) -> void:
+	if _selected == null or not (_selected is KitNPC):
+		return
+	var ext := path.get_extension().to_lower()
+	if ext != "glb" and ext != "gltf" and ext != "obj":
+		_set_status("NPC model must be .glb, .gltf or .obj")
+		return
+	var dest := _copy_into_dir(path, "res://assets/models")
+	if dest.is_empty():
+		_set_status("could not import the NPC model")
+		return
+	if ext == "obj":
+		_copy_obj_companions(path)
+	elif ext == "gltf":
+		_copy_gltf_companions(path)
+	_push_undo()
+	var npc := _selected as KitNPC
+	npc.model_path = dest
+	if _piece_npc_model_edit != null:
+		_piece_npc_model_edit.text = dest
+	_mark_dirty()
+	_set_status("NPC model set to " + dest.get_file())
+
+
+## clears the selected NPC's model.
+func _clear_npc_model() -> void:
+	if _selected == null or not (_selected is KitNPC):
+		_set_status("select an NPC first")
+		return
+	_push_undo()
+	var npc := _selected as KitNPC
+	npc.model_path = ""
+	if _piece_npc_model_edit != null:
+		_piece_npc_model_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the NPC model")
+
+
 ## adds a sculptable terrain patch at the last picked spot.
 func _add_terrain() -> void:
 	if _world == null:
@@ -6156,6 +6329,8 @@ func _on_file_selected(path: String) -> void:
 		_apply_actor_tracer_texture(path)
 	elif _dialog_action == "ui_texture":
 		_apply_ui_texture(path)
+	elif _dialog_action == "npc_model":
+		_apply_npc_model(path)
 	elif _dialog_action == "actor_blast_texture":
 		_apply_actor_blast_texture(path)
 	elif _dialog_action == "actor_file":
