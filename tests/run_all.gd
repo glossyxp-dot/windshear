@@ -18,7 +18,7 @@
 ##
 ## godot --headless --path . res://tests/run_all.tscn
 ##
-## 1003 checks in twenty-two suites
+## 1015 checks in twenty-three suites
 ##
 ## the suites cover the things that break a speed game. frame-exact movement.
 ## camera behaviour. the performance budget. the code policy. the actors.
@@ -62,6 +62,7 @@ const SCENE_SUITES := [
 	preload("res://tests/test_sequences.gd"),
 	preload("res://tests/test_npc.gd"),
 	preload("res://tests/test_audio.gd"),
+	preload("res://tests/test_spawners.gd"),
 ]
 
 

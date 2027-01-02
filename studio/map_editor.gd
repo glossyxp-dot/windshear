@@ -45,6 +45,7 @@ const KitUIElement := preload("res://world/kit/ws_kit_ui_element.gd")
 const KitSequence := preload("res://world/kit/ws_kit_sequence.gd")
 const KitNPC := preload("res://world/kit/ws_kit_npc.gd")
 const KitAudio := preload("res://world/kit/ws_kit_audio.gd")
+const KitSpawner := preload("res://world/kit/ws_kit_spawner.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -388,6 +389,15 @@ var _piece_audio_loop_btn: Button
 var _piece_audio_autoplay_btn: Button
 var _piece_audio_signal_edit: LineEdit
 var _piece_audio_distance_edit: LineEdit
+var _piece_spawner_rows: Array = []
+var _piece_spawner_prefab_edit: LineEdit
+var _piece_spawner_trigger_opt: OptionButton
+var _piece_spawner_signal_edit: LineEdit
+var _piece_spawner_touch_edit: LineEdit
+var _piece_spawner_count_edit: LineEdit
+var _piece_spawner_interval_edit: LineEdit
+var _piece_spawner_spread_edit: LineEdit
+var _piece_spawner_height_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -1847,6 +1857,32 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_audio_distance_edit = _labeled_field_row(col, "range", "60.00", 2.0)
 	_piece_audio_rows.append(_row_of(_piece_audio_distance_edit))
 
+	# spawner controls: a point that makes copies of a prefab. pick the prefab,
+	# the count and the timing; it starts on its own, on a signal, or on touch.
+	var spawner_note := _note_label("spawner: makes copies of a prefab scene")
+	col.add_child(spawner_note)
+	_piece_spawner_rows.append(spawner_note)
+	_piece_spawner_prefab_edit = _labeled_field_row(col, "prefab", "", 0.0)
+	_piece_spawner_rows.append(_row_of(_piece_spawner_prefab_edit))
+	_piece_spawner_rows.append(_button_pair(col, "prefab file...",
+		_open_spawner_prefab_dialog, "clear prefab", _clear_spawner_prefab))
+	_piece_spawner_trigger_opt = _make_option(KitSpawner.TRIGGER_NAMES)
+	var spawner_trigger_row := _labeled_row("start on", _piece_spawner_trigger_opt)
+	col.add_child(spawner_trigger_row)
+	_piece_spawner_rows.append(spawner_trigger_row)
+	_piece_spawner_signal_edit = _labeled_field_row(col, "signal", "", 0.0)
+	_piece_spawner_rows.append(_row_of(_piece_spawner_signal_edit))
+	_piece_spawner_touch_edit = _labeled_field_row(col, "touch r", "2.00", FIELD_STEP)
+	_piece_spawner_rows.append(_row_of(_piece_spawner_touch_edit))
+	_piece_spawner_count_edit = _labeled_field_row(col, "count", "1", 1.0)
+	_piece_spawner_rows.append(_row_of(_piece_spawner_count_edit))
+	_piece_spawner_interval_edit = _labeled_field_row(col, "interval", "0.00", 0.1)
+	_piece_spawner_rows.append(_row_of(_piece_spawner_interval_edit))
+	_piece_spawner_spread_edit = _labeled_field_row(col, "spread", "0.00", FIELD_STEP)
+	_piece_spawner_rows.append(_row_of(_piece_spawner_spread_edit))
+	_piece_spawner_height_edit = _labeled_field_row(col, "height", "0.00", FIELD_STEP)
+	_piece_spawner_rows.append(_row_of(_piece_spawner_height_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2046,6 +2082,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"audio adds a sound or a music track: pick the file, and play it on its own, on a signal, or both"))
 	col.add_child(_button("add audio", _add_audio))
+	col.add_child(_note_label(
+		"spawners make copies of a prefab: an enemy wave, a rain of pickups, or a repeating hazard, started on its own, on a signal, or on touch"))
+	col.add_child(_button("add spawner", _add_spawner))
 
 
 func _play_here() -> void:
@@ -2383,7 +2422,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitLadder or node is KitVehicle or node is KitSkyActor \
 		or node is KitBehavior or node is KitFX or node is KitUIElement \
 		or node is KitSequence or node is KitNPC or node is KitAudio \
-		or node is KitSky
+		or node is KitSpawner or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -2989,6 +3028,7 @@ func _update_selection_ui() -> void:
 	var is_sequence := has_selection and _selected is KitSequence
 	var is_npc := has_selection and _selected is KitNPC
 	var is_audio := has_selection and _selected is KitAudio
+	var is_spawner := has_selection and _selected is KitSpawner
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3030,6 +3070,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_npc
 	for row in _piece_audio_rows:
 		(row as Control).visible = is_audio
+	for row in _piece_spawner_rows:
+		(row as Control).visible = is_spawner
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3136,6 +3178,8 @@ func _update_selection_ui() -> void:
 		_fill_npc_fields(_selected as KitNPC)
 	elif is_audio:
 		_fill_audio_fields(_selected as KitAudio)
+	elif is_spawner:
+		_fill_spawner_fields(_selected as KitSpawner)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3340,6 +3384,19 @@ func _set_fx_toggle(button: Button, on: bool) -> void:
 		return
 	button.set_pressed_no_signal(on)
 	button.text = "on" if on else "off"
+
+
+## fills the selected spawner's fields from the node.
+func _fill_spawner_fields(spawner: KitSpawner) -> void:
+	_piece_spawner_prefab_edit.text = spawner.prefab_path
+	_piece_spawner_trigger_opt.selected = clampi(int(spawner.trigger), 0,
+		KitSpawner.TRIGGER_NAMES.size() - 1)
+	_piece_spawner_signal_edit.text = spawner.signal_in
+	_piece_spawner_touch_edit.text = "%.2f" % spawner.touch_size
+	_piece_spawner_count_edit.text = str(spawner.count)
+	_piece_spawner_interval_edit.text = "%.2f" % spawner.interval
+	_piece_spawner_spread_edit.text = "%.2f" % spawner.spread_radius
+	_piece_spawner_height_edit.text = "%.2f" % spawner.height_offset
 
 
 ## fills the selected audio node's fields from the node.
@@ -4750,6 +4807,17 @@ func _apply_transform() -> void:
 		audio.autoplay = _piece_audio_autoplay_btn.button_pressed
 		audio.trigger_signal = _piece_audio_signal_edit.text.strip_edges()
 		audio.max_distance = _parse_edit(_piece_audio_distance_edit, 60.0)
+	elif _selected is KitSpawner:
+		var spawner: KitSpawner = _selected as KitSpawner
+		spawner.prefab_path = _piece_spawner_prefab_edit.text.strip_edges()
+		spawner.trigger = clampi(_piece_spawner_trigger_opt.selected, 0,
+			KitSpawner.Trigger.size() - 1)
+		spawner.signal_in = _piece_spawner_signal_edit.text.strip_edges()
+		spawner.touch_size = _parse_edit(_piece_spawner_touch_edit, 2.0)
+		spawner.count = int(round(_parse_edit(_piece_spawner_count_edit, 1.0)))
+		spawner.interval = _parse_edit(_piece_spawner_interval_edit, 0.0)
+		spawner.spread_radius = _parse_edit(_piece_spawner_spread_edit, 0.0)
+		spawner.height_offset = _parse_edit(_piece_spawner_height_edit, 0.0)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -5135,6 +5203,19 @@ func _duplicate_selected() -> void:
 		new_audio.trigger_signal = audio.trigger_signal
 		new_audio.max_distance = audio.max_distance
 		copy = new_audio
+	elif _selected is KitSpawner:
+		var spawner: KitSpawner = _selected as KitSpawner
+		var new_spawner := KitSpawner.new()
+		new_spawner.name = _unique_name("Spawner")
+		new_spawner.prefab_path = spawner.prefab_path
+		new_spawner.trigger = spawner.trigger
+		new_spawner.signal_in = spawner.signal_in
+		new_spawner.touch_size = spawner.touch_size
+		new_spawner.count = spawner.count
+		new_spawner.interval = spawner.interval
+		new_spawner.spread_radius = spawner.spread_radius
+		new_spawner.height_offset = spawner.height_offset
+		copy = new_spawner
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -6135,6 +6216,65 @@ func _add_audio() -> void:
 	_set_status("added an audio node; pick its file and how it plays on the piece tab")
 
 
+## drops a blank spawner at the last picked spot. pick the prefab and the count
+## on the piece tab; it makes copies when it starts, hears its signal, or is touched.
+func _add_spawner() -> void:
+	if _world == null:
+		return
+	var spawner := KitSpawner.new()
+	spawner.name = _unique_name("Spawner")
+	spawner.position = _last_pick
+	_push_undo()
+	_world.add_child(spawner)
+	spawner.owner = _world
+	_select(spawner)
+	_mark_dirty()
+	_set_status("added a spawner; pick its prefab and count on the piece tab")
+
+
+## opens the prefab picker for the selected spawner.
+func _open_spawner_prefab_dialog() -> void:
+	if _selected == null or not (_selected is KitSpawner):
+		_set_status("select a spawner first")
+		return
+	_open_dialog("spawner_prefab", "prefab scene",
+		PackedStringArray(["*.tscn ; scenes"]))
+
+
+## copies a prefab scene into the project and puts it on the selected spawner.
+func _apply_spawner_prefab(path: String) -> void:
+	if _selected == null or not (_selected is KitSpawner):
+		return
+	if path.get_extension().to_lower() != "tscn":
+		_set_status("prefab must be a .tscn scene")
+		return
+	var dest := _copy_into_dir(path, "res://data/prefabs")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var spawner := _selected as KitSpawner
+	spawner.prefab_path = dest
+	if _piece_spawner_prefab_edit != null:
+		_piece_spawner_prefab_edit.text = dest
+	_mark_dirty()
+	_set_status("prefab set to " + dest.get_file())
+
+
+## clears the selected spawner's prefab.
+func _clear_spawner_prefab() -> void:
+	if _selected == null or not (_selected is KitSpawner):
+		_set_status("select a spawner first")
+		return
+	_push_undo()
+	var spawner := _selected as KitSpawner
+	spawner.prefab_path = ""
+	if _piece_spawner_prefab_edit != null:
+		_piece_spawner_prefab_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the prefab")
+
+
 ## opens the sound picker for the selected audio node.
 func _open_audio_stream_dialog() -> void:
 	if _selected == null or not (_selected is KitAudio):
@@ -6477,6 +6617,8 @@ func _on_file_selected(path: String) -> void:
 		_apply_npc_model(path)
 	elif _dialog_action == "audio_stream":
 		_apply_audio_stream(path)
+	elif _dialog_action == "spawner_prefab":
+		_apply_spawner_prefab(path)
 	elif _dialog_action == "actor_blast_texture":
 		_apply_actor_blast_texture(path)
 	elif _dialog_action == "actor_file":
