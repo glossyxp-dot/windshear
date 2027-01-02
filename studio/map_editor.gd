@@ -53,6 +53,7 @@ const KitCamera := preload("res://world/kit/ws_kit_camera.gd")
 const KitFlow := preload("res://world/kit/ws_kit_flow.gd")
 const KitProjectile := preload("res://world/kit/ws_kit_projectile.gd")
 const KitShooter := preload("res://world/kit/ws_kit_shooter.gd")
+const KitHazard := preload("res://world/kit/ws_kit_hazard.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -473,6 +474,13 @@ var _piece_shooter_count_edit: LineEdit
 var _piece_shooter_interval_edit: LineEdit
 var _piece_shooter_target_edit: LineEdit
 var _piece_shooter_muzzle_edits: Dictionary = {}
+var _piece_hazard_rows: Array = []
+var _piece_hazard_damage_edit: LineEdit
+var _piece_hazard_interval_edit: LineEdit
+var _piece_hazard_group_edit: LineEdit
+var _piece_hazard_signal_edit: LineEdit
+var _piece_hazard_size_edit: LineEdit
+var _piece_hazard_color_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -2149,6 +2157,25 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	col.add_child(shooter_muzzle_row)
 	_piece_shooter_rows.append(shooter_muzzle_row)
 
+	# hazard controls: a zone that keeps hurting whatever stands in it. set the
+	# burn, the rhythm and who it hurts; lava, poison and grinders are all this.
+	var hazard_note := _note_label("hazard: a zone that keeps hurting")
+	col.add_child(hazard_note)
+	_piece_hazard_rows.append(hazard_note)
+	_piece_hazard_damage_edit = _labeled_field_row(col, "damage", "10.00", 1.0)
+	_piece_hazard_rows.append(_row_of(_piece_hazard_damage_edit))
+	_piece_hazard_interval_edit = _labeled_field_row(col, "every", "0.50", 0.1)
+	_piece_hazard_interval_edit.tooltip_text = "seconds between hurts; zero hurts only on entry"
+	_piece_hazard_rows.append(_row_of(_piece_hazard_interval_edit))
+	_piece_hazard_group_edit = _labeled_field_row(col, "hurts", "", 0.0)
+	_piece_hazard_rows.append(_row_of(_piece_hazard_group_edit))
+	_piece_hazard_signal_edit = _labeled_field_row(col, "signal", "", 0.0)
+	_piece_hazard_rows.append(_row_of(_piece_hazard_signal_edit))
+	_piece_hazard_size_edit = _labeled_field_row(col, "size", "2.00", 0.1)
+	_piece_hazard_rows.append(_row_of(_piece_hazard_size_edit))
+	_piece_hazard_color_edit = _labeled_field_row(col, "color", "ff7319", 0.0)
+	_piece_hazard_rows.append(_row_of(_piece_hazard_color_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2372,6 +2399,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"shooters are guns and turrets: point one at a projectile prefab and it fires on its own, on a signal, or on a rhythm"))
 	col.add_child(_button("add shooter", _add_shooter))
+	col.add_child(_note_label(
+		"hazards are zones that keep hurting: lava, poison and grinders burn whatever stands in them on a rhythm"))
+	col.add_child(_button("add hazard", _add_hazard))
 
 
 func _play_here() -> void:
@@ -2711,7 +2741,8 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitSequence or node is KitNPC or node is KitAudio \
 		or node is KitSpawner or node is KitHealth or node is KitSensor \
 		or node is KitPickup or node is KitCamera or node is KitFlow \
-		or node is KitProjectile or node is KitShooter or node is KitSky
+		or node is KitProjectile or node is KitShooter or node is KitHazard \
+		or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3325,6 +3356,7 @@ func _update_selection_ui() -> void:
 	var is_flow := has_selection and _selected is KitFlow
 	var is_projectile := has_selection and _selected is KitProjectile
 	var is_shooter := has_selection and _selected is KitShooter
+	var is_hazard := has_selection and _selected is KitHazard
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3382,6 +3414,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_projectile
 	for row in _piece_shooter_rows:
 		(row as Control).visible = is_shooter
+	for row in _piece_hazard_rows:
+		(row as Control).visible = is_hazard
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3504,6 +3538,8 @@ func _update_selection_ui() -> void:
 		_fill_projectile_fields(_selected as KitProjectile)
 	elif is_shooter:
 		_fill_shooter_fields(_selected as KitShooter)
+	elif is_hazard:
+		_fill_hazard_fields(_selected as KitHazard)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3808,6 +3844,16 @@ func _fill_shooter_fields(shooter: KitShooter) -> void:
 	_piece_shooter_interval_edit.text = "%.2f" % shooter.interval
 	_piece_shooter_target_edit.text = shooter.target_name
 	_set_triple(_piece_shooter_muzzle_edits, "muzzle", shooter.muzzle_offset)
+
+
+## fills the selected hazard's fields from the node.
+func _fill_hazard_fields(hazard: KitHazard) -> void:
+	_piece_hazard_damage_edit.text = "%.2f" % hazard.damage
+	_piece_hazard_interval_edit.text = "%.2f" % hazard.interval
+	_piece_hazard_group_edit.text = hazard.only_group
+	_piece_hazard_signal_edit.text = hazard.damage_signal
+	_piece_hazard_size_edit.text = "%.2f" % hazard.size
+	_piece_hazard_color_edit.text = hazard.color.to_html(false)
 
 
 ## fills the selected spawner's fields from the node.
@@ -5331,6 +5377,14 @@ func _apply_transform() -> void:
 		shooter.target_name = _piece_shooter_target_edit.text.strip_edges()
 		shooter.muzzle_offset = _parse_triple(_piece_shooter_muzzle_edits,
 			"muzzle", shooter.muzzle_offset)
+	elif _selected is KitHazard:
+		var hazard: KitHazard = _selected as KitHazard
+		hazard.damage = maxf(_parse_edit(_piece_hazard_damage_edit, 10.0), 0.0)
+		hazard.interval = maxf(_parse_edit(_piece_hazard_interval_edit, 0.5), 0.0)
+		hazard.only_group = _piece_hazard_group_edit.text.strip_edges()
+		hazard.damage_signal = _piece_hazard_signal_edit.text.strip_edges()
+		hazard.size = maxf(_parse_edit(_piece_hazard_size_edit, 2.0), 0.1)
+		hazard.color = _parse_color_edit(_piece_hazard_color_edit, hazard.color)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -5825,6 +5879,17 @@ func _duplicate_selected() -> void:
 		new_shooter.target_name = shooter.target_name
 		new_shooter.muzzle_offset = shooter.muzzle_offset
 		copy = new_shooter
+	elif _selected is KitHazard:
+		var hazard: KitHazard = _selected as KitHazard
+		var new_hazard := KitHazard.new()
+		new_hazard.name = _unique_name("Hazard")
+		new_hazard.damage = hazard.damage
+		new_hazard.interval = hazard.interval
+		new_hazard.only_group = hazard.only_group
+		new_hazard.damage_signal = hazard.damage_signal
+		new_hazard.size = hazard.size
+		new_hazard.color = hazard.color
+		copy = new_hazard
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -6994,6 +7059,22 @@ func _add_shooter() -> void:
 	_select(shooter)
 	_mark_dirty()
 	_set_status("added a shooter; pick its projectile prefab on the piece tab")
+
+
+## drops a hazard at the last picked spot. set its burn and rhythm on the piece
+## tab; it hurts whatever stands inside while the map is live.
+func _add_hazard() -> void:
+	if _world == null:
+		return
+	var hazard := KitHazard.new()
+	hazard.name = _unique_name("Hazard")
+	hazard.position = _last_pick
+	_push_undo()
+	_world.add_child(hazard)
+	hazard.owner = _world
+	_select(hazard)
+	_mark_dirty()
+	_set_status("added a hazard; set its burn and rhythm on the piece tab")
 
 
 ## opens the impact-sound picker for the selected projectile.
