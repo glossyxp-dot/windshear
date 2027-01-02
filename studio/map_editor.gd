@@ -57,6 +57,7 @@ const KitHazard := preload("res://world/kit/ws_kit_hazard.gd")
 const KitTeleport := preload("res://world/kit/ws_kit_teleport.gd")
 const KitPlatform := preload("res://world/kit/ws_kit_platform.gd")
 const KitDoor := preload("res://world/kit/ws_kit_door.gd")
+const KitDialog := preload("res://world/kit/ws_kit_dialog.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -511,6 +512,15 @@ var _piece_door_opened_signal_edit: LineEdit
 var _piece_door_closed_signal_edit: LineEdit
 var _piece_door_size_edits: Dictionary = {}
 var _piece_door_color_edit: LineEdit
+var _piece_dialog_rows: Array = []
+var _piece_dialog_lines: TextEdit
+var _piece_dialog_start_edit: LineEdit
+var _piece_dialog_advance_edit: LineEdit
+var _piece_dialog_end_edit: LineEdit
+var _piece_dialog_auto_edit: LineEdit
+var _piece_dialog_font_edit: LineEdit
+var _piece_dialog_text_color_edit: LineEdit
+var _piece_dialog_speaker_color_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -2285,6 +2295,34 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_door_color_edit = _labeled_field_row(col, "color", "736659", 0.0)
 	_piece_door_rows.append(_row_of(_piece_door_color_edit))
 
+	# dialog controls: a conversation shown one line at a time. write the lines,
+	# pick how it opens and moves on, and the signals it speaks.
+	var dialog_note := _note_label("dialog: a conversation, one line at a time")
+	col.add_child(dialog_note)
+	_piece_dialog_rows.append(dialog_note)
+	_piece_dialog_lines = TextEdit.new()
+	_piece_dialog_lines.custom_minimum_size = Vector2(0.0, 90.0)
+	_piece_dialog_lines.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_piece_dialog_lines.add_theme_font_size_override("font_size", 7)
+	_piece_dialog_lines.tooltip_text = "one line each; put a name and a colon in front for a speaker, like: Elder: The tower is sealed."
+	col.add_child(_piece_dialog_lines)
+	_piece_dialog_rows.append(_piece_dialog_lines)
+	_piece_dialog_start_edit = _labeled_field_row(col, "open on", "", 0.0)
+	_piece_dialog_rows.append(_row_of(_piece_dialog_start_edit))
+	_piece_dialog_advance_edit = _labeled_field_row(col, "advance on", "", 0.0)
+	_piece_dialog_rows.append(_row_of(_piece_dialog_advance_edit))
+	_piece_dialog_end_edit = _labeled_field_row(col, "ends with", "", 0.0)
+	_piece_dialog_rows.append(_row_of(_piece_dialog_end_edit))
+	_piece_dialog_auto_edit = _labeled_field_row(col, "auto secs", "0.00", 0.5)
+	_piece_dialog_auto_edit.tooltip_text = "seconds each line waits; zero waits for the advance signal"
+	_piece_dialog_rows.append(_row_of(_piece_dialog_auto_edit))
+	_piece_dialog_font_edit = _labeled_field_row(col, "font", "20", 1.0)
+	_piece_dialog_rows.append(_row_of(_piece_dialog_font_edit))
+	_piece_dialog_text_color_edit = _labeled_field_row(col, "text col", "f2f2f2", 0.0)
+	_piece_dialog_rows.append(_row_of(_piece_dialog_text_color_edit))
+	_piece_dialog_speaker_color_edit = _labeled_field_row(col, "speaker col", "ffd966", 0.0)
+	_piece_dialog_rows.append(_row_of(_piece_dialog_speaker_color_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2520,6 +2558,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"doors are barriers that slide open and shut: signal them from a plate, a switch or a sequence, for gates and secret passages"))
 	col.add_child(_button("add door", _add_door))
+	col.add_child(_note_label(
+		"dialogs are conversations shown one line at a time: write the lines, open them on a signal, and let the reader advance or a timer carry on"))
+	col.add_child(_button("add dialog", _add_dialog))
 
 
 func _play_here() -> void:
@@ -2861,7 +2902,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitPickup or node is KitCamera or node is KitFlow \
 		or node is KitProjectile or node is KitShooter or node is KitHazard \
 		or node is KitTeleport or node is KitPlatform or node is KitDoor \
-		or node is KitSky
+		or node is KitDialog or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3479,6 +3520,7 @@ func _update_selection_ui() -> void:
 	var is_teleport := has_selection and _selected is KitTeleport
 	var is_platform := has_selection and _selected is KitPlatform
 	var is_door := has_selection and _selected is KitDoor
+	var is_dialog := has_selection and _selected is KitDialog
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3544,6 +3586,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_platform
 	for row in _piece_door_rows:
 		(row as Control).visible = is_door
+	for row in _piece_dialog_rows:
+		(row as Control).visible = is_dialog
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3674,6 +3718,8 @@ func _update_selection_ui() -> void:
 		_fill_platform_fields(_selected as KitPlatform)
 	elif is_door:
 		_fill_door_fields(_selected as KitDoor)
+	elif is_dialog:
+		_fill_dialog_fields(_selected as KitDialog)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -4025,6 +4071,18 @@ func _fill_door_fields(door: KitDoor) -> void:
 	_piece_door_closed_signal_edit.text = door.closed_signal
 	_set_triple(_piece_door_size_edits, "doors", door.door_size)
 	_piece_door_color_edit.text = door.color.to_html(false)
+
+
+## fills the selected dialog's fields from the node.
+func _fill_dialog_fields(dialog: KitDialog) -> void:
+	_piece_dialog_lines.text = dialog.lines_text
+	_piece_dialog_start_edit.text = dialog.start_signal
+	_piece_dialog_advance_edit.text = dialog.advance_signal
+	_piece_dialog_end_edit.text = dialog.end_signal
+	_piece_dialog_auto_edit.text = "%.2f" % dialog.auto_advance
+	_piece_dialog_font_edit.text = str(dialog.font_size)
+	_piece_dialog_text_color_edit.text = dialog.text_color.to_html(false)
+	_piece_dialog_speaker_color_edit.text = dialog.speaker_color.to_html(false)
 
 
 ## fills the selected spawner's fields from the node.
@@ -5596,6 +5654,20 @@ func _apply_transform() -> void:
 		door.door_size = _parse_triple(_piece_door_size_edits, "doors",
 			door.door_size)
 		door.color = _parse_color_edit(_piece_door_color_edit, door.color)
+	elif _selected is KitDialog:
+		var dialog: KitDialog = _selected as KitDialog
+		dialog.lines_text = _piece_dialog_lines.text
+		dialog.start_signal = _piece_dialog_start_edit.text.strip_edges()
+		dialog.advance_signal = _piece_dialog_advance_edit.text.strip_edges()
+		dialog.end_signal = _piece_dialog_end_edit.text.strip_edges()
+		dialog.auto_advance = maxf(
+			_parse_edit(_piece_dialog_auto_edit, 0.0), 0.0)
+		dialog.font_size = clampi(
+			int(round(_parse_edit(_piece_dialog_font_edit, 20.0))), 8, 64)
+		dialog.text_color = _parse_color_edit(_piece_dialog_text_color_edit,
+			dialog.text_color)
+		dialog.speaker_color = _parse_color_edit(_piece_dialog_speaker_color_edit,
+			dialog.speaker_color)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -6140,6 +6212,19 @@ func _duplicate_selected() -> void:
 		new_door.door_size = door.door_size
 		new_door.color = door.color
 		copy = new_door
+	elif _selected is KitDialog:
+		var dialog: KitDialog = _selected as KitDialog
+		var new_dialog := KitDialog.new()
+		new_dialog.name = _unique_name("Dialog")
+		new_dialog.lines_text = dialog.lines_text
+		new_dialog.start_signal = dialog.start_signal
+		new_dialog.advance_signal = dialog.advance_signal
+		new_dialog.end_signal = dialog.end_signal
+		new_dialog.auto_advance = dialog.auto_advance
+		new_dialog.font_size = dialog.font_size
+		new_dialog.text_color = dialog.text_color
+		new_dialog.speaker_color = dialog.speaker_color
+		copy = new_dialog
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -7373,6 +7458,22 @@ func _add_door() -> void:
 	_select(door)
 	_mark_dirty()
 	_set_status("added a door; set where it slides and its signals on the piece tab")
+
+
+## drops a dialog at the last picked spot. write its lines and pick how it opens
+## and moves on the piece tab; it speaks when a signal tells it to.
+func _add_dialog() -> void:
+	if _world == null:
+		return
+	var dialog := KitDialog.new()
+	dialog.name = _unique_name("Dialog")
+	dialog.position = _last_pick
+	_push_undo()
+	_world.add_child(dialog)
+	dialog.owner = _world
+	_select(dialog)
+	_mark_dirty()
+	_set_status("added a dialog; write its lines on the piece tab")
 
 
 ## opens the impact-sound picker for the selected projectile.
