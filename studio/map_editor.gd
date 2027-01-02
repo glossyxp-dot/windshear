@@ -311,6 +311,7 @@ var _piece_behavior_cond_op_opt: OptionButton
 var _piece_behavior_cond_value_edit: LineEdit
 var _piece_behavior_set_var_edit: LineEdit
 var _piece_behavior_set_value_edit: LineEdit
+var _piece_behavior_save_file_edit: LineEdit
 var _piece_fx_rows: Array = []
 var _piece_fx_target_edit: LineEdit
 var _piece_fx_shape_opt: OptionButton
@@ -1596,6 +1597,9 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_behavior_rows.append(_row_of(_piece_behavior_set_var_edit))
 	_piece_behavior_set_value_edit = _labeled_field_row(col, "to", "", 0.0)
 	_piece_behavior_rows.append(_row_of(_piece_behavior_set_value_edit))
+	_piece_behavior_save_file_edit = _labeled_field_row(col, "save file", "", 0.0)
+	_piece_behavior_save_file_edit.tooltip_text = "file the save game / load game actions use"
+	_piece_behavior_rows.append(_row_of(_piece_behavior_save_file_edit))
 
 	# effect controls: a stack of independent, tunable modules an object wears.
 	# every module carries its own colour, speed, depth and pulse numbers, so a
@@ -2980,6 +2984,7 @@ func _update_selection_ui() -> void:
 		_piece_behavior_cond_value_edit.text = behavior.condition_value
 		_piece_behavior_set_var_edit.text = behavior.set_var_name
 		_piece_behavior_set_value_edit.text = behavior.set_var_value
+		_piece_behavior_save_file_edit.text = behavior.save_file
 	elif is_fx:
 		_fill_fx_fields(_selected as KitFX)
 	elif is_ui_element:
@@ -4470,6 +4475,7 @@ func _apply_transform() -> void:
 		behavior.condition_value = _piece_behavior_cond_value_edit.text.strip_edges()
 		behavior.set_var_name = _piece_behavior_set_var_edit.text.strip_edges()
 		behavior.set_var_value = _piece_behavior_set_value_edit.text.strip_edges()
+		behavior.save_file = _piece_behavior_save_file_edit.text.strip_edges()
 	elif _selected is KitFX:
 		var fx: KitFX = _selected as KitFX
 		fx.target_name = _piece_fx_target_edit.text.strip_edges()
@@ -4810,6 +4816,7 @@ func _duplicate_selected() -> void:
 		new_behavior.condition_value = behavior.condition_value
 		new_behavior.set_var_name = behavior.set_var_name
 		new_behavior.set_var_value = behavior.set_var_value
+		new_behavior.save_file = behavior.save_file
 		copy = new_behavior
 	elif _selected is KitFX:
 		var fx: KitFX = _selected as KitFX

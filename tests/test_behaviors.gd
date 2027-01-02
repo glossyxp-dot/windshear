@@ -45,6 +45,7 @@ func run_with_scene(scene: Node) -> void:
 	_test_set_variable_writes_the_shared_state(scene)
 	_test_the_game_state_is_shared_across_behaviors(scene)
 	_test_save_and_load_round_trip()
+	_test_save_and_load_game_actions(scene)
 	if Engine.has_meta("ws_behaviors_live"):
 		Engine.remove_meta("ws_behaviors_live")
 
@@ -249,6 +250,30 @@ func _test_the_game_state_is_shared_across_behaviors(scene: Node) -> void:
 	target.free()
 	writer.free()
 	reader.free()
+
+
+## a save-game action writes the state and a load-game action reads it back.
+func _test_save_and_load_game_actions(scene: Node) -> void:
+	heading("save and load game actions")
+	var path := "user://behavior_save_fixture.json"
+	_reset_state(scene)
+	_game_state(scene)["coins"] = 99
+	var saver := _spawn(scene, "SaverBehavior")
+	saver.event = Behavior.Event.START
+	saver.action = Behavior.Action.SAVE_GAME
+	saver.save_file = path
+	saver._process(0.0)
+	ok(FileAccess.file_exists(ProjectSettings.globalize_path(path)),
+		"a save-game action writes its file")
+	_reset_state(scene)
+	var loader := _spawn(scene, "LoaderBehavior")
+	loader.event = Behavior.Event.START
+	loader.action = Behavior.Action.LOAD_GAME
+	loader.save_file = path
+	loader._process(0.0)
+	same(int(_game_state(scene).get("coins", 0)), 99,
+		"a load-game action restores the saved state")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 ## a saved state loads back with its values and types intact.

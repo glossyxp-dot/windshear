@@ -25,6 +25,9 @@ class_name WSGameSave
 const FORMAT := "windshear_save"
 ## the file format version, so a future change can read old files.
 const VERSION := 1
+## the world metadata key the shared game state lives under. it matches the key
+## behaviors and UI elements use, so a save captures exactly what they read.
+const STATE_KEY := "ws_game_state"
 
 
 ## wraps a state dictionary in the save-file envelope.
@@ -47,7 +50,7 @@ static func state_from_data(data: Dictionary) -> Dictionary:
 ## copies the live game state off a world into a plain dictionary.
 static func capture_world(world: Node) -> Dictionary:
 	if world != null:
-		var live: Variant = world.get_meta(WSKitBehavior.STATE_KEY)
+		var live: Variant = world.get_meta(STATE_KEY)
 		if live is Dictionary:
 			return (live as Dictionary).duplicate(true)
 	return {}
@@ -56,7 +59,7 @@ static func capture_world(world: Node) -> Dictionary:
 ## writes a state dictionary back onto a world as its live game state.
 static func apply_world(world: Node, state: Dictionary) -> void:
 	if world != null:
-		world.set_meta(WSKitBehavior.STATE_KEY, state.duplicate(true))
+		world.set_meta(STATE_KEY, state.duplicate(true))
 
 
 ## writes the state to a JSON file and returns true on success.

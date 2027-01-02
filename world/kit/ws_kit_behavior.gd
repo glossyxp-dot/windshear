@@ -46,6 +46,8 @@ enum Action {
 	SET_SPEED,
 	EMIT,
 	SET_VARIABLE,
+	SAVE_GAME,
+	LOAD_GAME,
 }
 
 ## how a behavior's condition compares a stored variable to a value.
@@ -62,13 +64,15 @@ enum Op {
 const EVENT_NAMES := ["start", "timer", "touch", "signal"]
 ## the action names in enum order, for dropdowns and saved scenes.
 const ACTION_NAMES := ["none", "hide", "show", "move to", "set speed",
-	"emit signal", "set variable"]
+	"emit signal", "set variable", "save game", "load game"]
 ## the comparison names in enum order, for dropdowns.
 const OP_NAMES := ["==", "!=", ">", "<", ">=", "<="]
 ## the group every behavior joins, so signals can reach all of them.
 const GROUP := "ws_behavior"
 ## the world metadata key the shared game-state dictionary lives under.
 const STATE_KEY := "ws_game_state"
+## the save and load helper, so a behavior can persist the game state.
+const GameSave := preload("res://world/kit/ws_game_save.gd")
 
 ## whether this behavior takes part at all.
 @export var enabled := true:
@@ -148,6 +152,11 @@ const STATE_KEY := "ws_game_state"
 @export var set_var_value := "":
 	set(value):
 		set_var_value = value
+		_refresh()
+## the file a "save game" or "load game" action reads and writes.
+@export var save_file := "user://saves/checkpoint.json":
+	set(value):
+		save_file = value
 		_refresh()
 
 var _time := 0.0
@@ -243,6 +252,14 @@ func _run_action() -> void:
 		Action.SET_VARIABLE:
 			if not set_var_name.is_empty():
 				_state()[set_var_name] = _parse_value(set_var_value)
+		Action.SAVE_GAME:
+			GameSave.save_to_file(save_file, _state())
+		Action.LOAD_GAME:
+			var loaded := GameSave.load_state_from_file(save_file)
+			if not loaded.is_empty():
+				_state().clear()
+				for key in loaded.keys():
+					_state()[key] = loaded[key]
 		Action.NONE:
 			pass
 
