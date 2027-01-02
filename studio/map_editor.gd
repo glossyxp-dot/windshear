@@ -49,6 +49,8 @@ const KitSpawner := preload("res://world/kit/ws_kit_spawner.gd")
 const KitHealth := preload("res://world/kit/ws_kit_health.gd")
 const KitSensor := preload("res://world/kit/ws_kit_sensor.gd")
 const KitPickup := preload("res://world/kit/ws_kit_pickup.gd")
+const KitCamera := preload("res://world/kit/ws_kit_camera.gd")
+const KitFlow := preload("res://world/kit/ws_kit_flow.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -430,6 +432,22 @@ var _piece_pickup_respawn_time_edit: LineEdit
 var _piece_pickup_size_edit: LineEdit
 var _piece_pickup_group_edit: LineEdit
 var _piece_pickup_color_edit: LineEdit
+var _piece_camera_rows: Array = []
+var _piece_camera_mode_opt: OptionButton
+var _piece_camera_target_edit: LineEdit
+var _piece_camera_distance_edit: LineEdit
+var _piece_camera_height_edit: LineEdit
+var _piece_camera_smooth_edit: LineEdit
+var _piece_camera_radius_edit: LineEdit
+var _piece_camera_orbit_height_edit: LineEdit
+var _piece_camera_speed_edit: LineEdit
+var _piece_camera_fov_edit: LineEdit
+var _piece_camera_cut_edit: LineEdit
+var _piece_camera_start_btn: Button
+var _piece_flow_rows: Array = []
+var _piece_flow_start_edit: LineEdit
+var _piece_flow_transitions: TextEdit
+var _piece_flow_auto_btn: Button
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -1995,6 +2013,53 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_pickup_color_edit = _labeled_field_row(col, "color", "ffd94d", 0.0)
 	_piece_pickup_rows.append(_row_of(_piece_pickup_color_edit))
 
+	# camera controls: how the game sees the world. stand still, follow, orbit
+	# or watch a target, and let any named signal cut the view to it.
+	var camera_note := _note_label("camera: follow, orbit or watch, and cut to it")
+	col.add_child(camera_note)
+	_piece_camera_rows.append(camera_note)
+	_piece_camera_mode_opt = _make_option(KitCamera.MODE_NAMES)
+	var camera_mode_row := _labeled_row("mode", _piece_camera_mode_opt)
+	col.add_child(camera_mode_row)
+	_piece_camera_rows.append(camera_mode_row)
+	_piece_camera_target_edit = _labeled_field_row(col, "target", "", 0.0)
+	_piece_camera_rows.append(_row_of(_piece_camera_target_edit))
+	_piece_camera_distance_edit = _labeled_field_row(col, "dist", "6.00", 0.5)
+	_piece_camera_rows.append(_row_of(_piece_camera_distance_edit))
+	_piece_camera_height_edit = _labeled_field_row(col, "height", "3.00", 0.5)
+	_piece_camera_rows.append(_row_of(_piece_camera_height_edit))
+	_piece_camera_smooth_edit = _labeled_field_row(col, "smooth", "8.00", 0.5)
+	_piece_camera_rows.append(_row_of(_piece_camera_smooth_edit))
+	_piece_camera_radius_edit = _labeled_field_row(col, "radius", "8.00", 0.5)
+	_piece_camera_rows.append(_row_of(_piece_camera_radius_edit))
+	_piece_camera_orbit_height_edit = _labeled_field_row(col, "orb h", "4.00", 0.5)
+	_piece_camera_rows.append(_row_of(_piece_camera_orbit_height_edit))
+	_piece_camera_speed_edit = _labeled_field_row(col, "orb spd", "20.00", 1.0)
+	_piece_camera_rows.append(_row_of(_piece_camera_speed_edit))
+	_piece_camera_fov_edit = _labeled_field_row(col, "fov", "75", 1.0)
+	_piece_camera_rows.append(_row_of(_piece_camera_fov_edit))
+	_piece_camera_cut_edit = _labeled_field_row(col, "cut sig", "", 0.0)
+	_piece_camera_rows.append(_row_of(_piece_camera_cut_edit))
+	_piece_camera_start_btn = _labeled_toggle_row(col, "on start")
+	_piece_camera_rows.append(_row_of(_piece_camera_start_btn))
+
+	# flow controls: the director that keeps the game's phases straight. write
+	# your own signal-to-phase mapping and the phases land in the shared state.
+	var flow_note := _note_label("flow: menu, playing, won, lost — your phases")
+	col.add_child(flow_note)
+	_piece_flow_rows.append(flow_note)
+	_piece_flow_start_edit = _labeled_field_row(col, "start", "menu", 0.0)
+	_piece_flow_rows.append(_row_of(_piece_flow_start_edit))
+	_piece_flow_transitions = TextEdit.new()
+	_piece_flow_transitions.custom_minimum_size = Vector2(0.0, 70.0)
+	_piece_flow_transitions.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_piece_flow_transitions.add_theme_font_size_override("font_size", 7)
+	_piece_flow_transitions.tooltip_text = "one mapping per line: start_game=playing / win=won / lose=lost / restart=menu"
+	col.add_child(_piece_flow_transitions)
+	_piece_flow_rows.append(_piece_flow_transitions)
+	_piece_flow_auto_btn = _labeled_toggle_row(col, "auto start")
+	_piece_flow_rows.append(_row_of(_piece_flow_auto_btn))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2206,6 +2271,12 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"pickups are collectibles: they give a variable, fire a signal, play a sound and vanish, and can come back"))
 	col.add_child(_button("add pickup", _add_pickup))
+	col.add_child(_note_label(
+		"cameras are how the game sees the world: follow, orbit or watch a target, and let any signal cut the view to one"))
+	col.add_child(_button("add camera", _add_camera))
+	col.add_child(_note_label(
+		"flow is the director that keeps the game's phases straight: write your own signal-to-phase mapping for menu, playing, won and lost"))
+	col.add_child(_button("add flow", _add_flow))
 
 
 func _play_here() -> void:
@@ -2544,7 +2615,8 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitBehavior or node is KitFX or node is KitUIElement \
 		or node is KitSequence or node is KitNPC or node is KitAudio \
 		or node is KitSpawner or node is KitHealth or node is KitSensor \
-		or node is KitPickup or node is KitSky
+		or node is KitPickup or node is KitCamera or node is KitFlow \
+		or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3154,6 +3226,8 @@ func _update_selection_ui() -> void:
 	var is_health := has_selection and _selected is KitHealth
 	var is_sensor := has_selection and _selected is KitSensor
 	var is_pickup := has_selection and _selected is KitPickup
+	var is_camera := has_selection and _selected is KitCamera
+	var is_flow := has_selection and _selected is KitFlow
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3203,6 +3277,10 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_sensor
 	for row in _piece_pickup_rows:
 		(row as Control).visible = is_pickup
+	for row in _piece_camera_rows:
+		(row as Control).visible = is_camera
+	for row in _piece_flow_rows:
+		(row as Control).visible = is_flow
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3317,6 +3395,10 @@ func _update_selection_ui() -> void:
 		_fill_sensor_fields(_selected as KitSensor)
 	elif is_pickup:
 		_fill_pickup_fields(_selected as KitPickup)
+	elif is_camera:
+		_fill_camera_fields(_selected as KitCamera)
+	elif is_flow:
+		_fill_flow_fields(_selected as KitFlow)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3564,6 +3646,31 @@ func _fill_pickup_fields(pickup: KitPickup) -> void:
 	_piece_pickup_size_edit.text = "%.2f" % pickup.size
 	_piece_pickup_group_edit.text = pickup.only_group
 	_piece_pickup_color_edit.text = pickup.color.to_html(false)
+
+
+## fills the selected camera's fields from the node.
+func _fill_camera_fields(camera: KitCamera) -> void:
+	_piece_camera_mode_opt.selected = clampi(int(camera.mode), 0,
+		KitCamera.MODE_NAMES.size() - 1)
+	_piece_camera_target_edit.text = camera.target_name
+	_piece_camera_distance_edit.text = "%.2f" % camera.follow_distance
+	_piece_camera_height_edit.text = "%.2f" % camera.follow_height
+	_piece_camera_smooth_edit.text = "%.2f" % camera.follow_smooth
+	_piece_camera_radius_edit.text = "%.2f" % camera.orbit_radius
+	_piece_camera_orbit_height_edit.text = "%.2f" % camera.orbit_height
+	_piece_camera_speed_edit.text = "%.2f" % camera.orbit_speed
+	_piece_camera_fov_edit.text = "%.0f" % camera.fov
+	_piece_camera_cut_edit.text = camera.cut_signal
+	_piece_camera_start_btn.set_pressed_no_signal(camera.active_on_start)
+	_piece_camera_start_btn.text = "on" if camera.active_on_start else "off"
+
+
+## fills the selected flow director's fields from the node.
+func _fill_flow_fields(flow: KitFlow) -> void:
+	_piece_flow_start_edit.text = flow.start_phase
+	_piece_flow_transitions.text = flow.transitions
+	_piece_flow_auto_btn.set_pressed_no_signal(flow.auto_start)
+	_piece_flow_auto_btn.text = "on" if flow.auto_start else "off"
 
 
 ## fills the selected spawner's fields from the node.
@@ -5034,6 +5141,28 @@ func _apply_transform() -> void:
 		pickup.size = maxf(_parse_edit(_piece_pickup_size_edit, 1.0), 0.1)
 		pickup.only_group = _piece_pickup_group_edit.text.strip_edges()
 		pickup.color = _parse_color_edit(_piece_pickup_color_edit, pickup.color)
+	elif _selected is KitCamera:
+		var camera: KitCamera = _selected as KitCamera
+		camera.mode = clampi(_piece_camera_mode_opt.selected, 0,
+			KitCamera.Mode.size() - 1)
+		camera.target_name = _piece_camera_target_edit.text.strip_edges()
+		camera.follow_distance = maxf(
+			_parse_edit(_piece_camera_distance_edit, 6.0), 0.0)
+		camera.follow_height = _parse_edit(_piece_camera_height_edit, 3.0)
+		camera.follow_smooth = maxf(
+			_parse_edit(_piece_camera_smooth_edit, 8.0), 0.0)
+		camera.orbit_radius = maxf(
+			_parse_edit(_piece_camera_radius_edit, 8.0), 0.0)
+		camera.orbit_height = _parse_edit(_piece_camera_orbit_height_edit, 4.0)
+		camera.orbit_speed = _parse_edit(_piece_camera_speed_edit, 20.0)
+		camera.fov = clampf(_parse_edit(_piece_camera_fov_edit, 75.0), 10.0, 140.0)
+		camera.cut_signal = _piece_camera_cut_edit.text.strip_edges()
+		camera.active_on_start = _piece_camera_start_btn.button_pressed
+	elif _selected is KitFlow:
+		var flow: KitFlow = _selected as KitFlow
+		flow.start_phase = _piece_flow_start_edit.text.strip_edges()
+		flow.transitions = _piece_flow_transitions.text
+		flow.auto_start = _piece_flow_auto_btn.button_pressed
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -5473,6 +5602,30 @@ func _duplicate_selected() -> void:
 		new_pickup.only_group = pickup.only_group
 		new_pickup.color = pickup.color
 		copy = new_pickup
+	elif _selected is KitCamera:
+		var camera: KitCamera = _selected as KitCamera
+		var new_camera := KitCamera.new()
+		new_camera.name = _unique_name("Camera")
+		new_camera.mode = camera.mode
+		new_camera.target_name = camera.target_name
+		new_camera.follow_distance = camera.follow_distance
+		new_camera.follow_height = camera.follow_height
+		new_camera.follow_smooth = camera.follow_smooth
+		new_camera.orbit_radius = camera.orbit_radius
+		new_camera.orbit_height = camera.orbit_height
+		new_camera.orbit_speed = camera.orbit_speed
+		new_camera.fov = camera.fov
+		new_camera.cut_signal = camera.cut_signal
+		new_camera.active_on_start = camera.active_on_start
+		copy = new_camera
+	elif _selected is KitFlow:
+		var flow: KitFlow = _selected as KitFlow
+		var new_flow := KitFlow.new()
+		new_flow.name = _unique_name("Flow")
+		new_flow.start_phase = flow.start_phase
+		new_flow.transitions = flow.transitions
+		new_flow.auto_start = flow.auto_start
+		copy = new_flow
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -6578,6 +6731,38 @@ func _add_pickup() -> void:
 	_select(pickup)
 	_mark_dirty()
 	_set_status("added a pickup; choose its gift and its sound on the piece tab")
+
+
+## drops a blank camera at the last picked spot. pick its mode, target and how
+## it moves on the piece tab; any named signal can cut the view to it.
+func _add_camera() -> void:
+	if _world == null:
+		return
+	var camera := KitCamera.new()
+	camera.name = _unique_name("Camera")
+	camera.position = _last_pick
+	_push_undo()
+	_world.add_child(camera)
+	camera.owner = _world
+	_select(camera)
+	_mark_dirty()
+	_set_status("added a camera; pick its mode and target on the piece tab")
+
+
+## drops a blank flow director at the last picked spot. write its signal-to-phase
+## mapping on the piece tab; it keeps the game's phases straight while live.
+func _add_flow() -> void:
+	if _world == null:
+		return
+	var flow := KitFlow.new()
+	flow.name = _unique_name("Flow")
+	flow.position = _last_pick
+	_push_undo()
+	_world.add_child(flow)
+	flow.owner = _world
+	_select(flow)
+	_mark_dirty()
+	_set_status("added a flow director; write its phase mapping on the piece tab")
 
 
 ## opens the sound picker for the selected pickup.
