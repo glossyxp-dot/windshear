@@ -54,6 +54,7 @@ const KitFlow := preload("res://world/kit/ws_kit_flow.gd")
 const KitProjectile := preload("res://world/kit/ws_kit_projectile.gd")
 const KitShooter := preload("res://world/kit/ws_kit_shooter.gd")
 const KitHazard := preload("res://world/kit/ws_kit_hazard.gd")
+const KitTeleport := preload("res://world/kit/ws_kit_teleport.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -481,6 +482,14 @@ var _piece_hazard_group_edit: LineEdit
 var _piece_hazard_signal_edit: LineEdit
 var _piece_hazard_size_edit: LineEdit
 var _piece_hazard_color_edit: LineEdit
+var _piece_teleport_rows: Array = []
+var _piece_teleport_dest_edit: LineEdit
+var _piece_teleport_offset_edits: Dictionary = {}
+var _piece_teleport_group_edit: LineEdit
+var _piece_teleport_signal_edit: LineEdit
+var _piece_teleport_cooldown_edit: LineEdit
+var _piece_teleport_size_edit: LineEdit
+var _piece_teleport_color_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -2176,6 +2185,28 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_hazard_color_edit = _labeled_field_row(col, "color", "ff7319", 0.0)
 	_piece_hazard_rows.append(_row_of(_piece_hazard_color_edit))
 
+	# teleport controls: a doorway that moves whatever walks through it to a
+	# destination you name, plus an offset; warp pads, doors and respawns.
+	var teleport_note := _note_label("teleport: a doorway that moves what enters")
+	col.add_child(teleport_note)
+	_piece_teleport_rows.append(teleport_note)
+	_piece_teleport_dest_edit = _labeled_field_row(col, "to node", "", 0.0)
+	_piece_teleport_rows.append(_row_of(_piece_teleport_dest_edit))
+	var teleport_offset_row := _labeled_row("offset",
+		_make_triple(_piece_teleport_offset_edits, "tpoffset", 0.0, FIELD_STEP))
+	col.add_child(teleport_offset_row)
+	_piece_teleport_rows.append(teleport_offset_row)
+	_piece_teleport_group_edit = _labeled_field_row(col, "moves", "player", 0.0)
+	_piece_teleport_rows.append(_row_of(_piece_teleport_group_edit))
+	_piece_teleport_signal_edit = _labeled_field_row(col, "signal", "", 0.0)
+	_piece_teleport_rows.append(_row_of(_piece_teleport_signal_edit))
+	_piece_teleport_cooldown_edit = _labeled_field_row(col, "cooldown", "0.50", 0.1)
+	_piece_teleport_rows.append(_row_of(_piece_teleport_cooldown_edit))
+	_piece_teleport_size_edit = _labeled_field_row(col, "size", "1.50", 0.1)
+	_piece_teleport_rows.append(_row_of(_piece_teleport_size_edit))
+	_piece_teleport_color_edit = _labeled_field_row(col, "color", "66b2ff", 0.0)
+	_piece_teleport_rows.append(_row_of(_piece_teleport_color_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2402,6 +2433,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"hazards are zones that keep hurting: lava, poison and grinders burn whatever stands in them on a rhythm"))
 	col.add_child(_button("add hazard", _add_hazard))
+	col.add_child(_note_label(
+		"teleports are doorways: whatever walks in is moved to a node you name, for warp pads, doors and respawn points"))
+	col.add_child(_button("add teleport", _add_teleport))
 
 
 func _play_here() -> void:
@@ -2742,7 +2776,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitSpawner or node is KitHealth or node is KitSensor \
 		or node is KitPickup or node is KitCamera or node is KitFlow \
 		or node is KitProjectile or node is KitShooter or node is KitHazard \
-		or node is KitSky
+		or node is KitTeleport or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3357,6 +3391,7 @@ func _update_selection_ui() -> void:
 	var is_projectile := has_selection and _selected is KitProjectile
 	var is_shooter := has_selection and _selected is KitShooter
 	var is_hazard := has_selection and _selected is KitHazard
+	var is_teleport := has_selection and _selected is KitTeleport
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3416,6 +3451,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_shooter
 	for row in _piece_hazard_rows:
 		(row as Control).visible = is_hazard
+	for row in _piece_teleport_rows:
+		(row as Control).visible = is_teleport
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3540,6 +3577,8 @@ func _update_selection_ui() -> void:
 		_fill_shooter_fields(_selected as KitShooter)
 	elif is_hazard:
 		_fill_hazard_fields(_selected as KitHazard)
+	elif is_teleport:
+		_fill_teleport_fields(_selected as KitTeleport)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3854,6 +3893,17 @@ func _fill_hazard_fields(hazard: KitHazard) -> void:
 	_piece_hazard_signal_edit.text = hazard.damage_signal
 	_piece_hazard_size_edit.text = "%.2f" % hazard.size
 	_piece_hazard_color_edit.text = hazard.color.to_html(false)
+
+
+## fills the selected teleport's fields from the node.
+func _fill_teleport_fields(warp: KitTeleport) -> void:
+	_piece_teleport_dest_edit.text = warp.destination_name
+	_set_triple(_piece_teleport_offset_edits, "tpoffset", warp.offset)
+	_piece_teleport_group_edit.text = warp.only_group
+	_piece_teleport_signal_edit.text = warp.teleport_signal
+	_piece_teleport_cooldown_edit.text = "%.2f" % warp.cooldown
+	_piece_teleport_size_edit.text = "%.2f" % warp.size
+	_piece_teleport_color_edit.text = warp.color.to_html(false)
 
 
 ## fills the selected spawner's fields from the node.
@@ -5385,6 +5435,17 @@ func _apply_transform() -> void:
 		hazard.damage_signal = _piece_hazard_signal_edit.text.strip_edges()
 		hazard.size = maxf(_parse_edit(_piece_hazard_size_edit, 2.0), 0.1)
 		hazard.color = _parse_color_edit(_piece_hazard_color_edit, hazard.color)
+	elif _selected is KitTeleport:
+		var warp: KitTeleport = _selected as KitTeleport
+		warp.destination_name = _piece_teleport_dest_edit.text.strip_edges()
+		warp.offset = _parse_triple(_piece_teleport_offset_edits, "tpoffset",
+			warp.offset)
+		warp.only_group = _piece_teleport_group_edit.text.strip_edges()
+		warp.teleport_signal = _piece_teleport_signal_edit.text.strip_edges()
+		warp.cooldown = maxf(
+			_parse_edit(_piece_teleport_cooldown_edit, 0.5), 0.0)
+		warp.size = maxf(_parse_edit(_piece_teleport_size_edit, 1.5), 0.1)
+		warp.color = _parse_color_edit(_piece_teleport_color_edit, warp.color)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -5890,6 +5951,18 @@ func _duplicate_selected() -> void:
 		new_hazard.size = hazard.size
 		new_hazard.color = hazard.color
 		copy = new_hazard
+	elif _selected is KitTeleport:
+		var warp: KitTeleport = _selected as KitTeleport
+		var new_warp := KitTeleport.new()
+		new_warp.name = _unique_name("Teleport")
+		new_warp.destination_name = warp.destination_name
+		new_warp.offset = warp.offset
+		new_warp.only_group = warp.only_group
+		new_warp.teleport_signal = warp.teleport_signal
+		new_warp.cooldown = warp.cooldown
+		new_warp.size = warp.size
+		new_warp.color = warp.color
+		copy = new_warp
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -7075,6 +7148,22 @@ func _add_hazard() -> void:
 	_select(hazard)
 	_mark_dirty()
 	_set_status("added a hazard; set its burn and rhythm on the piece tab")
+
+
+## drops a teleport at the last picked spot. name its destination node on the
+## piece tab; whatever walks in is moved there while the map is live.
+func _add_teleport() -> void:
+	if _world == null:
+		return
+	var warp := KitTeleport.new()
+	warp.name = _unique_name("Teleport")
+	warp.position = _last_pick
+	_push_undo()
+	_world.add_child(warp)
+	warp.owner = _world
+	_select(warp)
+	_mark_dirty()
+	_set_status("added a teleport; name its destination node on the piece tab")
 
 
 ## opens the impact-sound picker for the selected projectile.
