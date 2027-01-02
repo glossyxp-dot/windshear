@@ -55,6 +55,9 @@ func run_with_scene(scene: Node) -> void:
 	_test_look(view)
 	_test_the_light(view)
 	_test_the_section_is_the_room(view)
+	# free the view so its player body does not linger in the player group and
+	# leak into the suites that run after this one.
+	view.free()
 
 
 ## the room has to be lit, and every wall has to be there.

@@ -39,6 +39,7 @@ func run_with_scene(scene: Node) -> void:
 	_test_it_is_silent_when_no_map_is_live(scene)
 	if Engine.has_meta("ws_behaviors_live"):
 		Engine.remove_meta("ws_behaviors_live")
+	_free_made_bodies()
 
 
 ## a new pickup is a coin that adds, watches the player, and does not respawn.
@@ -158,6 +159,11 @@ func _spawn(scene: Node, node_name: String) -> Pickup:
 	return pickup
 
 
+## bodies made during this suite, freed at the end so the player group stays
+## clean for the suites that run after this one.
+var _made_bodies: Array = []
+
+
 ## adds a body to the scene, in the given group.
 func _body(scene: Node, group: String) -> Node3D:
 	var body := Node3D.new()
@@ -165,7 +171,16 @@ func _body(scene: Node, group: String) -> Node3D:
 	if not group.is_empty():
 		body.add_to_group(group)
 	scene.add_child(body)
+	_made_bodies.append(body)
 	return body
+
+
+## frees every body this suite made.
+func _free_made_bodies() -> void:
+	for body in _made_bodies:
+		if body != null and is_instance_valid(body):
+			body.free()
+	_made_bodies.clear()
 
 
 ## a listener that counts how many times it hears a named signal.
