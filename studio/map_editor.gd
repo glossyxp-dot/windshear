@@ -47,6 +47,8 @@ const KitNPC := preload("res://world/kit/ws_kit_npc.gd")
 const KitAudio := preload("res://world/kit/ws_kit_audio.gd")
 const KitSpawner := preload("res://world/kit/ws_kit_spawner.gd")
 const KitHealth := preload("res://world/kit/ws_kit_health.gd")
+const KitSensor := preload("res://world/kit/ws_kit_sensor.gd")
+const KitPickup := preload("res://world/kit/ws_kit_pickup.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -411,6 +413,23 @@ var _piece_health_drop_edit: LineEdit
 var _piece_health_flash_btn: Button
 var _piece_health_flash_time_edit: LineEdit
 var _piece_health_flash_color_edit: LineEdit
+var _piece_sensor_rows: Array = []
+var _piece_sensor_enter_edit: LineEdit
+var _piece_sensor_exit_edit: LineEdit
+var _piece_sensor_group_edit: LineEdit
+var _piece_sensor_once_btn: Button
+var _piece_sensor_size_edit: LineEdit
+var _piece_pickup_rows: Array = []
+var _piece_pickup_var_edit: LineEdit
+var _piece_pickup_amount_edit: LineEdit
+var _piece_pickup_mode_opt: OptionButton
+var _piece_pickup_signal_edit: LineEdit
+var _piece_pickup_sound_edit: LineEdit
+var _piece_pickup_respawn_btn: Button
+var _piece_pickup_respawn_time_edit: LineEdit
+var _piece_pickup_size_edit: LineEdit
+var _piece_pickup_group_edit: LineEdit
+var _piece_pickup_color_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -1930,6 +1949,52 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_health_flash_color_edit = _labeled_field_row(col, "flash col", "ff4033", 0.0)
 	_piece_health_rows.append(_row_of(_piece_health_flash_color_edit))
 
+	# sensor controls: a zone that fires a signal when something enters and when
+	# something leaves, so a plate, a door trigger or a music zone is one piece.
+	var sensor_note := _note_label("sensor: a zone that notices entering and leaving")
+	col.add_child(sensor_note)
+	_piece_sensor_rows.append(sensor_note)
+	_piece_sensor_enter_edit = _labeled_field_row(col, "enter sig", "", 0.0)
+	_piece_sensor_rows.append(_row_of(_piece_sensor_enter_edit))
+	_piece_sensor_exit_edit = _labeled_field_row(col, "exit sig", "", 0.0)
+	_piece_sensor_rows.append(_row_of(_piece_sensor_exit_edit))
+	_piece_sensor_group_edit = _labeled_field_row(col, "watches", "player", 0.0)
+	_piece_sensor_rows.append(_row_of(_piece_sensor_group_edit))
+	_piece_sensor_once_btn = _labeled_toggle_row(col, "once")
+	_piece_sensor_rows.append(_row_of(_piece_sensor_once_btn))
+	_piece_sensor_size_edit = _labeled_field_row(col, "size", "2.00", 0.1)
+	_piece_sensor_rows.append(_row_of(_piece_sensor_size_edit))
+
+	# pickup controls: a collectible that hands over a gift, fires a signal,
+	# plays a sound and vanishes, and can come back after a while.
+	var pickup_note := _note_label("pickup: a thing you walk over and collect")
+	col.add_child(pickup_note)
+	_piece_pickup_rows.append(pickup_note)
+	_piece_pickup_var_edit = _labeled_field_row(col, "gives", "coins", 0.0)
+	_piece_pickup_rows.append(_row_of(_piece_pickup_var_edit))
+	_piece_pickup_amount_edit = _labeled_field_row(col, "amount", "1.00", 1.0)
+	_piece_pickup_rows.append(_row_of(_piece_pickup_amount_edit))
+	_piece_pickup_mode_opt = _make_option(KitPickup.MODE_NAMES)
+	var pickup_mode_row := _labeled_row("mode", _piece_pickup_mode_opt)
+	col.add_child(pickup_mode_row)
+	_piece_pickup_rows.append(pickup_mode_row)
+	_piece_pickup_signal_edit = _labeled_field_row(col, "signal", "", 0.0)
+	_piece_pickup_rows.append(_row_of(_piece_pickup_signal_edit))
+	_piece_pickup_sound_edit = _labeled_field_row(col, "sound", "", 0.0)
+	_piece_pickup_rows.append(_row_of(_piece_pickup_sound_edit))
+	_piece_pickup_rows.append(_button_pair(col, "sound file...",
+		_open_pickup_sound_dialog, "clear sound", _clear_pickup_sound))
+	_piece_pickup_respawn_btn = _labeled_toggle_row(col, "respawn")
+	_piece_pickup_rows.append(_row_of(_piece_pickup_respawn_btn))
+	_piece_pickup_respawn_time_edit = _labeled_field_row(col, "respawn t", "5.00", 0.5)
+	_piece_pickup_rows.append(_row_of(_piece_pickup_respawn_time_edit))
+	_piece_pickup_size_edit = _labeled_field_row(col, "size", "1.00", 0.1)
+	_piece_pickup_rows.append(_row_of(_piece_pickup_size_edit))
+	_piece_pickup_group_edit = _labeled_field_row(col, "watches", "player", 0.0)
+	_piece_pickup_rows.append(_row_of(_piece_pickup_group_edit))
+	_piece_pickup_color_edit = _labeled_field_row(col, "color", "ffd94d", 0.0)
+	_piece_pickup_rows.append(_row_of(_piece_pickup_color_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2135,6 +2200,12 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"health gives anything that can be hurt hit points, a way to be damaged, and a death that fires a signal and can drop something"))
 	col.add_child(_button("add health", _add_health))
+	col.add_child(_note_label(
+		"sensors are zones that fire a signal when something enters and leaves: a pressure plate, a door trigger, a music zone"))
+	col.add_child(_button("add sensor", _add_sensor))
+	col.add_child(_note_label(
+		"pickups are collectibles: they give a variable, fire a signal, play a sound and vanish, and can come back"))
+	col.add_child(_button("add pickup", _add_pickup))
 
 
 func _play_here() -> void:
@@ -2472,7 +2543,8 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitLadder or node is KitVehicle or node is KitSkyActor \
 		or node is KitBehavior or node is KitFX or node is KitUIElement \
 		or node is KitSequence or node is KitNPC or node is KitAudio \
-		or node is KitSpawner or node is KitHealth or node is KitSky
+		or node is KitSpawner or node is KitHealth or node is KitSensor \
+		or node is KitPickup or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3080,6 +3152,8 @@ func _update_selection_ui() -> void:
 	var is_audio := has_selection and _selected is KitAudio
 	var is_spawner := has_selection and _selected is KitSpawner
 	var is_health := has_selection and _selected is KitHealth
+	var is_sensor := has_selection and _selected is KitSensor
+	var is_pickup := has_selection and _selected is KitPickup
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3125,6 +3199,10 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_spawner
 	for row in _piece_health_rows:
 		(row as Control).visible = is_health
+	for row in _piece_sensor_rows:
+		(row as Control).visible = is_sensor
+	for row in _piece_pickup_rows:
+		(row as Control).visible = is_pickup
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3235,6 +3313,10 @@ func _update_selection_ui() -> void:
 		_fill_spawner_fields(_selected as KitSpawner)
 	elif is_health:
 		_fill_health_fields(_selected as KitHealth)
+	elif is_sensor:
+		_fill_sensor_fields(_selected as KitSensor)
+	elif is_pickup:
+		_fill_pickup_fields(_selected as KitPickup)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3456,6 +3538,32 @@ func _fill_health_fields(health: KitHealth) -> void:
 	_piece_health_flash_btn.text = "on" if health.flash_on_hit else "off"
 	_piece_health_flash_time_edit.text = "%.2f" % health.flash_time
 	_piece_health_flash_color_edit.text = health.flash_color.to_html(false)
+
+
+## fills the selected sensor's fields from the node.
+func _fill_sensor_fields(sensor: KitSensor) -> void:
+	_piece_sensor_enter_edit.text = sensor.signal_enter
+	_piece_sensor_exit_edit.text = sensor.signal_exit
+	_piece_sensor_group_edit.text = sensor.only_group
+	_piece_sensor_once_btn.set_pressed_no_signal(sensor.once)
+	_piece_sensor_once_btn.text = "on" if sensor.once else "off"
+	_piece_sensor_size_edit.text = "%.2f" % sensor.size
+
+
+## fills the selected pickup's fields from the node.
+func _fill_pickup_fields(pickup: KitPickup) -> void:
+	_piece_pickup_var_edit.text = pickup.give_var
+	_piece_pickup_amount_edit.text = "%.2f" % pickup.give_amount
+	_piece_pickup_mode_opt.selected = clampi(pickup.give_mode, 0,
+		KitPickup.MODE_NAMES.size() - 1)
+	_piece_pickup_signal_edit.text = pickup.collect_signal
+	_piece_pickup_sound_edit.text = pickup.sound_path
+	_piece_pickup_respawn_btn.set_pressed_no_signal(pickup.respawn)
+	_piece_pickup_respawn_btn.text = "on" if pickup.respawn else "off"
+	_piece_pickup_respawn_time_edit.text = "%.2f" % pickup.respawn_time
+	_piece_pickup_size_edit.text = "%.2f" % pickup.size
+	_piece_pickup_group_edit.text = pickup.only_group
+	_piece_pickup_color_edit.text = pickup.color.to_html(false)
 
 
 ## fills the selected spawner's fields from the node.
@@ -4905,6 +5013,27 @@ func _apply_transform() -> void:
 		health.flash_time = maxf(_parse_edit(_piece_health_flash_time_edit, 0.12), 0.0)
 		health.flash_color = _parse_color_edit(_piece_health_flash_color_edit,
 			health.flash_color)
+	elif _selected is KitSensor:
+		var sensor: KitSensor = _selected as KitSensor
+		sensor.signal_enter = _piece_sensor_enter_edit.text.strip_edges()
+		sensor.signal_exit = _piece_sensor_exit_edit.text.strip_edges()
+		sensor.only_group = _piece_sensor_group_edit.text.strip_edges()
+		sensor.once = _piece_sensor_once_btn.button_pressed
+		sensor.size = maxf(_parse_edit(_piece_sensor_size_edit, 2.0), 0.1)
+	elif _selected is KitPickup:
+		var pickup: KitPickup = _selected as KitPickup
+		pickup.give_var = _piece_pickup_var_edit.text.strip_edges()
+		pickup.give_amount = _parse_edit(_piece_pickup_amount_edit, 1.0)
+		pickup.give_mode = clampi(_piece_pickup_mode_opt.selected, 0,
+			KitPickup.MODE_NAMES.size() - 1)
+		pickup.collect_signal = _piece_pickup_signal_edit.text.strip_edges()
+		pickup.sound_path = _piece_pickup_sound_edit.text.strip_edges()
+		pickup.respawn = _piece_pickup_respawn_btn.button_pressed
+		pickup.respawn_time = maxf(
+			_parse_edit(_piece_pickup_respawn_time_edit, 5.0), 0.1)
+		pickup.size = maxf(_parse_edit(_piece_pickup_size_edit, 1.0), 0.1)
+		pickup.only_group = _piece_pickup_group_edit.text.strip_edges()
+		pickup.color = _parse_color_edit(_piece_pickup_color_edit, pickup.color)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -5319,6 +5448,31 @@ func _duplicate_selected() -> void:
 		new_health.flash_time = health.flash_time
 		new_health.flash_color = health.flash_color
 		copy = new_health
+	elif _selected is KitSensor:
+		var sensor: KitSensor = _selected as KitSensor
+		var new_sensor := KitSensor.new()
+		new_sensor.name = _unique_name("Sensor")
+		new_sensor.signal_enter = sensor.signal_enter
+		new_sensor.signal_exit = sensor.signal_exit
+		new_sensor.only_group = sensor.only_group
+		new_sensor.once = sensor.once
+		new_sensor.size = sensor.size
+		copy = new_sensor
+	elif _selected is KitPickup:
+		var pickup: KitPickup = _selected as KitPickup
+		var new_pickup := KitPickup.new()
+		new_pickup.name = _unique_name("Pickup")
+		new_pickup.give_var = pickup.give_var
+		new_pickup.give_amount = pickup.give_amount
+		new_pickup.give_mode = pickup.give_mode
+		new_pickup.collect_signal = pickup.collect_signal
+		new_pickup.sound_path = pickup.sound_path
+		new_pickup.respawn = pickup.respawn
+		new_pickup.respawn_time = pickup.respawn_time
+		new_pickup.size = pickup.size
+		new_pickup.only_group = pickup.only_group
+		new_pickup.color = pickup.color
+		copy = new_pickup
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -6394,6 +6548,82 @@ func _clear_health_drop() -> void:
 	_set_status("cleared the drop")
 
 
+## drops a blank sensor at the last picked spot. name its enter and exit signals
+## on the piece tab; it watches the player unless told otherwise.
+func _add_sensor() -> void:
+	if _world == null:
+		return
+	var sensor := KitSensor.new()
+	sensor.name = _unique_name("Sensor")
+	sensor.position = _last_pick
+	_push_undo()
+	_world.add_child(sensor)
+	sensor.owner = _world
+	_select(sensor)
+	_mark_dirty()
+	_set_status("added a sensor; name its enter and exit signals on the piece tab")
+
+
+## drops a blank pickup at the last picked spot. choose its gift and its sound
+## on the piece tab; it collects when the right thing walks into it.
+func _add_pickup() -> void:
+	if _world == null:
+		return
+	var pickup := KitPickup.new()
+	pickup.name = _unique_name("Pickup")
+	pickup.position = _last_pick
+	_push_undo()
+	_world.add_child(pickup)
+	pickup.owner = _world
+	_select(pickup)
+	_mark_dirty()
+	_set_status("added a pickup; choose its gift and its sound on the piece tab")
+
+
+## opens the sound picker for the selected pickup.
+func _open_pickup_sound_dialog() -> void:
+	if _selected == null or not (_selected is KitPickup):
+		_set_status("select a pickup first")
+		return
+	_open_dialog("pickup_sound", "pickup sound",
+		PackedStringArray(["*.ogg, *.wav, *.mp3 ; sounds"]))
+
+
+## copies a sound into the project and puts it on the selected pickup.
+func _apply_pickup_sound(path: String) -> void:
+	if _selected == null or not (_selected is KitPickup):
+		return
+	var ext := path.get_extension().to_lower()
+	if ext != "ogg" and ext != "wav" and ext != "mp3":
+		_set_status("sound must be .ogg, .wav or .mp3")
+		return
+	var dest := _copy_into_dir(path, "res://assets/sounds")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var pickup := _selected as KitPickup
+	pickup.sound_path = dest
+	if _piece_pickup_sound_edit != null:
+		_piece_pickup_sound_edit.text = dest
+	_mark_dirty()
+	_set_status("pickup sound set to " + dest.get_file())
+
+
+## clears the selected pickup's sound.
+func _clear_pickup_sound() -> void:
+	if _selected == null or not (_selected is KitPickup):
+		_set_status("select a pickup first")
+		return
+	_push_undo()
+	var pickup := _selected as KitPickup
+	pickup.sound_path = ""
+	if _piece_pickup_sound_edit != null:
+		_piece_pickup_sound_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the pickup sound")
+
+
 ## opens the prefab picker for the selected spawner.
 func _open_spawner_prefab_dialog() -> void:
 	if _selected == null or not (_selected is KitSpawner):
@@ -6783,6 +7013,8 @@ func _on_file_selected(path: String) -> void:
 		_apply_spawner_prefab(path)
 	elif _dialog_action == "health_drop":
 		_apply_health_drop(path)
+	elif _dialog_action == "pickup_sound":
+		_apply_pickup_sound(path)
 	elif _dialog_action == "actor_blast_texture":
 		_apply_actor_blast_texture(path)
 	elif _dialog_action == "actor_file":
