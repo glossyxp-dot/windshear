@@ -42,6 +42,7 @@ const KitSkyActor := preload("res://world/kit/ws_kit_sky_actor.gd")
 const KitBehavior := preload("res://world/kit/ws_kit_behavior.gd")
 const KitFX := preload("res://world/kit/ws_kit_fx.gd")
 const KitUIElement := preload("res://world/kit/ws_kit_ui_element.gd")
+const KitSequence := preload("res://world/kit/ws_kit_sequence.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -358,6 +359,12 @@ var _piece_ui_align_opt: OptionButton
 var _piece_ui_signal_edit: LineEdit
 var _piece_ui_visible_btn: Button
 var _piece_ui_show_var_edit: LineEdit
+var _piece_sequence_rows: Array = []
+var _piece_sequence_timeline: TextEdit
+var _piece_sequence_trigger_opt: OptionButton
+var _piece_sequence_signal_edit: LineEdit
+var _piece_sequence_touch_edit: LineEdit
+var _piece_sequence_loop_btn: Button
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -1725,6 +1732,32 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_ui_show_var_edit = _labeled_field_row(col, "show when var", "", 0.0)
 	_piece_ui_rows.append(_row_of(_piece_ui_show_var_edit))
 
+	# sequence controls: a cutscene or event written as a short timeline of
+	# steps, each line waiting, moving, showing, hiding, setting or signalling.
+	var sequence_note := _note_label(
+		"sequence: write a cutscene, one step per line")
+	col.add_child(sequence_note)
+	_piece_sequence_rows.append(sequence_note)
+	_piece_sequence_timeline = TextEdit.new()
+	_piece_sequence_timeline.custom_minimum_size = Vector2(0.0, 90.0)
+	_piece_sequence_timeline.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_piece_sequence_timeline.add_theme_font_size_override("font_size", 7)
+	_piece_sequence_timeline.tooltip_text = "one step per line: wait 1.5 / move Door 0,3,0 / show Key / hide Door / set has_key true / signal door_open"
+	col.add_child(_piece_sequence_timeline)
+	_piece_sequence_rows.append(_piece_sequence_timeline)
+	_piece_sequence_trigger_opt = _make_option(KitSequence.TRIGGER_NAMES)
+	var sequence_trigger_row := _labeled_row("start on", _piece_sequence_trigger_opt)
+	col.add_child(sequence_trigger_row)
+	_piece_sequence_rows.append(sequence_trigger_row)
+	_piece_sequence_signal_edit = _labeled_field_row(col, "signal", "", 0.0)
+	_piece_sequence_rows.append(_row_of(_piece_sequence_signal_edit))
+	_piece_sequence_touch_edit = _labeled_field_row(col, "touch r", "2.00", FIELD_STEP)
+	_piece_sequence_rows.append(_row_of(_piece_sequence_touch_edit))
+	_piece_sequence_loop_btn = _labeled_toggle_row(col, "loop")
+	_piece_sequence_loop_btn.button_pressed = false
+	_piece_sequence_loop_btn.text = "off"
+	_piece_sequence_rows.append(_row_of(_piece_sequence_loop_btn))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -1915,6 +1948,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"UI elements are the interface: add labels, buttons, panels and images, place them in screen space, and fire signals from buttons"))
 	col.add_child(_button("add UI element", _add_ui_element))
+	col.add_child(_note_label(
+		"sequences play cutscenes and events: write a timeline of steps, and start it on its own, on a signal, or on touch"))
+	col.add_child(_button("add sequence", _add_sequence))
 
 
 func _play_here() -> void:
@@ -2251,7 +2287,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitPoint or node is KitParticles or node is KitDecal \
 		or node is KitLadder or node is KitVehicle or node is KitSkyActor \
 		or node is KitBehavior or node is KitFX or node is KitUIElement \
-		or node is KitSky
+		or node is KitSequence or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -2854,6 +2890,7 @@ func _update_selection_ui() -> void:
 	var is_behavior := has_selection and _selected is KitBehavior
 	var is_fx := has_selection and _selected is KitFX
 	var is_ui_element := has_selection and _selected is KitUIElement
+	var is_sequence := has_selection and _selected is KitSequence
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -2889,6 +2926,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_fx
 	for row in _piece_ui_rows:
 		(row as Control).visible = is_ui_element
+	for row in _piece_sequence_rows:
+		(row as Control).visible = is_sequence
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -2989,6 +3028,8 @@ func _update_selection_ui() -> void:
 		_fill_fx_fields(_selected as KitFX)
 	elif is_ui_element:
 		_fill_ui_element_fields(_selected as KitUIElement)
+	elif is_sequence:
+		_fill_sequence_fields(_selected as KitSequence)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3193,6 +3234,17 @@ func _set_fx_toggle(button: Button, on: bool) -> void:
 		return
 	button.set_pressed_no_signal(on)
 	button.text = "on" if on else "off"
+
+
+## fills the selected sequence's fields from the node.
+func _fill_sequence_fields(sequence: KitSequence) -> void:
+	_piece_sequence_timeline.text = sequence.timeline
+	_piece_sequence_trigger_opt.selected = clampi(int(sequence.trigger), 0,
+		KitSequence.TRIGGER_NAMES.size() - 1)
+	_piece_sequence_signal_edit.text = sequence.signal_in
+	_piece_sequence_touch_edit.text = "%.2f" % sequence.touch_size
+	_piece_sequence_loop_btn.set_pressed_no_signal(sequence.loop)
+	_piece_sequence_loop_btn.text = "on" if sequence.loop else "off"
 
 
 ## fills the selected UI element's fields from the node.
@@ -4526,6 +4578,14 @@ func _apply_transform() -> void:
 		ui.signal_out = _piece_ui_signal_edit.text.strip_edges()
 		ui.visible_on_start = _piece_ui_visible_btn.button_pressed
 		ui.show_when_var = _piece_ui_show_var_edit.text.strip_edges()
+	elif _selected is KitSequence:
+		var sequence: KitSequence = _selected as KitSequence
+		sequence.timeline = _piece_sequence_timeline.text
+		sequence.trigger = clampi(_piece_sequence_trigger_opt.selected, 0,
+			KitSequence.Trigger.size() - 1)
+		sequence.signal_in = _piece_sequence_signal_edit.text.strip_edges()
+		sequence.touch_size = _parse_edit(_piece_sequence_touch_edit, 2.0)
+		sequence.loop = _piece_sequence_loop_btn.button_pressed
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -4872,6 +4932,16 @@ func _duplicate_selected() -> void:
 		new_ui.visible_on_start = ui.visible_on_start
 		new_ui.show_when_var = ui.show_when_var
 		copy = new_ui
+	elif _selected is KitSequence:
+		var sequence: KitSequence = _selected as KitSequence
+		var new_sequence := KitSequence.new()
+		new_sequence.name = _unique_name("Sequence")
+		new_sequence.timeline = sequence.timeline
+		new_sequence.trigger = sequence.trigger
+		new_sequence.signal_in = sequence.signal_in
+		new_sequence.touch_size = sequence.touch_size
+		new_sequence.loop = sequence.loop
+		copy = new_sequence
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -5822,6 +5892,22 @@ func _add_ui_element() -> void:
 	_select(element)
 	_mark_dirty()
 	_set_status("added a UI element; set its kind, text and screen place on the piece tab")
+
+
+## drops a blank sequence. write its timeline on the piece tab; it plays as a
+## cutscene or event when it starts, hears its signal, or is touched.
+func _add_sequence() -> void:
+	if _world == null:
+		return
+	var sequence := KitSequence.new()
+	sequence.name = _unique_name("Sequence")
+	sequence.position = _last_pick
+	_push_undo()
+	_world.add_child(sequence)
+	sequence.owner = _world
+	_select(sequence)
+	_mark_dirty()
+	_set_status("added a sequence; write its timeline on the piece tab")
 
 
 ## adds a sculptable terrain patch at the last picked spot.
