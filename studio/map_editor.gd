@@ -55,6 +55,7 @@ const KitProjectile := preload("res://world/kit/ws_kit_projectile.gd")
 const KitShooter := preload("res://world/kit/ws_kit_shooter.gd")
 const KitHazard := preload("res://world/kit/ws_kit_hazard.gd")
 const KitTeleport := preload("res://world/kit/ws_kit_teleport.gd")
+const KitPlatform := preload("res://world/kit/ws_kit_platform.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -490,6 +491,13 @@ var _piece_teleport_signal_edit: LineEdit
 var _piece_teleport_cooldown_edit: LineEdit
 var _piece_teleport_size_edit: LineEdit
 var _piece_teleport_color_edit: LineEdit
+var _piece_platform_rows: Array = []
+var _piece_platform_a_edits: Dictionary = {}
+var _piece_platform_b_edits: Dictionary = {}
+var _piece_platform_speed_edit: LineEdit
+var _piece_platform_pause_edit: LineEdit
+var _piece_platform_size_edits: Dictionary = {}
+var _piece_platform_color_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -2207,6 +2215,30 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_teleport_color_edit = _labeled_field_row(col, "color", "66b2ff", 0.0)
 	_piece_teleport_rows.append(_row_of(_piece_teleport_color_edit))
 
+	# platform controls: a floor that travels between two points and carries
+	# whatever rides it; elevators, drawbridges and floating islands.
+	var platform_note := _note_label("platform: a floor that travels and carries")
+	col.add_child(platform_note)
+	_piece_platform_rows.append(platform_note)
+	var platform_a_row := _labeled_row("end A",
+		_make_triple(_piece_platform_a_edits, "platfa", 0.0, FIELD_STEP))
+	col.add_child(platform_a_row)
+	_piece_platform_rows.append(platform_a_row)
+	var platform_b_row := _labeled_row("end B",
+		_make_triple(_piece_platform_b_edits, "platfb", 10.0, FIELD_STEP))
+	col.add_child(platform_b_row)
+	_piece_platform_rows.append(platform_b_row)
+	_piece_platform_speed_edit = _labeled_field_row(col, "speed", "4.00", 0.5)
+	_piece_platform_rows.append(_row_of(_piece_platform_speed_edit))
+	_piece_platform_pause_edit = _labeled_field_row(col, "pause", "1.00", 0.1)
+	_piece_platform_rows.append(_row_of(_piece_platform_pause_edit))
+	var platform_size_row := _labeled_row("size",
+		_make_triple(_piece_platform_size_edits, "plats", 4.0, FIELD_STEP))
+	col.add_child(platform_size_row)
+	_piece_platform_rows.append(platform_size_row)
+	_piece_platform_color_edit = _labeled_field_row(col, "color", "808c99", 0.0)
+	_piece_platform_rows.append(_row_of(_piece_platform_color_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2436,6 +2468,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"teleports are doorways: whatever walks in is moved to a node you name, for warp pads, doors and respawn points"))
 	col.add_child(_button("add teleport", _add_teleport))
+	col.add_child(_note_label(
+		"platforms are floors that travel: they move between two points and carry whatever stands on them, for elevators and drawbridges"))
+	col.add_child(_button("add platform", _add_platform))
 
 
 func _play_here() -> void:
@@ -2776,7 +2811,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitSpawner or node is KitHealth or node is KitSensor \
 		or node is KitPickup or node is KitCamera or node is KitFlow \
 		or node is KitProjectile or node is KitShooter or node is KitHazard \
-		or node is KitTeleport or node is KitSky
+		or node is KitTeleport or node is KitPlatform or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3392,6 +3427,7 @@ func _update_selection_ui() -> void:
 	var is_shooter := has_selection and _selected is KitShooter
 	var is_hazard := has_selection and _selected is KitHazard
 	var is_teleport := has_selection and _selected is KitTeleport
+	var is_platform := has_selection and _selected is KitPlatform
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3453,6 +3489,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_hazard
 	for row in _piece_teleport_rows:
 		(row as Control).visible = is_teleport
+	for row in _piece_platform_rows:
+		(row as Control).visible = is_platform
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3579,6 +3617,8 @@ func _update_selection_ui() -> void:
 		_fill_hazard_fields(_selected as KitHazard)
 	elif is_teleport:
 		_fill_teleport_fields(_selected as KitTeleport)
+	elif is_platform:
+		_fill_platform_fields(_selected as KitPlatform)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3904,6 +3944,16 @@ func _fill_teleport_fields(warp: KitTeleport) -> void:
 	_piece_teleport_cooldown_edit.text = "%.2f" % warp.cooldown
 	_piece_teleport_size_edit.text = "%.2f" % warp.size
 	_piece_teleport_color_edit.text = warp.color.to_html(false)
+
+
+## fills the selected platform's fields from the node.
+func _fill_platform_fields(platform: KitPlatform) -> void:
+	_set_triple(_piece_platform_a_edits, "platfa", platform.point_a)
+	_set_triple(_piece_platform_b_edits, "platfb", platform.point_b)
+	_piece_platform_speed_edit.text = "%.2f" % platform.speed
+	_piece_platform_pause_edit.text = "%.2f" % platform.pause_time
+	_set_triple(_piece_platform_size_edits, "plats", platform.platform_size)
+	_piece_platform_color_edit.text = platform.color.to_html(false)
 
 
 ## fills the selected spawner's fields from the node.
@@ -5446,6 +5496,19 @@ func _apply_transform() -> void:
 			_parse_edit(_piece_teleport_cooldown_edit, 0.5), 0.0)
 		warp.size = maxf(_parse_edit(_piece_teleport_size_edit, 1.5), 0.1)
 		warp.color = _parse_color_edit(_piece_teleport_color_edit, warp.color)
+	elif _selected is KitPlatform:
+		var platform: KitPlatform = _selected as KitPlatform
+		platform.point_a = _parse_triple(_piece_platform_a_edits, "platfa",
+			platform.point_a)
+		platform.point_b = _parse_triple(_piece_platform_b_edits, "platfb",
+			platform.point_b)
+		platform.speed = maxf(_parse_edit(_piece_platform_speed_edit, 4.0), 0.0)
+		platform.pause_time = maxf(
+			_parse_edit(_piece_platform_pause_edit, 1.0), 0.0)
+		platform.platform_size = _parse_triple(_piece_platform_size_edits,
+			"plats", platform.platform_size)
+		platform.color = _parse_color_edit(_piece_platform_color_edit,
+			platform.color)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -5963,6 +6026,17 @@ func _duplicate_selected() -> void:
 		new_warp.size = warp.size
 		new_warp.color = warp.color
 		copy = new_warp
+	elif _selected is KitPlatform:
+		var platform: KitPlatform = _selected as KitPlatform
+		var new_platform := KitPlatform.new()
+		new_platform.name = _unique_name("Platform")
+		new_platform.point_a = platform.point_a
+		new_platform.point_b = platform.point_b
+		new_platform.speed = platform.speed
+		new_platform.pause_time = platform.pause_time
+		new_platform.platform_size = platform.platform_size
+		new_platform.color = platform.color
+		copy = new_platform
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -7164,6 +7238,22 @@ func _add_teleport() -> void:
 	_select(warp)
 	_mark_dirty()
 	_set_status("added a teleport; name its destination node on the piece tab")
+
+
+## drops a moving platform at the last picked spot. set its two ends, speed and
+## rest on the piece tab; it travels between them and carries whatever rides it.
+func _add_platform() -> void:
+	if _world == null:
+		return
+	var platform := KitPlatform.new()
+	platform.name = _unique_name("Platform")
+	platform.position = _last_pick
+	_push_undo()
+	_world.add_child(platform)
+	platform.owner = _world
+	_select(platform)
+	_mark_dirty()
+	_set_status("added a platform; set its two ends and speed on the piece tab")
 
 
 ## opens the impact-sound picker for the selected projectile.
