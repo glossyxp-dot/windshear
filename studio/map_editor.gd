@@ -59,6 +59,7 @@ const KitPlatform := preload("res://world/kit/ws_kit_platform.gd")
 const KitDoor := preload("res://world/kit/ws_kit_door.gd")
 const KitDialog := preload("res://world/kit/ws_kit_dialog.gd")
 const KitWeapon := preload("res://world/kit/ws_kit_weapon.gd")
+const KitHeal := preload("res://world/kit/ws_kit_heal.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -529,6 +530,13 @@ var _piece_weapon_target_edit: LineEdit
 var _piece_weapon_muzzle_edits: Dictionary = {}
 var _piece_weapon_signal_edit: LineEdit
 var _piece_weapon_sound_edit: LineEdit
+var _piece_heal_rows: Array = []
+var _piece_heal_amount_edit: LineEdit
+var _piece_heal_interval_edit: LineEdit
+var _piece_heal_group_edit: LineEdit
+var _piece_heal_signal_edit: LineEdit
+var _piece_heal_size_edit: LineEdit
+var _piece_heal_color_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -2355,6 +2363,25 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_weapon_rows.append(_button_pair(col, "sound file...",
 		_open_weapon_sound_dialog, "clear sound", _clear_weapon_sound))
 
+	# heal controls: a zone that mends whatever stands in it. set the mend, the
+	# rhythm and who it mends; health fountains, respawn rooms and regen auras.
+	var heal_note := _note_label("heal: a zone that mends what stands in it")
+	col.add_child(heal_note)
+	_piece_heal_rows.append(heal_note)
+	_piece_heal_amount_edit = _labeled_field_row(col, "heal", "10.00", 1.0)
+	_piece_heal_rows.append(_row_of(_piece_heal_amount_edit))
+	_piece_heal_interval_edit = _labeled_field_row(col, "every", "1.00", 0.1)
+	_piece_heal_interval_edit.tooltip_text = "seconds between mends; zero mends only on entry"
+	_piece_heal_rows.append(_row_of(_piece_heal_interval_edit))
+	_piece_heal_group_edit = _labeled_field_row(col, "mends", "player", 0.0)
+	_piece_heal_rows.append(_row_of(_piece_heal_group_edit))
+	_piece_heal_signal_edit = _labeled_field_row(col, "signal", "", 0.0)
+	_piece_heal_rows.append(_row_of(_piece_heal_signal_edit))
+	_piece_heal_size_edit = _labeled_field_row(col, "size", "2.00", 0.1)
+	_piece_heal_rows.append(_row_of(_piece_heal_size_edit))
+	_piece_heal_color_edit = _labeled_field_row(col, "color", "4dff80", 0.0)
+	_piece_heal_rows.append(_row_of(_piece_heal_color_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2596,6 +2623,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"weapons are how the player fights: point one at a projectile prefab and the fire button launches shots down the player's sight"))
 	col.add_child(_button("add weapon", _add_weapon))
+	col.add_child(_note_label(
+		"heal zones are the opposite of hazards: they mend whatever stands inside, for health fountains, respawn rooms and regen auras"))
+	col.add_child(_button("add heal", _add_heal))
 
 
 func _play_here() -> void:
@@ -2937,7 +2967,8 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitPickup or node is KitCamera or node is KitFlow \
 		or node is KitProjectile or node is KitShooter or node is KitHazard \
 		or node is KitTeleport or node is KitPlatform or node is KitDoor \
-		or node is KitDialog or node is KitWeapon or node is KitSky
+		or node is KitDialog or node is KitWeapon or node is KitHeal \
+		or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3557,6 +3588,7 @@ func _update_selection_ui() -> void:
 	var is_door := has_selection and _selected is KitDoor
 	var is_dialog := has_selection and _selected is KitDialog
 	var is_weapon := has_selection and _selected is KitWeapon
+	var is_heal := has_selection and _selected is KitHeal
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3626,6 +3658,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_dialog
 	for row in _piece_weapon_rows:
 		(row as Control).visible = is_weapon
+	for row in _piece_heal_rows:
+		(row as Control).visible = is_heal
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3760,6 +3794,8 @@ func _update_selection_ui() -> void:
 		_fill_dialog_fields(_selected as KitDialog)
 	elif is_weapon:
 		_fill_weapon_fields(_selected as KitWeapon)
+	elif is_heal:
+		_fill_heal_fields(_selected as KitHeal)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -4133,6 +4169,16 @@ func _fill_weapon_fields(weapon: KitWeapon) -> void:
 	_set_triple(_piece_weapon_muzzle_edits, "muzzle", weapon.muzzle_offset)
 	_piece_weapon_signal_edit.text = weapon.fire_signal
 	_piece_weapon_sound_edit.text = weapon.fire_sound
+
+
+## fills the selected heal zone's fields from the node.
+func _fill_heal_fields(zone: KitHeal) -> void:
+	_piece_heal_amount_edit.text = "%.2f" % zone.heal_amount
+	_piece_heal_interval_edit.text = "%.2f" % zone.interval
+	_piece_heal_group_edit.text = zone.only_group
+	_piece_heal_signal_edit.text = zone.heal_signal
+	_piece_heal_size_edit.text = "%.2f" % zone.size
+	_piece_heal_color_edit.text = zone.color.to_html(false)
 
 
 ## fills the selected spawner's fields from the node.
@@ -5728,6 +5774,14 @@ func _apply_transform() -> void:
 			"muzzle", weapon.muzzle_offset)
 		weapon.fire_signal = _piece_weapon_signal_edit.text.strip_edges()
 		weapon.fire_sound = _piece_weapon_sound_edit.text.strip_edges()
+	elif _selected is KitHeal:
+		var heal: KitHeal = _selected as KitHeal
+		heal.heal_amount = maxf(_parse_edit(_piece_heal_amount_edit, 10.0), 0.0)
+		heal.interval = maxf(_parse_edit(_piece_heal_interval_edit, 1.0), 0.0)
+		heal.only_group = _piece_heal_group_edit.text.strip_edges()
+		heal.heal_signal = _piece_heal_signal_edit.text.strip_edges()
+		heal.size = maxf(_parse_edit(_piece_heal_size_edit, 2.0), 0.1)
+		heal.color = _parse_color_edit(_piece_heal_color_edit, heal.color)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -6296,6 +6350,17 @@ func _duplicate_selected() -> void:
 		new_weapon.fire_signal = weapon.fire_signal
 		new_weapon.fire_sound = weapon.fire_sound
 		copy = new_weapon
+	elif _selected is KitHeal:
+		var heal: KitHeal = _selected as KitHeal
+		var new_heal := KitHeal.new()
+		new_heal.name = _unique_name("Heal")
+		new_heal.heal_amount = heal.heal_amount
+		new_heal.interval = heal.interval
+		new_heal.only_group = heal.only_group
+		new_heal.heal_signal = heal.heal_signal
+		new_heal.size = heal.size
+		new_heal.color = heal.color
+		copy = new_heal
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -7561,6 +7626,22 @@ func _add_weapon() -> void:
 	_select(weapon)
 	_mark_dirty()
 	_set_status("added a weapon; pick its projectile prefab on the piece tab")
+
+
+## drops a heal zone at the last picked spot. set its mend and rhythm on the
+## piece tab; it restores health to whatever stands inside while the map is live.
+func _add_heal() -> void:
+	if _world == null:
+		return
+	var heal := KitHeal.new()
+	heal.name = _unique_name("Heal")
+	heal.position = _last_pick
+	_push_undo()
+	_world.add_child(heal)
+	heal.owner = _world
+	_select(heal)
+	_mark_dirty()
+	_set_status("added a heal zone; set its mend and rhythm on the piece tab")
 
 
 ## opens the prefab picker for the selected weapon.
