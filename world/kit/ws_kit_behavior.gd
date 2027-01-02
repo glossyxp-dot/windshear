@@ -45,14 +45,30 @@ enum Action {
 	MOVE_TO,
 	SET_SPEED,
 	EMIT,
+	SET_VARIABLE,
+}
+
+## how a behavior's condition compares a stored variable to a value.
+enum Op {
+	EQUALS,
+	NOT_EQUALS,
+	GREATER,
+	LESS,
+	GREATER_EQUALS,
+	LESS_EQUALS,
 }
 
 ## the event names in enum order, for dropdowns and saved scenes.
 const EVENT_NAMES := ["start", "timer", "touch", "signal"]
 ## the action names in enum order, for dropdowns and saved scenes.
-const ACTION_NAMES := ["none", "hide", "show", "move to", "set speed", "emit signal"]
+const ACTION_NAMES := ["none", "hide", "show", "move to", "set speed",
+	"emit signal", "set variable"]
+## the comparison names in enum order, for dropdowns.
+const OP_NAMES := ["==", "!=", ">", "<", ">=", "<="]
 ## the group every behavior joins, so signals can reach all of them.
 const GROUP := "ws_behavior"
+## the world metadata key the shared game-state dictionary lives under.
+const STATE_KEY := "ws_game_state"
 
 ## whether this behavior takes part at all.
 @export var enabled := true:
@@ -103,6 +119,35 @@ const GROUP := "ws_behavior"
 @export var touch_size := 2.0:
 	set(value):
 		touch_size = maxf(value, 0.1)
+		_refresh()
+@export_category("Logic")
+## the game-state variable this behavior checks before it fires. empty means
+## there is no condition and the behavior always fires. this is what turns a
+## plain trigger into a rule: "only open the door if has_key is true".
+@export var condition_var := "":
+	set(value):
+		condition_var = value
+		_refresh()
+## how the stored variable is compared to the condition value.
+@export var condition_op: Op = Op.EQUALS:
+	set(value):
+		condition_op = value
+		_refresh()
+## the value the variable is compared against. a number, true or false is
+## stored with that type; anything else is stored as text.
+@export var condition_value := "":
+	set(value):
+		condition_value = value
+		_refresh()
+## the game-state variable a "set variable" action writes.
+@export var set_var_name := "":
+	set(value):
+		set_var_name = value
+		_refresh()
+## the value a "set variable" action stores.
+@export var set_var_value := "":
+	set(value):
+		set_var_value = value
 		_refresh()
 
 var _time := 0.0
@@ -160,9 +205,12 @@ func receive_signal(signal_name: String) -> void:
 	_fire()
 
 
-## runs the action and then broadcasts signal_out, if both are set.
+## runs the action and then broadcasts signal_out, but only when the condition
+## holds. a failed condition means the behavior stays completely silent.
 func _fire() -> void:
 	if _firing:
+		return
+	if not _condition_met():
 		return
 	_firing = true
 	_run_action()
@@ -192,8 +240,97 @@ func _run_action() -> void:
 				_set_speed(speed_target, speed)
 		Action.EMIT:
 			pass
+		Action.SET_VARIABLE:
+			if not set_var_name.is_empty():
+				_state()[set_var_name] = _parse_value(set_var_value)
 		Action.NONE:
 			pass
+
+
+## the shared game-state dictionary for the running map. every behavior reads and
+## writes the same dictionary, so one behavior's flag is another behavior's
+## condition. it lives on the scene root and is created the first time it is used.
+func _state() -> Dictionary:
+	var world := _world_root()
+	if world == null:
+		return {}
+	var existing: Variant = world.get_meta(STATE_KEY)
+	if existing is Dictionary:
+		return existing as Dictionary
+	var fresh := {}
+	world.set_meta(STATE_KEY, fresh)
+	return fresh
+
+
+## the top of the running scene, where the shared game state lives.
+func _world_root() -> Node:
+	var tree := get_tree()
+	if tree != null and tree.current_scene != null:
+		return tree.current_scene
+	var node: Node = self
+	while node.get_parent() != null:
+		node = node.get_parent()
+	return node
+
+
+## true when the behavior's condition holds. an empty condition_var always
+## holds, so behaviors without a condition fire exactly as they did before.
+func _condition_met() -> bool:
+	if condition_var.is_empty():
+		return true
+	var state := _state()
+	if not state.has(condition_var):
+		return false
+	return _compare(state[condition_var], condition_op,
+		_parse_value(condition_value))
+
+
+## compares a stored value to an expected one. numbers compare numerically,
+## everything else compares as text, and == / != also work on booleans.
+func _compare(actual: Variant, op: Op, expected: Variant) -> bool:
+	var actual_number := actual is int or actual is float
+	var expected_number := expected is int or expected is float
+	if actual_number and expected_number:
+		var a := float(actual)
+		var b := float(expected)
+		match op:
+			Op.EQUALS:
+				return is_equal_approx(a, b)
+			Op.NOT_EQUALS:
+				return not is_equal_approx(a, b)
+			Op.GREATER:
+				return a > b
+			Op.LESS:
+				return a < b
+			Op.GREATER_EQUALS:
+				return a >= b
+			Op.LESS_EQUALS:
+				return a <= b
+		return false
+	var a_text := str(actual)
+	var b_text := str(expected)
+	match op:
+		Op.EQUALS:
+			return a_text == b_text
+		Op.NOT_EQUALS:
+			return a_text != b_text
+		_:
+			return false
+
+
+## turns typed text into the value a variable stores: a whole number, a decimal,
+## true or false, or plain text.
+func _parse_value(raw: String) -> Variant:
+	var text := raw.strip_edges()
+	if text.is_valid_int():
+		return int(text)
+	if text.is_valid_float():
+		return float(text)
+	if text.to_lower() == "true":
+		return true
+	if text.to_lower() == "false":
+		return false
+	return text
 
 
 ## gives a vehicle, sky actor or particle effect a new speed, whichever it is.

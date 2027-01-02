@@ -304,6 +304,11 @@ var _piece_behavior_target_edit: LineEdit
 var _piece_behavior_move_edits: Dictionary = {}
 var _piece_behavior_speed_edit: LineEdit
 var _piece_behavior_touch_edit: LineEdit
+var _piece_behavior_cond_var_edit: LineEdit
+var _piece_behavior_cond_op_opt: OptionButton
+var _piece_behavior_cond_value_edit: LineEdit
+var _piece_behavior_set_var_edit: LineEdit
+var _piece_behavior_set_value_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -1527,6 +1532,22 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_behavior_rows.append(_row_of(_piece_behavior_speed_edit))
 	_piece_behavior_touch_edit = _labeled_field_row(col, "touch r", "2.00", FIELD_STEP)
 	_piece_behavior_rows.append(_row_of(_piece_behavior_touch_edit))
+	var behavior_logic_note := _note_label(
+		"logic: a condition makes the rule fire only when a stored variable matches")
+	col.add_child(behavior_logic_note)
+	_piece_behavior_rows.append(behavior_logic_note)
+	_piece_behavior_cond_var_edit = _labeled_field_row(col, "if var", "", 0.0)
+	_piece_behavior_rows.append(_row_of(_piece_behavior_cond_var_edit))
+	_piece_behavior_cond_op_opt = _make_option(KitBehavior.OP_NAMES)
+	var behavior_cond_op_row := _labeled_row("is", _piece_behavior_cond_op_opt)
+	col.add_child(behavior_cond_op_row)
+	_piece_behavior_rows.append(behavior_cond_op_row)
+	_piece_behavior_cond_value_edit = _labeled_field_row(col, "value", "", 0.0)
+	_piece_behavior_rows.append(_row_of(_piece_behavior_cond_value_edit))
+	_piece_behavior_set_var_edit = _labeled_field_row(col, "set var", "", 0.0)
+	_piece_behavior_rows.append(_row_of(_piece_behavior_set_var_edit))
+	_piece_behavior_set_value_edit = _labeled_field_row(col, "to", "", 0.0)
+	_piece_behavior_rows.append(_row_of(_piece_behavior_set_value_edit))
 
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
@@ -2768,6 +2789,12 @@ func _update_selection_ui() -> void:
 		_set_triple(_piece_behavior_move_edits, "bmove", behavior.move_to)
 		_piece_behavior_speed_edit.text = "%.2f" % behavior.speed
 		_piece_behavior_touch_edit.text = "%.2f" % behavior.touch_size
+		_piece_behavior_cond_var_edit.text = behavior.condition_var
+		_piece_behavior_cond_op_opt.selected = clampi(int(behavior.condition_op), 0,
+			KitBehavior.OP_NAMES.size() - 1)
+		_piece_behavior_cond_value_edit.text = behavior.condition_value
+		_piece_behavior_set_var_edit.text = behavior.set_var_name
+		_piece_behavior_set_value_edit.text = behavior.set_var_value
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -4183,6 +4210,12 @@ func _apply_transform() -> void:
 			behavior.move_to)
 		behavior.speed = _parse_edit(_piece_behavior_speed_edit, 1.0)
 		behavior.touch_size = _parse_edit(_piece_behavior_touch_edit, 2.0)
+		behavior.condition_var = _piece_behavior_cond_var_edit.text.strip_edges()
+		behavior.condition_op = clampi(_piece_behavior_cond_op_opt.selected, 0,
+			KitBehavior.Op.size() - 1)
+		behavior.condition_value = _piece_behavior_cond_value_edit.text.strip_edges()
+		behavior.set_var_name = _piece_behavior_set_var_edit.text.strip_edges()
+		behavior.set_var_value = _piece_behavior_set_value_edit.text.strip_edges()
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -4468,6 +4501,11 @@ func _duplicate_selected() -> void:
 		new_behavior.move_to = behavior.move_to
 		new_behavior.speed = behavior.speed
 		new_behavior.touch_size = behavior.touch_size
+		new_behavior.condition_var = behavior.condition_var
+		new_behavior.condition_op = behavior.condition_op
+		new_behavior.condition_value = behavior.condition_value
+		new_behavior.set_var_name = behavior.set_var_name
+		new_behavior.set_var_value = behavior.set_var_value
 		copy = new_behavior
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky

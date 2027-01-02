@@ -22,6 +22,10 @@ extends "res://tests/ws_test.gd"
 
 ## the behavior entity.
 const Behavior := preload("res://world/kit/ws_kit_behavior.gd")
+## the save and load helper.
+const GameSave := preload("res://world/kit/ws_game_save.gd")
+## where the fixture save file is written.
+const FIXTURE_SAVE := "user://behavior_fixture_save.json"
 
 
 func suite_name() -> String:
@@ -37,6 +41,10 @@ func run_with_scene(scene: Node) -> void:
 	_test_a_signal_wires_two_behaviors(scene)
 	_test_touch_fires_when_a_body_enters(scene)
 	_test_move_to_moves_a_target(scene)
+	_test_a_condition_gates_a_behavior(scene)
+	_test_set_variable_writes_the_shared_state(scene)
+	_test_the_game_state_is_shared_across_behaviors(scene)
+	_test_save_and_load_round_trip()
 	if Engine.has_meta("ws_behaviors_live"):
 		Engine.remove_meta("ws_behaviors_live")
 
@@ -166,6 +174,114 @@ func _test_move_to_moves_a_target(scene: Node) -> void:
 		"move to sends the target to the chosen place")
 	target.free()
 	behavior.free()
+
+
+## a behavior whose condition does not match stays completely silent.
+func _test_a_condition_gates_a_behavior(scene: Node) -> void:
+	heading("a condition gates a behavior")
+	_reset_state(scene)
+	var target := Node3D.new()
+	target.name = "CondTarget"
+	scene.add_child(target)
+	_game_state(scene)["has_key"] = "shut"
+	var blocked := _spawn(scene, "BlockedBehavior")
+	blocked.event = Behavior.Event.START
+	blocked.condition_var = "has_key"
+	blocked.condition_op = Behavior.Op.EQUALS
+	blocked.condition_value = "open"
+	blocked.action = Behavior.Action.HIDE
+	blocked.target = "CondTarget"
+	blocked._process(0.0)
+	ok(target.visible, "a behavior whose condition fails stays silent")
+	_game_state(scene)["has_key"] = "open"
+	var allowed := _spawn(scene, "AllowedBehavior")
+	allowed.event = Behavior.Event.START
+	allowed.condition_var = "has_key"
+	allowed.condition_op = Behavior.Op.EQUALS
+	allowed.condition_value = "open"
+	allowed.action = Behavior.Action.HIDE
+	allowed.target = "CondTarget"
+	allowed._process(0.0)
+	ok(not target.visible, "a behavior whose condition matches fires")
+	target.free()
+	blocked.free()
+	allowed.free()
+
+
+## a set-variable action writes a typed value into the shared state.
+func _test_set_variable_writes_the_shared_state(scene: Node) -> void:
+	heading("set variable writes the shared state")
+	_reset_state(scene)
+	var behavior := _spawn(scene, "SetterBehavior")
+	behavior.event = Behavior.Event.START
+	behavior.action = Behavior.Action.SET_VARIABLE
+	behavior.set_var_name = "score"
+	behavior.set_var_value = "250"
+	behavior._process(0.0)
+	var state := _game_state(scene)
+	ok(state.has("score"), "the variable is written")
+	same(int(state.get("score")), 250, "the value is stored as a number")
+
+
+## one behavior's variable becomes another behavior's condition, via a signal.
+func _test_the_game_state_is_shared_across_behaviors(scene: Node) -> void:
+	heading("the game state is shared across behaviors")
+	_reset_state(scene)
+	var target := Node3D.new()
+	target.name = "SharedTarget"
+	scene.add_child(target)
+	var writer := _spawn(scene, "SharedWriter")
+	writer.event = Behavior.Event.START
+	writer.action = Behavior.Action.SET_VARIABLE
+	writer.set_var_name = "door"
+	writer.set_var_value = "true"
+	writer.signal_out = "unlock"
+	var reader := _spawn(scene, "SharedReader")
+	reader.event = Behavior.Event.SIGNAL
+	reader.signal_in = "unlock"
+	reader.condition_var = "door"
+	reader.condition_op = Behavior.Op.EQUALS
+	reader.condition_value = "true"
+	reader.action = Behavior.Action.HIDE
+	reader.target = "SharedTarget"
+	writer._process(0.0)
+	ok(not target.visible, "one behavior's variable is another behavior's condition")
+	target.free()
+	writer.free()
+	reader.free()
+
+
+## a saved state loads back with its values and types intact.
+func _test_save_and_load_round_trip() -> void:
+	heading("save and load round trip")
+	var state := {"score": 10, "has_key": true, "level": "cavern"}
+	ok(GameSave.save_to_file(FIXTURE_SAVE, state), "a save writes its file")
+	var loaded := GameSave.load_state_from_file(FIXTURE_SAVE)
+	same(int(loaded.get("score")), 10, "the score survives the file")
+	ok(bool(loaded.get("has_key")), "the flag survives the file")
+	text(str(loaded.get("level")), "cavern", "the text survives the file")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FIXTURE_SAVE))
+
+
+## empties the shared game state so each logic test starts clean.
+func _reset_state(scene: Node) -> void:
+	var root := scene.get_tree().current_scene
+	if root == null:
+		root = scene
+	root.set_meta(Behavior.STATE_KEY, {})
+
+
+## the shared game-state dictionary the behaviors read and write.
+func _game_state(scene: Node) -> Dictionary:
+	var root := scene.get_tree().current_scene
+	if root == null:
+		root = scene
+	var existing: Variant = root.get_meta(Behavior.STATE_KEY)
+	if existing is Dictionary:
+		return existing as Dictionary
+	var fresh := {}
+	root.set_meta(Behavior.STATE_KEY, fresh)
+	return fresh
 
 
 ## adds a behavior to the scene and takes its automatic processing over by hand.
