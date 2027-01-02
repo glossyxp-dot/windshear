@@ -61,6 +61,7 @@ const KitDialog := preload("res://world/kit/ws_kit_dialog.gd")
 const KitWeapon := preload("res://world/kit/ws_kit_weapon.gd")
 const KitHeal := preload("res://world/kit/ws_kit_heal.gd")
 const KitCheckpoint := preload("res://world/kit/ws_kit_checkpoint.gd")
+const KitBreakable := preload("res://world/kit/ws_kit_breakable.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -547,6 +548,12 @@ var _piece_checkpoint_respawn_edit: LineEdit
 var _piece_checkpoint_signal_edit: LineEdit
 var _piece_checkpoint_color_edit: LineEdit
 var _piece_checkpoint_active_color_edit: LineEdit
+var _piece_breakable_rows: Array = []
+var _piece_breakable_health_edit: LineEdit
+var _piece_breakable_size_edits: Dictionary = {}
+var _piece_breakable_color_edit: LineEdit
+var _piece_breakable_signal_edit: LineEdit
+var _piece_breakable_drop_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -2416,6 +2423,26 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_checkpoint_active_color_edit = _labeled_field_row(col, "lit col", "4dff8c", 0.0)
 	_piece_checkpoint_rows.append(_row_of(_piece_checkpoint_active_color_edit))
 
+	# breakable controls: an object that takes damage and comes apart. it is a
+	# solid body with health, so shots and hazards can destroy it for real.
+	var breakable_note := _note_label("breakable: an object shots can destroy")
+	col.add_child(breakable_note)
+	_piece_breakable_rows.append(breakable_note)
+	_piece_breakable_health_edit = _labeled_field_row(col, "health", "30", 1.0)
+	_piece_breakable_rows.append(_row_of(_piece_breakable_health_edit))
+	var breakable_size_row := _labeled_row("size",
+		_make_triple(_piece_breakable_size_edits, "brksize", 1.0, FIELD_STEP))
+	col.add_child(breakable_size_row)
+	_piece_breakable_rows.append(breakable_size_row)
+	_piece_breakable_color_edit = _labeled_field_row(col, "color", "9e784d", 0.0)
+	_piece_breakable_rows.append(_row_of(_piece_breakable_color_edit))
+	_piece_breakable_signal_edit = _labeled_field_row(col, "breaks with", "broke", 0.0)
+	_piece_breakable_rows.append(_row_of(_piece_breakable_signal_edit))
+	_piece_breakable_drop_edit = _labeled_field_row(col, "drops", "", 0.0)
+	_piece_breakable_rows.append(_row_of(_piece_breakable_drop_edit))
+	_piece_breakable_rows.append(_button_pair(col, "drop file...",
+		_open_breakable_drop_dialog, "clear drop", _clear_breakable_drop))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2663,6 +2690,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"checkpoints remember where the player stood and put them back there when they die, for save rooms and respawn flags"))
 	col.add_child(_button("add checkpoint", _add_checkpoint))
+	col.add_child(_note_label(
+		"breakables are solid objects with health that shots and hazards can destroy: crates, barrels, windows and ice"))
+	col.add_child(_button("add breakable", _add_breakable))
 
 
 func _play_here() -> void:
@@ -3005,7 +3035,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitProjectile or node is KitShooter or node is KitHazard \
 		or node is KitTeleport or node is KitPlatform or node is KitDoor \
 		or node is KitDialog or node is KitWeapon or node is KitHeal \
-		or node is KitCheckpoint or node is KitSky
+		or node is KitCheckpoint or node is KitBreakable or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3627,6 +3657,7 @@ func _update_selection_ui() -> void:
 	var is_weapon := has_selection and _selected is KitWeapon
 	var is_heal := has_selection and _selected is KitHeal
 	var is_checkpoint := has_selection and _selected is KitCheckpoint
+	var is_breakable := has_selection and _selected is KitBreakable
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3700,6 +3731,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_heal
 	for row in _piece_checkpoint_rows:
 		(row as Control).visible = is_checkpoint
+	for row in _piece_breakable_rows:
+		(row as Control).visible = is_breakable
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3838,6 +3871,8 @@ func _update_selection_ui() -> void:
 		_fill_heal_fields(_selected as KitHeal)
 	elif is_checkpoint:
 		_fill_checkpoint_fields(_selected as KitCheckpoint)
+	elif is_breakable:
+		_fill_breakable_fields(_selected as KitBreakable)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -4233,6 +4268,15 @@ func _fill_checkpoint_fields(checkpoint: KitCheckpoint) -> void:
 	_piece_checkpoint_signal_edit.text = checkpoint.checkpoint_signal
 	_piece_checkpoint_color_edit.text = checkpoint.color.to_html(false)
 	_piece_checkpoint_active_color_edit.text = checkpoint.active_color.to_html(false)
+
+
+## fills the selected breakable's fields from the node.
+func _fill_breakable_fields(breakable: KitBreakable) -> void:
+	_piece_breakable_health_edit.text = "%.0f" % breakable.max_health
+	_set_triple(_piece_breakable_size_edits, "brksize", breakable.size)
+	_piece_breakable_color_edit.text = breakable.color.to_html(false)
+	_piece_breakable_signal_edit.text = breakable.break_signal
+	_piece_breakable_drop_edit.text = breakable.drop_on_break
 
 
 ## fills the selected spawner's fields from the node.
@@ -5849,6 +5893,16 @@ func _apply_transform() -> void:
 			checkpoint.color)
 		checkpoint.active_color = _parse_color_edit(_piece_checkpoint_active_color_edit,
 			checkpoint.active_color)
+	elif _selected is KitBreakable:
+		var breakable: KitBreakable = _selected as KitBreakable
+		breakable.max_health = maxf(
+			_parse_edit(_piece_breakable_health_edit, 30.0), 1.0)
+		breakable.size = _parse_triple(_piece_breakable_size_edits, "brksize",
+			breakable.size)
+		breakable.color = _parse_color_edit(_piece_breakable_color_edit,
+			breakable.color)
+		breakable.break_signal = _piece_breakable_signal_edit.text.strip_edges()
+		breakable.drop_on_break = _piece_breakable_drop_edit.text.strip_edges()
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -6441,6 +6495,16 @@ func _duplicate_selected() -> void:
 		new_checkpoint.color = checkpoint.color
 		new_checkpoint.active_color = checkpoint.active_color
 		copy = new_checkpoint
+	elif _selected is KitBreakable:
+		var breakable: KitBreakable = _selected as KitBreakable
+		var new_breakable := KitBreakable.new()
+		new_breakable.name = _unique_name("Breakable")
+		new_breakable.max_health = breakable.max_health
+		new_breakable.size = breakable.size
+		new_breakable.color = breakable.color
+		new_breakable.break_signal = breakable.break_signal
+		new_breakable.drop_on_break = breakable.drop_on_break
+		copy = new_breakable
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -7740,6 +7804,65 @@ func _add_checkpoint() -> void:
 	_set_status("added a checkpoint; set its signals on the piece tab")
 
 
+## drops a breakable at the last picked spot. it is a solid body with health,
+## so shots and hazards can wear it down and shatter it.
+func _add_breakable() -> void:
+	if _world == null:
+		return
+	var breakable := KitBreakable.new()
+	breakable.name = _unique_name("Breakable")
+	breakable.position = _last_pick
+	_push_undo()
+	_world.add_child(breakable)
+	breakable.owner = _world
+	_select(breakable)
+	_mark_dirty()
+	_set_status("added a breakable; set its strength and size on the piece tab")
+
+
+## opens the drop picker for the selected breakable.
+func _open_breakable_drop_dialog() -> void:
+	if _selected == null or not (_selected is KitBreakable):
+		_set_status("select a breakable first")
+		return
+	_open_dialog("breakable_drop", "drop scene",
+		PackedStringArray(["*.tscn ; scenes"]))
+
+
+## copies a drop scene into the project and puts it on the selected breakable.
+func _apply_breakable_drop(path: String) -> void:
+	if _selected == null or not (_selected is KitBreakable):
+		return
+	if path.get_extension().to_lower() != "tscn":
+		_set_status("drop must be a .tscn scene")
+		return
+	var dest := _copy_into_dir(path, "res://data/prefabs")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var breakable := _selected as KitBreakable
+	breakable.drop_on_break = dest
+	if _piece_breakable_drop_edit != null:
+		_piece_breakable_drop_edit.text = dest
+	_mark_dirty()
+	_set_status("drop set to " + dest.get_file())
+
+
+## clears the selected breakable's drop.
+func _clear_breakable_drop() -> void:
+	if _selected == null or not (_selected is KitBreakable):
+		_set_status("select a breakable first")
+		return
+	_push_undo()
+	var breakable := _selected as KitBreakable
+	breakable.drop_on_break = ""
+	if _piece_breakable_drop_edit != null:
+		_piece_breakable_drop_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the drop")
+
+
 ## opens the prefab picker for the selected weapon.
 func _open_weapon_prefab_dialog() -> void:
 	if _selected == null or not (_selected is KitWeapon):
@@ -8347,6 +8470,8 @@ func _on_file_selected(path: String) -> void:
 		_apply_spawner_prefab(path)
 	elif _dialog_action == "health_drop":
 		_apply_health_drop(path)
+	elif _dialog_action == "breakable_drop":
+		_apply_breakable_drop(path)
 	elif _dialog_action == "pickup_sound":
 		_apply_pickup_sound(path)
 	elif _dialog_action == "projectile_sound":
