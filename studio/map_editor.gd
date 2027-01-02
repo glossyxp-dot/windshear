@@ -58,6 +58,7 @@ const KitTeleport := preload("res://world/kit/ws_kit_teleport.gd")
 const KitPlatform := preload("res://world/kit/ws_kit_platform.gd")
 const KitDoor := preload("res://world/kit/ws_kit_door.gd")
 const KitDialog := preload("res://world/kit/ws_kit_dialog.gd")
+const KitWeapon := preload("res://world/kit/ws_kit_weapon.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -521,6 +522,13 @@ var _piece_dialog_auto_edit: LineEdit
 var _piece_dialog_font_edit: LineEdit
 var _piece_dialog_text_color_edit: LineEdit
 var _piece_dialog_speaker_color_edit: LineEdit
+var _piece_weapon_rows: Array = []
+var _piece_weapon_prefab_edit: LineEdit
+var _piece_weapon_rate_edit: LineEdit
+var _piece_weapon_target_edit: LineEdit
+var _piece_weapon_muzzle_edits: Dictionary = {}
+var _piece_weapon_signal_edit: LineEdit
+var _piece_weapon_sound_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -2323,6 +2331,30 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_dialog_speaker_color_edit = _labeled_field_row(col, "speaker col", "ffd966", 0.0)
 	_piece_dialog_rows.append(_row_of(_piece_dialog_speaker_color_edit))
 
+	# weapon controls: the gun the player fires. point it at a projectile prefab
+	# and a rate; it launches shots from the player's eye down their sight.
+	var weapon_note := _note_label("weapon: the gun the player fires")
+	col.add_child(weapon_note)
+	_piece_weapon_rows.append(weapon_note)
+	_piece_weapon_prefab_edit = _labeled_field_row(col, "prefab", "", 0.0)
+	_piece_weapon_rows.append(_row_of(_piece_weapon_prefab_edit))
+	_piece_weapon_rows.append(_button_pair(col, "prefab file...",
+		_open_weapon_prefab_dialog, "clear prefab", _clear_weapon_prefab))
+	_piece_weapon_rate_edit = _labeled_field_row(col, "shots/sec", "3.00", 0.5)
+	_piece_weapon_rows.append(_row_of(_piece_weapon_rate_edit))
+	_piece_weapon_target_edit = _labeled_field_row(col, "target", "", 0.0)
+	_piece_weapon_rows.append(_row_of(_piece_weapon_target_edit))
+	var weapon_muzzle_row := _labeled_row("muzzle",
+		_make_triple(_piece_weapon_muzzle_edits, "muzzle", 0.0, FIELD_STEP))
+	col.add_child(weapon_muzzle_row)
+	_piece_weapon_rows.append(weapon_muzzle_row)
+	_piece_weapon_signal_edit = _labeled_field_row(col, "fire on", "", 0.0)
+	_piece_weapon_rows.append(_row_of(_piece_weapon_signal_edit))
+	_piece_weapon_sound_edit = _labeled_field_row(col, "fire snd", "", 0.0)
+	_piece_weapon_rows.append(_row_of(_piece_weapon_sound_edit))
+	_piece_weapon_rows.append(_button_pair(col, "sound file...",
+		_open_weapon_sound_dialog, "clear sound", _clear_weapon_sound))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2561,6 +2593,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"dialogs are conversations shown one line at a time: write the lines, open them on a signal, and let the reader advance or a timer carry on"))
 	col.add_child(_button("add dialog", _add_dialog))
+	col.add_child(_note_label(
+		"weapons are how the player fights: point one at a projectile prefab and the fire button launches shots down the player's sight"))
+	col.add_child(_button("add weapon", _add_weapon))
 
 
 func _play_here() -> void:
@@ -2902,7 +2937,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitPickup or node is KitCamera or node is KitFlow \
 		or node is KitProjectile or node is KitShooter or node is KitHazard \
 		or node is KitTeleport or node is KitPlatform or node is KitDoor \
-		or node is KitDialog or node is KitSky
+		or node is KitDialog or node is KitWeapon or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3521,6 +3556,7 @@ func _update_selection_ui() -> void:
 	var is_platform := has_selection and _selected is KitPlatform
 	var is_door := has_selection and _selected is KitDoor
 	var is_dialog := has_selection and _selected is KitDialog
+	var is_weapon := has_selection and _selected is KitWeapon
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3588,6 +3624,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_door
 	for row in _piece_dialog_rows:
 		(row as Control).visible = is_dialog
+	for row in _piece_weapon_rows:
+		(row as Control).visible = is_weapon
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3720,6 +3758,8 @@ func _update_selection_ui() -> void:
 		_fill_door_fields(_selected as KitDoor)
 	elif is_dialog:
 		_fill_dialog_fields(_selected as KitDialog)
+	elif is_weapon:
+		_fill_weapon_fields(_selected as KitWeapon)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -4083,6 +4123,16 @@ func _fill_dialog_fields(dialog: KitDialog) -> void:
 	_piece_dialog_font_edit.text = str(dialog.font_size)
 	_piece_dialog_text_color_edit.text = dialog.text_color.to_html(false)
 	_piece_dialog_speaker_color_edit.text = dialog.speaker_color.to_html(false)
+
+
+## fills the selected weapon's fields from the node.
+func _fill_weapon_fields(weapon: KitWeapon) -> void:
+	_piece_weapon_prefab_edit.text = weapon.projectile_path
+	_piece_weapon_rate_edit.text = "%.2f" % weapon.fire_rate
+	_piece_weapon_target_edit.text = weapon.target_name
+	_set_triple(_piece_weapon_muzzle_edits, "muzzle", weapon.muzzle_offset)
+	_piece_weapon_signal_edit.text = weapon.fire_signal
+	_piece_weapon_sound_edit.text = weapon.fire_sound
 
 
 ## fills the selected spawner's fields from the node.
@@ -5668,6 +5718,16 @@ func _apply_transform() -> void:
 			dialog.text_color)
 		dialog.speaker_color = _parse_color_edit(_piece_dialog_speaker_color_edit,
 			dialog.speaker_color)
+	elif _selected is KitWeapon:
+		var weapon: KitWeapon = _selected as KitWeapon
+		weapon.projectile_path = _piece_weapon_prefab_edit.text.strip_edges()
+		weapon.fire_rate = maxf(
+			_parse_edit(_piece_weapon_rate_edit, 3.0), 0.0)
+		weapon.target_name = _piece_weapon_target_edit.text.strip_edges()
+		weapon.muzzle_offset = _parse_triple(_piece_weapon_muzzle_edits,
+			"muzzle", weapon.muzzle_offset)
+		weapon.fire_signal = _piece_weapon_signal_edit.text.strip_edges()
+		weapon.fire_sound = _piece_weapon_sound_edit.text.strip_edges()
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -6225,6 +6285,17 @@ func _duplicate_selected() -> void:
 		new_dialog.text_color = dialog.text_color
 		new_dialog.speaker_color = dialog.speaker_color
 		copy = new_dialog
+	elif _selected is KitWeapon:
+		var weapon: KitWeapon = _selected as KitWeapon
+		var new_weapon := KitWeapon.new()
+		new_weapon.name = _unique_name("Weapon")
+		new_weapon.projectile_path = weapon.projectile_path
+		new_weapon.fire_rate = weapon.fire_rate
+		new_weapon.target_name = weapon.target_name
+		new_weapon.muzzle_offset = weapon.muzzle_offset
+		new_weapon.fire_signal = weapon.fire_signal
+		new_weapon.fire_sound = weapon.fire_sound
+		copy = new_weapon
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -7476,6 +7547,109 @@ func _add_dialog() -> void:
 	_set_status("added a dialog; write its lines on the piece tab")
 
 
+## drops a weapon at the last picked spot. point it at a projectile prefab on
+## the piece tab; the fire button launches shots from the player's eye.
+func _add_weapon() -> void:
+	if _world == null:
+		return
+	var weapon := KitWeapon.new()
+	weapon.name = _unique_name("Weapon")
+	weapon.position = _last_pick
+	_push_undo()
+	_world.add_child(weapon)
+	weapon.owner = _world
+	_select(weapon)
+	_mark_dirty()
+	_set_status("added a weapon; pick its projectile prefab on the piece tab")
+
+
+## opens the prefab picker for the selected weapon.
+func _open_weapon_prefab_dialog() -> void:
+	if _selected == null or not (_selected is KitWeapon):
+		_set_status("select a weapon first")
+		return
+	_open_dialog("weapon_prefab", "projectile prefab",
+		PackedStringArray(["*.tscn ; scenes"]))
+
+
+## copies a projectile prefab into the project and puts it on the selected weapon.
+func _apply_weapon_prefab(path: String) -> void:
+	if _selected == null or not (_selected is KitWeapon):
+		return
+	if path.get_extension().to_lower() != "tscn":
+		_set_status("prefab must be a .tscn scene")
+		return
+	var dest := _copy_into_dir(path, "res://data/prefabs")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var weapon := _selected as KitWeapon
+	weapon.projectile_path = dest
+	if _piece_weapon_prefab_edit != null:
+		_piece_weapon_prefab_edit.text = dest
+	_mark_dirty()
+	_set_status("prefab set to " + dest.get_file())
+
+
+## clears the selected weapon's prefab.
+func _clear_weapon_prefab() -> void:
+	if _selected == null or not (_selected is KitWeapon):
+		_set_status("select a weapon first")
+		return
+	_push_undo()
+	var weapon := _selected as KitWeapon
+	weapon.projectile_path = ""
+	if _piece_weapon_prefab_edit != null:
+		_piece_weapon_prefab_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the prefab")
+
+
+## opens the fire-sound picker for the selected weapon.
+func _open_weapon_sound_dialog() -> void:
+	if _selected == null or not (_selected is KitWeapon):
+		_set_status("select a weapon first")
+		return
+	_open_dialog("weapon_sound", "fire sound",
+		PackedStringArray(["*.ogg, *.wav, *.mp3 ; sounds"]))
+
+
+## copies a fire sound into the project and puts it on the selected weapon.
+func _apply_weapon_sound(path: String) -> void:
+	if _selected == null or not (_selected is KitWeapon):
+		return
+	var ext := path.get_extension().to_lower()
+	if ext != "ogg" and ext != "wav" and ext != "mp3":
+		_set_status("sound must be .ogg, .wav or .mp3")
+		return
+	var dest := _copy_into_dir(path, "res://assets/sounds")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var weapon := _selected as KitWeapon
+	weapon.fire_sound = dest
+	if _piece_weapon_sound_edit != null:
+		_piece_weapon_sound_edit.text = dest
+	_mark_dirty()
+	_set_status("fire sound set to " + dest.get_file())
+
+
+## clears the selected weapon's fire sound.
+func _clear_weapon_sound() -> void:
+	if _selected == null or not (_selected is KitWeapon):
+		_set_status("select a weapon first")
+		return
+	_push_undo()
+	var weapon := _selected as KitWeapon
+	weapon.fire_sound = ""
+	if _piece_weapon_sound_edit != null:
+		_piece_weapon_sound_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the fire sound")
+
+
 ## opens the impact-sound picker for the selected projectile.
 func _open_projectile_sound_dialog() -> void:
 	if _selected == null or not (_selected is KitProjectile):
@@ -8002,6 +8176,10 @@ func _on_file_selected(path: String) -> void:
 		_apply_projectile_sound(path)
 	elif _dialog_action == "shooter_prefab":
 		_apply_shooter_prefab(path)
+	elif _dialog_action == "weapon_prefab":
+		_apply_weapon_prefab(path)
+	elif _dialog_action == "weapon_sound":
+		_apply_weapon_sound(path)
 	elif _dialog_action == "actor_blast_texture":
 		_apply_actor_blast_texture(path)
 	elif _dialog_action == "actor_file":
