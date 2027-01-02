@@ -51,6 +51,8 @@ const KitSensor := preload("res://world/kit/ws_kit_sensor.gd")
 const KitPickup := preload("res://world/kit/ws_kit_pickup.gd")
 const KitCamera := preload("res://world/kit/ws_kit_camera.gd")
 const KitFlow := preload("res://world/kit/ws_kit_flow.gd")
+const KitProjectile := preload("res://world/kit/ws_kit_projectile.gd")
+const KitShooter := preload("res://world/kit/ws_kit_shooter.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -448,6 +450,29 @@ var _piece_flow_rows: Array = []
 var _piece_flow_start_edit: LineEdit
 var _piece_flow_transitions: TextEdit
 var _piece_flow_auto_btn: Button
+var _piece_projectile_rows: Array = []
+var _piece_projectile_speed_edit: LineEdit
+var _piece_projectile_dir_edits: Dictionary = {}
+var _piece_projectile_gravity_edit: LineEdit
+var _piece_projectile_lifetime_edit: LineEdit
+var _piece_projectile_damage_edit: LineEdit
+var _piece_projectile_group_edit: LineEdit
+var _piece_projectile_pierce_btn: Button
+var _piece_projectile_impact_signal_edit: LineEdit
+var _piece_projectile_impact_sound_edit: LineEdit
+var _piece_projectile_launch_edit: LineEdit
+var _piece_projectile_auto_btn: Button
+var _piece_projectile_arm_edit: LineEdit
+var _piece_projectile_size_edit: LineEdit
+var _piece_projectile_color_edit: LineEdit
+var _piece_shooter_rows: Array = []
+var _piece_shooter_prefab_edit: LineEdit
+var _piece_shooter_trigger_opt: OptionButton
+var _piece_shooter_signal_edit: LineEdit
+var _piece_shooter_count_edit: LineEdit
+var _piece_shooter_interval_edit: LineEdit
+var _piece_shooter_target_edit: LineEdit
+var _piece_shooter_muzzle_edits: Dictionary = {}
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -2060,6 +2085,70 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_flow_auto_btn = _labeled_toggle_row(col, "auto start")
 	_piece_flow_rows.append(_row_of(_piece_flow_auto_btn))
 
+	# projectile controls: a shot that flies and hurts. set its speed, direction
+	# and punch; it can fall, expire, pierce, and make a sound on impact.
+	var projectile_note := _note_label("projectile: a shot that flies and hurts")
+	col.add_child(projectile_note)
+	_piece_projectile_rows.append(projectile_note)
+	_piece_projectile_speed_edit = _labeled_field_row(col, "speed", "20.00", 1.0)
+	_piece_projectile_rows.append(_row_of(_piece_projectile_speed_edit))
+	var projectile_dir_row := _labeled_row("direction",
+		_make_triple(_piece_projectile_dir_edits, "projdir", 0.0, FIELD_STEP))
+	col.add_child(projectile_dir_row)
+	_piece_projectile_rows.append(projectile_dir_row)
+	_piece_projectile_gravity_edit = _labeled_field_row(col, "gravity", "0.00", 0.1)
+	_piece_projectile_rows.append(_row_of(_piece_projectile_gravity_edit))
+	_piece_projectile_lifetime_edit = _labeled_field_row(col, "life", "5.00", 0.5)
+	_piece_projectile_rows.append(_row_of(_piece_projectile_lifetime_edit))
+	_piece_projectile_damage_edit = _labeled_field_row(col, "damage", "10.00", 1.0)
+	_piece_projectile_rows.append(_row_of(_piece_projectile_damage_edit))
+	_piece_projectile_group_edit = _labeled_field_row(col, "hit group", "", 0.0)
+	_piece_projectile_rows.append(_row_of(_piece_projectile_group_edit))
+	_piece_projectile_pierce_btn = _labeled_toggle_row(col, "pierce")
+	_piece_projectile_rows.append(_row_of(_piece_projectile_pierce_btn))
+	_piece_projectile_impact_signal_edit = _labeled_field_row(col, "impact sig", "", 0.0)
+	_piece_projectile_rows.append(_row_of(_piece_projectile_impact_signal_edit))
+	_piece_projectile_impact_sound_edit = _labeled_field_row(col, "impact snd", "", 0.0)
+	_piece_projectile_rows.append(_row_of(_piece_projectile_impact_sound_edit))
+	_piece_projectile_rows.append(_button_pair(col, "sound file...",
+		_open_projectile_sound_dialog, "clear sound", _clear_projectile_sound))
+	_piece_projectile_launch_edit = _labeled_field_row(col, "launch sig", "", 0.0)
+	_piece_projectile_rows.append(_row_of(_piece_projectile_launch_edit))
+	_piece_projectile_auto_btn = _labeled_toggle_row(col, "auto launch")
+	_piece_projectile_rows.append(_row_of(_piece_projectile_auto_btn))
+	_piece_projectile_arm_edit = _labeled_field_row(col, "arm delay", "0.05", 0.01)
+	_piece_projectile_rows.append(_row_of(_piece_projectile_arm_edit))
+	_piece_projectile_size_edit = _labeled_field_row(col, "size", "0.25", 0.05)
+	_piece_projectile_rows.append(_row_of(_piece_projectile_size_edit))
+	_piece_projectile_color_edit = _labeled_field_row(col, "color", "ffcc4d", 0.0)
+	_piece_projectile_rows.append(_row_of(_piece_projectile_color_edit))
+
+	# shooter controls: a gun or turret that launches projectile prefabs, aiming
+	# at a target or straight ahead, on its own, on a signal, or on a rhythm.
+	var shooter_note := _note_label("shooter: a gun or turret that launches shots")
+	col.add_child(shooter_note)
+	_piece_shooter_rows.append(shooter_note)
+	_piece_shooter_prefab_edit = _labeled_field_row(col, "prefab", "", 0.0)
+	_piece_shooter_rows.append(_row_of(_piece_shooter_prefab_edit))
+	_piece_shooter_rows.append(_button_pair(col, "prefab file...",
+		_open_shooter_prefab_dialog, "clear prefab", _clear_shooter_prefab))
+	_piece_shooter_trigger_opt = _make_option(KitShooter.TRIGGER_NAMES)
+	var shooter_trigger_row := _labeled_row("start on", _piece_shooter_trigger_opt)
+	col.add_child(shooter_trigger_row)
+	_piece_shooter_rows.append(shooter_trigger_row)
+	_piece_shooter_signal_edit = _labeled_field_row(col, "signal", "", 0.0)
+	_piece_shooter_rows.append(_row_of(_piece_shooter_signal_edit))
+	_piece_shooter_count_edit = _labeled_field_row(col, "count", "1", 1.0)
+	_piece_shooter_rows.append(_row_of(_piece_shooter_count_edit))
+	_piece_shooter_interval_edit = _labeled_field_row(col, "interval", "0.00", 0.1)
+	_piece_shooter_rows.append(_row_of(_piece_shooter_interval_edit))
+	_piece_shooter_target_edit = _labeled_field_row(col, "target", "", 0.0)
+	_piece_shooter_rows.append(_row_of(_piece_shooter_target_edit))
+	var shooter_muzzle_row := _labeled_row("muzzle",
+		_make_triple(_piece_shooter_muzzle_edits, "muzzle", 0.0, FIELD_STEP))
+	col.add_child(shooter_muzzle_row)
+	_piece_shooter_rows.append(shooter_muzzle_row)
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2277,6 +2366,12 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"flow is the director that keeps the game's phases straight: write your own signal-to-phase mapping for menu, playing, won and lost"))
 	col.add_child(_button("add flow", _add_flow))
+	col.add_child(_note_label(
+		"projectiles are shots that fly and hurt: give one a speed, a direction and a punch, and it strikes whatever it hits"))
+	col.add_child(_button("add projectile", _add_projectile))
+	col.add_child(_note_label(
+		"shooters are guns and turrets: point one at a projectile prefab and it fires on its own, on a signal, or on a rhythm"))
+	col.add_child(_button("add shooter", _add_shooter))
 
 
 func _play_here() -> void:
@@ -2616,7 +2711,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitSequence or node is KitNPC or node is KitAudio \
 		or node is KitSpawner or node is KitHealth or node is KitSensor \
 		or node is KitPickup or node is KitCamera or node is KitFlow \
-		or node is KitSky
+		or node is KitProjectile or node is KitShooter or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3228,6 +3323,8 @@ func _update_selection_ui() -> void:
 	var is_pickup := has_selection and _selected is KitPickup
 	var is_camera := has_selection and _selected is KitCamera
 	var is_flow := has_selection and _selected is KitFlow
+	var is_projectile := has_selection and _selected is KitProjectile
+	var is_shooter := has_selection and _selected is KitShooter
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3281,6 +3378,10 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_camera
 	for row in _piece_flow_rows:
 		(row as Control).visible = is_flow
+	for row in _piece_projectile_rows:
+		(row as Control).visible = is_projectile
+	for row in _piece_shooter_rows:
+		(row as Control).visible = is_shooter
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3399,6 +3500,10 @@ func _update_selection_ui() -> void:
 		_fill_camera_fields(_selected as KitCamera)
 	elif is_flow:
 		_fill_flow_fields(_selected as KitFlow)
+	elif is_projectile:
+		_fill_projectile_fields(_selected as KitProjectile)
+	elif is_shooter:
+		_fill_shooter_fields(_selected as KitShooter)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3671,6 +3776,38 @@ func _fill_flow_fields(flow: KitFlow) -> void:
 	_piece_flow_transitions.text = flow.transitions
 	_piece_flow_auto_btn.set_pressed_no_signal(flow.auto_start)
 	_piece_flow_auto_btn.text = "on" if flow.auto_start else "off"
+
+
+## fills the selected projectile's fields from the node.
+func _fill_projectile_fields(shot: KitProjectile) -> void:
+	_piece_projectile_speed_edit.text = "%.2f" % shot.speed
+	_set_triple(_piece_projectile_dir_edits, "projdir", shot.direction)
+	_piece_projectile_gravity_edit.text = "%.2f" % shot.gravity_scale
+	_piece_projectile_lifetime_edit.text = "%.2f" % shot.lifetime
+	_piece_projectile_damage_edit.text = "%.2f" % shot.damage
+	_piece_projectile_group_edit.text = shot.hit_group
+	_piece_projectile_pierce_btn.set_pressed_no_signal(shot.piercing)
+	_piece_projectile_pierce_btn.text = "on" if shot.piercing else "off"
+	_piece_projectile_impact_signal_edit.text = shot.impact_signal
+	_piece_projectile_impact_sound_edit.text = shot.impact_sound
+	_piece_projectile_launch_edit.text = shot.launch_signal
+	_piece_projectile_auto_btn.set_pressed_no_signal(shot.auto_launch)
+	_piece_projectile_auto_btn.text = "on" if shot.auto_launch else "off"
+	_piece_projectile_arm_edit.text = "%.2f" % shot.arm_delay
+	_piece_projectile_size_edit.text = "%.2f" % shot.size
+	_piece_projectile_color_edit.text = shot.color.to_html(false)
+
+
+## fills the selected shooter's fields from the node.
+func _fill_shooter_fields(shooter: KitShooter) -> void:
+	_piece_shooter_prefab_edit.text = shooter.projectile_path
+	_piece_shooter_trigger_opt.selected = clampi(int(shooter.trigger), 0,
+		KitShooter.TRIGGER_NAMES.size() - 1)
+	_piece_shooter_signal_edit.text = shooter.signal_in
+	_piece_shooter_count_edit.text = str(shooter.count)
+	_piece_shooter_interval_edit.text = "%.2f" % shooter.interval
+	_piece_shooter_target_edit.text = shooter.target_name
+	_set_triple(_piece_shooter_muzzle_edits, "muzzle", shooter.muzzle_offset)
 
 
 ## fills the selected spawner's fields from the node.
@@ -5163,6 +5300,37 @@ func _apply_transform() -> void:
 		flow.start_phase = _piece_flow_start_edit.text.strip_edges()
 		flow.transitions = _piece_flow_transitions.text
 		flow.auto_start = _piece_flow_auto_btn.button_pressed
+	elif _selected is KitProjectile:
+		var shot: KitProjectile = _selected as KitProjectile
+		shot.speed = maxf(_parse_edit(_piece_projectile_speed_edit, 20.0), 0.0)
+		shot.direction = _parse_triple(_piece_projectile_dir_edits, "projdir",
+			shot.direction)
+		shot.gravity_scale = maxf(
+			_parse_edit(_piece_projectile_gravity_edit, 0.0), 0.0)
+		shot.lifetime = maxf(_parse_edit(_piece_projectile_lifetime_edit, 5.0), 0.0)
+		shot.damage = maxf(_parse_edit(_piece_projectile_damage_edit, 10.0), 0.0)
+		shot.hit_group = _piece_projectile_group_edit.text.strip_edges()
+		shot.piercing = _piece_projectile_pierce_btn.button_pressed
+		shot.impact_signal = _piece_projectile_impact_signal_edit.text.strip_edges()
+		shot.impact_sound = _piece_projectile_impact_sound_edit.text.strip_edges()
+		shot.launch_signal = _piece_projectile_launch_edit.text.strip_edges()
+		shot.auto_launch = _piece_projectile_auto_btn.button_pressed
+		shot.arm_delay = maxf(
+			_parse_edit(_piece_projectile_arm_edit, 0.05), 0.0)
+		shot.size = maxf(_parse_edit(_piece_projectile_size_edit, 0.25), 0.05)
+		shot.color = _parse_color_edit(_piece_projectile_color_edit, shot.color)
+	elif _selected is KitShooter:
+		var shooter: KitShooter = _selected as KitShooter
+		shooter.projectile_path = _piece_shooter_prefab_edit.text.strip_edges()
+		shooter.trigger = clampi(_piece_shooter_trigger_opt.selected, 0,
+			KitShooter.Trigger.size() - 1)
+		shooter.signal_in = _piece_shooter_signal_edit.text.strip_edges()
+		shooter.count = int(round(_parse_edit(_piece_shooter_count_edit, 1.0)))
+		shooter.interval = maxf(
+			_parse_edit(_piece_shooter_interval_edit, 0.0), 0.0)
+		shooter.target_name = _piece_shooter_target_edit.text.strip_edges()
+		shooter.muzzle_offset = _parse_triple(_piece_shooter_muzzle_edits,
+			"muzzle", shooter.muzzle_offset)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -5626,6 +5794,37 @@ func _duplicate_selected() -> void:
 		new_flow.transitions = flow.transitions
 		new_flow.auto_start = flow.auto_start
 		copy = new_flow
+	elif _selected is KitProjectile:
+		var shot: KitProjectile = _selected as KitProjectile
+		var new_shot := KitProjectile.new()
+		new_shot.name = _unique_name("Projectile")
+		new_shot.speed = shot.speed
+		new_shot.direction = shot.direction
+		new_shot.gravity_scale = shot.gravity_scale
+		new_shot.lifetime = shot.lifetime
+		new_shot.damage = shot.damage
+		new_shot.hit_group = shot.hit_group
+		new_shot.piercing = shot.piercing
+		new_shot.impact_signal = shot.impact_signal
+		new_shot.impact_sound = shot.impact_sound
+		new_shot.launch_signal = shot.launch_signal
+		new_shot.auto_launch = shot.auto_launch
+		new_shot.arm_delay = shot.arm_delay
+		new_shot.size = shot.size
+		new_shot.color = shot.color
+		copy = new_shot
+	elif _selected is KitShooter:
+		var shooter: KitShooter = _selected as KitShooter
+		var new_shooter := KitShooter.new()
+		new_shooter.name = _unique_name("Shooter")
+		new_shooter.projectile_path = shooter.projectile_path
+		new_shooter.trigger = shooter.trigger
+		new_shooter.signal_in = shooter.signal_in
+		new_shooter.count = shooter.count
+		new_shooter.interval = shooter.interval
+		new_shooter.target_name = shooter.target_name
+		new_shooter.muzzle_offset = shooter.muzzle_offset
+		copy = new_shooter
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -6765,6 +6964,125 @@ func _add_flow() -> void:
 	_set_status("added a flow director; write its phase mapping on the piece tab")
 
 
+## drops a blank projectile at the last picked spot. set its speed, direction and
+## punch on the piece tab; a shooter, a spawner or a signal can launch it.
+func _add_projectile() -> void:
+	if _world == null:
+		return
+	var shot := KitProjectile.new()
+	shot.name = _unique_name("Projectile")
+	shot.position = _last_pick
+	_push_undo()
+	_world.add_child(shot)
+	shot.owner = _world
+	_select(shot)
+	_mark_dirty()
+	_set_status("added a projectile; set its speed and direction on the piece tab")
+
+
+## drops a blank shooter at the last picked spot. point it at a projectile prefab
+## on the piece tab; it fires on its own, on a signal, or on a rhythm.
+func _add_shooter() -> void:
+	if _world == null:
+		return
+	var shooter := KitShooter.new()
+	shooter.name = _unique_name("Shooter")
+	shooter.position = _last_pick
+	_push_undo()
+	_world.add_child(shooter)
+	shooter.owner = _world
+	_select(shooter)
+	_mark_dirty()
+	_set_status("added a shooter; pick its projectile prefab on the piece tab")
+
+
+## opens the impact-sound picker for the selected projectile.
+func _open_projectile_sound_dialog() -> void:
+	if _selected == null or not (_selected is KitProjectile):
+		_set_status("select a projectile first")
+		return
+	_open_dialog("projectile_sound", "impact sound",
+		PackedStringArray(["*.ogg, *.wav, *.mp3 ; sounds"]))
+
+
+## copies an impact sound into the project and puts it on the selected projectile.
+func _apply_projectile_sound(path: String) -> void:
+	if _selected == null or not (_selected is KitProjectile):
+		return
+	var ext := path.get_extension().to_lower()
+	if ext != "ogg" and ext != "wav" and ext != "mp3":
+		_set_status("sound must be .ogg, .wav or .mp3")
+		return
+	var dest := _copy_into_dir(path, "res://assets/sounds")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var shot := _selected as KitProjectile
+	shot.impact_sound = dest
+	if _piece_projectile_impact_sound_edit != null:
+		_piece_projectile_impact_sound_edit.text = dest
+	_mark_dirty()
+	_set_status("impact sound set to " + dest.get_file())
+
+
+## clears the selected projectile's impact sound.
+func _clear_projectile_sound() -> void:
+	if _selected == null or not (_selected is KitProjectile):
+		_set_status("select a projectile first")
+		return
+	_push_undo()
+	var shot := _selected as KitProjectile
+	shot.impact_sound = ""
+	if _piece_projectile_impact_sound_edit != null:
+		_piece_projectile_impact_sound_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the impact sound")
+
+
+## opens the prefab picker for the selected shooter.
+func _open_shooter_prefab_dialog() -> void:
+	if _selected == null or not (_selected is KitShooter):
+		_set_status("select a shooter first")
+		return
+	_open_dialog("shooter_prefab", "projectile prefab",
+		PackedStringArray(["*.tscn ; scenes"]))
+
+
+## copies a projectile prefab into the project and puts it on the selected shooter.
+func _apply_shooter_prefab(path: String) -> void:
+	if _selected == null or not (_selected is KitShooter):
+		return
+	if path.get_extension().to_lower() != "tscn":
+		_set_status("prefab must be a .tscn scene")
+		return
+	var dest := _copy_into_dir(path, "res://data/prefabs")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var shooter := _selected as KitShooter
+	shooter.projectile_path = dest
+	if _piece_shooter_prefab_edit != null:
+		_piece_shooter_prefab_edit.text = dest
+	_mark_dirty()
+	_set_status("prefab set to " + dest.get_file())
+
+
+## clears the selected shooter's prefab.
+func _clear_shooter_prefab() -> void:
+	if _selected == null or not (_selected is KitShooter):
+		_set_status("select a shooter first")
+		return
+	_push_undo()
+	var shooter := _selected as KitShooter
+	shooter.projectile_path = ""
+	if _piece_shooter_prefab_edit != null:
+		_piece_shooter_prefab_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the prefab")
+
+
 ## opens the sound picker for the selected pickup.
 func _open_pickup_sound_dialog() -> void:
 	if _selected == null or not (_selected is KitPickup):
@@ -7200,6 +7518,10 @@ func _on_file_selected(path: String) -> void:
 		_apply_health_drop(path)
 	elif _dialog_action == "pickup_sound":
 		_apply_pickup_sound(path)
+	elif _dialog_action == "projectile_sound":
+		_apply_projectile_sound(path)
+	elif _dialog_action == "shooter_prefab":
+		_apply_shooter_prefab(path)
 	elif _dialog_action == "actor_blast_texture":
 		_apply_actor_blast_texture(path)
 	elif _dialog_action == "actor_file":
