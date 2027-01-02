@@ -44,6 +44,7 @@ const KitFX := preload("res://world/kit/ws_kit_fx.gd")
 const KitUIElement := preload("res://world/kit/ws_kit_ui_element.gd")
 const KitSequence := preload("res://world/kit/ws_kit_sequence.gd")
 const KitNPC := preload("res://world/kit/ws_kit_npc.gd")
+const KitAudio := preload("res://world/kit/ws_kit_audio.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -378,6 +379,15 @@ var _piece_npc_range_edit: LineEdit
 var _piece_npc_model_edit: LineEdit
 var _piece_npc_color_edit: LineEdit
 var _piece_npc_size_edits: Dictionary = {}
+var _piece_audio_rows: Array = []
+var _piece_audio_kind_opt: OptionButton
+var _piece_audio_stream_edit: LineEdit
+var _piece_audio_volume_edit: LineEdit
+var _piece_audio_pitch_edit: LineEdit
+var _piece_audio_loop_btn: Button
+var _piece_audio_autoplay_btn: Button
+var _piece_audio_signal_edit: LineEdit
+var _piece_audio_distance_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -1811,6 +1821,32 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	col.add_child(npc_size_row)
 	_piece_npc_rows.append(npc_size_row)
 
+	# audio controls: a sound or a music track. pick the file and how it plays;
+	# it sounds on its own, on a signal, or both.
+	var audio_note := _note_label("audio: a sound or a music track")
+	col.add_child(audio_note)
+	_piece_audio_rows.append(audio_note)
+	_piece_audio_kind_opt = _make_option(KitAudio.KIND_NAMES)
+	var audio_kind_row := _labeled_row("kind", _piece_audio_kind_opt)
+	col.add_child(audio_kind_row)
+	_piece_audio_rows.append(audio_kind_row)
+	_piece_audio_stream_edit = _labeled_field_row(col, "file", "", 0.0)
+	_piece_audio_rows.append(_row_of(_piece_audio_stream_edit))
+	_piece_audio_rows.append(_button_pair(col, "sound file...",
+		_open_audio_stream_dialog, "clear sound", _clear_audio_stream))
+	_piece_audio_volume_edit = _labeled_field_row(col, "vol db", "0.0", 0.5)
+	_piece_audio_rows.append(_row_of(_piece_audio_volume_edit))
+	_piece_audio_pitch_edit = _labeled_field_row(col, "pitch", "1.00", 0.05)
+	_piece_audio_rows.append(_row_of(_piece_audio_pitch_edit))
+	_piece_audio_loop_btn = _labeled_toggle_row(col, "loop")
+	_piece_audio_rows.append(_row_of(_piece_audio_loop_btn))
+	_piece_audio_autoplay_btn = _labeled_toggle_row(col, "autoplay")
+	_piece_audio_rows.append(_row_of(_piece_audio_autoplay_btn))
+	_piece_audio_signal_edit = _labeled_field_row(col, "signal", "", 0.0)
+	_piece_audio_rows.append(_row_of(_piece_audio_signal_edit))
+	_piece_audio_distance_edit = _labeled_field_row(col, "range", "60.00", 2.0)
+	_piece_audio_rows.append(_row_of(_piece_audio_distance_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2007,6 +2043,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"NPCs are characters that move on their own: pick idle, patrol, chase or flee, and give them a model or a body"))
 	col.add_child(_button("add NPC", _add_npc))
+	col.add_child(_note_label(
+		"audio adds a sound or a music track: pick the file, and play it on its own, on a signal, or both"))
+	col.add_child(_button("add audio", _add_audio))
 
 
 func _play_here() -> void:
@@ -2343,7 +2382,8 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitPoint or node is KitParticles or node is KitDecal \
 		or node is KitLadder or node is KitVehicle or node is KitSkyActor \
 		or node is KitBehavior or node is KitFX or node is KitUIElement \
-		or node is KitSequence or node is KitNPC or node is KitSky
+		or node is KitSequence or node is KitNPC or node is KitAudio \
+		or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -2948,6 +2988,7 @@ func _update_selection_ui() -> void:
 	var is_ui_element := has_selection and _selected is KitUIElement
 	var is_sequence := has_selection and _selected is KitSequence
 	var is_npc := has_selection and _selected is KitNPC
+	var is_audio := has_selection and _selected is KitAudio
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -2987,6 +3028,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_sequence
 	for row in _piece_npc_rows:
 		(row as Control).visible = is_npc
+	for row in _piece_audio_rows:
+		(row as Control).visible = is_audio
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3091,6 +3134,8 @@ func _update_selection_ui() -> void:
 		_fill_sequence_fields(_selected as KitSequence)
 	elif is_npc:
 		_fill_npc_fields(_selected as KitNPC)
+	elif is_audio:
+		_fill_audio_fields(_selected as KitAudio)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -3295,6 +3340,21 @@ func _set_fx_toggle(button: Button, on: bool) -> void:
 		return
 	button.set_pressed_no_signal(on)
 	button.text = "on" if on else "off"
+
+
+## fills the selected audio node's fields from the node.
+func _fill_audio_fields(audio: KitAudio) -> void:
+	_piece_audio_kind_opt.selected = clampi(int(audio.kind), 0,
+		KitAudio.KIND_NAMES.size() - 1)
+	_piece_audio_stream_edit.text = audio.stream_path
+	_piece_audio_volume_edit.text = "%.1f" % audio.volume_db
+	_piece_audio_pitch_edit.text = "%.2f" % audio.pitch
+	_piece_audio_loop_btn.set_pressed_no_signal(audio.loop)
+	_piece_audio_loop_btn.text = "on" if audio.loop else "off"
+	_piece_audio_autoplay_btn.set_pressed_no_signal(audio.autoplay)
+	_piece_audio_autoplay_btn.text = "on" if audio.autoplay else "off"
+	_piece_audio_signal_edit.text = audio.trigger_signal
+	_piece_audio_distance_edit.text = "%.2f" % audio.max_distance
 
 
 ## fills the selected NPC's fields from the node.
@@ -4679,6 +4739,17 @@ func _apply_transform() -> void:
 		npc.model_path = _piece_npc_model_edit.text.strip_edges()
 		npc.body_color = _parse_color_edit(_piece_npc_color_edit, npc.body_color)
 		npc.body_size = _parse_triple(_piece_npc_size_edits, "npcs", npc.body_size)
+	elif _selected is KitAudio:
+		var audio: KitAudio = _selected as KitAudio
+		audio.kind = clampi(_piece_audio_kind_opt.selected, 0,
+			KitAudio.Kind.size() - 1)
+		audio.stream_path = _piece_audio_stream_edit.text.strip_edges()
+		audio.volume_db = _parse_edit(_piece_audio_volume_edit, 0.0)
+		audio.pitch = _parse_edit(_piece_audio_pitch_edit, 1.0)
+		audio.loop = _piece_audio_loop_btn.button_pressed
+		audio.autoplay = _piece_audio_autoplay_btn.button_pressed
+		audio.trigger_signal = _piece_audio_signal_edit.text.strip_edges()
+		audio.max_distance = _parse_edit(_piece_audio_distance_edit, 60.0)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -5051,6 +5122,19 @@ func _duplicate_selected() -> void:
 		new_npc.body_color = npc.body_color
 		new_npc.body_size = npc.body_size
 		copy = new_npc
+	elif _selected is KitAudio:
+		var audio: KitAudio = _selected as KitAudio
+		var new_audio := KitAudio.new()
+		new_audio.name = _unique_name("Audio")
+		new_audio.kind = audio.kind
+		new_audio.stream_path = audio.stream_path
+		new_audio.volume_db = audio.volume_db
+		new_audio.pitch = audio.pitch
+		new_audio.loop = audio.loop
+		new_audio.autoplay = audio.autoplay
+		new_audio.trigger_signal = audio.trigger_signal
+		new_audio.max_distance = audio.max_distance
+		copy = new_audio
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -6035,6 +6119,66 @@ func _add_npc() -> void:
 	_set_status("added an NPC; pick its behavior and points on the piece tab")
 
 
+## drops a blank audio node at the last picked spot. pick the file and how it
+## plays on the piece tab; it sounds on its own, on a signal, or both.
+func _add_audio() -> void:
+	if _world == null:
+		return
+	var audio := KitAudio.new()
+	audio.name = _unique_name("Audio")
+	audio.position = _last_pick
+	_push_undo()
+	_world.add_child(audio)
+	audio.owner = _world
+	_select(audio)
+	_mark_dirty()
+	_set_status("added an audio node; pick its file and how it plays on the piece tab")
+
+
+## opens the sound picker for the selected audio node.
+func _open_audio_stream_dialog() -> void:
+	if _selected == null or not (_selected is KitAudio):
+		_set_status("select an audio node first")
+		return
+	_open_dialog("audio_stream", "sound file",
+		PackedStringArray(["*.ogg, *.wav, *.mp3 ; sounds"]))
+
+
+## copies a sound into the project and puts it on the selected audio node.
+func _apply_audio_stream(path: String) -> void:
+	if _selected == null or not (_selected is KitAudio):
+		return
+	var ext := path.get_extension().to_lower()
+	if ext != "ogg" and ext != "wav" and ext != "mp3":
+		_set_status("sound must be .ogg, .wav or .mp3")
+		return
+	var dest := _copy_into_dir(path, "res://assets/sounds")
+	if dest.is_empty():
+		_set_status("could not read " + path.get_file())
+		return
+	_push_undo()
+	var audio := _selected as KitAudio
+	audio.stream_path = dest
+	if _piece_audio_stream_edit != null:
+		_piece_audio_stream_edit.text = dest
+	_mark_dirty()
+	_set_status("sound set to " + dest.get_file())
+
+
+## clears the selected audio node's sound.
+func _clear_audio_stream() -> void:
+	if _selected == null or not (_selected is KitAudio):
+		_set_status("select an audio node first")
+		return
+	_push_undo()
+	var audio := _selected as KitAudio
+	audio.stream_path = ""
+	if _piece_audio_stream_edit != null:
+		_piece_audio_stream_edit.text = ""
+	_mark_dirty()
+	_set_status("cleared the sound")
+
+
 ## opens the model picker for the selected NPC.
 func _open_npc_model_dialog() -> void:
 	if _selected == null or not (_selected is KitNPC):
@@ -6331,6 +6475,8 @@ func _on_file_selected(path: String) -> void:
 		_apply_ui_texture(path)
 	elif _dialog_action == "npc_model":
 		_apply_npc_model(path)
+	elif _dialog_action == "audio_stream":
+		_apply_audio_stream(path)
 	elif _dialog_action == "actor_blast_texture":
 		_apply_actor_blast_texture(path)
 	elif _dialog_action == "actor_file":
