@@ -60,6 +60,7 @@ const KitDoor := preload("res://world/kit/ws_kit_door.gd")
 const KitDialog := preload("res://world/kit/ws_kit_dialog.gd")
 const KitWeapon := preload("res://world/kit/ws_kit_weapon.gd")
 const KitHeal := preload("res://world/kit/ws_kit_heal.gd")
+const KitCheckpoint := preload("res://world/kit/ws_kit_checkpoint.gd")
 ## the section data exporter.
 const Exporter := preload("res://addons/level_tools/ws_section_exporter.gd")
 ## the section root script, used by the new scene command.
@@ -537,6 +538,15 @@ var _piece_heal_group_edit: LineEdit
 var _piece_heal_signal_edit: LineEdit
 var _piece_heal_size_edit: LineEdit
 var _piece_heal_color_edit: LineEdit
+var _piece_checkpoint_rows: Array = []
+var _piece_checkpoint_size_edit: LineEdit
+var _piece_checkpoint_group_edit: LineEdit
+var _piece_checkpoint_offset_edits: Dictionary = {}
+var _piece_checkpoint_death_edit: LineEdit
+var _piece_checkpoint_respawn_edit: LineEdit
+var _piece_checkpoint_signal_edit: LineEdit
+var _piece_checkpoint_color_edit: LineEdit
+var _piece_checkpoint_active_color_edit: LineEdit
 var _piece_actor_rows: Array = []
 var _piece_actor_model_edit: LineEdit
 var _piece_actor_mscale_edit: LineEdit
@@ -2382,6 +2392,30 @@ func _build_piece_group(col: VBoxContainer) -> void:
 	_piece_heal_color_edit = _labeled_field_row(col, "color", "4dff80", 0.0)
 	_piece_heal_rows.append(_row_of(_piece_heal_color_edit))
 
+	# checkpoint controls: a place the player can begin again. it remembers the
+	# spot when touched and puts the player back there when they die.
+	var checkpoint_note := _note_label("checkpoint: a place the player can begin again")
+	col.add_child(checkpoint_note)
+	_piece_checkpoint_rows.append(checkpoint_note)
+	_piece_checkpoint_size_edit = _labeled_field_row(col, "size", "2.00", 0.1)
+	_piece_checkpoint_rows.append(_row_of(_piece_checkpoint_size_edit))
+	_piece_checkpoint_group_edit = _labeled_field_row(col, "carries", "player", 0.0)
+	_piece_checkpoint_rows.append(_row_of(_piece_checkpoint_group_edit))
+	var checkpoint_offset_row := _labeled_row("offset",
+		_make_triple(_piece_checkpoint_offset_edits, "cpoffset", 0.0, FIELD_STEP))
+	col.add_child(checkpoint_offset_row)
+	_piece_checkpoint_rows.append(checkpoint_offset_row)
+	_piece_checkpoint_death_edit = _labeled_field_row(col, "on death", "player_died", 0.0)
+	_piece_checkpoint_rows.append(_row_of(_piece_checkpoint_death_edit))
+	_piece_checkpoint_respawn_edit = _labeled_field_row(col, "respawn sig", "respawn", 0.0)
+	_piece_checkpoint_rows.append(_row_of(_piece_checkpoint_respawn_edit))
+	_piece_checkpoint_signal_edit = _labeled_field_row(col, "touched sig", "checkpoint", 0.0)
+	_piece_checkpoint_rows.append(_row_of(_piece_checkpoint_signal_edit))
+	_piece_checkpoint_color_edit = _labeled_field_row(col, "color", "808ca6", 0.0)
+	_piece_checkpoint_rows.append(_row_of(_piece_checkpoint_color_edit))
+	_piece_checkpoint_active_color_edit = _labeled_field_row(col, "lit col", "4dff8c", 0.0)
+	_piece_checkpoint_rows.append(_row_of(_piece_checkpoint_active_color_edit))
+
 	_piece_trigger_target_edit = _labeled_field_row(col, "target", "", 0.0)
 	_piece_trigger_rows.append(_row_of(_piece_trigger_target_edit))
 	_piece_trigger_action_opt = _make_option(TRIGGER_ACTIONS)
@@ -2626,6 +2660,9 @@ func _build_point_group(col: VBoxContainer) -> void:
 	col.add_child(_note_label(
 		"heal zones are the opposite of hazards: they mend whatever stands inside, for health fountains, respawn rooms and regen auras"))
 	col.add_child(_button("add heal", _add_heal))
+	col.add_child(_note_label(
+		"checkpoints remember where the player stood and put them back there when they die, for save rooms and respawn flags"))
+	col.add_child(_button("add checkpoint", _add_checkpoint))
 
 
 func _play_here() -> void:
@@ -2968,7 +3005,7 @@ func _is_kit_piece_node(node: Node) -> bool:
 		or node is KitProjectile or node is KitShooter or node is KitHazard \
 		or node is KitTeleport or node is KitPlatform or node is KitDoor \
 		or node is KitDialog or node is KitWeapon or node is KitHeal \
-		or node is KitSky
+		or node is KitCheckpoint or node is KitSky
 
 
 ## true when a node is a designer group rather than a kit piece with its own
@@ -3589,6 +3626,7 @@ func _update_selection_ui() -> void:
 	var is_dialog := has_selection and _selected is KitDialog
 	var is_weapon := has_selection and _selected is KitWeapon
 	var is_heal := has_selection and _selected is KitHeal
+	var is_checkpoint := has_selection and _selected is KitCheckpoint
 	var is_triggerable := has_selection and (_selected is KitPoint \
 		or _selected is KitParticles or _selected is KitVehicle \
 		or _selected is KitSkyActor)
@@ -3660,6 +3698,8 @@ func _update_selection_ui() -> void:
 		(row as Control).visible = is_weapon
 	for row in _piece_heal_rows:
 		(row as Control).visible = is_heal
+	for row in _piece_checkpoint_rows:
+		(row as Control).visible = is_checkpoint
 	for row in _piece_trigger_rows:
 		(row as Control).visible = is_triggerable
 	for row in _piece_recolor_rows:
@@ -3796,6 +3836,8 @@ func _update_selection_ui() -> void:
 		_fill_weapon_fields(_selected as KitWeapon)
 	elif is_heal:
 		_fill_heal_fields(_selected as KitHeal)
+	elif is_checkpoint:
+		_fill_checkpoint_fields(_selected as KitCheckpoint)
 	elif is_block:
 		var block: KitBlock = _selected as KitBlock
 		_piece_shape_opt.selected = int(block.shape)
@@ -4179,6 +4221,18 @@ func _fill_heal_fields(zone: KitHeal) -> void:
 	_piece_heal_signal_edit.text = zone.heal_signal
 	_piece_heal_size_edit.text = "%.2f" % zone.size
 	_piece_heal_color_edit.text = zone.color.to_html(false)
+
+
+## fills the selected checkpoint's fields from the node.
+func _fill_checkpoint_fields(checkpoint: KitCheckpoint) -> void:
+	_piece_checkpoint_size_edit.text = "%.2f" % checkpoint.size
+	_piece_checkpoint_group_edit.text = checkpoint.only_group
+	_set_triple(_piece_checkpoint_offset_edits, "cpoffset", checkpoint.respawn_offset)
+	_piece_checkpoint_death_edit.text = checkpoint.death_signal
+	_piece_checkpoint_respawn_edit.text = checkpoint.respawn_signal
+	_piece_checkpoint_signal_edit.text = checkpoint.checkpoint_signal
+	_piece_checkpoint_color_edit.text = checkpoint.color.to_html(false)
+	_piece_checkpoint_active_color_edit.text = checkpoint.active_color.to_html(false)
 
 
 ## fills the selected spawner's fields from the node.
@@ -5782,6 +5836,19 @@ func _apply_transform() -> void:
 		heal.heal_signal = _piece_heal_signal_edit.text.strip_edges()
 		heal.size = maxf(_parse_edit(_piece_heal_size_edit, 2.0), 0.1)
 		heal.color = _parse_color_edit(_piece_heal_color_edit, heal.color)
+	elif _selected is KitCheckpoint:
+		var checkpoint: KitCheckpoint = _selected as KitCheckpoint
+		checkpoint.size = maxf(_parse_edit(_piece_checkpoint_size_edit, 2.0), 0.1)
+		checkpoint.only_group = _piece_checkpoint_group_edit.text.strip_edges()
+		checkpoint.respawn_offset = _parse_triple(_piece_checkpoint_offset_edits,
+			"cpoffset", checkpoint.respawn_offset)
+		checkpoint.death_signal = _piece_checkpoint_death_edit.text.strip_edges()
+		checkpoint.respawn_signal = _piece_checkpoint_respawn_edit.text.strip_edges()
+		checkpoint.checkpoint_signal = _piece_checkpoint_signal_edit.text.strip_edges()
+		checkpoint.color = _parse_color_edit(_piece_checkpoint_color_edit,
+			checkpoint.color)
+		checkpoint.active_color = _parse_color_edit(_piece_checkpoint_active_color_edit,
+			checkpoint.active_color)
 	if _selection.size() > 1:
 		var delta_rotation := Basis.from_euler(
 			target_rotation * (PI / 180.0)) \
@@ -6361,6 +6428,19 @@ func _duplicate_selected() -> void:
 		new_heal.size = heal.size
 		new_heal.color = heal.color
 		copy = new_heal
+	elif _selected is KitCheckpoint:
+		var checkpoint: KitCheckpoint = _selected as KitCheckpoint
+		var new_checkpoint := KitCheckpoint.new()
+		new_checkpoint.name = _unique_name("Checkpoint")
+		new_checkpoint.size = checkpoint.size
+		new_checkpoint.only_group = checkpoint.only_group
+		new_checkpoint.respawn_offset = checkpoint.respawn_offset
+		new_checkpoint.death_signal = checkpoint.death_signal
+		new_checkpoint.respawn_signal = checkpoint.respawn_signal
+		new_checkpoint.checkpoint_signal = checkpoint.checkpoint_signal
+		new_checkpoint.color = checkpoint.color
+		new_checkpoint.active_color = checkpoint.active_color
+		copy = new_checkpoint
 	elif _selected is KitSky:
 		var sky: KitSky = _selected as KitSky
 		var new_sky := KitSky.new()
@@ -7642,6 +7722,22 @@ func _add_heal() -> void:
 	_select(heal)
 	_mark_dirty()
 	_set_status("added a heal zone; set its mend and rhythm on the piece tab")
+
+
+## drops a checkpoint at the last picked spot. it remembers the spot when the
+## player touches it and puts them back there when they die.
+func _add_checkpoint() -> void:
+	if _world == null:
+		return
+	var checkpoint := KitCheckpoint.new()
+	checkpoint.name = _unique_name("Checkpoint")
+	checkpoint.position = _last_pick
+	_push_undo()
+	_world.add_child(checkpoint)
+	checkpoint.owner = _world
+	_select(checkpoint)
+	_mark_dirty()
+	_set_status("added a checkpoint; set its signals on the piece tab")
 
 
 ## opens the prefab picker for the selected weapon.
